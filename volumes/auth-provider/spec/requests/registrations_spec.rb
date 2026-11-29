@@ -42,7 +42,7 @@ RSpec.describe "会員登録", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
-  it "認可途中で登録すると元の認可要求に戻ること" do
+  it "認可途中で登録すると元の認可要求の同意画面に戻り、許可すると認可コードを返すこと" do
     client = Doorkeeper::Application.create!(
       name: "Client", redirect_uri: "https://client.example.com/callback", scopes: "openid email profile"
     )
@@ -61,6 +61,9 @@ RSpec.describe "会員登録", type: :request do
 
     expect(response).to redirect_to(%r{/oauth/authorize\?})
     follow_redirect!
+    expect(response.body).to include("認可が必要です")
+
+    post oauth_authorization_path, params: authorization
     callback = URI.parse(response.location)
     expect("#{callback.scheme}://#{callback.host}#{callback.path}").to eq(client.redirect_uri)
     expect(Rack::Utils.parse_query(callback.query)).to include("state" => "test-state", "code" => be_present)
