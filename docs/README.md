@@ -50,7 +50,7 @@
 | [テーブル定義](development/database/tables.md) | BFF / batch のカラム・インデックス・外部キー |
 | [CI/CD と自動レビュー](development/cicd/README.md) | CI/CD の文書の索引 |
 | [CI/CD のパイプライン](development/cicd/pipeline.md) | CI/CD の実行条件、PR の自動テスト、全イメージの手動デプロイ |
-| [Dependabot による依存関係の更新](development/cicd/dependabot.md) | Dependabot の対象と除外 |
+| [Dependabot による依存関係の更新](development/cicd/dependabot.md) | Dependabot の対象と除外、更新 PR を取り込むときの Socket Security の確認 |
 | [PR の自動レビュー](development/cicd/code-review.md) | Claude Code による PR 自動レビュー |
 
 ## 機能

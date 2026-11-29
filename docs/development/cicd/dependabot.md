@@ -1,6 +1,6 @@
 # Dependabot による依存関係の更新
 
-開発・運用担当者向けに、Dependabot による依存関係の更新の対象と除外を解説する。
+開発・運用担当者向けに、Dependabot による依存関係の更新の対象と除外、更新 PR を取り込むときの確認を解説する。
 
 [dependabot.yml](../../../.github/dependabot.yml) をデフォルトブランチの `master` に配置すると、以下の依存関係を週次で確認し、更新する Pull Request を `master` 向けに作成する。
 
@@ -20,3 +20,51 @@ Docker イメージと Dockerfile 内の `npm install` / `pip install` は、こ
 Frontend の `typescript` は 7 系への更新を Dependabot の対象から除外する。typescript-eslint が TypeScript 7 に対応しておらず、7 系では lint が動かないためである。typescript-eslint の peer の範囲に 7 系が入ったら除外を外して更新する。
 
 Dependabot alerts とセキュリティ更新 PR の自動作成は、GitHub のリポジトリ設定で別途有効化する。設定項目の意味は [GitHub の公式資料](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)を参照する。
+
+## 更新 PR を取り込むときの確認
+
+更新 PR は、テストとレビューに加えて Socket Security の結果を確認してから取り込む。テストは既知の動作の破損を、Socket Security は新しい版に入ったマルウェア・インストールスクリプト・不審な通信などのサプライチェーン攻撃の兆候を検出する。
+
+```mermaid
+flowchart TD
+    A[Dependabot が更新 PR を作成] --> B[CI・自動レビュー・Socket Security が PR を検査]
+    B --> C{Pull Request Alerts の結果}
+    C -- Success --> D{CI とレビューに問題が無いか}
+    C -- Failure --> E[PR のコメントで警告の内容と対象パッケージを確認]
+    C -- Neutral --> F[読めなかった依存関係ファイルを確認し、手で差分を確認]
+    E --> G{誤検知か}
+    G -- はい --> H[PR に @SocketSecurity ignore とコメント]
+    H --> C
+    G -- いいえ --> I[PR を閉じ、必要なら dependabot.yml の ignore に追加]
+    F --> D
+    D -- はい --> J[マージ]
+    D -- いいえ --> K[原因を直すか PR を閉じる]
+```
+
+1. PR のチェック「Socket Security: Pull Request Alerts」を確認する。Block の警告が一つでもあると Failure、Warn だけなら Success になり、警告は PR のコメントに一覧で出る。Neutral は依存関係ファイルの一部を読めなかったことを示す。
+2. 警告があれば、コメントに書かれたパッケージと警告の種類を確認する。誤検知と判断した場合だけ、PR の本体のコメントの先頭に `@SocketSecurity ignore <パッケージ>@<版>` と書く。インラインのレビューコメントでは効かない。除外を取り消すときは、そのコメントを編集または削除する。
+3. 誤検知でなければ PR をマージせずに閉じる。同じ版を再び提案させないため、必要なら [dependabot.yml](../../../.github/dependabot.yml) の `ignore` にその版を加える。
+4. Socket Security・CI・自動レビューのいずれにも問題が無ければマージする。
+
+無料版の Socket Security は GitHub Actions のエコシステムを検査しない。GitHub Actions の更新 PR は、更新されたアクションのリリースノートと差分を手で確認する。
+
+チェックとコメントの意味は [Socket の公式資料](https://docs.socket.dev/docs/socket-for-github-pull-request-scanning)、警告の除外は [警告の除外](https://docs.socket.dev/docs/ignoring-pull-request-alerts) を参照する。
+
+## Socket Security の準備
+
+Socket Security の GitHub App をリポジトリにインストールすると、すべての PR を検査し、依存関係ファイルが変わった PR にチェックとコメントを付ける。GitHub App は API キーやシークレットを使わず、workflow も追加しない。設定ファイル `socket.yml` は置かず、既定の設定（全依存関係ファイルを検査し、全 PR でチェックを付ける）で動かす。
+
+| 対象 | 依存関係ファイル | 無料版での検査 |
+| --- | --- | --- |
+| バックエンド・認証アプリ | `Gemfile.lock` | 対象 |
+| Frontend | `package-lock.json` | 対象 |
+| GitHub Actions | `.github/workflows/*.yml` | 対象外（有料版の機能） |
+
+無料版は公開・非公開のリポジトリを問わず使え、スキャンは月 1,000 回、開発者の席は 1 人までである。席は直近 90 日に対象リポジトリへコミットした人で数える。上限は [Socket の料金表](https://socket.dev/pricing) を参照する。
+
+リポジトリのオーナーが、ブラウザで次の順に設定する。
+
+1. [Socket Security の GitHub App](https://github.com/apps/socket-security) を開き、インストールする。
+2. インストール先のリポジトリに `kuroweb/price-monitoring` を選ぶ。対象のリポジトリは後から [インストールの設定](https://github.com/apps/socket-security/installations/new) で変えられる。
+
+手順の詳細は [Socket の公式資料](https://docs.socket.dev/docs/socket-for-github-installation) を参照する。インストール後、依存関係ファイルを変える PR を開くか既存の PR に push すると、チェック「Socket Security: Pull Request Alerts」が付く。
