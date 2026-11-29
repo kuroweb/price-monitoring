@@ -492,24 +492,7 @@ Doorkeeper.configure do
   # So remember to use `&` or check if it is present before calling method on
   # them to make sure you doesn't get NoMethodError exception.
   #
-  # You can define your custom check:
-  #
-  allow_token_introspection do |_token, _authorized_client, _authorized_token|
-    # if authorized_token
-    #   # customize: require `introspection` scope
-    #   authorized_token.application == token&.application ||
-    #     authorized_token.scopes.include?("introspection")
-    # elsif token.application
-    #   # `protected_resource` is a new database boolean column, for example
-    #   authorized_client == token.application || authorized_client.protected_resource?
-    # else
-    #   # public token (when token.application is nil, token doesn't belong to any application)
-    #   true
-    # end
-    true
-  end
-  #
-  # Or you can completely disable any token introspection:
+  # You can completely disable any token introspection:
   #
   # allow_token_introspection false
   #
