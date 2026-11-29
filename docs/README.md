@@ -23,7 +23,7 @@
 | [本番ログの調査](development/operations/production-logs.md) | 本番ログの読み取り調査 |
 | [本番ログ調査用 MCP のセットアップ](development/operations/mcp-setup.md) | Claude Code・Codex・Cursor のログ調査用 MCP 導入 |
 | [テスト](development/testing.md) | RSpec・静的検証・frontend のテスト |
-| [Orca の worktree](development/worktree.md) | Orca の worktree の setup・初期化・ポート |
+| [Orca の worktree](development/worktree.md) | Orca の worktree の setup・初期化・片付け・ポート |
 | [別の Mac から開発する](development/remote.md) | 開発ホストの環境を別の Mac から使う |
 | [AI-DLC](development/ai-dlc.md) | AI-DLC の起動・再開・知識の登録・更新 |
 
