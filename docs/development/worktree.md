@@ -41,7 +41,7 @@ frontend はソースを `/app` にマウントしてイメージ内の `node_mo
 
 ## ポートの衝突
 
-worktree を削除してもコンテナは残る。setup は削除済み worktree のポートを空きとみなすので、新しい worktree の `just up` が残ったコンテナとポートで衝突する。`just down-orphans` で、ディレクトリが無くなった worktree の Compose project を `docker compose down` する。ボリュームは削除しない。
+worktree を削除してもコンテナは残る。setup は削除済み worktree のポートを空きとみなすので、新しい worktree の `just up` が残ったコンテナとポートで衝突する。`just down-orphans` で、ディレクトリが無くなった worktree の Compose project を `docker compose down -v` する。ボリュームも削除する。
 
 実行前に次の一覧で、worktree 用設定を持つコンテナの project 名と作業ディレクトリを確認する。`down-orphans` は全 Compose project を調べ、該当する project 名を指定して停止する。同じ project 名が存在する別の worktree と共有されている場合、そのコンテナも停止するため実行しない。停止してよい対象か判断できない場合も実行しない。
 
