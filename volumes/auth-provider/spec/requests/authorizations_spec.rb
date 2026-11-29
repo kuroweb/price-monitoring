@@ -23,6 +23,18 @@ RSpec.describe "認可", type: :request do
     Rack::Utils.parse_query(URI.parse(response.location).query)
   end
 
+  # 同意画面に出したフォームの値をそのまま送り、画面が認可パラメーターを引き継ぐことも確かめる
+  def submit_consent(button)
+    get oauth_authorization_path, params: authorization_params
+    form = response.parsed_body.css("form").find { |f| f.at_css("input[type=submit][value='#{button}']") }
+    params = hidden_values(form).except("authenticity_token")
+    public_send(params.delete("_method") || "post", form["action"], params:)
+  end
+
+  def hidden_values(form)
+    form.css("input[type=hidden]").to_h { |input| [input["name"], input["value"].to_s] }
+  end
+
   def issue_access_token(scopes: "openid email profile")
     Doorkeeper::AccessToken.create!(application: client, resource_owner_id: user.id, scopes:)
   end
@@ -92,8 +104,8 @@ RSpec.describe "認可", type: :request do
   end
 
   describe "POST /oauth/authorize" do
-    it "許可すると、redirect URI に認可コードと state を返し、nonce を引き継ぐこと" do
-      post oauth_authorization_path, params: authorization_params
+    it "同意画面で許可すると、redirect URI に認可コードと state を返し、nonce を引き継ぐこと" do
+      submit_consent("許可する")
 
       expect(response).to redirect_to(start_with(redirect_uri))
       expect(redirect_query).to include("code", "state" => "state-value")
@@ -103,9 +115,9 @@ RSpec.describe "認可", type: :request do
   end
 
   describe "DELETE /oauth/authorize" do
-    it "拒否すると、redirect URI に error=access_denied を返し、認可コードを発行しないこと" do
+    it "同意画面で拒否すると、redirect URI に error=access_denied を返し、認可コードを発行しないこと" do
       expect do
-        delete oauth_authorization_path, params: authorization_params
+        submit_consent("拒否する")
       end.not_to change(Doorkeeper::AccessGrant, :count)
 
       expect(response).to redirect_to(start_with(redirect_uri))
