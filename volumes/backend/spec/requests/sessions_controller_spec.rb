@@ -1,6 +1,17 @@
 require "rails_helper"
 
 RSpec.describe SessionsController, type: :request do
+  describe "GET /auth/auth_provider のリクエスト" do
+    before { OmniAuth.config.test_mode = true }
+    after { OmniAuth.config.test_mode = false }
+
+    it "偽装された Host・X-Forwarded-Host でも、redirect URI のオリジンのコールバックへ移すこと" do
+      get "/auth/auth_provider", headers: { "Host" => "evil.example.com", "X-Forwarded-Host" => "evil.example.com" }
+
+      expect(response).to redirect_to("https://app.example.com/auth/auth_provider/callback")
+    end
+  end
+
   describe "GET /auth/auth_provider/callback のリクエスト" do
     let(:auth) do
       OmniAuth::AuthHash.new(
