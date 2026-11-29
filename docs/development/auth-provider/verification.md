@@ -23,9 +23,24 @@ just rspec-backend spec/requests/sessions_controller_spec.rb spec/requests/oidc_
 docker compose logs --tail=100 auth-provider nginx
 ```
 
-アプリのヘッダーの「ログイン・新規登録」から Provider の新規登録へ進み、入力エラーの表示と、登録後にアプリのトップへ戻り、ヘッダーに登録した名前が表示されることを確認する。登録済みユーザーでもログインを確認する。ヘッダーの名前からマイページを開き、名前とメールアドレスを確認する。同じメニューのログアウトでトップへ戻り、ヘッダーにログインの入口が表示されることと、続けてログインすると Provider でパスワードを求められることを確認する。未ログインでマイページを開いた場合もログインの入口を表示する。BFF のログイン状態は https://dev.price-monitoring.com/auth/test でも確認できる。
+アプリのヘッダーの「ログイン・新規登録」から Provider の新規登録へ進み、入力エラーの表示と、登録後に同意画面で許可するとアプリのトップへ戻り、ヘッダーに登録した名前が表示されることを確認する。登録済みユーザーでもログインを確認する。ヘッダーの名前からマイページを開き、名前とメールアドレスを確認する。同じメニューのログアウトでトップへ戻り、ヘッダーにログインの入口が表示されることと、続けてログインすると Provider でパスワードを求められることを確認する。未ログインでマイページを開いた場合もログインの入口を表示する。BFF のログイン状態は https://dev.price-monitoring.com/auth/test でも確認できる。
 
 worktree では [ローカル開発ガイドの Orca の worktree](../worktree.md) に従い、`.env` の `WORKTREE_HTTPS_PORT` を URL に付ける（例: `https://dev.price-monitoring.com:8443/auth/test`）。メインと同じブラウザで両方にログインし、片方の BFF からログアウトしても他方はログイン状態を維持することを、両方向で確認する。Provider の「ログイン状態を保持する」を有効にしてログインした場合も、片方のログアウトが他方に影響しないことを確認する。BFF のログアウトは、ログアウトした環境の Provider のセッションも終了する。
+
+## 同意画面の確認
+
+同意画面の規則は [認証基盤の構成](architecture.md#同意画面) を参照する。確認用の第三者 Client を development の Provider DB に登録する。redirect URI は BFF のオリジン上の存在しないパスにし、戻り先の URL で結果を確かめる。worktree ではポートを付ける。
+
+```bash
+docker compose exec auth-provider bin/rails runner 'puts Doorkeeper::Application.create!(name: "確認用の外部アプリ", redirect_uri: "https://dev.price-monitoring.com/third-party/callback", scopes: "openid email profile").uid'
+```
+
+1. Provider にログインした状態で、出力された UID を `client_id` にして `https://dev.auth-provider.com/oauth/authorize?client_id=<UID>&redirect_uri=<登録した redirect URI>&response_type=code&scope=openid+email+profile&state=test&nonce=test` を開き、Client 名と scope の一覧を示す同意画面が出ることを確認する。PC とモバイル幅の両方で表示を確かめる。
+2. 拒否すると、redirect URI に `error=access_denied` と `state` が付くことを確認する。同じ URL を開くと、同意画面が再び出る。
+3. 許可すると、redirect URI に `code` と `state` が付くことを確認する。この Client は認可コードを交換しないので、許可の記録は残らない。
+4. アプリのヘッダーの「ログイン・新規登録」から BFF にログインし、同意画面で許可するとアプリへ戻ってログインできることを確認する。ログイン中に `/auth/auth_provider` を開くと、同意画面を出さずに戻る。ログアウト後に再びログインすると、同意画面が再び出る。
+
+確認用の Client は、確認後に削除してよい。
 
 ## proxy・ポート変更後の確認
 
