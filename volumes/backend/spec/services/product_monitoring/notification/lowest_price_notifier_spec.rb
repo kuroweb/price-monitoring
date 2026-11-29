@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
-  let(:setting) { ProductMonitoring::Monitor.create!(name: "phone", enabled: true, discord_enabled: true) }
+  let(:setting) { ProductMonitoring::Monitor.create!(name: "phone", enabled: true) }
   let(:webhook) { "https://discord.com/api/webhooks/123/token" }
 
   before { stub_const("ENV", ENV.to_hash.merge("PRODUCT_MONITORING_DISCORD_WEBHOOK_URL" => webhook)) }
@@ -17,14 +17,14 @@ RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
     expect(request).to have_been_requested.once
   end
 
-  it "過去の通知設定が無効でも、有効なモニタリングは通知する" do
-    setting.update!(discord_enabled: false)
+  it "無効なモニタリングは最安の変化を通知せず基準も更新しない" do
     result = create(:product_monitoring_crawl_result, sold: false, price: 100)
     request = stub_request(:post, webhook).to_return(status: 204)
     described_class.call(monitor: setting)
+    setting.update!(enabled: false)
     result.update!(price: 90)
-    described_class.call(monitor: setting)
-    expect(request).to have_been_requested.once
+    expect { described_class.call(monitor: setting) }.not_to(change { setting.reload.last_lowest_signature })
+    expect(request).not_to have_been_requested
   end
 
   it "送信失敗では基準を更新せず次回再試行する" do

@@ -87,7 +87,7 @@ module Api
         end
 
         def upsert_params
-          params.permit(:name, :enabled, :discord_enabled, :newest_notification_enabled, :min_price, :max_price,
+          params.permit(:name, :enabled, :newest_notification_enabled, :min_price, :max_price,
                         required_keywords: [], negative_keywords: [])
         end
 
