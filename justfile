@@ -36,6 +36,10 @@ archive:
 		*docker-compose.worktree.yml*) ;;
 		*) echo "archive: COMPOSE_FILE に docker-compose.worktree.yml が無いので、worktree 以外では実行しない" >&2; exit 1 ;;
 	esac
+	if [ -n "${COMPOSE_PROJECT_NAME-}" ]; then
+		echo "archive: シェルの COMPOSE_PROJECT_NAME が別の project を指し得るので、unset してから実行する" >&2
+		exit 1
+	fi
 	docker compose down -v --remove-orphans
 
 url:
