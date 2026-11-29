@@ -112,7 +112,7 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
   await user.type(modal.getByRole('textbox', { name: '名前' }), 'iPad 用')
   await user.click(modal.getByRole('button', { name: '登録' }))
   expect(createMonitor).toHaveBeenCalledWith({
-    ...criteria, name: 'iPad 用', enabled: false, discordEnabled: true, newestNotificationEnabled: false,
+    ...criteria, name: 'iPad 用', enabled: false, newestNotificationEnabled: false,
   })
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })

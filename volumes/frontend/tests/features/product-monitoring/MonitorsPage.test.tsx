@@ -26,7 +26,7 @@ vi.mock('@/features/product-monitoring/components/MonitorList', () => ({
 }))
 
 const monitor: Monitor = {
-  id: 1, name: 'iPad', enabled: false, discordEnabled: false, newestNotificationEnabled: false,
+  id: 1, name: 'iPad', enabled: false, newestNotificationEnabled: false,
   requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
 }
 const summary = { lowestPrice: 30000, latestAverageTransactionPrice: 32000 }

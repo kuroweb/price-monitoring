@@ -42,7 +42,6 @@ export default function MonitorFormModal({
     negativeKeywords: values?.negativeKeywords ?? [],
     minPrice: values?.minPrice ?? null,
     maxPrice: values?.maxPrice ?? null,
-    discordEnabled: values?.discordEnabled ?? true,
     newestNotificationEnabled: values?.newestNotificationEnabled ?? false,
   }))
   const [required, setRequired] = useState(() => formatWords(input.requiredKeywords))

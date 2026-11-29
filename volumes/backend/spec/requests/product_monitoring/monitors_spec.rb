@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "モニタリング設定", type: :request do
   let(:settings) do
-    { name: "phone", enabled: true, discord_enabled: true, required_keywords: ["phone"],
+    { name: "phone", enabled: true, required_keywords: ["phone"],
       negative_keywords: ["case"], min_price: nil, max_price: 1_000 }
   end
 

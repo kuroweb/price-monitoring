@@ -725,7 +725,6 @@ id で指定した収集設定を削除する。
 | monitors[].id | integer | モニタリング設定の id |
 | monitors[].name | string | 名前。1〜255文字 |
 | monitors[].enabled | boolean | 最安値の通知評価を行うか |
-| monitors[].discord_enabled | boolean | 通知設定の保存値 |
 | monitors[].newest_notification_enabled | boolean | 新着の通知評価を行うか |
 | monitors[].required_keywords | string の配列 | 必須語 |
 | monitors[].negative_keywords | string の配列 | 除外語 |
@@ -742,7 +741,6 @@ id で指定した収集設定を削除する。
       "id": 1,
       "name": "phone",
       "enabled": false,
-      "discord_enabled": false,
       "newest_notification_enabled": false,
       "required_keywords": [
         "phone"
@@ -768,7 +766,6 @@ id で指定した収集設定を削除する。
 | --- | --- | --- | --- | --- |
 | body | name | string | 必須 | 名前。1〜255文字 |
 | body | enabled | boolean | 任意 | 省略時は false |
-| body | discord_enabled | boolean | 任意 | 省略時は false |
 | body | newest_notification_enabled | boolean | 任意 | 省略時は false |
 | body | required_keywords | string の配列 | 任意 | 省略時は空。各255文字、50件まで |
 | body | negative_keywords | string の配列 | 任意 | 省略時は空。各255文字、50件まで |
@@ -779,7 +776,6 @@ id で指定した収集設定を削除する。
 {
   "name": "phone",
   "enabled": false,
-  "discord_enabled": false,
   "newest_notification_enabled": false,
   "required_keywords": [
     "phone"
@@ -799,7 +795,6 @@ id で指定した収集設定を削除する。
 | id | integer | モニタリング設定の id |
 | name | string | 名前。1〜255文字 |
 | enabled | boolean | 最安値の通知評価を行うか |
-| discord_enabled | boolean | 通知設定の保存値 |
 | newest_notification_enabled | boolean | 新着の通知評価を行うか |
 | required_keywords | string の配列 | 必須語 |
 | negative_keywords | string の配列 | 除外語 |
@@ -813,7 +808,6 @@ id で指定した収集設定を削除する。
   "id": 1,
   "name": "phone",
   "enabled": false,
-  "discord_enabled": false,
   "newest_notification_enabled": false,
   "required_keywords": [
     "phone"
@@ -855,7 +849,6 @@ id で指定したモニタリング設定を検証して保存し、保存後�
 | path | id | integer | 必須 | モニタリング設定の id |
 | body | name | string | 必須 | 名前。1〜255文字 |
 | body | enabled | boolean | 任意 | 省略時は false |
-| body | discord_enabled | boolean | 任意 | 省略時は false |
 | body | newest_notification_enabled | boolean | 任意 | 省略時は false |
 | body | required_keywords | string の配列 | 任意 | 省略時は空。各255文字、50件まで |
 | body | negative_keywords | string の配列 | 任意 | 省略時は空。各255文字、50件まで |
@@ -866,7 +859,6 @@ id で指定したモニタリング設定を検証して保存し、保存後�
 {
   "name": "phone",
   "enabled": false,
-  "discord_enabled": false,
   "newest_notification_enabled": false,
   "required_keywords": [
     "phone"
@@ -886,7 +878,6 @@ id で指定したモニタリング設定を検証して保存し、保存後�
 | id | integer | モニタリング設定の id |
 | name | string | 名前。1〜255文字 |
 | enabled | boolean | 最安値の通知評価を行うか |
-| discord_enabled | boolean | 通知設定の保存値 |
 | newest_notification_enabled | boolean | 新着の通知評価を行うか |
 | required_keywords | string の配列 | 必須語 |
 | negative_keywords | string の配列 | 除外語 |
@@ -900,7 +891,6 @@ id で指定したモニタリング設定を検証して保存し、保存後�
   "id": 1,
   "name": "phone",
   "enabled": false,
-  "discord_enabled": false,
   "newest_notification_enabled": false,
   "required_keywords": [
     "phone"

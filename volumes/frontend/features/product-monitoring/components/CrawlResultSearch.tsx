@@ -335,7 +335,6 @@ export default function CrawlResultSearch() {
                     ...extractionCriteria(displayed.input),
                     name: '',
                     enabled: false,
-                    discordEnabled: true,
                     newestNotificationEnabled: false,
                   }}
                   onClose={() => setCreatingMonitor(false)}
