@@ -29,7 +29,6 @@ const monitor: Monitor = {
   id: 1,
   name: 'phone',
   enabled: true,
-  discordEnabled: true,
   newestNotificationEnabled: false,
   requiredKeywords: ['phone'],
   negativeKeywords: ['case'],
@@ -76,7 +75,6 @@ describe('商品モニタリング', () => {
       expect(createMonitor).toHaveBeenCalledWith({
         name: 'phone',
         enabled: true,
-        discordEnabled: true,
         newestNotificationEnabled: true,
         requiredKeywords: ['phone'],
         negativeKeywords: ['case'],

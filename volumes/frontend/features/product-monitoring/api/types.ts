@@ -35,7 +35,6 @@ export type ExtractionCriteria = {
 export type MonitorInput = ExtractionCriteria & {
   name: string
   enabled: boolean
-  discordEnabled: boolean
   newestNotificationEnabled: boolean
 }
 export type Monitor = MonitorInput & { id: number }

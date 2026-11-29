@@ -24,7 +24,6 @@ const monitor: Monitor = {
   id: 1,
   name: 'iPad',
   enabled: false,
-  discordEnabled: false,
   newestNotificationEnabled: false,
   requiredKeywords: ['iPad'],
   negativeKeywords: ['ケース'],
