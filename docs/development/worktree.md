@@ -16,7 +16,7 @@ setup が使うのは、作った worktree にある `orca.yaml`、つまり作�
 
 ## worktree 削除時の後片付け
 
-Orca の削除時には `orca.yaml` の `archive` が対象 worktree で `just archive` を実行し、その Compose project のコンテナ・ネットワーク・ボリューム（DB・bundle・Redis）を削除する。`just archive` は `.env` に `docker-compose.worktree.yml` が無いと何も削除せずに失敗するので、メインでは動かない。削除時の確認画面で archive の実行を許可する。フックを実行しなかった場合、Orca 以外で worktree を削除した場合や、Compose 設定から削除済みのサービスのコンテナが残った場合は、[ポートの衝突](#ポートの衝突) の手順で確認する。
+Orca の削除時には `orca.yaml` の `archive` が対象 worktree で `just archive` を実行し、その Compose project のコンテナ・ネットワーク・ボリューム（DB・bundle・Redis）を削除する。`just archive` は `.env` に `docker-compose.worktree.yml` が無いと何も削除せずに失敗するので、メインでは動かない。シェルの `COMPOSE_PROJECT_NAME` / `COMPOSE_FILE` は外して実行する。削除時の確認画面で archive の実行を許可する。フックを実行しなかった場合、Orca 以外で worktree を削除した場合や、Compose 設定から削除済みのサービスのコンテナが残った場合は、[ポートの衝突](#ポートの衝突) の手順で確認する。
 
 ## 対象環境の確認
 

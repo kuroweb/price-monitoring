@@ -31,6 +31,8 @@ archive:
 	#!/usr/bin/env sh
 	set -eu
 	grep -q docker-compose.worktree.yml .env || { echo "archive: .env に docker-compose.worktree.yml が無いので、worktree 以外では実行しない" >&2; exit 1; }
+	# シェルの値は .env より優先されるので外し、grep で確かめた .env とディレクトリ名の project で動かす
+	unset COMPOSE_PROJECT_NAME COMPOSE_FILE
 	docker compose down -v --remove-orphans
 
 url:
