@@ -156,7 +156,6 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | id | bigint | NOT NULL | PK |
 | name | string | NOT NULL |  |
 | enabled | boolean | NOT NULL | default `false` |
-| discord_enabled | boolean | NOT NULL | default `false` |
 | required_keywords | json | NOT NULL | default `[]` |
 | negative_keywords | json | NOT NULL | default `[]` |
 | min_price | integer |  |  |
