@@ -1,4 +1,6 @@
 OmniAuth.config.allowed_request_methods = %i[get post]
+# 偽装できる Host / X-Forwarded-Host からコールバック URL を作らないよう、Provider に登録した redirect URI のオリジンに固定する
+OmniAuth.config.full_host = ->(_env) { URI.join(ENV.fetch("OIDC_REDIRECT_URI"), "/").to_s.chomp("/") }
 
 if Rails.env.development?
   OpenIDConnect.http_config do |config|
