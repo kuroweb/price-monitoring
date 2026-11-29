@@ -1,6 +1,6 @@
 scripts:
   archive: |
-    cd "$ORCA_WORKTREE_PATH" && just down
+    cd "$ORCA_WORKTREE_PATH" && just archive
 
   setup: |
     # gitignore されているファイルをメインからコピーする

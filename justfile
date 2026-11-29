@@ -27,6 +27,21 @@ down-orphans:
 			docker compose -p "$project" down --remove-orphans
 		done
 
+archive:
+	#!/usr/bin/env sh
+	set -eu
+	# docker compose と同じく、シェルの COMPOSE_FILE を .env より優先する
+	files=${COMPOSE_FILE-$(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?COMPOSE_FILE[[:space:]]*=//p' .env 2>/dev/null | tail -n 1)}
+	case "$files" in
+		*docker-compose.worktree.yml*) ;;
+		*) echo "archive: COMPOSE_FILE に docker-compose.worktree.yml が無いので、worktree 以外では実行しない" >&2; exit 1 ;;
+	esac
+	if [ -n "${COMPOSE_PROJECT_NAME-}" ]; then
+		echo "archive: シェルの COMPOSE_PROJECT_NAME が別の project を指し得るので、unset してから実行する" >&2
+		exit 1
+	fi
+	docker compose down -v --remove-orphans
+
 url:
 	#!/usr/bin/env sh
 	set -eu
