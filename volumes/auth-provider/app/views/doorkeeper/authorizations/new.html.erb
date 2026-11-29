@@ -1,0 +1,43 @@
+<% content_for :title, t(".title") %>
+<%# gem 同梱の画面は nonce を送らず、ID トークンに nonce が載らなくなるため、nonce も引き継ぐ %>
+<% hidden_params = {
+  client_id: @pre_auth.client.uid, redirect_uri: @pre_auth.redirect_uri, state: @pre_auth.state,
+  response_type: @pre_auth.response_type, response_mode: @pre_auth.response_mode, scope: @pre_auth.scope,
+  nonce: @pre_auth.nonce, code_challenge: @pre_auth.code_challenge,
+  code_challenge_method: @pre_auth.code_challenge_method
+} %>
+
+<div class="bg-slate-800 shadow-lg rounded-lg p-8">
+  <h2 class="text-2xl font-bold text-center text-slate-100 mb-6"><%= t(".title") %></h2>
+
+  <p class="text-sm text-slate-200 mb-4">
+    <%= t(".prompt_html", client_name: tag.strong(@pre_auth.client.name, class: "text-slate-100")) %>
+  </p>
+
+  <% if @pre_auth.scopes.any? %>
+    <div class="mb-6">
+      <p class="text-sm text-slate-300 mb-2"><%= t(".able_to") %></p>
+      <ul class="bg-slate-900 rounded-md p-4 space-y-2">
+        <% @pre_auth.scopes.each do |scope| %>
+          <li class="text-sm text-slate-100"><%= t(scope, scope: %i[doorkeeper scopes]) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="space-y-3">
+    <%# 認可後は Client の redirect URI（別オリジン）へ遷移するため、Turbo の fetch を使わない %>
+    <%= form_tag oauth_authorization_path, method: :post, data: { turbo: false } do %>
+      <% hidden_params.each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <%= submit_tag t("doorkeeper.authorizations.buttons.authorize"), class: "w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 cursor-pointer" %>
+    <% end %>
+    <%= form_tag oauth_authorization_path, method: :delete, data: { turbo: false } do %>
+      <% hidden_params.each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <%= submit_tag t("doorkeeper.authorizations.buttons.deny"), class: "w-full bg-slate-600 hover:bg-slate-500 text-white font-medium py-2 px-4 rounded-md transition duration-200 cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

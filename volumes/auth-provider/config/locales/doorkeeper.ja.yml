@@ -8,7 +8,7 @@ ja:
         title: 'エラーが発生しました'
       new:
         title: '認可が必要です'
-        prompt: '%{client_name} にアカウントの利用を許可しますか？'
+        prompt_html: '%{client_name} にアカウントの利用を許可しますか？'
         able_to: 'このアプリケーションは次の操作ができます'
       show:
         title: '認可コード'
@@ -41,3 +41,8 @@ ja:
     layouts:
       application:
         title: '認可'
+
+    scopes:
+      openid: 'このアカウントでのログインを確認する'
+      profile: '名前を見る'
+      email: 'メールアドレスを見る'

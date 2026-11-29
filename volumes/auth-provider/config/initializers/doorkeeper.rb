@@ -456,10 +456,9 @@ Doorkeeper.configure do
   # so that the user skips the authorization step.
   # For example if dealing with a trusted application.
   #
-  skip_authorization do |_resource_owner, _client|
-    # client.superapp? or resource_owner.admin?
-    true
-  end
+  # skip_authorization do |resource_owner, client|
+  #   client.superapp? or resource_owner.admin?
+  # end
 
   # Configure custom constraints for the Token Introspection request.
   # By default this configuration option allows to introspect a token by another
@@ -519,4 +518,9 @@ Doorkeeper.configure do
   # WWW-Authenticate Realm (default: "Doorkeeper").
   #
   # realm "Doorkeeper"
+end
+
+# Doorkeeper の画面は gem 同梱のレイアウトを使うため、他の画面と同じレイアウトに揃える
+Rails.application.config.to_prepare do
+  Doorkeeper::AuthorizationsController.layout "application"
 end
