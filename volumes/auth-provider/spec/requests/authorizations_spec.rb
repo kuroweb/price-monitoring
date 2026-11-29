@@ -84,6 +84,17 @@ RSpec.describe "認可", type: :request do
       expect(redirect_query).to include("code", "state" => "state-value")
     end
 
+    it "同じ scope のトークンが期限切れでも、取り消されていなければ同意画面を出さずに認可コードを返すこと" do
+      token = issue_access_token
+      token.update!(expires_in: 2.hours.to_i, created_at: 1.day.ago)
+      expect(token).to be_expired
+
+      get oauth_authorization_path, params: authorization_params
+
+      expect(response).to redirect_to(start_with(redirect_uri))
+      expect(redirect_query).to include("code", "state" => "state-value")
+    end
+
     it "トークンの scope が要求と異なれば、同意画面を表示すること" do
       issue_access_token(scopes: "openid")
 
