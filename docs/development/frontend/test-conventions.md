@@ -4,7 +4,7 @@ frontend のテストを書く開発者向けに、テストの書き方と対�
 
 - Vitest の `describe`・`it`・`test` の説明文は日本語で書く。関数・コンポーネントを指す `describe` はそのまま使う。`it`・`test` は振る舞いを「〜こと」で終える
 - Vitest・React Testing Library・jsdom を使い、関数と同期 component、Client Component の振る舞いを検証する
-- テストは `tests/` 配下に、対象実装と同じディレクトリ構造で `*.test.ts` / `*.test.tsx` として置く。例: `features/backmarket/components/BackmarketWatchTargetsTable.tsx` に対して `tests/features/backmarket/components/BackmarketWatchTargetsTable.test.tsx`
+- テストは `tests/` 配下に、対象実装と同じディレクトリ構造で `*.test.ts` / `*.test.tsx` として置く。例: `features/backmarket-monitoring/components/WatchTargetsTable.tsx` に対して `tests/features/backmarket-monitoring/components/WatchTargetsTable.test.tsx`
 - `describe` / `it` / `expect` / `vi` は `vitest` から明示的に import する。`@/` エイリアスはアプリと同じ `tsconfig.json` を参照する
 - UI は role・表示文言を使って検証し、操作には `@testing-library/user-event` を使う
 - 共通 setup は `tests/setup.ts` に置き、DOM matcher の登録とテストごとの DOM cleanup を行う。Next.js API の一括モックは置かず、必要な依存だけ各テストで制御する

@@ -55,3 +55,16 @@
 | 平均取引価格 | average transaction price | 取引の価格の平均 |
 | 取引件数 | transaction count | 取引の件数 |
 | 日次相場の集計 | daily market price aggregation | モニタリング設定の取引から、日次相場を作り直すこと |
+
+## Backmarket モニタリング
+
+Backmarket の商品ページを定期的に取得し、値下がりと在庫復活を通知する機能。商品モニタリングとは用語もデータも共有しない。
+
+| 用語 | 英語 | 定義 |
+| --- | --- | --- |
+| Backmarket モニタリング | backmarket monitoring | 監視対象の取得から、取得結果の表示と変化通知までを含む機能全体 |
+| 監視対象 | watch target | 利用者が登録する、Backmarket の商品ページの URL と名前。無効にすると取得しない |
+| 取得結果 | watch result | 監視対象を取得した時点の名前・価格・グレード・スペック・在庫状態。前回と同じ値なら保存しない |
+| グレード | condition | Backmarket が商品の外観の状態を表す等級（A・B・C）。商品ページで選ばれているもの |
+| 在庫状態 | stock status | 取得した時点で商品ページが在庫ありか在庫切れか。在庫切れでは価格とスペックを持たない |
+| 変化通知 | change notification | 値下がりと在庫復活を、通知先に知らせること。直近1日に同じ値の取得結果があれば送らない |

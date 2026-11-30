@@ -46,13 +46,12 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ### route entry
 
-- `app/backmarket/page.tsx` が Backmarket 計測結果の入口
+- `app/backmarket-monitoring/` が Backmarket モニタリングの入口。入口に取得結果、`watch-targets/` に監視対象の一覧を置く
 - `app/product-monitoring/` が商品モニタリングの入口。`monitors/` にモニタリング設定、`crawl-settings/` に収集設定の一覧・詳細を置く。入口はモニタリング設定の一覧へリダイレクトする
-- `app/admin/backmarket` が Backmarket 計測対象の管理画面の route を持つ
 
 ### feature 単位の UI
 
-- `features/backmarket/` が計測対象の管理と直近取得画面の UI と通信を持つ
+- `features/backmarket-monitoring/` が Backmarket モニタリングの監視対象と取得結果の UI と通信を持つ
 - `features/product-monitoring/` が商品モニタリングの UI を持つ。各画面から設定の登録・編集モーダルを開き、保存条件と抽出条件の入力欄はそれぞれ分ける
 - page は feature を束ねる役に留める
 
@@ -70,8 +69,8 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ## 管理画面の操作と状態表示
 
-- Backmarket の計測対象一覧の操作は「…」にまとめ、計測設定・複製・削除を選べるようにする。
-- Backmarket の削除では対象名を確認し、処理中は削除の再操作を防ぐ。作成・更新フォームも送信中の表示とボタンの無効化で再送信を防ぐ。
+- Backmarket モニタリングの監視対象一覧の操作は「…」にまとめ、編集・複製・削除を選べるようにする。
+- 監視対象の削除では対象名を確認し、処理中は削除の再操作を防ぐ。作成・更新フォームも送信中の表示とボタンの無効化で再送信を防ぐ。
 - 商品モニタリングの画面操作は [外部仕様](../../features/product-monitoring/external-spec.md) を参照する。
 - API の取得失敗はエラー画面で再試行を案内し、取得成功時の空一覧と区別する。成功時に対象がなければ追加や絞り込み変更を案内する。
 
@@ -80,7 +79,7 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 - [`volumes/frontend/app/product-monitoring/monitors/page.tsx`](../../../volumes/frontend/app/product-monitoring/monitors/page.tsx)
 - [`volumes/frontend/features/product-monitoring/components/MonitorList.tsx`](../../../volumes/frontend/features/product-monitoring/components/MonitorList.tsx)
 - [`volumes/frontend/lib/http-client.ts`](../../../volumes/frontend/lib/http-client.ts)
-- [`volumes/frontend/features/backmarket/api/actions.ts`](../../../volumes/frontend/features/backmarket/api/actions.ts)
+- [`volumes/frontend/features/backmarket-monitoring/api/actions.ts`](../../../volumes/frontend/features/backmarket-monitoring/api/actions.ts)
 - [`volumes/frontend/lib/revalidate-paths.ts`](../../../volumes/frontend/lib/revalidate-paths.ts)
 
 ## 更新時に確認する source of truth
