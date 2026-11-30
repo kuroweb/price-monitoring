@@ -9,12 +9,15 @@ module ProductMonitoring
           # 1ページの描画とスクロールに十数秒かかる
           TIMEOUT_SECONDS = 180
           MAX_SCROLLS = 60
-          # 出品のセルは表示範囲に入ってから中身が描画される。セルが1つも無いうちは、空結果の表示が出るまで待つ
-          RENDERED_SCRIPT = <<~JS.freeze
+          # セルは表示範囲に入ってから描画され、遅れて出たセルや描き直されるセルもあるので、未描画のセルを表示範囲へ動かし、全セルが描画済みの時点の HTML を返す
+          RENDER_SCRIPT = <<~JS.freeze
             () => {
               const cells = [...document.querySelectorAll("li[data-testid='item-cell']")];
-              if (cells.length === 0) return document.querySelector("[data-testid='item-grid-empty-state']") !== null;
-              return cells.every((cell) => cell.querySelector("a"));
+              const pending = cells.find((cell) => !cell.querySelector("a"));
+              pending?.scrollIntoView({ block: "center" });
+              const empty = document.querySelector("[data-testid='item-grid-empty-state']") !== null;
+              const rendered = cells.length === 0 ? empty : pending === undefined;
+              return rendered ? document.documentElement.outerHTML : null;
             }
           JS
           MAX_RESPONSE_BYTES = 10 * 1024 * 1024
@@ -76,28 +79,28 @@ module ProductMonitoring
 
               validate_url(page)
               Kernel.sleep(2)
-              render_all(page, failures)
-              [checked_content(page), seller_ids.call]
+              [checked_content(page, render_all(page, failures)), seller_ids.call]
             end
           end
 
-          # すべてのセルが描画されるまで下へスクロールする。描画しきれなければ一覧を最後まで取得できなかったとする
+          # すべてのセルが描画されるまでスクロールし、そのときの HTML を返す。描画しきれなければ一覧を最後まで取得できなかったとする
           def render_all(page, failures)
             MAX_SCROLLS.times do
-              return if page.evaluate(RENDERED_SCRIPT)
+              html = page.evaluate(RENDER_SCRIPT)
+              return html if html
 
-              page.mouse.wheel(0, 800)
               Kernel.sleep(0.2)
             end
             @truncated = true
             log_render_failures(failures)
+            nil
           end
 
           # サイトの変更で描画が止まったときに原因を追えるよう、ページのエラーと失敗した通信を記録する
           def observe_failures(page)
             errors = []
             requests = Hash.new(0)
-            page.on("pageerror", ->(error) { errors << error.message.to_s.split("?", 2).first[0, 200] })
+            page.on("pageerror", ->(error) { errors << error.message.to_s.sub(/\?.*/m, "")[0, 200] })
             page.on("requestfailed", lambda { |request|
               requests["#{request.resource_type} #{URI.parse(request.url).host}"] += 1
             })
@@ -117,9 +120,9 @@ module ProductMonitoring
             raise "Unexpected page URL" unless valid && uri.userinfo.nil?
           end
 
-          def checked_content(page)
+          def checked_content(page, html)
             validate_url(page)
-            html = page.content
+            html ||= page.content
             raise "Response exceeds size limit" if html.bytesize > MAX_RESPONSE_BYTES
 
             html
