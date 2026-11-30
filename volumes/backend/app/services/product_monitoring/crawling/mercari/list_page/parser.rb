@@ -19,7 +19,7 @@ module ProductMonitoring
               id = listing_id(dom)
               listing(dom, id) if id
             end
-            empty_state = page.at_css(".merEmptyState")
+            empty_state = page.at_css("[data-testid='item-grid-empty-state']")
             raise "Search page has no extractable listings" if results.empty? && empty_state&.text.blank?
 
             [results, next_url]

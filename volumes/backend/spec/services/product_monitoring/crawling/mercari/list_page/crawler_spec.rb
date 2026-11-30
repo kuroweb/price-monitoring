@@ -84,7 +84,8 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
   end
 
   it "空結果は成功とし、出品も空結果もないページは失敗にすること" do
-    allow(page).to receive(:content).and_return('<div class="merEmptyState">出品がありません</div>')
+    allow(page).to receive(:content)
+      .and_return('<div data-testid="item-grid-empty-state"><p>出品された商品がありません</p></div>')
     expect(described_class.call(crawl_setting: setting)).to eq(listings: [], complete: true)
     allow(page).to receive(:content).and_return("<html></html>")
     expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")

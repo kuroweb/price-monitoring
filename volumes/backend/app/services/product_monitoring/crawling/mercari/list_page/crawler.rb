@@ -13,7 +13,7 @@ module ProductMonitoring
           RENDERED_SCRIPT = <<~JS.freeze
             () => {
               const cells = [...document.querySelectorAll("li[data-testid='item-cell']")];
-              if (cells.length === 0) return document.querySelector(".merEmptyState") !== null;
+              if (cells.length === 0) return document.querySelector("[data-testid='item-grid-empty-state']") !== null;
               return cells.every((cell) => cell.querySelector("a"));
             }
           JS
