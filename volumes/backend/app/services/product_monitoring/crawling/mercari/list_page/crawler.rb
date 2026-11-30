@@ -70,18 +70,19 @@ module ProductMonitoring
           def fetch_page(uri)
             Client.execute(allow_style_host: SearchUrl::STYLE_HOST) do |page|
               seller_ids = SellerIds.observe(page)
+              failures = observe_failures(page)
               response = page.goto(uri.to_s)
               raise "Non-success HTTP response" unless response&.status&.between?(200, 299)
 
               validate_url(page)
               Kernel.sleep(2)
-              render_all(page)
+              render_all(page, failures)
               [checked_content(page), seller_ids.call]
             end
           end
 
           # すべてのセルが描画されるまで下へスクロールする。描画しきれなければ一覧を最後まで取得できなかったとする
-          def render_all(page)
+          def render_all(page, failures)
             MAX_SCROLLS.times do
               return if page.evaluate(RENDERED_SCRIPT)
 
@@ -89,6 +90,24 @@ module ProductMonitoring
               Kernel.sleep(0.2)
             end
             @truncated = true
+            log_render_failures(failures)
+          end
+
+          # サイトの変更で描画が止まったときに原因を追えるよう、ページのエラーと失敗した通信を記録する
+          def observe_failures(page)
+            errors = []
+            requests = Hash.new(0)
+            page.on("pageerror", ->(error) { errors << error.message.to_s.split("?", 2).first[0, 200] })
+            page.on("requestfailed", lambda { |request|
+              requests["#{request.resource_type} #{URI.parse(request.url).host}"] += 1
+            })
+            { errors:, requests: }
+          end
+
+          def log_render_failures(failures)
+            Rails.logger.warn("Mercari search page not fully rendered: " \
+                              "page_errors=#{failures[:errors].uniq.first(3)} " \
+                              "failed_requests=#{failures[:requests].sort.to_h}")
           end
 
           # リダイレクトで別のホストへ移っていないことを確かめる

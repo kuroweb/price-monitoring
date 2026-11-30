@@ -26,6 +26,7 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
 
   before do
     listeners = []
+    allow(page).to receive(:on)
     allow(page).to receive(:on).with("response", anything) { |_, listener| listeners << listener }
     allow(page).to receive(:goto) do
       responses.each { |response| listeners.each { |listener| listener.call(response) } }
@@ -73,6 +74,21 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
     allow(page).to receive(:evaluate).and_return(false)
     expect(described_class.call(crawl_setting: setting)).to include(complete: false)
     expect(page.mouse).to have_received(:wheel).exactly(1 + described_class::MAX_SCROLLS).times
+  end
+
+  it "描画しきれなければ、ページのエラーと失敗した通信の件数をクエリを伏せて記録すること" do
+    allow(page).to receive(:on).with("pageerror", anything) do |_, listener|
+      listener.call(instance_double(Playwright::Error, message: "Failed to load chunk https://cdn.example/a.css?dpl=x"))
+    end
+    allow(page).to receive(:on).with("requestfailed", anything) do |_, listener|
+      2.times { listener.call(instance_double(Playwright::Request, resource_type: "fetch", url: "https://api.example/a?q=1")) }
+    end
+    allow(page).to receive(:evaluate).and_return(false)
+    described_class.call(crawl_setting: setting)
+    expect(Rails.logger).to have_received(:warn).with(
+      'Mercari search page not fully rendered: page_errors=["Failed to load chunk https://cdn.example/a.css"] ' \
+      'failed_requests={"fetch api.example" => 2}'
+    )
   end
 
   it "1ページの上限を超えた分は取得せず、一覧を最後まで取得できなかったとすること" do
