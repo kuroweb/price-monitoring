@@ -24,14 +24,6 @@ Layout/LineLength:
     - 'spec/requests/product_monitoring/daily_market_prices_spec.rb'
     - 'spec/requests/product_monitoring/crawl_settings_spec.rb'
 
-# Offense count: 6
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: aligned, indented, indented_relative_to_receiver
-Layout/MultilineMethodCallIndentation:
-  Exclude:
-    - 'app/services/crawl/backmarket/diff_notifier.rb'
-
 # Offense count: 10
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
@@ -46,12 +38,6 @@ Metrics/BlockLength:
     - 'config/environments/development.rb'
     - 'config/environments/integration.rb'
     - 'config/environments/production.rb'
-
-# Offense count: 4
-# Configuration parameters: CountComments, Max, CountAsOne.
-Metrics/ClassLength:
-  Exclude:
-    - 'app/services/crawl/backmarket/crawler.rb'
 
 # Offense count: 6
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
@@ -179,6 +165,5 @@ Style/SymbolArray:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Rails/StrongParametersExpect:
   Exclude:
-    - 'app/controllers/api/v1/backmarket_watch_targets_controller.rb'
     - 'app/controllers/api/v1/product_monitoring/crawl_results_controller.rb'
     - 'app/controllers/api/v1/product_monitoring/crawl_settings_controller.rb'

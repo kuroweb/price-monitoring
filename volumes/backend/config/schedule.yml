@@ -29,3 +29,6 @@ product_monitoring_enqueue_aggregation_job:
 product_monitoring_enqueue_notification_job:
   cron: "* * * * *"
   class: "ProductMonitoring::Notification::EnqueueNotificationJob"
+backmarket_monitoring_enqueue_sync_job:
+  cron: "*/15 8-23 * * *"
+  class: "BackmarketMonitoring::Crawling::EnqueueSyncJob"

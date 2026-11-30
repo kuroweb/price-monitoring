@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
-  create_table "backmarket_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "backmarket_watch_target_id", null: false
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
+  create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "watch_target_id", null: false
     t.string "name", null: false
     t.integer "price"
     t.string "condition"
@@ -23,11 +23,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.datetime "crawled_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["backmarket_watch_target_id", "crawled_at"], name: "idx_on_backmarket_watch_target_id_crawled_at_47ae23aa26"
-    t.index ["backmarket_watch_target_id"], name: "index_backmarket_watch_results_on_backmarket_watch_target_id"
+    t.index ["watch_target_id", "crawled_at"], name: "idx_on_watch_target_id_crawled_at_fbdae23d4f"
+    t.index ["watch_target_id"], name: "index_backmarket_monitoring_watch_results_on_watch_target_id"
   end
 
-  create_table "backmarket_watch_targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "backmarket_monitoring_watch_targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "url", null: false
     t.boolean "enabled", default: true, null: false
@@ -122,7 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.index ["provider_name", "provider_uid"], name: "index_users_on_provider_name_and_provider_uid", unique: true
   end
 
-  add_foreign_key "backmarket_watch_results", "backmarket_watch_targets"
+  add_foreign_key "backmarket_monitoring_watch_results", "backmarket_monitoring_watch_targets", column: "watch_target_id"
   add_foreign_key "product_monitoring_crawl_results", "product_monitoring_crawl_settings", column: "crawl_setting_id"
   add_foreign_key "product_monitoring_daily_market_prices", "product_monitoring_monitors", column: "monitor_id"
 end
