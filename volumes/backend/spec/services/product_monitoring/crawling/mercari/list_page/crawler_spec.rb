@@ -47,6 +47,8 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
                              thumbnail_url: "https://static.mercdn.net/thumb/item/webp/item-1_1.jpg" }
                          ])
     expect(page).to have_received(:goto).with(url)
+    expect(ProductMonitoring::Crawling::Client).to have_received(:execute)
+      .with(allow_style_host: "web-jp-assets-v2.mercdn.net")
   end
 
   it "次ページのボタンがあれば page_token を進め、他のクエリパラメータを保つこと" do

@@ -64,4 +64,13 @@ RSpec.describe ProductMonitoring::Crawling::Client do
     expect(route_for(url: "https://evil.example/#{host}/app.js", resource_type: "script",
                      allow_script_host: host)).to have_received(:abort)
   end
+
+  it "許可したホストの CSS だけをブロックリストから外すこと" do
+    host = "web-jp-assets-v2.mercdn.net"
+    expect(route_for(url: "https://#{host}/a.css", resource_type: "stylesheet",
+                     allow_style_host: host)).to have_received(:fallback)
+    expect(route_for(url: "https://#{host}/a.css", resource_type: "stylesheet")).to have_received(:abort)
+    expect(route_for(url: "https://ads.example/a.css", resource_type: "stylesheet",
+                     allow_style_host: host)).to have_received(:abort)
+  end
 end

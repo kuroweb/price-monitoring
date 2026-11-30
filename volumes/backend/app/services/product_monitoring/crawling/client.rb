@@ -8,9 +8,11 @@ module ProductMonitoring
         new(**).execute(&)
       end
 
-      def initialize(block_scripts: false, user_agent: USER_AGENT, allow_script_host: nil, allow_images: false)
+      def initialize(block_scripts: false, user_agent: USER_AGENT, allow_script_host: nil, allow_style_host: nil,
+                     allow_images: false)
         @user_agent = user_agent
         @allow_script_host = allow_script_host
+        @allow_style_host = allow_style_host
         @blocked_types = block_scripts ? %w[image font script] : %w[image font]
         @blocked_types -= %w[image] if allow_images
       end
@@ -26,17 +28,20 @@ module ProductMonitoring
 
       private
 
-      attr_reader :user_agent, :allow_script_host, :blocked_types
+      attr_reader :user_agent, :allow_script_host, :allow_style_host, :blocked_types
 
       def blocked?(request)
         return true if blocked_types.include?(request.resource_type)
 
-        RequestBlocklist.blocked?(request.url) && !allowed_script?(request)
+        RequestBlocklist.blocked?(request.url) && !allowed?(request)
       end
 
-      def allowed_script?(request)
-        allow_script_host.present? && request.resource_type == "script" &&
-          URI.parse(request.url).host == allow_script_host
+      def allowed?(request)
+        allowed_host?(request, "script", allow_script_host) || allowed_host?(request, "stylesheet", allow_style_host)
+      end
+
+      def allowed_host?(request, resource_type, host)
+        host.present? && request.resource_type == resource_type && URI.parse(request.url).host == host
       end
     end
   end

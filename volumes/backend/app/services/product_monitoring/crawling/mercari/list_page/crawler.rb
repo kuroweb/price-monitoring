@@ -68,7 +68,7 @@ module ProductMonitoring
 
           # JavaScript で描画するので、描画を待ってスクロールしてから HTML を取り出す
           def fetch_page(uri)
-            Client.execute do |page|
+            Client.execute(allow_style_host: SearchUrl::STYLE_HOST) do |page|
               seller_ids = SellerIds.observe(page)
               response = page.goto(uri.to_s)
               raise "Non-success HTTP response" unless response&.status&.between?(200, 299)
