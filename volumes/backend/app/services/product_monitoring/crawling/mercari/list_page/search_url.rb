@@ -4,6 +4,8 @@ module ProductMonitoring
       module ListPage
         module SearchUrl
           HOST = "jp.mercari.com".freeze
+          # ページの描画中に CSS のチャンクを読み込み、読み込めないとエラー画面になる
+          STYLE_HOST = "web-jp-assets-v2.mercdn.net".freeze
           PATH = %r{\A/search\z}
           PLATFORM = "mercari".freeze
 

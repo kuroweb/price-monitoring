@@ -26,6 +26,8 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::DetailPage::Crawler do
     HTML
     expect(described_class.call(external_id: "m123")).to eq(sold: true, sold_at: 2.days.ago.beginning_of_day)
     expect(page).to have_received(:goto).with("https://jp.mercari.com/item/m123")
+    expect(ProductMonitoring::Crawling::Client).to have_received(:execute)
+      .with(allow_style_host: "web-jp-assets-v2.mercdn.net")
   end
 
   it "出品中、削除済み、判定できないページを区別すること" do

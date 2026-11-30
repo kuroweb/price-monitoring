@@ -95,7 +95,7 @@ module ProductMonitoring
 
           def fetch_page
             url = "https://#{ListPage::SearchUrl::HOST}/item/#{external_id}"
-            Client.execute do |page|
+            Client.execute(allow_style_host: ListPage::SearchUrl::STYLE_HOST) do |page|
               status = page.goto(url)&.status
               raise "Non-success HTTP response" unless status == 404 || status&.between?(200, 299)
 
