@@ -43,4 +43,12 @@ RSpec.describe BackmarketMonitoring::Crawling::Parser do
 
     expect(described_class.call(html:)).to include(price: 1000, memory: nil, condition: nil, stock_status: "in_stock")
   end
+
+  it "在庫ありで価格が無ければ 0 円にせず空にし、保存時の検証で止めること" do
+    html = '<script type="application/ld+json">{"@type":"Product","name":"MacBook",' \
+           '"offers":{"availability":"http://schema.org/InStock"}}</script>'
+
+    expect(described_class.call(html:)).to include(price: nil, stock_status: "in_stock")
+    expect(build(:backmarket_monitoring_watch_result, price: described_class.call(html:)[:price])).not_to be_valid
+  end
 end

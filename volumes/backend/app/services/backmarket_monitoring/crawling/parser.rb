@@ -30,7 +30,7 @@ module BackmarketMonitoring
       end
 
       def in_stock_attributes
-        { name: product["name"], price: product.dig("offers", "price").to_i, condition:, memory: spec("メモリ"),
+        { name: product["name"], price: product.dig("offers", "price").presence&.to_i, condition:, memory: spec("メモリ"),
           storage: spec("容量 (GB)"), cpu: spec("CPU"), stock_status: "in_stock" }
       end
 
