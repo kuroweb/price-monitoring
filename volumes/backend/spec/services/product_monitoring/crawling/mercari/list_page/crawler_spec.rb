@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
   let(:url) { "https://jp.mercari.com/search?keyword=phone&sort=price" }
   let(:setting) { create(:product_monitoring_crawl_setting, search_urls: [url]) }
-  let(:page) { instance_double(Playwright::Page, mouse: instance_double(Playwright::Mouse), url:) }
+  let(:page) { instance_double(Playwright::Page, url:) }
   let(:status) { 200 }
   let(:search_api_url) { "https://api.mercari.jp/v2/entities:search" }
   # 実際のブラウザでは goto の間に応答イベントが届くため、goto の中で受け手へ渡す
@@ -26,14 +26,22 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
 
   before do
     listeners = []
+    rendered = false
+    allow(page).to receive(:on)
     allow(page).to receive(:on).with("response", anything) { |_, listener| listeners << listener }
     allow(page).to receive(:goto) do
+      rendered = false
       responses.each { |response| listeners.each { |listener| listener.call(response) } }
       instance_double(Playwright::Response, status:)
     end
     allow(page).to receive(:content).and_return(item("item-1"))
-    allow(page.mouse).to receive(:wheel)
-    allow(page).to receive(:evaluate).with(described_class::RENDERED_SCRIPT).and_return(false, true)
+    # 各ページで1回目は未描画、2回目に描画済みの HTML を返す
+    allow(page).to receive(:evaluate).with(described_class::RENDER_SCRIPT) do
+      next page.content if rendered
+
+      rendered = true
+      nil
+    end
     allow(ProductMonitoring::Crawling::Client).to receive(:execute).and_yield(page)
     allow(Kernel).to receive(:sleep)
     allow(Rails.logger).to receive(:warn)
@@ -68,11 +76,41 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
 
   it "セルが描画されるまでスクロールし、描画しきれなければ一覧を最後まで取得できなかったとすること" do
     expect(described_class.call(crawl_setting: setting)).to include(complete: true)
-    expect(page.mouse).to have_received(:wheel).once
+    expect(page).to have_received(:evaluate).twice
 
-    allow(page).to receive(:evaluate).and_return(false)
+    allow(page).to receive(:evaluate).and_return(nil)
     expect(described_class.call(crawl_setting: setting)).to include(complete: false)
-    expect(page.mouse).to have_received(:wheel).exactly(1 + described_class::MAX_SCROLLS).times
+    expect(page).to have_received(:evaluate).exactly(2 + described_class::MAX_SCROLLS).times
+  end
+
+  it "すべて描画済みと確かめたときの HTML を使い、その後に描き直された HTML は使わないこと" do
+    allow(page).to receive_messages(evaluate: item("rendered"), content: '<li data-testid="item-cell"></li>')
+    expect(described_class.call(crawl_setting: setting)[:listings].pluck(:external_id)).to eq(%w[rendered])
+  end
+
+  it "未描画のセルが残れば描画済みの出品だけを返して一覧を最後まで取得できなかったとし、すべて未描画なら失敗にすること" do
+    allow(page).to receive(:evaluate).and_return(nil)
+    allow(page).to receive(:content).and_return("#{item('item-1')}<li data-testid=\"item-cell\"></li>")
+    expect(described_class.call(crawl_setting: setting))
+      .to include(complete: false, listings: [include(external_id: "item-1")])
+
+    allow(page).to receive(:content).and_return('<li data-testid="item-cell"></li>')
+    expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
+  end
+
+  it "描画しきれなければ、ページのエラーと失敗した通信の件数をクエリを伏せて記録すること" do
+    allow(page).to receive(:on).with("pageerror", anything) do |_, listener|
+      listener.call(instance_double(Playwright::Error, message: "Failed to load chunk https://cdn.example/a.css?dpl=x"))
+    end
+    allow(page).to receive(:on).with("requestfailed", anything) do |_, listener|
+      2.times { listener.call(instance_double(Playwright::Request, resource_type: "fetch", url: "https://api.example/a?q=1")) }
+    end
+    allow(page).to receive(:evaluate).and_return(nil)
+    described_class.call(crawl_setting: setting)
+    expect(Rails.logger).to have_received(:warn).with(
+      'Mercari search page not fully rendered: page_errors=["Failed to load chunk https://cdn.example/a.css"] ' \
+      'failed_requests={"fetch api.example" => 2}'
+    )
   end
 
   it "1ページの上限を超えた分は取得せず、一覧を最後まで取得できなかったとすること" do
@@ -84,7 +122,8 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
   end
 
   it "空結果は成功とし、出品も空結果もないページは失敗にすること" do
-    allow(page).to receive(:content).and_return('<div class="merEmptyState">出品がありません</div>')
+    allow(page).to receive(:content)
+      .and_return('<div data-testid="item-grid-empty-state"><p>出品された商品がありません</p></div>')
     expect(described_class.call(crawl_setting: setting)).to eq(listings: [], complete: true)
     allow(page).to receive(:content).and_return("<html></html>")
     expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
