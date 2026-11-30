@@ -1,25 +1,25 @@
-export type BackmarketRecent = {
+export type WatchResult = {
   name: string
   price: number | null
   condition: string | null
-  memory: string
-  storage: string
-  cpu: string
+  memory: string | null
+  storage: string | null
+  cpu: string | null
   stockStatus: string
   crawledAt: string
 }
 
-export type BackmarketRecentSection = {
-  backmarketWatchTargetId: number
-  watchName: string
+export type WatchResultSection = {
+  watchTargetId: number
+  watchTargetName: string
   url: string
-  results: BackmarketRecent[]
+  watchResults: WatchResult[]
 }
 
-export type BackmarketRecentList = {
-  backmarketRecentSections: BackmarketRecentSection[]
+export type WatchResultList = {
+  watchResultSections: WatchResultSection[]
 }
-export type BackmarketWatchTarget = {
+export type WatchTarget = {
   id: number
   name: string
   url: string
@@ -27,17 +27,17 @@ export type BackmarketWatchTarget = {
   createdAt: string
   updatedAt: string
 }
-export type BackmarketWatchTargetList = {
-  backmarketWatchTargets: BackmarketWatchTarget[]
+export type WatchTargetList = {
+  watchTargets: WatchTarget[]
 }
 
-export type CreateBackmarketWatchTargetData = {
+export type CreateWatchTargetData = {
   name: string
   url: string
   enabled: boolean
 }
 
-export type UpdateBackmarketWatchTargetData = {
+export type UpdateWatchTargetData = {
   name: string
   url: string
   enabled: boolean

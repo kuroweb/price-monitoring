@@ -2,26 +2,31 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { destroyBackmarketWatchTarget } from '@/features/backmarket/api/actions'
-import type { BackmarketWatchTarget } from '@/features/backmarket/api/types'
-import BackmarketWatchTargetsTable from '@/features/backmarket/components/BackmarketWatchTargetsTable'
-
+import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
+import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
 
 const { refresh, errorToast } = vi.hoisted(() => ({ refresh: vi.fn(), errorToast: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: errorToast } }))
-vi.mock('@/features/backmarket/api/actions', () => ({ getBackmarketRecents: vi.fn(), getBackmarketWatchTargets: vi.fn(), createBackmarketWatchTarget: vi.fn(), updateBackmarketWatchTarget: vi.fn(), destroyBackmarketWatchTarget: vi.fn() }))
+vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
+  getWatchResults: vi.fn(),
+  getWatchTargets: vi.fn(),
+  createWatchTarget: vi.fn(),
+  updateWatchTarget: vi.fn(),
+  destroyWatchTarget: vi.fn(),
+}))
 const target = {
   id: 1,
   name: 'MacBook',
   url: 'https://example.test',
   enabled: true,
-} as BackmarketWatchTarget
+} as WatchTarget
 const cases = [
   {
     name: 'Backmarket',
-    remove: destroyBackmarketWatchTarget,
-    mount: () => render(<BackmarketWatchTargetsTable backmarketWatchTargets={[target]} />),
+    remove: destroyWatchTarget,
+    mount: () => render(<WatchTargetsTable watchTargets={[target]} />),
     target: 'MacBook',
   },
 ]

@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 
-import type { BackmarketWatchTarget } from '@/features/backmarket/api/types'
-import BackmarketWatchTargetFormModal from '@/features/backmarket/components/BackmarketWatchTargetFormModal'
+import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
 
 interface Props {
-  target: BackmarketWatchTarget
+  target: WatchTarget
 }
 
 const EditWatchTargetButton = ({ target }: Props) => {
@@ -15,9 +15,9 @@ const EditWatchTargetButton = ({ target }: Props) => {
   return (
     <>
       <button className='btn' onClick={() => setIsOpen(true)}>
-        計測設定
+        編集
       </button>
-      <BackmarketWatchTargetFormModal
+      <WatchTargetFormModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         target={target}

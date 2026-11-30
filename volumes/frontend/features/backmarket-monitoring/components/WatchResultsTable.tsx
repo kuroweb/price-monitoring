@@ -1,13 +1,13 @@
 import Link from 'next/link'
 
-import type { BackmarketRecent } from '@/features/backmarket/api/types'
+import type { WatchResult } from '@/features/backmarket-monitoring/api/types'
 
 interface Props {
-  backmarketRecents: BackmarketRecent[]
+  watchResults: WatchResult[]
   watchUrl: string
 }
 
-const BackmarketRecentsTable = ({ backmarketRecents, watchUrl }: Props) => {
+const WatchResultsTable = ({ watchResults, watchUrl }: Props) => {
   return (
     <div className='overflow-x-auto overflow-y-hidden'>
       <table className='table min-w-[980px]'>
@@ -24,7 +24,7 @@ const BackmarketRecentsTable = ({ backmarketRecents, watchUrl }: Props) => {
           </tr>
         </thead>
         <tbody>
-          {backmarketRecents.map((result) => (
+          {watchResults.map((result) => (
             <tr key={`${result.name}-${result.crawledAt}`}>
               <td className='whitespace-normal wrap-break-word'>
                 <Link
@@ -53,4 +53,4 @@ const BackmarketRecentsTable = ({ backmarketRecents, watchUrl }: Props) => {
   )
 }
 
-export default BackmarketRecentsTable
+export default WatchResultsTable

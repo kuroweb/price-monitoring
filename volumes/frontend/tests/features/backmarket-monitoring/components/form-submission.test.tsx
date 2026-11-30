@@ -2,38 +2,39 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createBackmarketWatchTarget, updateBackmarketWatchTarget } from '@/features/backmarket/api/actions'
-import type { BackmarketWatchTarget } from '@/features/backmarket/api/types'
-import BackmarketWatchTargetFormModal from '@/features/backmarket/components/BackmarketWatchTargetFormModal'
-
+import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
+import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('@/features/backmarket/api/actions', () => ({ getBackmarketRecents: vi.fn(), getBackmarketWatchTargets: vi.fn(), createBackmarketWatchTarget: vi.fn(), updateBackmarketWatchTarget: vi.fn(), destroyBackmarketWatchTarget: vi.fn() }))
+vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
+  getWatchResults: vi.fn(),
+  getWatchTargets: vi.fn(),
+  createWatchTarget: vi.fn(),
+  updateWatchTarget: vi.fn(),
+  destroyWatchTarget: vi.fn(),
+}))
 const target = {
   id: 1,
   name: 'MacBook',
   url: 'https://example.test',
   enabled: true,
-} as BackmarketWatchTarget
+} as WatchTarget
 const cases = [
   {
     name: 'Backmarket作成',
-    save: createBackmarketWatchTarget,
+    save: createWatchTarget,
     label: '登録',
     pending: '登録中…',
-    mount: () => (
-      <BackmarketWatchTargetFormModal isOpen mode='create' target={target} onClose={vi.fn()} />
-    ),
+    mount: () => <WatchTargetFormModal isOpen mode='create' target={target} onClose={vi.fn()} />,
   },
   {
     name: 'Backmarket更新',
-    save: updateBackmarketWatchTarget,
+    save: updateWatchTarget,
     label: '更新',
     pending: '保存中…',
-    mount: () => (
-      <BackmarketWatchTargetFormModal isOpen mode='edit' target={target} onClose={vi.fn()} />
-    ),
+    mount: () => <WatchTargetFormModal isOpen mode='edit' target={target} onClose={vi.fn()} />,
   },
 ]
 beforeEach(() => {

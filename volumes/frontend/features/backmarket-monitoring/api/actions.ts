@@ -2,37 +2,42 @@
 
 import { revalidatePaths } from '@/lib/revalidate-paths'
 
-import * as RecentsApi from './backmarketRecents'
-import * as Api from './backmarketWatchTargets'
+import * as WatchResultsApi from './watchResults'
+import * as Api from './watchTargets'
 
-import type { CreateBackmarketWatchTargetData, UpdateBackmarketWatchTargetData } from './types'
+import type { CreateWatchTargetData, UpdateWatchTargetData } from './types'
 
-
-export async function getBackmarketWatchTargets() {
-  return await Api.getBackmarketWatchTargets()
+export async function getWatchTargets() {
+  return await Api.getWatchTargets()
 }
 
-export async function createBackmarketWatchTarget(data: CreateBackmarketWatchTargetData) {
-  const result = await Api.createBackmarketWatchTarget(data)
-  revalidatePaths([['/admin/backmarket', 'page'], ['/backmarket', 'page']])
+export async function createWatchTarget(data: CreateWatchTargetData) {
+  const result = await Api.createWatchTarget(data)
+  revalidatePaths([
+    ['/backmarket-monitoring/watch-targets', 'page'],
+    ['/backmarket-monitoring', 'page'],
+  ])
   return result
 }
 
-export async function updateBackmarketWatchTarget(
-  backmarketWatchTargetId: number,
-  data: UpdateBackmarketWatchTargetData,
-) {
-  const result = await Api.updateBackmarketWatchTarget(backmarketWatchTargetId, data)
-  revalidatePaths([['/admin/backmarket', 'page'], ['/backmarket', 'page']])
+export async function updateWatchTarget(watchTargetId: number, data: UpdateWatchTargetData) {
+  const result = await Api.updateWatchTarget(watchTargetId, data)
+  revalidatePaths([
+    ['/backmarket-monitoring/watch-targets', 'page'],
+    ['/backmarket-monitoring', 'page'],
+  ])
   return result
 }
 
-export async function destroyBackmarketWatchTarget(backmarketWatchTargetId: number) {
-  const result = await Api.destroyBackmarketWatchTarget(backmarketWatchTargetId)
-  revalidatePaths([['/admin/backmarket', 'page'], ['/backmarket', 'page']])
+export async function destroyWatchTarget(watchTargetId: number) {
+  const result = await Api.destroyWatchTarget(watchTargetId)
+  revalidatePaths([
+    ['/backmarket-monitoring/watch-targets', 'page'],
+    ['/backmarket-monitoring', 'page'],
+  ])
   return result
 }
 
-export async function getBackmarketRecents() {
-  return await RecentsApi.getBackmarketRecents()
+export async function getWatchResults() {
+  return await WatchResultsApi.getWatchResults()
 }

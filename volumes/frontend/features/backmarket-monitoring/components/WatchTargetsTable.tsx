@@ -5,40 +5,40 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
-import { destroyBackmarketWatchTarget } from '@/features/backmarket/api/actions'
-import type { BackmarketWatchTarget, BackmarketWatchTargetList } from '@/features/backmarket/api/types'
+import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
+import type { WatchTarget, WatchTargetList } from '@/features/backmarket-monitoring/api/types'
 
-import BackmarketWatchTargetFormModal from './BackmarketWatchTargetFormModal'
+import WatchTargetFormModal from './WatchTargetFormModal'
 
 interface Props {
-  backmarketWatchTargets: BackmarketWatchTargetList['backmarketWatchTargets']
+  watchTargets: WatchTargetList['watchTargets']
 }
 
-const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
+const WatchTargetsTable = ({ watchTargets }: Props) => {
   const router = useRouter()
-  const [selectedTarget, setSelectedTarget] = useState<BackmarketWatchTarget | undefined>(undefined)
+  const [selectedTarget, setSelectedTarget] = useState<WatchTarget | undefined>(undefined)
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [deletingTargetId, setDeletingTargetId] = useState<number | undefined>()
   const deletingRef = useRef(false)
 
-  const submitDestroyBackmarketWatchTarget = async (target: BackmarketWatchTarget) => {
+  const submitDestroyWatchTarget = async (target: WatchTarget) => {
     if (deletingRef.current) return
-    if (!window.confirm(`計測対象「${target.name}」を削除しますか？`)) return
+    if (!window.confirm(`監視対象「${target.name}」を削除しますか？`)) return
     deletingRef.current = true
     setDeletingTargetId(target.id)
     let succeeded = false
     try {
-      const res = await destroyBackmarketWatchTarget(target.id)
+      const res = await destroyWatchTarget(target.id)
 
       if (res.status === 200) {
-        toast.success('計測対象を削除しました')
+        toast.success('監視対象を削除しました')
       } else {
-        toast.error('計測対象の削除に失敗しました')
+        toast.error('監視対象の削除に失敗しました')
       }
       succeeded = res.status === 200
     } catch {
-      toast.error('計測対象の削除に失敗しました')
+      toast.error('監視対象の削除に失敗しました')
     } finally {
       deletingRef.current = false
       setDeletingTargetId(undefined)
@@ -51,7 +51,7 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
     <>
       <div className='flex justify-end pb-2'>
         <button className='btn' onClick={() => setCreateModalOpen(true)}>
-          計測対象を追加
+          監視対象を追加
         </button>
       </div>
       <div className='overflow-x-auto'>
@@ -65,8 +65,8 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
             </tr>
           </thead>
           <tbody>
-            {backmarketWatchTargets.map((target, index) => {
-              const isLastRow = index === backmarketWatchTargets.length - 1
+            {watchTargets.map((target, index) => {
+              const isLastRow = index === watchTargets.length - 1
 
               return (
                 <tr key={target.id}>
@@ -103,7 +103,7 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
                               setEditModalOpen(true)
                             }}
                           >
-                            計測設定
+                            編集
                           </button>
                         </li>
                         <li>
@@ -121,7 +121,7 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
                           <button
                             className='btn btn-error'
                             disabled={deletingTargetId !== undefined}
-                            onClick={() => submitDestroyBackmarketWatchTarget(target)}
+                            onClick={() => submitDestroyWatchTarget(target)}
                           >
                             削除
                           </button>
@@ -132,17 +132,17 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
                 </tr>
               )
             })}
-            {backmarketWatchTargets.length === 0 && (
+            {watchTargets.length === 0 && (
               <tr>
                 <td colSpan={4} className='py-8 text-center'>
-                  計測対象はまだありません。「計測対象を追加」から登録してください。
+                  監視対象はまだありません。「監視対象を追加」から登録してください。
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-      <BackmarketWatchTargetFormModal
+      <WatchTargetFormModal
         isOpen={createModalOpen}
         onClose={() => {
           setCreateModalOpen(false)
@@ -151,7 +151,7 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
         target={selectedTarget}
         mode='create'
       />
-      <BackmarketWatchTargetFormModal
+      <WatchTargetFormModal
         isOpen={editModalOpen}
         onClose={() => {
           setEditModalOpen(false)
@@ -164,4 +164,4 @@ const BackmarketWatchTargetsTable = ({ backmarketWatchTargets }: Props) => {
   )
 }
 
-export default BackmarketWatchTargetsTable
+export default WatchTargetsTable

@@ -12,24 +12,28 @@ import {
   ScrollableModalFooter,
   ScrollableModalForm,
 } from '@/components/ui/ScrollableModalBox'
-import { createBackmarketWatchTarget, updateBackmarketWatchTarget } from '@/features/backmarket/api/actions'
-import type { BackmarketWatchTarget, CreateBackmarketWatchTargetData, UpdateBackmarketWatchTargetData } from '@/features/backmarket/api/types'
+import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
+import type {
+  WatchTarget,
+  CreateWatchTargetData,
+  UpdateWatchTargetData,
+} from '@/features/backmarket-monitoring/api/types'
 
 type Props = {
   isOpen: boolean
   onClose: () => void
-  target?: BackmarketWatchTarget
+  target?: WatchTarget
   mode: 'create' | 'edit'
 }
 
-const BackmarketWatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
+const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   const router = useRouter()
   const {
     register,
     handleSubmit,
     reset,
     formState: { isSubmitting },
-  } = useForm<CreateBackmarketWatchTargetData>({
+  } = useForm<CreateWatchTargetData>({
     defaultValues: {
       name: '',
       url: '',
@@ -45,26 +49,24 @@ const BackmarketWatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props
     })
   }, [reset, target])
 
-  const onSubmit = async (
-    data: CreateBackmarketWatchTargetData | UpdateBackmarketWatchTargetData,
-  ) => {
+  const onSubmit = async (data: CreateWatchTargetData | UpdateWatchTargetData) => {
     try {
       const res =
         mode === 'create' || !target?.id
-          ? await createBackmarketWatchTarget(data)
-          : await updateBackmarketWatchTarget(target.id, data)
+          ? await createWatchTarget(data)
+          : await updateWatchTarget(target.id, data)
 
       if (res.status === 200) {
-        toast.success(mode === 'create' ? '計測対象を追加しました' : '計測対象を更新しました')
+        toast.success(mode === 'create' ? '監視対象を追加しました' : '監視対象を更新しました')
         onClose()
       } else {
         toast.error(
-          mode === 'create' ? '計測対象の追加に失敗しました' : '計測対象の更新に失敗しました',
+          mode === 'create' ? '監視対象の追加に失敗しました' : '監視対象の更新に失敗しました',
         )
       }
       router.refresh()
     } catch {
-      toast.error('計測対象の保存に失敗しました')
+      toast.error('監視対象の保存に失敗しました')
     }
   }
 
@@ -73,7 +75,7 @@ const BackmarketWatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props
       <input type='checkbox' className='modal-toggle' checked={isOpen} onChange={() => onClose()} />
       <div className='modal' role='dialog'>
         <ScrollableModalBox
-          title={mode === 'create' ? '計測対象を追加' : '計測対象を更新'}
+          title={mode === 'create' ? '監視対象を追加' : '監視対象を更新'}
           onClose={onClose}
         >
           <ScrollableModalForm onSubmit={handleSubmit(onSubmit)}>
@@ -122,4 +124,4 @@ const BackmarketWatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props
   )
 }
 
-export default BackmarketWatchTargetFormModal
+export default WatchTargetFormModal
