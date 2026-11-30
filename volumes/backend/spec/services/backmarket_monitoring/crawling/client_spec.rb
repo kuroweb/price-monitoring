@@ -23,6 +23,15 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
     )
   end
 
+  it "プロキシの認証情報に URL で使う記号があってもエンコードして渡すこと" do
+    stub_process(stdout: { status: 200, url:, body: "" }.to_json)
+
+    described_class.get(url:, proxy: proxy.merge(password: "p@ss:w/rd%"))
+
+    expect(Open3).to have_received(:capture3)
+      .with(hash_including("PROXY_URL" => "http://user:p%40ss%3Aw%2Frd%25@host1:8080"), any_args)
+  end
+
   it "取得の処理が失敗したら、エラーの最後の行を付けて失敗すること" do
     stub_process(stdout: "", stderr: "Traceback\ncurl_cffi.requests.errors.RequestsError: timeout\n", success: false)
 

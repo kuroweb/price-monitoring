@@ -39,7 +39,7 @@ module BackmarketMonitoring
       private
 
       def proxy_url(proxy)
-        "http://#{proxy[:username]}:#{proxy[:password]}@#{proxy[:server]}"
+        "http://#{ERB::Util.url_encode(proxy[:username])}:#{ERB::Util.url_encode(proxy[:password])}@#{proxy[:server]}"
       end
     end
   end
