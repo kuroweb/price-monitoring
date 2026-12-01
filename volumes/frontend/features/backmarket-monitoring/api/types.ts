@@ -27,6 +27,8 @@ export type WatchTarget = {
   merchantId: number | null
   models: string[]
   enabled: boolean
+  crawlIntervalMinutes: number
+  crawlEnqueuedAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -40,6 +42,7 @@ export type CreateWatchTargetData = {
   sellerUrl: string
   models: string[]
   enabled: boolean
+  crawlIntervalMinutes: number
 }
 
 export type UpdateWatchTargetData = CreateWatchTargetData

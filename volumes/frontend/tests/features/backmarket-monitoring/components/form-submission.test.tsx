@@ -23,6 +23,8 @@ const target = {
   merchantId: null,
   models: ['mac studio'],
   enabled: true,
+  crawlIntervalMinutes: 60,
+  crawlEnqueuedAt: null,
 } as WatchTarget
 const cases = [
   {

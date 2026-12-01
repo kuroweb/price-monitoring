@@ -7,6 +7,7 @@ import { toast } from 'react-toastify'
 
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, WatchTargetList } from '@/features/backmarket-monitoring/api/types'
+import { crawlIntervalLabel } from '@/features/backmarket-monitoring/lib/crawlIntervals'
 import { formatModels } from '@/features/backmarket-monitoring/lib/models'
 
 import WatchTargetFormModal from './WatchTargetFormModal'
@@ -62,6 +63,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
               <th>名前</th>
               <th>出品者ページ</th>
               <th>機種</th>
+              <th>取得間隔</th>
               <th>有効</th>
               <th>操作</th>
             </tr>
@@ -76,6 +78,9 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
                   <td className='whitespace-nowrap'>{target.sellerUrl}</td>
                   <td className='whitespace-normal wrap-break-word'>
                     {formatModels(target.models)}
+                  </td>
+                  <td className='whitespace-nowrap'>
+                    {crawlIntervalLabel(target.crawlIntervalMinutes)}
                   </td>
                   <td>{target.enabled ? '有効' : '無効'}</td>
                   <td className='w-1/12'>
@@ -139,7 +144,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
             })}
             {watchTargets.length === 0 && (
               <tr>
-                <td colSpan={5} className='py-8 text-center'>
+                <td colSpan={6} className='py-8 text-center'>
                   監視対象はまだありません。「監視対象を追加」から登録してください。
                 </td>
               </tr>

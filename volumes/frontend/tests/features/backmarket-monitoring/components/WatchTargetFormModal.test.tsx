@@ -30,6 +30,8 @@ const target: WatchTarget = {
   merchantId: null,
   models: ['mac studio'],
   enabled: false,
+  crawlIntervalMinutes: 60,
+  crawlEnqueuedAt: null,
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
 }
@@ -71,6 +73,8 @@ describe('WatchTargetFormModal', () => {
       within(screen.getByRole('group', { name: '機種' })).getByRole('textbox'),
       'Mac Studio, Mac mini',
     )
+    expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('10')
+    await user.selectOptions(screen.getByRole('combobox', { name: '取得間隔' }), '1時間')
     await user.click(screen.getByRole('button', { name: '登録' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
@@ -79,6 +83,7 @@ describe('WatchTargetFormModal', () => {
       sellerUrl: target.sellerUrl,
       models: ['Mac Studio', 'Mac mini'],
       enabled: true,
+      crawlIntervalMinutes: 60,
     })
     expect(updateWatchTarget).not.toHaveBeenCalled()
     expect(successToast).toHaveBeenCalledWith('監視対象を追加しました')
@@ -104,6 +109,7 @@ describe('WatchTargetFormModal', () => {
       sellerUrl: target.sellerUrl,
       models: ['mac studio'],
       enabled: true,
+      crawlIntervalMinutes: 60,
     })
     expect(createWatchTarget).not.toHaveBeenCalled()
     expect(successToast).toHaveBeenCalledWith('監視対象を更新しました')

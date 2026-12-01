@@ -18,6 +18,10 @@ import type {
   CreateWatchTargetData,
   UpdateWatchTargetData,
 } from '@/features/backmarket-monitoring/api/types'
+import {
+  CRAWL_INTERVALS,
+  DEFAULT_CRAWL_INTERVAL_MINUTES,
+} from '@/features/backmarket-monitoring/lib/crawlIntervals'
 import { formatModels, parseModels } from '@/features/backmarket-monitoring/lib/models'
 
 type FormValues = Omit<CreateWatchTargetData, 'models'> & { models: string }
@@ -42,6 +46,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       sellerUrl: '',
       models: '',
       enabled: true,
+      crawlIntervalMinutes: DEFAULT_CRAWL_INTERVAL_MINUTES,
     },
   })
 
@@ -51,6 +56,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       sellerUrl: target?.sellerUrl || '',
       models: formatModels(target?.models ?? []),
       enabled: target?.enabled ?? true,
+      crawlIntervalMinutes: target?.crawlIntervalMinutes ?? DEFAULT_CRAWL_INTERVAL_MINUTES,
     })
   }, [reset, target])
 
@@ -116,6 +122,20 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
                     出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる
                   </p>
                 </fieldset>
+                <label className='block'>
+                  取得間隔
+                  <select
+                    disabled={isSubmitting}
+                    {...register('crawlIntervalMinutes', { valueAsNumber: true })}
+                    className='select w-full'
+                  >
+                    {CRAWL_INTERVALS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className='label cursor-pointer justify-start gap-3'>
                   <input
                     type='checkbox'

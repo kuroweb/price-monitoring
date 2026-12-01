@@ -26,6 +26,7 @@ describe('Server Action から API と再検証への連携', () => {
         'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
       models: ['mac studio'],
       enabled: true,
+      crawlIntervalMinutes: 10,
     }
     expect(await createWatchTarget(data)).toBe(success)
     expect(http).toHaveBeenCalledWith('/api/v1/backmarket_monitoring/watch_targets', {
@@ -45,6 +46,7 @@ describe('Server Action から API と再検証への連携', () => {
         'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
       models: ['mac studio'],
       enabled: false,
+      crawlIntervalMinutes: 10,
     }
     await updateWatchTarget(3, data)
     expect(http).toHaveBeenCalledWith('/api/v1/backmarket_monitoring/watch_targets/3', {
@@ -75,9 +77,15 @@ describe('Server Action から API と再検証への連携', () => {
       error: { code: 422, message: '名前が必要です', details: [] },
     }
     vi.mocked(http).mockResolvedValue(failure)
-    expect(await createWatchTarget({ name: '', sellerUrl: '', models: [], enabled: true })).toBe(
-      failure,
-    )
+    expect(
+      await createWatchTarget({
+        name: '',
+        sellerUrl: '',
+        models: [],
+        enabled: true,
+        crawlIntervalMinutes: 10,
+      }),
+    ).toBe(failure)
   })
 
   it('API 呼び出しが例外になった場合は再検証せず例外を伝えること', async () => {
