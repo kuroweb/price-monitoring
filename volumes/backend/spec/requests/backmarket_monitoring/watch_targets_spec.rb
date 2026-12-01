@@ -6,7 +6,7 @@ RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
 
   it "出品者ページとモデルの収集設定を登録・一覧・更新・削除すること" do
     post path, params: { name: "Likewize", seller_url:, models: ["Mac Studio"], enabled: true }, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("seller_url" => seller_url, "models" => ["mac studio"],
                                             "merchant_id" => nil, "crawl_interval_minutes" => 10,
                                             "crawl_enqueued_at" => nil)
@@ -14,29 +14,31 @@ RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
     later = create(:backmarket_monitoring_watch_target)
 
     get path
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("watch_targets").pluck("id")).to eq([later.id, id])
 
     params = { name: "Likewize Mac", seller_url:, models: ["Mac Studio", "Mac mini"], enabled: false,
                crawl_interval_minutes: 60 }
     put "#{path}/#{id}", params:, as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("name" => "Likewize Mac", "models" => ["mac studio", "mac mini"],
                                             "enabled" => false, "crawl_interval_minutes" => 60)
 
     create(:backmarket_monitoring_watch_result, watch_target_id: id)
     delete "#{path}/#{id}"
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(BackmarketMonitoring::WatchTarget.pluck(:id)).to eq([later.id])
   end
 
   it "出品者ページ以外の URL・モデルの無い登録・選択肢に無い取得間隔は 400、無い収集設定は 404 を返すこと" do
     post path, params: { name: "x", seller_url: "https://www.backmarket.co.jp/ja-jp/p/mac/1", models: ["mac"] },
                as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_response_schema_confirm(400)
     post path, params: { name: "x", seller_url:, models: [] }, as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_response_schema_confirm(400)
     post path, params: { name: "x", seller_url:, models: ["mac"], crawl_interval_minutes: 15 }, as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_response_schema_confirm(400)
     delete "#{path}/0"
-    expect(response).to have_http_status(:not_found)
+    assert_schema_conform(404)
   end
 end

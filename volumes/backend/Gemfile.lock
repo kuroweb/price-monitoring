@@ -102,6 +102,15 @@ GEM
       xpath (~> 3.2)
     cgi (0.5.2)
     coderay (1.1.3)
+    committee (5.7.0)
+      json_schema (~> 0.14, >= 0.14.3)
+      openapi_parser (~> 2.8)
+      rack (>= 1.5)
+    committee-rails (0.10.1)
+      actionpack (>= 6.0)
+      activesupport (>= 6.0)
+      committee (>= 5.1.0)
+      railties (>= 6.0)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.2)
     crack (1.0.1)
@@ -179,6 +188,7 @@ GEM
       bindata
       faraday (~> 2.0)
       faraday-follow_redirects
+    json_schema (0.21.0)
     language_server-protocol (3.17.0.6)
     libdatadog (48.0.0.1.1-aarch64-linux)
     libdatadog (48.0.0.1.1-x86_64-linux)
@@ -239,6 +249,7 @@ GEM
     omniauth_openid_connect (0.8.0)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
+    openapi_parser (2.8.0)
     openid_connect (2.4.0)
       activemodel
       attr_required (>= 1.0.0)
@@ -509,6 +520,7 @@ DEPENDENCIES
   bootsnap
   bugsnag (~> 6.30)
   capybara
+  committee-rails
   datadog (~> 2.49)
   debug
   factory_bot_rails
