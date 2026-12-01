@@ -24,7 +24,6 @@ export type CrawlResult = {
   sold: boolean | null
   soldAt: string | null
   endsAt: string | null
-  excludedAt: string | null
   sellerId: string | null
 }
 export type ExtractionCriteria = {
@@ -56,7 +55,7 @@ export type GetCrawlResults = {
   crawlResults: CrawlResult[]
   counts?: { crawlSettingId: number; sold: boolean | null; count: number }[]
 }
-export type GetCrawlResultsParams = { crawlSettingId?: number; excluded?: boolean }
+export type GetCrawlResultsParams = { crawlSettingId?: number }
 export type MonitorSaleStatus = 'all' | 'on_sale' | 'sold'
 export type MonitorCrawlResultSort = 'newest' | 'price_asc' | 'price_desc'
 export type SearchCrawlResultsParams = ExtractionCriteria & {
@@ -79,6 +78,16 @@ export type GetMonitorCrawlResults = {
 export type ExcludedSellerInput = { platform: string; sellerId: string }
 export type ExcludedSeller = ExcludedSellerInput & { id: number; createdAt: string }
 export type GetExcludedSellers = { excludedSellers: ExcludedSeller[] }
+export type ExcludedListingInput = { platform: string; externalId: string }
+// 名前・商品ページ・画像は同じ出品の最新の収集結果から引き、収集結果が残っていなければ null
+export type ExcludedListing = ExcludedListingInput & {
+  id: number
+  name: string | null
+  productUrl: string | null
+  thumbnailUrl: string | null
+  createdAt: string
+}
+export type GetExcludedListings = { excludedListings: ExcludedListing[] }
 export type GetDailyMarketPrices = { dailyMarketPrices: DailyMarketPrice[] }
 export type GetMonitorTransactions = { transactions: CrawlResult[] }
 export type GetMonitorSummary = {

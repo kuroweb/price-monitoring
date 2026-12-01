@@ -42,7 +42,6 @@ const purchase = (id: number, soldAt: string): CrawlResult => ({
   sold: true,
   soldAt,
   endsAt: null,
-  excludedAt: null,
   sellerId: null,
 })
 

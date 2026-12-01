@@ -5,11 +5,11 @@ import { toast } from 'react-toastify'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import {
+  createExcludedListing,
   createExcludedSeller,
   createMonitor,
   destroyCrawlResult,
   searchCrawlResults,
-  setCrawlResultExcluded,
 } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultSearch from '@/features/product-monitoring/components/CrawlResultSearch'
@@ -19,7 +19,7 @@ vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   searchCrawlResults: vi.fn(),
   createMonitor: vi.fn(),
-  setCrawlResultExcluded: vi.fn(),
+  createExcludedListing: vi.fn(),
   destroyCrawlResult: vi.fn(),
   createExcludedSeller: vi.fn(),
 }))
@@ -51,7 +51,6 @@ const listing: CrawlResult = {
   sold: false,
   soldAt: null,
   endsAt: null,
-  excludedAt: null,
   sellerId: null,
 }
 
@@ -270,8 +269,8 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     .mockResolvedValueOnce(resultPage([other], 2, false))
     .mockResolvedValueOnce(resultPage([], 2, false))
     .mockResolvedValueOnce(resultPage([earlier], 1, true))
-  vi.mocked(setCrawlResultExcluded).mockResolvedValue({
-    data: { ...target, excludedAt: '2026-11-25T00:00:00Z' }, error: null, status: 200,
+  vi.mocked(createExcludedListing).mockResolvedValue({
+    data: { ...target, id: 1, thumbnailUrl: null, createdAt: '2026-11-25T00:00:00Z' }, error: null, status: 200,
   })
   vi.mocked(destroyCrawlResult).mockResolvedValue({ data: {}, error: null, status: 200 })
   renderSearch()
@@ -300,16 +299,16 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     const searches = vi.mocked(searchCrawlResults).mock.calls.length
     await user.click(cardFor('対象の出品').getByRole('button', { name: '除外' }))
     expect(confirm).toHaveBeenCalledWith('「対象の出品」を除外しますか？')
-    expect(setCrawlResultExcluded).not.toHaveBeenCalled()
+    expect(createExcludedListing).not.toHaveBeenCalled()
     expect(destroyCrawlResult).not.toHaveBeenCalled()
     expect(searchCrawlResults).toHaveBeenCalledTimes(searches)
     expect(results.getByText('対象の出品')).toBeInTheDocument()
 
     confirm.mockReturnValue(true)
     await user.click(cardFor('対象の出品').getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(setCrawlResultExcluded).toHaveBeenCalledWith(target.id, true))
-    expect(setCrawlResultExcluded).toHaveBeenCalledTimes(1)
-    expect(setCrawlResultExcluded).not.toHaveBeenCalledWith(other.id, true)
+    await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: target.platform, externalId: target.externalId }))
+    expect(createExcludedListing).toHaveBeenCalledTimes(1)
+    expect(createExcludedListing).not.toHaveBeenCalledWith({ platform: other.platform, externalId: other.externalId })
     expect(searchCrawlResults).toHaveBeenLastCalledWith(appliedQuery)
     await waitFor(() => expect(results.queryByText('対象の出品')).not.toBeInTheDocument())
     expect(results.getByText('残る出品')).toBeInTheDocument()
@@ -328,7 +327,7 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     await waitFor(() => expect(destroyCrawlResult).toHaveBeenCalledWith(other.id))
     expect(destroyCrawlResult).toHaveBeenCalledTimes(1)
     expect(destroyCrawlResult).not.toHaveBeenCalledWith(target.id)
-    expect(setCrawlResultExcluded).toHaveBeenCalledTimes(1)
+    expect(createExcludedListing).toHaveBeenCalledTimes(1)
     const previousPage = { ...appliedQuery, page: 1 }
     await waitFor(() => expect(searchCrawlResults).toHaveBeenLastCalledWith(previousPage))
     const queries = vi.mocked(searchCrawlResults).mock.calls.map(([query]) => query)
@@ -347,7 +346,7 @@ it('除外と削除に失敗したときは検索をやり直さず、カード�
   const user = userEvent.setup()
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
   vi.mocked(searchCrawlResults).mockResolvedValue(resultPage([listing], 1, false))
-  vi.mocked(setCrawlResultExcluded)
+  vi.mocked(createExcludedListing)
     .mockResolvedValueOnce({ data: null, error: null, status: 500 })
     .mockRejectedValueOnce(new Error('network'))
   vi.mocked(destroyCrawlResult)
@@ -361,7 +360,7 @@ it('除外と削除に失敗したときは検索をやり直さず、カード�
 
     await user.click(screen.getByRole('button', { name: '除外' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('除外に失敗しました'))
-    expect(setCrawlResultExcluded).toHaveBeenCalledWith(listing.id, true)
+    expect(createExcludedListing).toHaveBeenCalledWith({ platform: listing.platform, externalId: listing.externalId })
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
 

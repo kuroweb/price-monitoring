@@ -47,6 +47,7 @@ const menuGroups: { title: string; items: MenuItem[] }[] = [
       { label: '収集設定', href: '/product-monitoring/crawl-settings', icon: listIcon },
       { label: '収集結果を検索', href: '/product-monitoring/crawl-results/search', icon: listIcon },
       { label: '除外する出品者', href: '/product-monitoring/excluded-sellers', icon: settingsIcon },
+      { label: '除外した出品', href: '/product-monitoring/excluded-listings', icon: settingsIcon },
     ],
   },
   {

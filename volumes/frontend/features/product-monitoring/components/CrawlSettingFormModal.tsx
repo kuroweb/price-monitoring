@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
@@ -11,18 +11,11 @@ import {
   ScrollableModalFooter,
   ScrollableModalForm,
 } from '@/components/ui/ScrollableModalBox'
-import {
-  createCrawlSetting,
-  getCrawlResults,
-  setCrawlResultExcluded,
-  updateCrawlSetting,
-} from '@/features/product-monitoring/api/actions'
-import type { CrawlResult, CrawlSetting, CrawlSettingInput } from '@/features/product-monitoring/api/types'
+import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/actions'
+import type { CrawlSetting, CrawlSettingInput } from '@/features/product-monitoring/api/types'
 import RetentionCriteriaFields from '@/features/product-monitoring/components/RetentionCriteriaFields'
 import { platformName, searchUrlPlatform } from '@/features/product-monitoring/lib/platform'
 import { formatWords, words } from '@/features/product-monitoring/lib/words'
-
-import ExcludedCrawlResults from './ExcludedCrawlResults'
 
 const MAX_SEARCH_URLS = 5
 // 定期取得は10分ごとに起動するので、取得間隔は10分の倍数にする。バックエンドの選択肢と揃える
@@ -64,15 +57,8 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
   const nextKeyRef = useRef(input.searchUrls.length)
   const [rowKeys, setRowKeys] = useState(() => input.searchUrls.map((_, i) => i))
   const [error, setError] = useState('')
-  const [excludedResults, setExcludedResults] = useState<CrawlResult[]>([])
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
-  useEffect(() => {
-    if (!setting) return
-    getCrawlResults({ crawlSettingId: setting.id, excluded: true })
-      .then((result) => setExcludedResults(result.data?.crawlResults ?? []))
-      .catch(() => setError('除外した収集結果を取得できませんでした'))
-  }, [setting])
   const change = (patch: Partial<CrawlSettingInput>) => {
     setInput((value) => ({ ...value, ...patch }))
   }
@@ -133,17 +119,6 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
       onClose()
       router.refresh()
     })
-  const restore = (key: string) =>
-    perform(async () => {
-      const result = await setCrawlResultExcluded(Number(key), false)
-      if (!result.data) {
-        setError('除外の取り消しに失敗しました')
-        return
-      }
-      setExcludedResults((values) => values.filter((value) => String(value.id) !== key))
-      router.refresh()
-    })
-  const excludedItems = excludedResults.map((item) => ({ ...item, key: String(item.id) }))
 
   return (
     <>
@@ -265,7 +240,6 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
                   onExcludedChange={setExcluded}
                   onPriceChange={change}
                 />
-                <ExcludedCrawlResults items={excludedItems} disabled={busy} onRestore={restore} />
               </fieldset>
               {error && (
                 <p role='alert' className='pt-3 text-error'>

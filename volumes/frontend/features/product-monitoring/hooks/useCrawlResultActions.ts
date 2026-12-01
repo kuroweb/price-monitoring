@@ -6,9 +6,9 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
 import {
+  createExcludedListing,
   createExcludedSeller,
   destroyCrawlResult,
-  setCrawlResultExcluded,
   syncCrawlSetting,
 } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
@@ -48,7 +48,12 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
   const exclude = (item: CrawlResult) =>
     perform(async () => {
       if (!window.confirm(`「${item.name}」を除外しますか？`)) return false
-      const result = await setCrawlResultExcluded(item.id, true)
+      const result = await createExcludedListing({ platform: item.platform, externalId: item.externalId })
+      // 別の収集設定の同じ出品で除外済みなら目的の状態にはなっているので、画面だけ読み直す
+      if (result.status === 409) {
+        toast.success('この出品は除外済みです')
+        return true
+      }
       if (!result.data) {
         toast.error('除外に失敗しました')
         return false
