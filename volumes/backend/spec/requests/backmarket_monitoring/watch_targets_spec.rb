@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe "Backmarket モニタリングの監視対象", type: :request do
+RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
   let(:path) { "/api/v1/backmarket_monitoring/watch_targets" }
   let(:seller_url) { "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc" }
 
-  it "出品者ページと機種の監視対象を登録・一覧・更新・削除すること" do
+  it "出品者ページとモデルの収集設定を登録・一覧・更新・削除すること" do
     post path, params: { name: "Likewize", seller_url:, models: ["Mac Studio"], enabled: true }, as: :json
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to include("seller_url" => seller_url, "models" => ["mac studio"],
@@ -28,7 +28,7 @@ RSpec.describe "Backmarket モニタリングの監視対象", type: :request do
     expect(BackmarketMonitoring::WatchTarget.pluck(:id)).to eq([later.id])
   end
 
-  it "出品者ページ以外の URL・機種の無い登録・選択肢に無い取得間隔は 400、無い監視対象は 404 を返すこと" do
+  it "出品者ページ以外の URL・モデルの無い登録・選択肢に無い取得間隔は 400、無い収集設定は 404 を返すこと" do
     post path, params: { name: "x", seller_url: "https://www.backmarket.co.jp/ja-jp/p/mac/1", models: ["mac"] },
                as: :json
     expect(response).to have_http_status(:bad_request)

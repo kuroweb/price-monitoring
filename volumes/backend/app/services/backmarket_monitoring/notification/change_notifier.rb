@@ -43,7 +43,7 @@ module BackmarketMonitoring
         [
           "【Backmarket差分通知】",
           "検知理由: #{reasons.map { |reason| REASON_LABELS.fetch(reason) }.join(' / ')}",
-          "監視対象: #{watch_result.watch_target.name}",
+          "収集設定: #{watch_result.watch_target.name}",
           *listing_lines
         ].join("\n")
       end

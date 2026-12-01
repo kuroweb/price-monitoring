@@ -6,13 +6,13 @@ RSpec.describe BackmarketMonitoring::Crawling::SyncJob do
 
   before { allow(syncer).to receive(:call) }
 
-  it "監視対象を同期すること" do
+  it "収集設定を同期すること" do
     described_class.new.perform(watch_target.id)
 
     expect(syncer).to have_received(:call).with(watch_target:)
   end
 
-  it "削除された監視対象はスキップすること" do
+  it "削除された収集設定はスキップすること" do
     id = watch_target.id
     watch_target.destroy!
 

@@ -28,7 +28,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
 
   const submitDestroyWatchTarget = async (target: WatchTarget) => {
     if (deletingRef.current) return
-    if (!window.confirm(`監視対象「${target.name}」を削除しますか？`)) return
+    if (!window.confirm(`収集設定「${target.name}」を削除しますか？`)) return
     deletingRef.current = true
     setDeletingTargetId(target.id)
     let succeeded = false
@@ -36,13 +36,13 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
       const res = await destroyWatchTarget(target.id)
 
       if (res.status === 200) {
-        toast.success('監視対象を削除しました')
+        toast.success('収集設定を削除しました')
       } else {
-        toast.error('監視対象の削除に失敗しました')
+        toast.error('収集設定の削除に失敗しました')
       }
       succeeded = res.status === 200
     } catch {
-      toast.error('監視対象の削除に失敗しました')
+      toast.error('収集設定の削除に失敗しました')
     } finally {
       deletingRef.current = false
       setDeletingTargetId(undefined)
@@ -55,7 +55,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
     <>
       <div className='flex justify-end pb-2'>
         <button className='btn' onClick={() => setCreateModalOpen(true)}>
-          監視対象を追加
+          収集設定を追加
         </button>
       </div>
       <div className='overflow-x-auto'>
@@ -63,8 +63,8 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
           <thead>
             <tr>
               <th>名前</th>
-              <th>出品者ページ</th>
-              <th>機種</th>
+              <th>出品者ページの URL</th>
+              <th>モデル</th>
               <th>取得間隔</th>
               <th>有効</th>
               <th>操作</th>
@@ -110,7 +110,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
             {watchTargets.length === 0 && (
               <tr>
                 <td colSpan={6} className='py-8 text-center'>
-                  監視対象はまだありません。「監視対象を追加」から登録してください。
+                  収集設定はまだありません。「収集設定を追加」から登録してください。
                 </td>
               </tr>
             )}

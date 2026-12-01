@@ -17,7 +17,7 @@ RSpec.describe BackmarketMonitoring::Notification::ChangeNotifier do
     described_class.call(watch_result: current, previous_result: previous)
 
     expect(webhook).to have_received(:post).with(
-      a_string_including("検知理由: 値下がり", "監視対象: Likewize Mac", "価格: ¥190,000（前回 ¥200,000）",
+      a_string_including("検知理由: 値下がり", "収集設定: Likewize Mac", "価格: ¥190,000（前回 ¥200,000）",
                          "グレード: Aグレード", "URL: #{current.product_url}")
     )
   end
@@ -38,7 +38,7 @@ RSpec.describe BackmarketMonitoring::Notification::ChangeNotifier do
     expect(webhook).to have_received(:post).with(a_string_including("検知理由: 入荷\n")).once
   end
 
-  it "値上がり・在庫数だけの変化・売り切れは通知しないこと" do
+  it "値上がり・在庫だけの変化・売り切れは通知しないこと" do
     previous = result(crawled_at: 2.hours.ago)
     described_class.call(watch_result: result(price: 200_000), previous_result: previous)
     described_class.call(watch_result: result(stock: 1), previous_result: previous)

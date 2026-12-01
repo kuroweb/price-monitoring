@@ -46,12 +46,12 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ### route entry
 
-- `app/backmarket-monitoring/` が Backmarket モニタリングの入口。入口に取得結果、`watch-targets/` に監視対象の一覧を置く
+- `app/backmarket-monitoring/` が Backmarket モニタリングの入口。入口に収集結果、`watch-targets/` に収集設定の一覧を置く
 - `app/product-monitoring/` が商品モニタリングの入口。`monitors/` にモニタリング設定、`crawl-settings/` に収集設定の一覧・詳細を置く。入口はモニタリング設定の一覧へリダイレクトする
 
 ### feature 単位の UI
 
-- `features/backmarket-monitoring/` が Backmarket モニタリングの監視対象と取得結果の UI と通信を持つ
+- `features/backmarket-monitoring/` が Backmarket モニタリングの収集設定と収集結果の UI と通信を持つ
 - `features/product-monitoring/` が商品モニタリングの UI を持つ。各画面から設定の登録・編集モーダルを開き、保存条件と抽出条件の入力欄はそれぞれ分ける
 - page は feature を束ねる役に留める
 
@@ -69,8 +69,8 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ## 管理画面の操作と状態表示
 
-- Backmarket モニタリングの監視対象一覧の操作は「…」にまとめ、編集・複製・削除を選べるようにする。
-- 監視対象の削除では対象名を確認し、処理中は削除の再操作を防ぐ。作成・更新フォームも送信中の表示とボタンの無効化で再送信を防ぐ。
+- Backmarket モニタリングの収集設定一覧の操作は「…」にまとめ、編集・複製・削除を選べるようにする。
+- 収集設定の削除では対象名を確認し、処理中は削除の再操作を防ぐ。作成・更新フォームも送信中の表示とボタンの無効化で再送信を防ぐ。
 - 商品モニタリングの画面操作は [外部仕様](../../features/product-monitoring/external-spec.md) を参照する。
 - API の取得失敗はエラー画面で再試行を案内し、取得成功時の空一覧と区別する。成功時に対象がなければ追加や絞り込み変更を案内する。
 

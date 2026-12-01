@@ -52,8 +52,8 @@ const menuGroups: { title: string; items: MenuItem[] }[] = [
   {
     title: 'Backmarket モニタリング',
     items: [
-      { label: '取得結果', href: '/backmarket-monitoring', icon: listIcon },
-      { label: '監視対象', href: '/backmarket-monitoring/watch-targets', icon: settingsIcon },
+      { label: '収集結果', href: '/backmarket-monitoring', icon: listIcon },
+      { label: '収集設定', href: '/backmarket-monitoring/watch-targets', icon: settingsIcon },
     ],
   },
 ]

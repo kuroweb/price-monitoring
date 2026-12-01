@@ -15,7 +15,7 @@ module BackmarketMonitoring
           next unless due?(watch_target, now)
 
           SyncJob.perform_async(watch_target.id)
-          # 10分ごとに書くので、監視対象の更新日時は進めない
+          # 10分ごとに書くので、収集設定の更新日時は進めない
           watch_target.update_column(:crawl_enqueued_at, now) # rubocop:disable Rails/SkipsModelValidations
         end
       end

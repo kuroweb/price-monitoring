@@ -28,7 +28,7 @@ describe('WatchResultsTable', () => {
     expect(card.getByText('2026/12/1 12:00:00')).toBeInTheDocument()
   })
 
-  it('PC幅向けの表に同じ取得結果を1行で出すこと', () => {
+  it('PC幅向けの表に同じ収集結果を1行で出すこと', () => {
     render(<WatchResultsTable watchResults={[result]} />)
     const row = within(screen.getAllByRole('row')[1])
 

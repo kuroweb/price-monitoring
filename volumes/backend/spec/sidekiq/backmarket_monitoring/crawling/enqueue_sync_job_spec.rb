@@ -5,7 +5,7 @@ RSpec.describe BackmarketMonitoring::Crawling::EnqueueSyncJob do
 
   before { allow(sync_job).to receive(:perform_async) }
 
-  it "有効な監視対象ごとに同期ジョブを積むこと" do
+  it "有効な収集設定ごとに同期ジョブを積むこと" do
     enabled = create(:backmarket_monitoring_watch_target)
     disabled = create(:backmarket_monitoring_watch_target, enabled: false)
 
@@ -31,7 +31,7 @@ RSpec.describe BackmarketMonitoring::Crawling::EnqueueSyncJob do
       expect(sync_job).to have_received(:perform_async).with(watch_target.id).twice
     end
 
-    it "積んだ時刻を監視対象に残し、更新日時は進めないこと" do
+    it "積んだ時刻を収集設定に残し、更新日時は進めないこと" do
       expect { perform_at(scheduled_at) }.not_to(change { watch_target.reload.updated_at })
       expect(watch_target.crawl_enqueued_at).to eq(scheduled_at)
     end

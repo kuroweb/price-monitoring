@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe BackmarketMonitoring::Crawling::Parser do
   let(:json) { Rails.root.join("spec/fixtures/files/backmarket_monitoring/search_response.json").read }
 
-  it "検索 API の応答から、出品ごとに名前・構成・グレード・価格・在庫数・商品ページを読むこと" do
+  it "検索 API の応答から、出品ごとに商品名・構成・グレード・価格・在庫・商品ページを読むこと" do
     listings = described_class.call(json:)
 
     expect(listings.size).to eq(14)

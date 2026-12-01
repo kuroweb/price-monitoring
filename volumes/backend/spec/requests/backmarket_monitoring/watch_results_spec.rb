@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe "Backmarket モニタリングの取得結果", type: :request do
-  it "監視対象ごとに、在庫のある出品の最新の取得結果を安い順に返し、無い監視対象は含めないこと" do
+RSpec.describe "Backmarket モニタリングの収集結果", type: :request do
+  it "収集設定ごとに、在庫のある出品の最新の収集結果を安い順に返し、無い収集設定は含めないこと" do
     target = create(:backmarket_monitoring_watch_target)
     create(:backmarket_monitoring_watch_target)
     create(:backmarket_monitoring_watch_result, watch_target: target, listing_id: 1, price: 200_000,
