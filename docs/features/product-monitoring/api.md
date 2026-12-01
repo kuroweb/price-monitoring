@@ -488,15 +488,14 @@ id で指定した収集設定を削除する。
 
 ## `GET /api/v1/product_monitoring/crawl_results`
 
-除外されていない収集結果、または除外した収集結果だけを返す。除外されていない収集結果には、除外する出品者の出品を含めない。除外した収集結果（`excluded` が真）は、収集結果ごとの除外だけで選ぶ。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件と、販売状態ごとの件数を返す。あるときはその収集設定の行を id の新しい順にすべて返し、`counts` は含まれない。
+除外した出品と除外する出品者の出品を除いた収集結果を返す。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件と、販売状態ごとの件数を返す。あるときはその収集設定の行を id の新しい順にすべて返し、`counts` は含まれない。
 
 | 場所 | 名前 | 型 | 必須 | 説明 |
 | --- | --- | --- | --- | --- |
 | query | crawl_setting_id | integer | 任意 | 収集設定の id。指定するとその設定の全件 |
-| query | excluded | boolean | 任意 | 真のとき除外した行だけ。`true`、`1`、`t`、`on`（大文字小文字を問わない）が真。`false`、`0`、`f`、`off` と省略が偽 |
 
 ```
-/api/v1/product_monitoring/crawl_results?excluded=false
+/api/v1/product_monitoring/crawl_results?crawl_setting_id=1
 ```
 
 リクエストボディなし。
@@ -518,7 +517,6 @@ id で指定した収集設定を削除する。
 | crawl_results[].sold | boolean または null | 売り切れなら true、販売中なら false、不明なら null |
 | crawl_results[].sold_at | string または null | 売れた日。無いときは null |
 | crawl_results[].ends_at | string または null | 終了日時。無いときは null |
-| crawl_results[].excluded_at | string または null | 除外した日時。除外していなければ null |
 | crawl_results[].created_at | string | 作成日時。ISO 8601 |
 | crawl_results[].updated_at | string | 更新日時。ISO 8601 |
 | crawl_results[].recency_at | string または null | 新着順の時刻。売れた日が無い売り切れは null |
@@ -544,7 +542,6 @@ id で指定した収集設定を削除する。
       "sold": false,
       "sold_at": null,
       "ends_at": null,
-      "excluded_at": null,
       "created_at": "2026-11-20T09:00:00.000+09:00",
       "updated_at": "2026-11-20T09:00:00.000+09:00",
       "recency_at": "2026-11-20T09:00:00.000+09:00",
@@ -563,7 +560,7 @@ id で指定した収集設定を削除する。
 
 ## `POST /api/v1/product_monitoring/crawl_results/search`
 
-共有の保存済み収集結果から、抽出条件に一致する除外されていない出品を1ページ返す。除外する出品者の出品は含めない。販売状態はモニタリング設定の詳細と同じ意味で、`sold` が true のものを売り切れ、true でないもの（不明を含む）を販売中とする。収集や保存は実行しない。
+共有の保存済み収集結果から、抽出条件に一致する出品を1ページ返す。除外した出品と除外する出品者の出品は含めない。販売状態はモニタリング設定の詳細と同じ意味で、`sold` が true のものを売り切れ、true でないもの（不明を含む）を販売中とする。収集や保存は実行しない。
 
 | body | 型 | 説明 |
 | --- | --- | --- |
@@ -593,101 +590,6 @@ id で指定した収集設定を削除する。
 ```
 
 抽出条件・販売状態・並び順・ページが不正な場合は400を返す。
-
-## `PATCH /api/v1/product_monitoring/crawl_results/:id`
-
-収集結果の行は残し、除外するか取り消す。
-
-| 場所 | 名前 | 型 | 必須 | 説明 |
-| --- | --- | --- | --- | --- |
-| path | id | integer | 必須 | 収集結果の id |
-| body | excluded | boolean | 必須 | 真で除外、偽で取り消し。`true`、`1`、`t`、`on`（大文字小文字を問わない）が真。`false`、`0`、`f`、`off` と省略が偽 |
-
-```json
-{
-  "excluded": true
-}
-```
-
-**200**
-
-| 名前 | 型 | 説明 |
-| --- | --- | --- |
-| id | integer | 収集結果の id |
-| crawl_setting_id | integer | 収集設定の id |
-| platform | string | サイト |
-| external_id | string | サイト上の出品ID |
-| name | string | 出品名 |
-| product_url | string | 出品URL |
-| thumbnail_url | string または null | サムネイルURL。無いときは null |
-| price | integer | 価格 |
-| buyout_price | integer または null | 即決価格。無いときは null |
-| sold | boolean または null | 売り切れなら true、販売中なら false、不明なら null |
-| sold_at | string または null | 売れた日。無いときは null |
-| ends_at | string または null | 終了日時。無いときは null |
-| excluded_at | string または null | 除外した日時。除外していなければ null |
-| created_at | string | 作成日時。ISO 8601 |
-| updated_at | string | 更新日時。ISO 8601 |
-| recency_at | string または null | 新着順の時刻。売れた日が無い売り切れは null |
-| seller_id | string または null | サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null |
-
-```json
-{
-  "id": 10,
-  "crawl_setting_id": 1,
-  "platform": "iosys",
-  "external_id": "item-1",
-  "name": "phone",
-  "product_url": "https://example.com/items/item-1",
-  "thumbnail_url": null,
-  "price": 1200,
-  "buyout_price": null,
-  "sold": false,
-  "sold_at": null,
-  "ends_at": null,
-  "excluded_at": "2026-11-20T09:00:00.000+09:00",
-  "created_at": "2026-11-20T09:00:00.000+09:00",
-  "updated_at": "2026-11-20T09:00:00.000+09:00",
-  "recency_at": "2026-11-20T09:00:00.000+09:00",
-  "seller_id": null
-}
-```
-
-**404**
-
-| 名前 | 型 | 説明 |
-| --- | --- | --- |
-| error.code | integer | 404 |
-| error.message | string | `Not Found.` |
-| error.details | array | 空配列 |
-
-```json
-{
-  "error": {
-    "code": 404,
-    "message": "Not Found.",
-    "details": []
-  }
-}
-```
-
-**503**
-
-| 名前 | 型 | 説明 |
-| --- | --- | --- |
-| error.code | integer | 503 |
-| error.message | string | `Internal Server Error.`。`excluded` が無いとき |
-| error.details | array | 空配列 |
-
-```json
-{
-  "error": {
-    "code": 503,
-    "message": "Internal Server Error.",
-    "details": []
-  }
-}
-```
 
 ## `DELETE /api/v1/product_monitoring/crawl_results/:id`
 
@@ -1037,7 +939,6 @@ id で指定したモニタリング設定と、その日次相場を削除す�
 | crawl_results[].sold | boolean または null | 売り切れなら true、販売中なら false、不明なら null |
 | crawl_results[].sold_at | string または null | 売れた日。無いときは null |
 | crawl_results[].ends_at | string または null | 終了日時。無いときは null |
-| crawl_results[].excluded_at | string または null | 除外した日時。除外していなければ null |
 | crawl_results[].created_at | string | 作成日時。ISO 8601 |
 | crawl_results[].updated_at | string | 更新日時。ISO 8601 |
 | crawl_results[].recency_at | string または null | 新着順の時刻。売れた日が無い売り切れは null |
@@ -1062,7 +963,6 @@ id で指定したモニタリング設定と、その日次相場を削除す�
       "sold": false,
       "sold_at": null,
       "ends_at": null,
-      "excluded_at": null,
       "created_at": "2026-11-20T09:00:00.000+09:00",
       "updated_at": "2026-11-20T09:00:00.000+09:00",
       "recency_at": "2026-11-20T09:00:00.000+09:00",
@@ -1234,7 +1134,6 @@ id で指定したモニタリング設定と、その日次相場を削除す�
 | transactions[].sold | boolean または null | 売り切れなら true、販売中なら false、不明なら null |
 | transactions[].sold_at | string または null | 売れた日。無いときは null |
 | transactions[].ends_at | string または null | 終了日時。無いときは null |
-| transactions[].excluded_at | string または null | 除外した日時。除外していなければ null |
 | transactions[].created_at | string | 作成日時。ISO 8601 |
 | transactions[].updated_at | string | 更新日時。ISO 8601 |
 | transactions[].recency_at | string または null | 新着順の時刻。売れた日が無い売り切れは null |
@@ -1256,7 +1155,6 @@ id で指定したモニタリング設定と、その日次相場を削除す�
       "sold": true,
       "sold_at": "2026-11-20T09:00:00.000+09:00",
       "ends_at": null,
-      "excluded_at": null,
       "created_at": "2026-11-20T09:00:00.000+09:00",
       "updated_at": "2026-11-20T09:00:00.000+09:00",
       "recency_at": "2026-11-20T09:00:00.000+09:00",
@@ -1466,6 +1364,155 @@ id で指定したモニタリング設定と、その日次相場を削除す�
 
 ```
 /api/v1/product_monitoring/excluded_sellers/1
+```
+
+リクエストボディなし。
+
+**200**
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| （ボディ） | object | 空オブジェクト |
+
+```json
+{}
+```
+
+**404**
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| error.code | integer | 404 |
+| error.message | string | `Not Found.` |
+| error.details | array | 空配列 |
+
+```json
+{
+  "error": {
+    "code": 404,
+    "message": "Not Found.",
+    "details": []
+  }
+}
+```
+
+## `GET /api/v1/product_monitoring/excluded_listings`
+
+除外した出品を id の新しい順に返す。名前・商品ページ・画像は、同じ出品（`platform` と `external_id` の組）の収集結果のうち id が最も大きい行から引く。
+
+リクエストボディなし。
+
+**200**
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| excluded_listings | array | 除外した出品 |
+| excluded_listings[].id | integer | 除外した出品の id |
+| excluded_listings[].platform | string | サイト |
+| excluded_listings[].external_id | string | サイト上の出品ID |
+| excluded_listings[].name | string または null | 出品名。同じ出品の収集結果が残っていなければ null |
+| excluded_listings[].product_url | string または null | 出品URL。同じ出品の収集結果が残っていなければ null |
+| excluded_listings[].thumbnail_url | string または null | サムネイルURL。無いとき、または同じ出品の収集結果が残っていなければ null |
+| excluded_listings[].created_at | string | 除外した日時。ISO 8601 |
+| excluded_listings[].updated_at | string | 更新日時。ISO 8601 |
+
+```json
+{
+  "excluded_listings": [
+    {
+      "id": 1,
+      "platform": "mercari",
+      "external_id": "m123",
+      "name": "phone",
+      "product_url": "https://jp.mercari.com/item/m123",
+      "thumbnail_url": null,
+      "created_at": "2026-12-01T09:00:00.000+09:00",
+      "updated_at": "2026-12-01T09:00:00.000+09:00"
+    }
+  ]
+}
+```
+
+## `POST /api/v1/product_monitoring/excluded_listings`
+
+サイトと出品IDの組を、除外した出品として登録する。どの収集設定の収集結果かによらず、同じ組の収集結果をすべて外す。出品IDは前後の空白を除いて保存する。
+
+| 場所 | 名前 | 型 | 必須 | 説明 |
+| --- | --- | --- | --- | --- |
+| body | platform | string | 必須 | `mercari`、`iosys`、`janpara`、`yahoo_fleamarket`、`yahoo_auction`、`treasure_factory` のいずれか |
+| body | external_id | string | 必須 | サイト上の出品ID。1〜255文字 |
+
+```json
+{
+  "platform": "mercari",
+  "external_id": "m123"
+}
+```
+
+**200**
+
+登録した除外した出品。項目は `GET /api/v1/product_monitoring/excluded_listings` の `excluded_listings[]` から `name`・`product_url`・`thumbnail_url` を除いたもの。
+
+```json
+{
+  "id": 1,
+  "platform": "mercari",
+  "external_id": "m123",
+  "created_at": "2026-12-01T09:00:00.000+09:00",
+  "updated_at": "2026-12-01T09:00:00.000+09:00"
+}
+```
+
+**400**
+
+サイトが対象外、または出品IDが空か255文字を超えるとき。
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| error.code | integer | 400 |
+| error.message | string | `サイトの指定が不正です`、または `出品IDの指定が不正です` |
+| error.details | array | 空配列 |
+
+```json
+{
+  "error": {
+    "code": 400,
+    "message": "サイトの指定が不正です",
+    "details": []
+  }
+}
+```
+
+**409**
+
+同じサイトの同じ出品IDが登録済みのとき。
+
+| 名前 | 型 | 説明 |
+| --- | --- | --- |
+| error.code | integer | 409 |
+| error.message | string | `Conflict.` |
+| error.details | array | 空配列 |
+
+```json
+{
+  "error": {
+    "code": 409,
+    "message": "Conflict.",
+    "details": []
+  }
+}
+```
+
+## `DELETE /api/v1/product_monitoring/excluded_listings/:id`
+
+除外を取り消す。収集結果は消さない。
+
+| 場所 | 名前 | 型 | 必須 | 説明 |
+| --- | --- | --- | --- | --- |
+| path | id | integer | 必須 | 除外した出品の id |
+
+```
+/api/v1/product_monitoring/excluded_listings/1
 ```
 
 リクエストボディなし。

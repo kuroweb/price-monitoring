@@ -68,7 +68,6 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | sold | boolean |  | NULL を許す |
 | sold_at | datetime |  |  |
 | ends_at | datetime |  |  |
-| excluded_at | datetime |  | NULL を許す |
 | created_at | datetime | NOT NULL |  |
 | updated_at | datetime | NOT NULL |  |
 | recency_at | datetime |  | NULL を許す |
@@ -87,7 +86,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | index_product_monitoring_crawl_results_on_price_and_id | price, id | id 降順 |
 | index_product_monitoring_crawl_results_on_recency_at_and_id | recency_at, id | 降順 |
 | index_product_monitoring_crawl_results_on_recency_at | recency_at |  |
-| idx_monitoring_crawl_results_lowest_price | sold, excluded_at, price, id |  |
+| idx_monitoring_crawl_results_lowest_price | sold, price, id |  |
 
 ## product_monitoring_crawl_settings
 
@@ -134,6 +133,24 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | --- | --- | --- |
 | idx_on_monitor_id_date_df939332ac | monitor_id, date | unique |
 | index_product_monitoring_daily_market_prices_on_monitor_id | monitor_id |  |
+
+## product_monitoring_excluded_listings
+
+### カラム
+
+| カラム | 型 | NULL | 備考 |
+| --- | --- | --- | --- |
+| id | bigint | NOT NULL | PK |
+| platform | string | NOT NULL |  |
+| external_id | string | NOT NULL |  |
+| created_at | datetime | NOT NULL |  |
+| updated_at | datetime | NOT NULL |  |
+
+### インデックス
+
+| 名前 | カラム | 備考 |
+| --- | --- | --- |
+| idx_on_platform_external_id_3209f903bd | platform, external_id | unique |
 
 ## product_monitoring_excluded_sellers
 
