@@ -18,7 +18,10 @@ vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
 const target = {
   id: 1,
   name: 'MacBook',
-  url: 'https://example.test',
+  sellerUrl:
+    'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+  merchantId: null,
+  models: ['mac studio'],
   enabled: true,
 } as WatchTarget
 const cases = [

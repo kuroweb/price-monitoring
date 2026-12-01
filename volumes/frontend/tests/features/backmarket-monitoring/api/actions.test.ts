@@ -20,7 +20,13 @@ beforeEach(() => {
 
 describe('Server Action から API と再検証への連携', () => {
   it('監視対象を作成して取得結果と監視対象の画面を再検証すること', async () => {
-    const data = { name: 'MacBook', url: 'https://example.test/macbook', enabled: true }
+    const data = {
+      name: 'Likewize',
+      sellerUrl:
+        'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+      models: ['mac studio'],
+      enabled: true,
+    }
     expect(await createWatchTarget(data)).toBe(success)
     expect(http).toHaveBeenCalledWith('/api/v1/backmarket_monitoring/watch_targets', {
       method: 'POST',
@@ -33,7 +39,13 @@ describe('Server Action から API と再検証への連携', () => {
   })
 
   it('監視対象の無効化は PUT で送り、取得結果と監視対象の画面を再検証すること', async () => {
-    const data = { name: 'MacBook', url: 'https://example.test/macbook', enabled: false }
+    const data = {
+      name: 'Likewize',
+      sellerUrl:
+        'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+      models: ['mac studio'],
+      enabled: false,
+    }
     await updateWatchTarget(3, data)
     expect(http).toHaveBeenCalledWith('/api/v1/backmarket_monitoring/watch_targets/3', {
       method: 'PUT',
@@ -63,7 +75,9 @@ describe('Server Action から API と再検証への連携', () => {
       error: { code: 422, message: '名前が必要です', details: [] },
     }
     vi.mocked(http).mockResolvedValue(failure)
-    expect(await createWatchTarget({ name: '', url: '', enabled: true })).toBe(failure)
+    expect(await createWatchTarget({ name: '', sellerUrl: '', models: [], enabled: true })).toBe(
+      failure,
+    )
   })
 
   it('API 呼び出しが例外になった場合は再検証せず例外を伝えること', async () => {

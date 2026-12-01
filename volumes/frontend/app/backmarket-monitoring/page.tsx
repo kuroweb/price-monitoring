@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import Layout from '@/components/layouts/Layout'
 import { getWatchResults, getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
 import EditWatchTargetButton from '@/features/backmarket-monitoring/components/EditWatchTargetButton'
@@ -34,11 +36,18 @@ const Page = async () => {
                   <section key={section.watchTargetId} className='space-y-3'>
                     <div className='flex items-center justify-between gap-4'>
                       <h3 className='text-lg font-semibold leading-tight'>
-                        {section.watchTargetName}
+                        <Link
+                          href={section.sellerUrl}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='link-hover link'
+                        >
+                          {section.watchTargetName}
+                        </Link>
                       </h3>
                       {target && <EditWatchTargetButton target={target} />}
                     </div>
-                    <WatchResultsTable watchResults={section.watchResults} watchUrl={section.url} />
+                    <WatchResultsTable watchResults={section.watchResults} />
                     {index < watchResultSections.length - 1 && <div className='divider py-4' />}
                   </section>
                 )

@@ -1,44 +1,45 @@
 export type WatchResult = {
+  listingId: number
   name: string
-  price: number | null
-  condition: string | null
-  memory: string | null
-  storage: string | null
-  cpu: string | null
-  stockStatus: string
+  description: string | null
+  grade: string | null
+  price: number
+  stock: number
+  productUrl: string
   crawledAt: string
 }
 
 export type WatchResultSection = {
   watchTargetId: number
   watchTargetName: string
-  url: string
+  sellerUrl: string
   watchResults: WatchResult[]
 }
 
 export type WatchResultList = {
   watchResultSections: WatchResultSection[]
 }
+
 export type WatchTarget = {
   id: number
   name: string
-  url: string
+  sellerUrl: string
+  merchantId: number | null
+  models: string[]
   enabled: boolean
   createdAt: string
   updatedAt: string
 }
+
 export type WatchTargetList = {
   watchTargets: WatchTarget[]
 }
 
 export type CreateWatchTargetData = {
   name: string
-  url: string
+  sellerUrl: string
+  models: string[]
   enabled: boolean
 }
 
-export type UpdateWatchTargetData = {
-  name: string
-  url: string
-  enabled: boolean
-}
+export type UpdateWatchTargetData = CreateWatchTargetData

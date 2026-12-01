@@ -19,7 +19,10 @@ vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
 const target: WatchTarget = {
   id: 3,
   name: 'MacBook',
-  url: 'https://example.test/macbook',
+  sellerUrl:
+    'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+  merchantId: null,
+  models: ['mac studio'],
   enabled: true,
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
@@ -49,7 +52,8 @@ describe('EditWatchTargetButton', () => {
     await waitFor(() => expect(toggle).not.toBeChecked())
     expect(updateWatchTarget).toHaveBeenCalledExactlyOnceWith(3, {
       name: 'MacBook',
-      url: target.url,
+      sellerUrl: target.sellerUrl,
+      models: ['mac studio'],
       enabled: true,
     })
   })

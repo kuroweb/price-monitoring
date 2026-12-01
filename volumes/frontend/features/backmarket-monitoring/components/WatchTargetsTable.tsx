@@ -7,6 +7,7 @@ import { toast } from 'react-toastify'
 
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, WatchTargetList } from '@/features/backmarket-monitoring/api/types'
+import { formatModels } from '@/features/backmarket-monitoring/lib/models'
 
 import WatchTargetFormModal from './WatchTargetFormModal'
 
@@ -59,7 +60,8 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
           <thead>
             <tr>
               <th>名前</th>
-              <th>URL</th>
+              <th>出品者ページ</th>
+              <th>機種</th>
               <th>有効</th>
               <th>操作</th>
             </tr>
@@ -71,7 +73,10 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
               return (
                 <tr key={target.id}>
                   <td className='whitespace-normal wrap-break-word'>{target.name}</td>
-                  <td className='whitespace-nowrap'>{target.url}</td>
+                  <td className='whitespace-nowrap'>{target.sellerUrl}</td>
+                  <td className='whitespace-normal wrap-break-word'>
+                    {formatModels(target.models)}
+                  </td>
                   <td>{target.enabled ? '有効' : '無効'}</td>
                   <td className='w-1/12'>
                     <div className={`dropdown dropdown-left ${isLastRow ? 'dropdown-top' : ''}`}>
@@ -134,7 +139,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
             })}
             {watchTargets.length === 0 && (
               <tr>
-                <td colSpan={4} className='py-8 text-center'>
+                <td colSpan={5} className='py-8 text-center'>
                   監視対象はまだありません。「監視対象を追加」から登録してください。
                 </td>
               </tr>

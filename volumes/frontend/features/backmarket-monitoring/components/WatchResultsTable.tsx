@@ -4,31 +4,28 @@ import type { WatchResult } from '@/features/backmarket-monitoring/api/types'
 
 interface Props {
   watchResults: WatchResult[]
-  watchUrl: string
 }
 
-const WatchResultsTable = ({ watchResults, watchUrl }: Props) => {
+const WatchResultsTable = ({ watchResults }: Props) => {
   return (
     <div className='overflow-x-auto overflow-y-hidden'>
       <table className='table min-w-[980px]'>
         <thead>
           <tr>
             <th>商品名</th>
+            <th>構成</th>
+            <th>グレード</th>
             <th>価格</th>
-            <th>メモリ</th>
-            <th>ストレージ</th>
-            <th>CPU</th>
-            <th>コンディション</th>
             <th>在庫</th>
             <th>取得日時</th>
           </tr>
         </thead>
         <tbody>
           {watchResults.map((result) => (
-            <tr key={`${result.name}-${result.crawledAt}`}>
+            <tr key={result.listingId}>
               <td className='whitespace-normal wrap-break-word'>
                 <Link
-                  href={watchUrl}
+                  href={result.productUrl}
                   target='_blank'
                   rel='noopener noreferrer'
                   className='link-hover link'
@@ -36,12 +33,10 @@ const WatchResultsTable = ({ watchResults, watchUrl }: Props) => {
                   {result.name}
                 </Link>
               </td>
-              <td>{result.price ?? '-'}</td>
-              <td>{result.memory ?? '-'}</td>
-              <td>{result.storage ?? '-'}</td>
-              <td className='whitespace-normal wrap-break-word'>{result.cpu ?? '-'}</td>
-              <td>{result.condition ?? '-'}</td>
-              <td>{result.stockStatus === 'in_stock' ? '在庫あり' : '在庫切れ'}</td>
+              <td className='whitespace-normal wrap-break-word'>{result.description ?? '-'}</td>
+              <td>{result.grade ?? '-'}</td>
+              <td className='whitespace-nowrap'>¥{result.price.toLocaleString('ja-JP')}</td>
+              <td>{result.stock}</td>
               <td className='whitespace-nowrap'>
                 {new Date(result.crawledAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}
               </td>

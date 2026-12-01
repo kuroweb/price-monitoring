@@ -25,7 +25,10 @@ vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
 const target: WatchTarget = {
   id: 3,
   name: 'MacBook',
-  url: 'https://example.test/macbook',
+  sellerUrl:
+    'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+  merchantId: null,
+  models: ['mac studio'],
   enabled: false,
   createdAt: '2026-01-01T00:00:00Z',
   updatedAt: '2026-01-01T00:00:00Z',
@@ -61,15 +64,20 @@ describe('WatchTargetFormModal', () => {
       'MacBook',
     )
     await user.type(
-      within(screen.getByRole('group', { name: 'URL' })).getByRole('textbox'),
-      target.url,
+      within(screen.getByRole('group', { name: '出品者ページの URL' })).getByRole('textbox'),
+      target.sellerUrl,
+    )
+    await user.type(
+      within(screen.getByRole('group', { name: '機種' })).getByRole('textbox'),
+      'Mac Studio, Mac mini',
     )
     await user.click(screen.getByRole('button', { name: '登録' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
     expect(createWatchTarget).toHaveBeenCalledExactlyOnceWith({
       name: 'MacBook',
-      url: target.url,
+      sellerUrl: target.sellerUrl,
+      models: ['Mac Studio', 'Mac mini'],
       enabled: true,
     })
     expect(updateWatchTarget).not.toHaveBeenCalled()
@@ -93,7 +101,8 @@ describe('WatchTargetFormModal', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
     expect(updateWatchTarget).toHaveBeenCalledExactlyOnceWith(3, {
       name: 'MacBook Pro',
-      url: target.url,
+      sellerUrl: target.sellerUrl,
+      models: ['mac studio'],
       enabled: true,
     })
     expect(createWatchTarget).not.toHaveBeenCalled()

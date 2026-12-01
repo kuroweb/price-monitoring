@@ -18,6 +18,9 @@ import type {
   CreateWatchTargetData,
   UpdateWatchTargetData,
 } from '@/features/backmarket-monitoring/api/types'
+import { formatModels, parseModels } from '@/features/backmarket-monitoring/lib/models'
+
+type FormValues = Omit<CreateWatchTargetData, 'models'> & { models: string }
 
 type Props = {
   isOpen: boolean
@@ -33,10 +36,11 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     handleSubmit,
     reset,
     formState: { isSubmitting },
-  } = useForm<CreateWatchTargetData>({
+  } = useForm<FormValues>({
     defaultValues: {
       name: '',
-      url: '',
+      sellerUrl: '',
+      models: '',
       enabled: true,
     },
   })
@@ -44,12 +48,17 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   useEffect(() => {
     reset({
       name: target?.name || '',
-      url: target?.url || '',
+      sellerUrl: target?.sellerUrl || '',
+      models: formatModels(target?.models ?? []),
       enabled: target?.enabled ?? true,
     })
   }, [reset, target])
 
-  const onSubmit = async (data: CreateWatchTargetData | UpdateWatchTargetData) => {
+  const onSubmit = async (values: FormValues) => {
+    const data: CreateWatchTargetData | UpdateWatchTargetData = {
+      ...values,
+      models: parseModels(values.models),
+    }
     try {
       const res =
         mode === 'create' || !target?.id
@@ -86,8 +95,26 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
                   <input {...register('name', { required: true })} className='input w-full' />
                 </fieldset>
                 <fieldset disabled={isSubmitting} className='fieldset w-full'>
-                  <legend className='fieldset-legend'>URL</legend>
-                  <input {...register('url', { required: true })} className='input w-full' />
+                  <legend className='fieldset-legend'>出品者ページの URL</legend>
+                  <input
+                    {...register('sellerUrl', { required: true })}
+                    placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
+                    className='input w-full'
+                  />
+                </fieldset>
+                <fieldset disabled={isSubmitting} className='fieldset w-full'>
+                  <legend className='fieldset-legend'>機種</legend>
+                  <textarea
+                    {...register('models', {
+                      validate: (value) => parseModels(value).length > 0,
+                    })}
+                    placeholder='Mac Studio, Mac mini'
+                    rows={2}
+                    className='textarea w-full'
+                  />
+                  <p className='label'>
+                    出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる
+                  </p>
                 </fieldset>
                 <label className='label cursor-pointer justify-start gap-3'>
                   <input
