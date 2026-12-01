@@ -35,6 +35,7 @@ const setting: CrawlSetting = {
   id: 1,
   name: 'phone',
   enabled: true,
+  crawlIntervalMinutes: 10,
   searchKeyword: null,
   platforms: [],
   searchUrls: ['https://jp.mercari.com/search?searchKeyword=phone'],

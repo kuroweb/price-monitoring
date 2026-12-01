@@ -46,7 +46,7 @@ module Api
         private
 
         def upsert_params
-          params.permit(:name, :enabled, :search_keyword, :min_price, :max_price,
+          params.permit(:name, :enabled, :crawl_interval_minutes, :search_keyword, :min_price, :max_price,
                         platforms: [], search_urls: [], required_keywords: [], negative_keywords: [])
         end
 

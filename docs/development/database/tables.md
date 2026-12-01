@@ -103,6 +103,8 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | max_price | integer |  |  |
 | created_at | datetime | NOT NULL |  |
 | updated_at | datetime | NOT NULL |  |
+| crawl_interval_minutes | integer | NOT NULL | default `10` |
+| crawl_enqueued_at | datetime |  |  |
 
 ### インデックス
 

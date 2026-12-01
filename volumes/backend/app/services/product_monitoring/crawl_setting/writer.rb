@@ -1,11 +1,14 @@
 module ProductMonitoring
   class CrawlSetting
-    class Writer
+    # 収集設定の入力の検証を1か所にまとめるため、行数の上限を外す
+    class Writer # rubocop:disable Metrics/ClassLength
       MAX_URLS = 5
       MAX_KEYWORDS = 50
       # min_price・max_price は int 列
       MAX_PRICE = 2_147_483_647
       CONDITION_COLUMNS = %w[required_keywords negative_keywords min_price max_price].freeze
+      # 定期取得が10分ごとに起動するので、取得間隔は10分の倍数にする。画面の選択肢と揃える
+      CRAWL_INTERVAL_MINUTES = [10, 20, 30, 40, 50, 60, 120, 180, 240, 360, 480, 720, 1440].freeze
 
       def self.call(...)
         new(...).call
@@ -36,7 +39,8 @@ module ProductMonitoring
       def assign
         normalize
         crawl_setting.assign_attributes(
-          values.slice(:name, :enabled, :search_keyword, :platforms, :search_urls, *CONDITION_COLUMNS.map(&:to_sym))
+          values.slice(:name, :enabled, :crawl_interval_minutes, :search_keyword, :platforms, :search_urls,
+                       *CONDITION_COLUMNS.map(&:to_sym))
         )
         Crawling::UrlRouter.call(crawl_setting:)
       end
@@ -48,6 +52,7 @@ module ProductMonitoring
         normalize_urls
         normalize_search
         values[:enabled] = boolean(values.fetch(:enabled, false))
+        normalize_crawl_interval
       end
 
       def validate_name
@@ -122,6 +127,13 @@ module ProductMonitoring
         return if has_keyword || values[:search_urls].any?
 
         raise ArgumentError, "検索ワードとサイト、または検索結果URLを1件以上指定してください"
+      end
+
+      def normalize_crawl_interval
+        minutes = Integer(values.fetch(:crawl_interval_minutes, 10).to_s, 10, exception: false)
+        return values[:crawl_interval_minutes] = minutes if CRAWL_INTERVAL_MINUTES.include?(minutes)
+
+        raise ArgumentError, "取得間隔は#{CRAWL_INTERVAL_MINUTES.join('・')}分のいずれかで指定してください"
       end
 
       def boolean(value)

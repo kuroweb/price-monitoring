@@ -15,7 +15,7 @@ sequenceDiagram
     participant daily as 日次相場の集計
     participant discord as Discord
     user->>crawl: 収集設定を登録し「取得して保存」
-    loop 有効な収集設定をサイトごとの頻度（10分または15分ごと）
+    loop 有効な収集設定を取得間隔ごと（10分〜1日）
         crawl->>site: 検索結果を取得
         crawl->>result: 収集結果を保存
     end
@@ -49,7 +49,7 @@ sequenceDiagram
 ## 収集設定と取得
 
 1. サイドバーの「収集設定」から `/product-monitoring/crawl-settings` を開き、「収集設定を追加」を選ぶ。既存設定を変更するときは、その設定の「…」メニューの「編集」、または設定名から開いた詳細画面の「設定を編集」を選ぶ。「複製」を選ぶと元の設定値を入れた登録モーダルが開く。
-2. 名前と検索ワード・サイト、または検索結果 URL を入力する。検索ワードとサイトは両方必要で、検索結果 URL だけでも登録できる。カテゴリなどは検索結果 URL で指定する。各 URL の横にはホスト名から判定したサイトが表示される。
+2. 名前と取得間隔、検索ワード・サイト、または検索結果 URL を入力する。取得間隔は 10 分から 1 日まで選べ、既定は 10 分。検索ワードとサイトは両方必要で、検索結果 URL だけでも登録できる。カテゴリなどは検索結果 URL で指定する。各 URL の横にはホスト名から判定したサイトが表示される。
 3. 必要なら保存条件として全検索に共通する必須語・除外語・価格帯を入力し、「登録」または「更新」を選ぶ。
 4. 一覧の設定名から詳細画面を開き、「取得して保存」を選ぶ。取得は非同期で実行されるため、しばらくしてから再読み込みし、収集結果を確認する。
 
@@ -89,7 +89,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant site as サイト
-    participant crawl as 取得（サイトごとに10分または15分ごと）
+    participant crawl as 取得（収集設定の取得間隔ごと）
     participant db as 収集結果
     participant eval as 通知の評価（1分ごと）
     participant discord as Discord
