@@ -58,11 +58,22 @@ const menuGroups: { title: string; items: MenuItem[] }[] = [
   },
 ]
 
-const isActive = (pathname: string, href: string) =>
+const matchesPath = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`)
+
+// 親のパスを href に持つ項目も前方一致するため、最も具体的な 1 つだけを選択状態にする
+const findActiveHref = (pathname: string) =>
+  menuGroups
+    .flatMap((group) => group.items.map((item) => item.href))
+    .filter((href) => matchesPath(pathname, href))
+    .reduce<string | undefined>(
+      (longest, href) => (longest === undefined || href.length > longest.length ? href : longest),
+      undefined,
+    )
 
 const Sidebar = ({ open, setOpen }: Props) => {
   const pathname = usePathname()
+  const activeHref = findActiveHref(pathname)
 
   return (
     <>
@@ -78,7 +89,7 @@ const Sidebar = ({ open, setOpen }: Props) => {
                 <p className='px-4 pb-2 text-sm font-normal text-gray-500'>{group.title}</p>
                 <ul className='space-y-1'>
                   {group.items.map((item) => {
-                    const active = isActive(pathname, item.href)
+                    const active = item.href === activeHref
 
                     return (
                       <li key={item.href}>
