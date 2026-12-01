@@ -68,7 +68,8 @@ jobs:
           touch .env
           docker compose build frontend
           docker compose run --rm --no-deps frontend sh -c 'npm ci && npm run generate:api-types && npm run lint && npm run typecheck && npm test'
-          git diff --exit-code -- volumes/frontend/types/api-schema.ts
+          git add -N volumes/frontend/types
+          git diff --exit-code -- volumes/frontend/types
 
   api_schema_ci:
     needs: check_changes
@@ -81,6 +82,7 @@ jobs:
         run: |
           touch .env
           docker compose run --rm --build api-schema
+          git add -N volumes/api-schema/generated
           git diff --exit-code -- volumes/api-schema/generated
 
   backend_rubocop:
