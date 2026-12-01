@@ -2,9 +2,11 @@
 
 import { useRef, useState } from 'react'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
+import SettingRowMenu from '@/components/ui/SettingRowMenu'
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, WatchTargetList } from '@/features/backmarket-monitoring/api/types'
 import { crawlIntervalLabel } from '@/features/backmarket-monitoring/lib/crawlIntervals'
@@ -69,79 +71,42 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
             </tr>
           </thead>
           <tbody>
-            {watchTargets.map((target, index) => {
-              const isLastRow = index === watchTargets.length - 1
-
-              return (
-                <tr key={target.id}>
-                  <td className='whitespace-normal wrap-break-word'>{target.name}</td>
-                  <td className='whitespace-nowrap'>{target.sellerUrl}</td>
-                  <td className='whitespace-normal wrap-break-word'>
-                    {formatModels(target.models)}
-                  </td>
-                  <td className='whitespace-nowrap'>
-                    {crawlIntervalLabel(target.crawlIntervalMinutes)}
-                  </td>
-                  <td>{target.enabled ? '有効' : '無効'}</td>
-                  <td className='w-1/12'>
-                    <div className={`dropdown dropdown-left ${isLastRow ? 'dropdown-top' : ''}`}>
-                      <button
-                        type='button'
-                        aria-label={`${target.name}の操作`}
-                        className='btn btn-square btn-md'
-                      >
-                        <svg
-                          xmlns='http://www.w3.org/2000/svg'
-                          fill='none'
-                          viewBox='0 0 24 24'
-                          className='inline-block size-5 stroke-current'
-                        >
-                          <path
-                            strokeLinecap='round'
-                            strokeLinejoin='round'
-                            strokeWidth='2'
-                            d='M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z'
-                          ></path>
-                        </svg>
-                      </button>
-                      <ul className='menu dropdown-content z-1 w-32 space-y-2 rounded-box border border-base-300 bg-base-100 shadow-lg'>
-                        <li>
-                          <button
-                            className='btn btn-primary'
-                            onClick={() => {
-                              setSelectedTarget(target)
-                              setEditModalOpen(true)
-                            }}
-                          >
-                            編集
-                          </button>
-                        </li>
-                        <li>
-                          <button
-                            className='btn btn-success'
-                            onClick={() => {
-                              setSelectedTarget(target)
-                              setCreateModalOpen(true)
-                            }}
-                          >
-                            複製
-                          </button>
-                        </li>
-                        <li>
-                          <button
-                            className='btn btn-error'
-                            disabled={deletingTargetId !== undefined}
-                            onClick={() => submitDestroyWatchTarget(target)}
-                          >
-                            削除
-                          </button>
-                        </li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
+            {watchTargets.map((target) => (
+              <tr key={target.id}>
+                <td className='whitespace-normal wrap-break-word'>{target.name}</td>
+                <td>
+                  <Link
+                    href={target.sellerUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    title={target.sellerUrl}
+                    className='link-hover link block max-w-xs truncate'
+                  >
+                    {target.sellerUrl}
+                  </Link>
+                </td>
+                <td className='whitespace-normal wrap-break-word'>{formatModels(target.models)}</td>
+                <td className='whitespace-nowrap'>
+                  {crawlIntervalLabel(target.crawlIntervalMinutes)}
+                </td>
+                <td>{target.enabled ? '有効' : '無効'}</td>
+                <td className='w-1/12'>
+                  <SettingRowMenu
+                    name={target.name}
+                    deleting={deletingTargetId !== undefined}
+                    onEdit={() => {
+                      setSelectedTarget(target)
+                      setEditModalOpen(true)
+                    }}
+                    onDuplicate={() => {
+                      setSelectedTarget(target)
+                      setCreateModalOpen(true)
+                    }}
+                    onDestroy={() => submitDestroyWatchTarget(target)}
+                  />
+                </td>
+              </tr>
+            ))}
             {watchTargets.length === 0 && (
               <tr>
                 <td colSpan={6} className='py-8 text-center'>
