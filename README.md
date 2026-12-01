@@ -51,7 +51,6 @@ flowchart LR
       subgraph batch["Backend（Batch）"]
         sidekiq["Sidekiq"]
         playwright["Playwright"]
-        camoufox["Camoufox"]
       end
 
       subgraph backend_data["BFF / Batch用データストア"]
@@ -83,7 +82,6 @@ flowchart LR
   sidekiq --> backend_data
   auth_rails --> auth_data
   sidekiq --> playwright --> proxy
-  sidekiq --> camoufox --> proxy
 ```
 
 ### Production
@@ -111,7 +109,6 @@ flowchart LR
       subgraph batch["Backend（Batch）"]
         sidekiq["Sidekiq"]
         playwright["Playwright"]
-        camoufox["Camoufox"]
       end
 
       subgraph backend_data["BFF / Batch用データストア"]
@@ -143,7 +140,6 @@ flowchart LR
   sidekiq --> backend_data
   auth_rails --> auth_data
   sidekiq --> playwright --> proxy
-  sidekiq --> camoufox --> proxy
 ```
 
 ## 開発・運用の入口

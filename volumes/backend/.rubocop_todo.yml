@@ -66,13 +66,6 @@ RSpec/MultipleDescribes:
     - 'spec/requests/product_monitoring/daily_market_prices_spec.rb'
     - 'spec/requests/product_monitoring/crawl_settings_spec.rb'
 
-# Offense count: 1
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: NilOrEmpty, NotPresent, UnlessPresent.
-Rails/Blank:
-  Exclude:
-    - 'app/services/crawl/camoufox_client.rb'
-
 # Offense count: 4
 Rails/I18nLocaleTexts:
   Exclude:

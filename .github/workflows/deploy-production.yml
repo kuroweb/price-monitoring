@@ -21,7 +21,6 @@ jobs:
         run: |
           make build-backend tag_suffix=${{ github.sha }} environment=production
           make build-backend-playwright tag_suffix=${{ github.sha }} environment=production
-          make build-backend-camoufox tag_suffix=${{ github.sha }} environment=production
           make build-frontend tag_suffix=${{ github.sha }} environment=production
           make build-auth-provider tag_suffix=${{ github.sha }} environment=production
 
@@ -29,7 +28,6 @@ jobs:
         run: |
           make push-backend tag_suffix=${{ github.sha }} environment=production
           make push-backend-playwright tag_suffix=${{ github.sha }} environment=production
-          make push-backend-camoufox tag_suffix=${{ github.sha }} environment=production
           make push-frontend tag_suffix=${{ github.sha }} environment=production
           make push-auth-provider tag_suffix=${{ github.sha }} environment=production
 

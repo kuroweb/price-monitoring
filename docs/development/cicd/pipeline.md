@@ -23,7 +23,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、lint・型検査・Vitest を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` / `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | 上記すべての検証を実行 |
 
-Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証アプリの起動を必要としない。Playwright・Camoufox の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
+Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証アプリの起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
 バックエンドと認証アプリ の RuboCop と RSpec はそれぞれ別のジョブで並列実行する。RuboCop のジョブは依存サービスを起動しない。
 
@@ -37,7 +37,6 @@ Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証ア�
 | 認証アプリ | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop・テスト DB・Tailwind アセット準備・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
 | Frontend | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci`・lint・型検査・Vitest | CI 成功後、変更検出時 |
 | Playwright | `containers/backend_playwright/**` | 独立した CI ジョブなし | 変更検出時 |
-| Camoufox | `containers/backend_camoufox/**` | 独立した CI ジョブなし | 変更検出時 |
 
 CI/CD の手動実行では変更の有無にかかわらず各ジョブを実行する。バックエンドと認証アプリ の CD はそれぞれ RuboCop と RSpec の両ジョブの成功が前提。Frontend の CD は Frontend CI の成功が前提。
 Frontend CI は `docker-compose.yml` と各環境自身の CI/CD workflow の変更時にも実行する。これらだけの変更では Frontend CD は実行しない。
@@ -70,7 +69,7 @@ sequenceDiagram
 ## 全イメージの手動デプロイ
 
 各環境の `deploy-*.yml` は CI の実行を含まない。デプロイ対象の検証を済ませてから実行する。
-GitHub Actions runner を Tailscale に接続し、runner 上の make / Docker Buildx で バックエンド、Playwright、Camoufox、Frontend、認証アプリ の全イメージをビルドする。
+GitHub Actions runner を Tailscale に接続し、runner 上の make / Docker Buildx で バックエンド、Playwright、Frontend、認証アプリ の全イメージをビルドする。
 この経路は再利用 CD と異なり、ビルド後に個別の push タスクを実行する。その後、対象環境の全イメージタグをまとめて更新し、k8s リポジトリへ commit / push する。
 
 ビルド・push タスクは [Makefile](../../../Makefile) を参照する。認証アプリのイメージ名は `auth-provider-backend-<environment>`、マニフェスト更新時の `IMAGE` は `auth-provider-backend`。

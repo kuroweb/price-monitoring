@@ -15,7 +15,6 @@ x-backend: &backend
     DB_PASSWORD: ""
     REDIS_URL: "redis://backend-redis:6379"
     PLAYWRIGHT_URL: "ws://backend-playwright:8888/ws"
-    CAMOUFOX_URL: "ws://backend-camoufox:8890/ws"
     ALLOWED_ORIGINS: "nginx,backend,dev.price-monitoring.com"
   stdin_open: true
   tty: true
@@ -98,11 +97,6 @@ services:
     build:
       context: .
       dockerfile: containers/backend_playwright/Dockerfile
-
-  backend-camoufox:
-    build:
-      context: .
-      dockerfile: containers/backend_camoufox/Dockerfile
 
   auth-provider:
     build:
