@@ -18,6 +18,7 @@
 | crawl_settings[].id | integer | 収集設定の id |
 | crawl_settings[].name | string | 名前。1〜255文字 |
 | crawl_settings[].enabled | boolean | 取得を定期実行するか |
+| crawl_settings[].crawl_interval_minutes | integer | 定期取得の取得間隔（分） |
 | crawl_settings[].search_keyword | string または null | 検索ワード。無いときは null |
 | crawl_settings[].platforms | string の配列 | サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | crawl_settings[].search_urls | string の配列 | 検索結果URL |
@@ -27,6 +28,7 @@
 | crawl_settings[].max_price | integer または null | 価格の上限。上限なしは null |
 | crawl_settings[].created_at | string | 作成日時。ISO 8601 |
 | crawl_settings[].updated_at | string | 更新日時。ISO 8601 |
+| crawl_settings[].crawl_enqueued_at | string または null | 定期取得で最後に一覧ジョブを積んだ日時。ISO 8601。まだ積んでいないときは null |
 
 ```json
 {
@@ -35,6 +37,7 @@
       "id": 1,
       "name": "phone",
       "enabled": true,
+      "crawl_interval_minutes": 60,
       "search_keyword": "phone",
       "platforms": [
         "mercari"
@@ -51,7 +54,8 @@
       "min_price": 1000,
       "max_price": 50000,
       "created_at": "2026-11-20T09:00:00.000+09:00",
-      "updated_at": "2026-11-20T09:00:00.000+09:00"
+      "updated_at": "2026-11-20T09:00:00.000+09:00",
+      "crawl_enqueued_at": "2026-12-01T10:00:00.000+09:00"
     }
   ]
 }
@@ -65,6 +69,7 @@
 | --- | --- | --- | --- | --- |
 | body | name | string | 必須 | 名前。1〜255文字 |
 | body | enabled | boolean | 任意 | 省略時は false |
+| body | crawl_interval_minutes | integer | 任意 | 10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか。省略時は 10 |
 | body | search_keyword | string または null | 任意 | 255文字以内。検索ワードとサイトは両方指定するか両方空 |
 | body | platforms | string の配列 | 任意 | 省略時は空。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | body | search_urls | string の配列 | 任意 | 省略時は空。5件まで、1件2048バイトまで。検索ワードとサイトが空なら1件以上必要 |
@@ -77,6 +82,7 @@
 {
   "name": "phone",
   "enabled": true,
+  "crawl_interval_minutes": 60,
   "search_keyword": "phone",
   "platforms": [
     "mercari"
@@ -102,6 +108,7 @@
 | id | integer | 収集設定の id |
 | name | string | 名前。1〜255文字 |
 | enabled | boolean | 取得を定期実行するか |
+| crawl_interval_minutes | integer | 定期取得の取得間隔（分） |
 | search_keyword | string または null | 検索ワード。無いときは null |
 | platforms | string の配列 | サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | search_urls | string の配列 | 検索結果URL |
@@ -111,12 +118,14 @@
 | max_price | integer または null | 価格の上限。上限なしは null |
 | created_at | string | 作成日時。ISO 8601 |
 | updated_at | string | 更新日時。ISO 8601 |
+| crawl_enqueued_at | string または null | 定期取得で最後に一覧ジョブを積んだ日時。ISO 8601。まだ積んでいないときは null |
 
 ```json
 {
   "id": 1,
   "name": "phone",
   "enabled": true,
+  "crawl_interval_minutes": 60,
   "search_keyword": "phone",
   "platforms": [
     "mercari"
@@ -133,7 +142,8 @@
   "min_price": 1000,
   "max_price": 50000,
   "created_at": "2026-11-20T09:00:00.000+09:00",
-  "updated_at": "2026-11-20T09:00:00.000+09:00"
+  "updated_at": "2026-11-20T09:00:00.000+09:00",
+  "crawl_enqueued_at": "2026-12-01T10:00:00.000+09:00"
 }
 ```
 
@@ -176,6 +186,7 @@ id で指定した収集設定を返す。
 | id | integer | 収集設定の id |
 | name | string | 名前。1〜255文字 |
 | enabled | boolean | 取得を定期実行するか |
+| crawl_interval_minutes | integer | 定期取得の取得間隔（分） |
 | search_keyword | string または null | 検索ワード。無いときは null |
 | platforms | string の配列 | サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | search_urls | string の配列 | 検索結果URL |
@@ -185,12 +196,14 @@ id で指定した収集設定を返す。
 | max_price | integer または null | 価格の上限。上限なしは null |
 | created_at | string | 作成日時。ISO 8601 |
 | updated_at | string | 更新日時。ISO 8601 |
+| crawl_enqueued_at | string または null | 定期取得で最後に一覧ジョブを積んだ日時。ISO 8601。まだ積んでいないときは null |
 
 ```json
 {
   "id": 1,
   "name": "phone",
   "enabled": true,
+  "crawl_interval_minutes": 60,
   "search_keyword": "phone",
   "platforms": [
     "mercari"
@@ -207,7 +220,8 @@ id で指定した収集設定を返す。
   "min_price": 1000,
   "max_price": 50000,
   "created_at": "2026-11-20T09:00:00.000+09:00",
-  "updated_at": "2026-11-20T09:00:00.000+09:00"
+  "updated_at": "2026-11-20T09:00:00.000+09:00",
+  "crawl_enqueued_at": "2026-12-01T10:00:00.000+09:00"
 }
 ```
 
@@ -238,6 +252,7 @@ id で指定した収集設定を検証して保存し、保存後の収集設�
 | path | id | integer | 必須 | 収集設定の id |
 | body | name | string | 必須 | 名前。1〜255文字 |
 | body | enabled | boolean | 任意 | 省略時は false |
+| body | crawl_interval_minutes | integer | 任意 | 10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか。省略時は 10 |
 | body | search_keyword | string または null | 任意 | 255文字以内。検索ワードとサイトは両方指定するか両方空 |
 | body | platforms | string の配列 | 任意 | 省略時は空。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | body | search_urls | string の配列 | 任意 | 省略時は空。5件まで、1件2048バイトまで。検索ワードとサイトが空なら1件以上必要 |
@@ -250,6 +265,7 @@ id で指定した収集設定を検証して保存し、保存後の収集設�
 {
   "name": "phone",
   "enabled": true,
+  "crawl_interval_minutes": 60,
   "search_keyword": "phone",
   "platforms": [
     "mercari"
@@ -275,6 +291,7 @@ id で指定した収集設定を検証して保存し、保存後の収集設�
 | id | integer | 収集設定の id |
 | name | string | 名前。1〜255文字 |
 | enabled | boolean | 取得を定期実行するか |
+| crawl_interval_minutes | integer | 定期取得の取得間隔（分） |
 | search_keyword | string または null | 検索ワード。無いときは null |
 | platforms | string の配列 | サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` |
 | search_urls | string の配列 | 検索結果URL |
@@ -284,12 +301,14 @@ id で指定した収集設定を検証して保存し、保存後の収集設�
 | max_price | integer または null | 価格の上限。上限なしは null |
 | created_at | string | 作成日時。ISO 8601 |
 | updated_at | string | 更新日時。ISO 8601 |
+| crawl_enqueued_at | string または null | 定期取得で最後に一覧ジョブを積んだ日時。ISO 8601。まだ積んでいないときは null |
 
 ```json
 {
   "id": 1,
   "name": "phone",
   "enabled": true,
+  "crawl_interval_minutes": 60,
   "search_keyword": "phone",
   "platforms": [
     "mercari"
@@ -306,7 +325,8 @@ id で指定した収集設定を検証して保存し、保存後の収集設�
   "min_price": 1000,
   "max_price": 50000,
   "created_at": "2026-11-20T09:00:00.000+09:00",
-  "updated_at": "2026-11-20T09:00:00.000+09:00"
+  "updated_at": "2026-11-20T09:00:00.000+09:00",
+  "crawl_enqueued_at": "2026-12-01T10:00:00.000+09:00"
 }
 ```
 

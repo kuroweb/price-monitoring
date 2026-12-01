@@ -25,10 +25,17 @@ import { formatWords, words } from '@/features/product-monitoring/lib/words'
 import ExcludedCrawlResults from './ExcludedCrawlResults'
 
 const MAX_SEARCH_URLS = 5
+// 定期取得は10分ごとに起動するので、取得間隔は10分の倍数にする。バックエンドの選択肢と揃える
+const CRAWL_INTERVALS: [number, string][] = [
+  ...[10, 20, 30, 40, 50].map((minutes): [number, string] => [minutes, `${minutes}分`]),
+  ...[1, 2, 3, 4, 6, 8, 12].map((hours): [number, string] => [hours * 60, `${hours}時間`]),
+  [1440, '1日'],
+]
 
 const empty = (): CrawlSettingInput => ({
   name: '',
   enabled: false,
+  crawlIntervalMinutes: 10,
   searchKeyword: null,
   platforms: [],
   searchUrls: [''],
@@ -171,6 +178,20 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
                     onChange={(event) => change({ enabled: event.target.checked })}
                   />
                   収集を有効にする
+                </label>
+                <label className='block'>
+                  取得間隔
+                  <select
+                    className='select w-full'
+                    value={input.crawlIntervalMinutes}
+                    onChange={(event) => change({ crawlIntervalMinutes: Number(event.target.value) })}
+                  >
+                    {CRAWL_INTERVALS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label className='block'>
                   検索ワード

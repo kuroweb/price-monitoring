@@ -22,7 +22,12 @@ RSpec.describe ProductMonitoring::CrawlSetting::Writer do
       { search_urls: [url] * 2 },
       { search_urls: [url], enabled: "maybe" },
       { search_urls: [url], required_keywords: ["x"] * 51 },
-      { search_urls: [url], min_price: 1.5 }
+      { search_urls: [url], min_price: 1.5 },
+      { search_urls: [url], crawl_interval_minutes: 0 },
+      { search_urls: [url], crawl_interval_minutes: 15 },
+      { search_urls: [url], crawl_interval_minutes: 70 },
+      { search_urls: [url], crawl_interval_minutes: 1450 },
+      { search_urls: [url], crawl_interval_minutes: "60分" }
     ].each do |params|
       expect { write(**params) }.to raise_error(ArgumentError)
     end
@@ -32,5 +37,14 @@ RSpec.describe ProductMonitoring::CrawlSetting::Writer do
   it "名前と、検索ワードとサイトまたは検索結果URLを必須にすること" do
     expect { write(name: "", search_urls: ["https://iosys.co.jp/items?q=x"]) }.to raise_error(ArgumentError, /名前/)
     expect { write }.to raise_error(ArgumentError, /1件以上/)
+  end
+
+  it "取得間隔を選択肢の分数で保存し、省略したら10分にすること" do
+    url = "https://iosys.co.jp/items?q=x"
+    write(search_urls: [url], crawl_interval_minutes: "20")
+    expect(setting.reload.crawl_interval_minutes).to eq(20)
+
+    write(search_urls: [url])
+    expect(setting.reload.crawl_interval_minutes).to eq(10)
   end
 end

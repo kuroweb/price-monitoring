@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "商品クロール設定", type: :request do
   let(:params) do
     {
-      name: "phone", enabled: true, min_price: 100,
+      name: "phone", enabled: true, crawl_interval_minutes: 40, min_price: 100,
       search_urls: ["https://jp.mercari.com/search?search_keyword=phone", "https://iosys.co.jp/items?q=phone"],
       required_keywords: ["phone"], negative_keywords: []
     }
@@ -13,13 +13,15 @@ RSpec.describe "商品クロール設定", type: :request do
     expect { post "/api/v1/product_monitoring/crawl_settings", params:, as: :json }.to change(ProductMonitoring::CrawlSetting, :count).by(1)
     expect(response).to have_http_status(:ok)
     id = response.parsed_body.fetch("id")
-    expect(ProductMonitoring::CrawlSetting.find(id).search_urls.size).to eq(2)
+    expect(ProductMonitoring::CrawlSetting.find(id)).to have_attributes(search_urls: params[:search_urls],
+                                                                        crawl_interval_minutes: 40)
 
     get "/api/v1/product_monitoring/crawl_settings"
     expect(response.parsed_body.fetch("crawl_settings").pluck("id")).to eq([id])
 
-    put "/api/v1/product_monitoring/crawl_settings/#{id}", params: params.merge(required_keywords: ["updated"]), as: :json
-    expect(response.parsed_body.fetch("required_keywords")).to eq(["updated"])
+    put "/api/v1/product_monitoring/crawl_settings/#{id}",
+        params: params.merge(required_keywords: ["updated"], crawl_interval_minutes: 1440), as: :json
+    expect(response.parsed_body).to include("required_keywords" => ["updated"], "crawl_interval_minutes" => 1440)
 
     delete "/api/v1/product_monitoring/crawl_settings/#{id}"
     expect(response).to have_http_status(:ok)
