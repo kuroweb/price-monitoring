@@ -9,7 +9,7 @@
 | バックエンド | `volumes/backend/Gemfile` / `Gemfile.lock` |
 | 認証アプリ | `volumes/auth-provider/Gemfile` / `Gemfile.lock` |
 | Frontend | `volumes/frontend/package.json` / `package-lock.json` |
-| API の契約（TypeSpec） | `volumes/api-schema/package.json` / `package-lock.json` |
+| API スキーマ（TypeSpec） | `volumes/api-schema/package.json` / `package-lock.json` |
 | GitHub Actions | `.github/workflows/*.yml` |
 
 マイナー・パッチ更新は対象ごとに一つの Pull Request にまとめ、メジャー更新は個別に作成する。通常のバージョン更新で同時に開く Pull Request は、各対象で最大 5 件とする。この上限と週次スケジュールはセキュリティ更新の実行頻度・件数を制御するものではない。
@@ -18,7 +18,7 @@
 
 Docker イメージと Dockerfile 内の `npm install` / `pip install` は、この設定の対象に含めない。Playwright のクライアントとサーバーはメジャー・マイナーバージョンを揃える必要がある ([公式仕様](https://playwright.dev/docs/api/class-browsertype))。そのため `playwright-ruby-client` のメジャー・マイナー更新は Dependabot の対象から除外し、サーバーと合わせて手動で更新する。更新時は `containers/backend_playwright/**` の指定と `ProductMonitoring::Crawling::Client` の接続APIを合わせて確認する。このイメージには独立したCIジョブがないため、Dockerfileのビルドと接続確認を行う。
 
-TypeSpec の更新では、Pull Request の CI が OpenAPI を出力し直し、出力が変わると落ちる。出力の差分が更新による意図どおりのものなら、[API の契約](../api-schema.md) の手順で出力し直してコミットする。
+TypeSpec の更新では、Pull Request の CI が OpenAPI を出力し直し、出力が変わると落ちる。出力の差分が更新による意図どおりのものなら、[API スキーマ](../api-schema.md) の手順で出力し直してコミットする。
 
 Frontend の `openapi-typescript` は peer dependency の `typescript` が 5 系なので、`package.json` の `overrides` で frontend の `typescript`（6 系）を使わせている。openapi-typescript が 6 系に対応したら `overrides` を外す。
 

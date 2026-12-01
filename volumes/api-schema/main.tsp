@@ -5,5 +5,5 @@ import "./backmarket-monitoring.tsp";
 using Http;
 
 @service(#{ title: "Price Monitoring API" })
-@doc("BFF（Rails）が frontend に返す API の契約。日時は ISO 8601 の文字列。")
+@doc("BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列。")
 namespace PriceMonitoring;
