@@ -5,7 +5,7 @@
 | 文書 | 内容 |
 | --- | --- |
 | [ルート README](../README.md) | 目的・技術スタック・全体構成 |
-| [GLOSSARY.md](../GLOSSARY.md) | 商品モニタリングの用語 |
+| [GLOSSARY.md](../GLOSSARY.md) | プロジェクトの用語集 |
 | [AGENTS.md](../AGENTS.md) | AI の実行制約と作業判断 |
 | [文書規約](development/documentation-conventions.md) | 文書の配置・役割・正本、機能文書の設計、更新規約・記述規約 |
 | [コーディング規約](development/coding-conventions.md) | レイヤーに共通するコードの書き方（コメントなど） |
