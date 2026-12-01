@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "watch_target_id", null: false
     t.bigint "listing_id", null: false
@@ -51,7 +51,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.boolean "sold"
     t.datetime "sold_at"
     t.datetime "ends_at"
-    t.datetime "excluded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "recency_at"
@@ -65,7 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.index ["price", "id"], name: "index_product_monitoring_crawl_results_on_price_and_id", order: { id: :desc }
     t.index ["recency_at", "id"], name: "index_product_monitoring_crawl_results_on_recency_at_and_id", order: :desc
     t.index ["recency_at"], name: "index_product_monitoring_crawl_results_on_recency_at"
-    t.index ["sold", "excluded_at", "price", "id"], name: "idx_monitoring_crawl_results_lowest_price"
+    t.index ["sold", "price", "id"], name: "idx_monitoring_crawl_results_lowest_price"
   end
 
   create_table "product_monitoring_crawl_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -93,6 +92,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.bigint "monitor_id", null: false
     t.index ["monitor_id", "date"], name: "idx_on_monitor_id_date_df939332ac", unique: true
     t.index ["monitor_id"], name: "index_product_monitoring_daily_market_prices_on_monitor_id"
+  end
+
+  create_table "product_monitoring_excluded_listings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "platform", null: false
+    t.string "external_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["platform", "external_id"], name: "idx_on_platform_external_id_3209f903bd", unique: true
   end
 
   create_table "product_monitoring_excluded_sellers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

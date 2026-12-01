@@ -12,7 +12,7 @@ RSpec.describe ProductMonitoring::Search::NewestCrawlResults do
     first = create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: true, sold_at: Time.current,
                                                      platform: "iosys", external_id: "one")
     create(:product_monitoring_crawl_result, name: "case", price: 50, sold: false)
-    create(:product_monitoring_crawl_result, name: "phone", price: 50, sold: false, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 50, sold: false)
     newest = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: nil)
 
     expect(described_class.call(monitor: setting)).to eq([newest, first, other_platform, oldest])

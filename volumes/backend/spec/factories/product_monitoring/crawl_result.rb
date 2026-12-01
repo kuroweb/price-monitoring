@@ -12,6 +12,13 @@ FactoryBot.define do
     sold        { nil }
     sold_at { nil }
 
+    # 除外は収集設定に属さないので、同じ出品（platform と external_id の組）を除外する
+    trait :excluded do
+      after(:create) do |result|
+        ProductMonitoring::ExcludedListing.find_or_create_by!(result.slice(:platform, :external_id))
+      end
+    end
+
     after(:build) do |result|
       next if result.recency_at
 

@@ -16,7 +16,7 @@ RSpec.describe "商品クロール結果", type: :request do
     setting = create(:product_monitoring_crawl_setting)
     other = create(:product_monitoring_crawl_setting)
     results = Array.new(10) { |i| create(:product_monitoring_crawl_result, crawl_setting: setting, sold: i.even?) }
-    excluded = create(:product_monitoring_crawl_result, crawl_setting: setting, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, crawl_setting: setting)
     other_result = create(:product_monitoring_crawl_result, crawl_setting: other)
     get "/api/v1/product_monitoring/crawl_results"
     expected_ids = [other_result.id] + results.last(8).reverse.map(&:id)
@@ -27,8 +27,6 @@ RSpec.describe "商品クロール結果", type: :request do
     )
     get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: setting.id }
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.reverse.map(&:id))
-    get "/api/v1/product_monitoring/crawl_results", params: { excluded: true }
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([excluded.id])
   end
 
   it "クロール設定を横断して結果を一覧表示すること" do
@@ -55,7 +53,7 @@ RSpec.describe "商品クロール結果", type: :request do
     create(:product_monitoring_crawl_result, name: "iPad Pro", price: 121)
     create(:product_monitoring_crawl_result, name: "iPad", price: 100)
     create(:product_monitoring_crawl_result, name: "iPad Pro ケース", price: 100)
-    create(:product_monitoring_crawl_result, name: "iPad Pro", price: 100, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, name: "iPad Pro", price: 100)
 
     expect do
       post path, params: filters, as: :json
@@ -76,7 +74,7 @@ RSpec.describe "商品クロール結果", type: :request do
     on_sale = create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: false)
     unknown = create(:product_monitoring_crawl_result, name: "phone", price: 150, sold: nil)
     sold = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: true)
-    create(:product_monitoring_crawl_result, name: "phone", price: 50, sold: true, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 50, sold: true)
     filters = { required_keywords: ["phone"], sort: "price_asc" }
 
     post path, params: filters.merge(sale_status: "sold", page: 1), as: :json

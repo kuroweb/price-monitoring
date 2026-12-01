@@ -28,15 +28,29 @@ RSpec.describe ProductMonitoring::CrawlResult do
       expect(described_class.not_excluded_seller).not_to include(excluded)
     end
 
-    it "収集結果ごとの除外とは独立し、解除すると再び対象になること" do
+    it "出品の除外とは独立し、解除すると再び対象になること" do
       seller = create(:product_monitoring_excluded_seller, platform: "mercari", seller_id: "Seller_1")
       listing = result("mercari", "m1", "Seller_1")
-      manually_excluded = result("mercari", "m2", nil, excluded_at: Time.current)
+      result("mercari", "m2", nil)
+      create(:product_monitoring_excluded_listing, platform: "mercari", external_id: "m2")
 
-      expect(described_class.not_excluded.not_excluded_seller).to be_empty
+      expect(described_class.not_excluded_listing.not_excluded_seller).to be_empty
       seller.destroy!
-      expect(described_class.not_excluded.not_excluded_seller).to contain_exactly(listing)
-      expect(manually_excluded.reload.excluded_at).to be_present
+      expect(described_class.not_excluded_listing.not_excluded_seller).to contain_exactly(listing)
+      expect(ProductMonitoring::ExcludedListing.where(external_id: "m2")).to exist
+    end
+  end
+
+  describe ".not_excluded_listing" do
+    it "除外した出品を、別の収集設定の同じ出品も含めて除き、サイトが違う同じ出品IDは残すこと" do
+      create(:product_monitoring_excluded_listing, platform: "mercari", external_id: "m1")
+      excluded = create(:product_monitoring_crawl_result, platform: "mercari", external_id: "m1")
+      same_listing = create(:product_monitoring_crawl_result, platform: "mercari", external_id: "m1")
+      other_site = create(:product_monitoring_crawl_result, platform: "yahoo_fleamarket", external_id: "m1")
+      other_listing = create(:product_monitoring_crawl_result, platform: "mercari", external_id: "m2")
+
+      expect(described_class.not_excluded_listing).to contain_exactly(other_site, other_listing)
+      expect(described_class.where(id: [excluded.id, same_listing.id]).count).to eq(2)
     end
   end
 end

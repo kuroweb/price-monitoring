@@ -37,7 +37,7 @@ RSpec.describe ProductMonitoring::Search::MatchingCrawlResults do
     undated_higher = create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: true,
                                                               external_id: "undated-higher")
     create(:product_monitoring_crawl_result, name: "case", price: 50, sold: false)
-    create(:product_monitoring_crawl_result, name: "phone", price: 50, sold: false, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 50, sold: false)
     create(:product_monitoring_crawl_result, name: "phone", price: 150, sold: true,
                                              sold_at: Time.zone.parse("2020-01-01 00:00:00"),
                                              recency_at: Time.zone.parse("2020-01-01 00:00:00"),

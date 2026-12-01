@@ -6,8 +6,9 @@ RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
   end
   let(:date) { Date.new(2026, 11, 1) }
 
-  def bought(attributes)
-    create(:product_monitoring_crawl_result, sold: true, sold_at: date.in_time_zone.change(hour: 12), **attributes)
+  def bought(*traits, **attributes)
+    sold_at = date.in_time_zone.change(hour: 12)
+    create(:product_monitoring_crawl_result, *traits, sold: true, sold_at:, **attributes)
   end
 
   it "抽出条件に合う取引を日ごとに平均し複数の収集設定で見つかった出品を一度だけ数えること" do
@@ -17,7 +18,7 @@ RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
     bought(external_id: "c", name: "Tablet", price: 100)
     bought(external_id: "d", name: "Phone", price: 5_000)
     create(:product_monitoring_crawl_result, external_id: "e", name: "Phone", price: 300)
-    bought(external_id: "f", name: "Phone", price: 900, excluded_at: Time.current)
+    bought(:excluded, external_id: "f", name: "Phone", price: 900)
 
     described_class.call(monitor:, start_date: date - 1, end_date: date)
 
@@ -66,8 +67,7 @@ RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
     bought(platform: "mercari", external_id: "a", name: "Phone", price: 900, seller_id: "Seller_1")
     bought(platform: "mercari", external_id: "b", name: "Phone", price: 200, seller_id: nil)
     bought(platform: "mercari", external_id: "c", name: "Phone", price: 400, seller_id: "Seller_2")
-    bought(platform: "mercari", external_id: "d", name: "Phone", price: 100, seller_id: "Seller_2",
-           excluded_at: Time.current)
+    bought(:excluded, platform: "mercari", external_id: "d", name: "Phone", price: 100, seller_id: "Seller_2")
 
     described_class.call(monitor:, start_date: date, end_date: date)
     expect(monitor.daily_market_prices.sole).to have_attributes(average_transaction_price: 300, transaction_count: 2)
