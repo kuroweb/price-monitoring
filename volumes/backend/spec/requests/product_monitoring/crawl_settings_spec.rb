@@ -11,21 +11,30 @@ RSpec.describe "商品クロール設定", type: :request do
 
   it "検索 URL とフィルターをまとめて作成・取得・更新・削除すること" do
     expect { post "/api/v1/product_monitoring/crawl_settings", params:, as: :json }.to change(ProductMonitoring::CrawlSetting, :count).by(1)
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     id = response.parsed_body.fetch("id")
     expect(ProductMonitoring::CrawlSetting.find(id)).to have_attributes(search_urls: params[:search_urls],
                                                                         crawl_interval_minutes: 40)
 
     get "/api/v1/product_monitoring/crawl_settings"
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_settings").pluck("id")).to eq([id])
 
     put "/api/v1/product_monitoring/crawl_settings/#{id}",
         params: params.merge(required_keywords: ["updated"], crawl_interval_minutes: 1440), as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("required_keywords" => ["updated"], "crawl_interval_minutes" => 1440)
 
+    get "/api/v1/product_monitoring/crawl_settings/#{id}"
+    assert_schema_conform(200)
+    expect(response.parsed_body.fetch("id")).to eq(id)
+
     delete "/api/v1/product_monitoring/crawl_settings/#{id}"
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(ProductMonitoring::CrawlSetting.exists?(id)).to be(false)
+
+    get "/api/v1/product_monitoring/crawl_settings/#{id}"
+    assert_schema_conform(404)
   end
 
   context "保存済みの結果がある設定を更新するとき" do
@@ -43,7 +52,7 @@ RSpec.describe "商品クロール設定", type: :request do
     }.each do |key, (value, remaining)|
       it "#{key} を変えると新しい条件に一致しない結果を削除すること" do
         put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}", params: params.merge(key => value), as: :json
-        expect(response).to have_http_status(:ok)
+        assert_schema_conform(200)
         expect(crawl_setting.crawl_results.pluck(:id)).to eq([public_send(remaining).id])
       end
     end
@@ -52,7 +61,7 @@ RSpec.describe "商品クロール設定", type: :request do
       allow(ProductMonitoring::Crawling::CrawlResultCleaner).to receive(:call)
       put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}",
           params: params.merge(name: "changed", enabled: false), as: :json
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       expect(ProductMonitoring::Crawling::CrawlResultCleaner).not_to have_received(:call)
       expect(crawl_setting.crawl_results.pluck(:id)).to contain_exactly(kept.id, unmatched.id)
     end
@@ -62,7 +71,7 @@ RSpec.describe "商品クロール設定", type: :request do
     crawl_setting = create(:product_monitoring_crawl_setting, name: "phone")
     put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}",
         params: params.merge(name: "changed", search_urls: ["https://evil.example/search?q=x"]), as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_schema_conform(400)
     expect(crawl_setting.reload.name).to eq("phone")
   end
 
@@ -71,7 +80,7 @@ RSpec.describe "商品クロール設定", type: :request do
       post "/api/v1/product_monitoring/crawl_settings",
            params: params.merge(search_urls: ["https://iosys.co.jp/items?t=g&q=ipad"]), as: :json
     end.not_to change(ProductMonitoring::CrawlSetting, :count)
-    expect(response).to have_http_status(:bad_request)
+    assert_schema_conform(400)
     expect(response.parsed_body.to_s).to include("個別出品", "t=gなし")
   end
 
@@ -80,7 +89,7 @@ RSpec.describe "商品クロール設定", type: :request do
     allow(sync_job).to receive(:perform_async)
     crawl_setting = create(:product_monitoring_crawl_setting, enabled: false, search_urls: ["https://iosys.co.jp/items?q=x"])
     post "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}/sync"
-    expect(response).to have_http_status(:accepted)
+    assert_schema_conform(202)
     expect(sync_job).to have_received(:perform_async).with(crawl_setting.id, true)
   end
 end
@@ -88,13 +97,13 @@ end
 RSpec.describe "検索ワードによる収集設定", type: :request do
   it "検索ワードとサイトを保存して取得・更新すること" do
     post "/api/v1/product_monitoring/crawl_settings", params: { name: "検索", search_keyword: " phone ", platforms: ["yahoo_auction"] }, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     id = response.parsed_body.fetch("id")
     expect(response.parsed_body.slice("search_keyword", "platforms", "search_urls")).to eq(
       "search_keyword" => "phone", "platforms" => ["yahoo_auction"], "search_urls" => []
     )
     put "/api/v1/product_monitoring/crawl_settings/#{id}", params: { name: "検索", search_keyword: "tablet", platforms: ["iosys"] }, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(ProductMonitoring::CrawlSetting.find(id).attributes.slice("search_keyword", "platforms")).to eq("search_keyword" => "tablet", "platforms" => ["iosys"])
   end
 
@@ -102,7 +111,7 @@ RSpec.describe "検索ワードによる収集設定", type: :request do
     base = { name: "検索", search_urls: ["https://iosys.co.jp/items?q=x"] }
     [{ search_keyword: "phone" }, { platforms: ["iosys"] }, { search_keyword: "phone", platforms: ["unknown"] }].each do |values|
       post "/api/v1/product_monitoring/crawl_settings", params: base.merge(values), as: :json
-      expect(response).to have_http_status(:bad_request)
+      assert_schema_conform(400)
     end
   end
 
@@ -110,7 +119,7 @@ RSpec.describe "検索ワードによる収集設定", type: :request do
     ["iPad/Pro", "iPad\nPro"].each do |search_keyword|
       post "/api/v1/product_monitoring/crawl_settings",
            params: { name: "検索", search_keyword: search_keyword, platforms: %w[iosys yahoo_fleamarket] }, as: :json
-      expect(response).to have_http_status(:bad_request)
+      assert_schema_conform(400)
       expect(response.parsed_body.to_s).to include("Yahoo!フリマの検索ワードには / と制御文字を使用できません")
     end
   end
@@ -118,7 +127,7 @@ RSpec.describe "検索ワードによる収集設定", type: :request do
   it "他のサイトではスラッシュを含む検索ワードを保存すること" do
     post "/api/v1/product_monitoring/crawl_settings",
          params: { name: "検索", search_keyword: "iPad/Pro", platforms: ["iosys"] }, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("search_keyword")).to eq("iPad/Pro")
   end
 end

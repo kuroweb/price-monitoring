@@ -7,7 +7,7 @@ RSpec.describe "商品クロール結果", type: :request do
 
     delete "/api/v1/product_monitoring/crawl_results/#{result.id}"
 
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(ProductMonitoring::CrawlResult.exists?(result.id)).to be(false)
     expect(ProductMonitoring::CrawlResult.exists?(other.id)).to be(true)
   end
@@ -19,6 +19,7 @@ RSpec.describe "商品クロール結果", type: :request do
     create(:product_monitoring_crawl_result, :excluded, crawl_setting: setting)
     other_result = create(:product_monitoring_crawl_result, crawl_setting: other)
     get "/api/v1/product_monitoring/crawl_results"
+    assert_schema_conform(200)
     expected_ids = [other_result.id] + results.last(8).reverse.map(&:id)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected_ids)
     expect(response.parsed_body.fetch("counts")).to include(
@@ -26,6 +27,8 @@ RSpec.describe "商品クロール結果", type: :request do
       { "crawl_setting_id" => setting.id, "sold" => false, "count" => 5 }
     )
     get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: setting.id }
+    assert_schema_conform(200)
+    expect(response.parsed_body).not_to have_key("counts")
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.reverse.map(&:id))
   end
 
@@ -33,10 +36,11 @@ RSpec.describe "商品クロール結果", type: :request do
     first = create(:product_monitoring_crawl_result)
     second = create(:product_monitoring_crawl_result)
     get "/api/v1/product_monitoring/crawl_results"
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([second.id, first.id])
 
     get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: first.crawl_setting_id }
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([first.id])
   end
 
@@ -58,13 +62,13 @@ RSpec.describe "商品クロール結果", type: :request do
     expect do
       post path, params: filters, as: :json
     end.not_to change(ProductMonitoring::Monitor, :count)
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => true)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.first(12).map(&:id))
 
     post path, params: filters.merge(page: 2), as: :json
 
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 2, "has_more" => false)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([results.last.id])
   end
@@ -78,14 +82,16 @@ RSpec.describe "商品クロール結果", type: :request do
     filters = { required_keywords: ["phone"], sort: "price_asc" }
 
     post path, params: filters.merge(sale_status: "sold", page: 1), as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => false)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([sold.id])
 
     post path, params: filters.merge(sale_status: "on_sale", page: 1), as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([on_sale.id, unknown.id])
 
     post path, params: filters.merge(sale_status: "all", page: 1), as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([on_sale.id, unknown.id, sold.id])
   end
 
@@ -97,7 +103,7 @@ RSpec.describe "商品クロール結果", type: :request do
       { sale_status: "other" }
     ].each do |filters|
       post path, params: filters, as: :json
-      expect(response).to have_http_status(:bad_request)
+      assert_response_schema_confirm(400)
       expect(response.parsed_body.fetch("error").fetch("message")).to be_present
     end
   end
