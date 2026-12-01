@@ -5,6 +5,7 @@ info:
   version: 0.0.0
 tags:
   - name: BackmarketMonitoring
+  - name: ProductMonitoring
 paths:
   /api/v1/backmarket_monitoring/watch_results:
     get:
@@ -124,6 +125,671 @@ paths:
                 $ref: '#/components/schemas/Common.ErrorResponse'
       tags:
         - BackmarketMonitoring
+  /api/v1/product_monitoring/crawl_results:
+    get:
+      operationId: CrawlResults_list
+      description: 除外した出品と除外する出品者の出品を除いた収集結果を返す
+      parameters:
+        - name: crawl_setting_id
+          in: query
+          required: false
+          description: 収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない
+          schema:
+            type: integer
+            format: int64
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlResultList'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/crawl_results/search:
+    post:
+      operationId: CrawlResults_search
+      description: 保存済みの収集結果から、抽出条件に合う出品を1ページ返す。除外した出品と除外する出品者の出品は含めない。収集や保存は実行しない
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlResultPage'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.CrawlResultSearchRequest'
+  /api/v1/product_monitoring/crawl_results/{id}:
+    delete:
+      operationId: CrawlResults_delete
+      description: 収集結果の行を削除する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集結果の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/crawl_settings:
+    get:
+      operationId: CrawlSettings_list
+      description: 収集設定を id の新しい順に返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlSettingList'
+      tags:
+        - ProductMonitoring
+    post:
+      operationId: CrawlSettings_create
+      description: 収集設定を検証して保存し、保存した収集設定を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlSetting'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.CrawlSettingRequest'
+  /api/v1/product_monitoring/crawl_settings/{id}:
+    get:
+      operationId: CrawlSettings_read
+      description: 収集設定を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlSetting'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+    put:
+      operationId: CrawlSettings_update
+      description: 収集設定を検証して保存し、保存後の収集設定を返す。必須語・除外語・価格帯を変えたときは、新しい条件に合わない保存済みの収集結果を削除する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.CrawlSetting'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.CrawlSettingRequest'
+    delete:
+      operationId: CrawlSettings_delete
+      description: 収集設定を削除する。削除できなかったときは 400 を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/crawl_settings/{id}/sync:
+    post:
+      operationId: CrawlSettings_sync
+      description: 保存済みの条件で取得して保存するジョブを受け付ける。取得は応答のあとで、応答の時点で完了しているとは限らない。保存済みの検索結果URLが検索URLとして不正なときは 400 を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '202':
+          description: The request has been accepted for processing, but processing has not yet completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/daily_market_prices:
+    get:
+      operationId: DailyMarketPrices_list
+      description: すべてのモニタリング設定の日次相場を、モニタリング設定の id と日付の順に返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.DailyMarketPriceList'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/excluded_listings:
+    get:
+      operationId: ExcludedListings_list
+      description: 除外した出品を id の新しい順に返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.ExcludedListingList'
+      tags:
+        - ProductMonitoring
+    post:
+      operationId: ExcludedListings_create
+      description: サイトと出品IDの組を、除外した出品として登録する。どの収集設定の収集結果かによらず、同じ組の収集結果をすべて外す。同じ組が登録済みなら 409 を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.ExcludedListing'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '409':
+          description: 同じ内容が登録済み
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.ExcludedListingRequest'
+  /api/v1/product_monitoring/excluded_listings/{id}:
+    delete:
+      operationId: ExcludedListings_delete
+      description: 除外を取り消す。収集結果は消さない
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 除外した出品の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/excluded_sellers:
+    get:
+      operationId: ExcludedSellers_list
+      description: 除外する出品者を id の新しい順に返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.ExcludedSellerList'
+      tags:
+        - ProductMonitoring
+    post:
+      operationId: ExcludedSellers_create
+      description: サイトと出品者IDの組を、除外する出品者として登録する。同じ組が登録済みなら 409 を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.ExcludedSeller'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '409':
+          description: 同じ内容が登録済み
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.ExcludedSellerRequest'
+  /api/v1/product_monitoring/excluded_sellers/{id}:
+    delete:
+      operationId: ExcludedSellers_delete
+      description: 除外する出品者の登録を解除する。収集結果は消さない
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 除外する出品者の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/monitors:
+    get:
+      operationId: Monitors_list
+      description: モニタリング設定を id の新しい順に返し、通知先が設定されているかも返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.MonitorList'
+      tags:
+        - ProductMonitoring
+    post:
+      operationId: Monitors_create
+      description: モニタリング設定を検証して保存し、保存した設定を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.Monitor'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.MonitorRequest'
+  /api/v1/product_monitoring/monitors/{id}:
+    put:
+      operationId: Monitors_update
+      description: モニタリング設定を検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.Monitor'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductMonitoring.MonitorRequest'
+    delete:
+      operationId: Monitors_delete
+      description: モニタリング設定と、その日次相場を削除する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices:
+    post:
+      operationId: Monitors_aggregateDailyMarketPrices
+      description: 今日を含む直近30日の日次相場を集計して保存する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/monitors/{id}/crawl_results:
+    get:
+      operationId: Monitors_crawlResults
+      description: 抽出条件に合う、除外されていない収集結果を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+        - name: sale_status
+          in: query
+          required: false
+          description: 詳細の販売状態。省略時は `all`
+          schema:
+            $ref: '#/components/schemas/ProductMonitoring.SaleStatus'
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: 詳細の並び。省略時は `newest`
+          schema:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResultSort'
+          explode: false
+        - name: page
+          in: query
+          required: false
+          description: 詳細のページ。1から。省略時は 1
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.MonitorCrawlResultList'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/monitors/{id}/summary:
+    get:
+      operationId: Monitors_summary
+      description: 販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.MonitorSummary'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
+  /api/v1/product_monitoring/monitors/{id}/transactions:
+    get:
+      operationId: Monitors_transactions
+      description: 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が90以上なら 400 を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: モニタリング設定の id
+          schema:
+            type: integer
+            format: int64
+        - name: start_date
+          in: query
+          required: true
+          description: 開始日
+          schema:
+            type: string
+            format: date
+          explode: false
+        - name: end_date
+          in: query
+          required: true
+          description: 終了日
+          schema:
+            type: string
+            format: date
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.TransactionList'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - ProductMonitoring
 components:
   schemas:
     BackmarketMonitoring.CreateWatchTargetRequest:
@@ -365,4 +1031,750 @@ components:
         error:
           $ref: '#/components/schemas/Common.Error'
       description: エラーのレスポンス
+      additionalProperties: false
+    ProductMonitoring.CrawlResult:
+      type: object
+      required:
+        - id
+        - crawl_setting_id
+        - platform
+        - external_id
+        - name
+        - product_url
+        - thumbnail_url
+        - price
+        - buyout_price
+        - sold
+        - sold_at
+        - ends_at
+        - created_at
+        - updated_at
+        - recency_at
+        - seller_id
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 収集結果の id
+        crawl_setting_id:
+          type: integer
+          format: int64
+          description: 収集設定の id
+        platform:
+          type: string
+          description: サイト
+        external_id:
+          type: string
+          description: サイト上の出品ID
+        name:
+          type: string
+          description: 出品名
+        product_url:
+          type: string
+          description: 出品URL
+        thumbnail_url:
+          type: string
+          nullable: true
+          description: サムネイルURL。無いときは null
+        price:
+          type: integer
+          format: int32
+          description: 価格
+        buyout_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 即決価格。無いときは null
+        sold:
+          type: boolean
+          nullable: true
+          description: 売り切れなら true、販売中なら false、不明なら null
+        sold_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 売れた日。無いときは null
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 終了日時。無いときは null
+        created_at:
+          type: string
+          format: date-time
+          description: 作成日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+        recency_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 新着順の時刻。売れた日が無い売り切れは null
+        seller_id:
+          type: string
+          nullable: true
+          description: サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null
+      description: 収集結果
+      additionalProperties: false
+    ProductMonitoring.CrawlResultCount:
+      type: object
+      required:
+        - crawl_setting_id
+        - sold
+        - count
+      properties:
+        crawl_setting_id:
+          type: integer
+          format: int64
+          description: 収集設定の id
+        sold:
+          type: boolean
+          nullable: true
+          description: その件数の販売状態。収集結果の `sold` と同じ
+        count:
+          type: integer
+          format: int32
+          description: 件数
+      description: 収集設定と販売状態ごとの収集結果の件数
+      additionalProperties: false
+    ProductMonitoring.CrawlResultList:
+      type: object
+      required:
+        - crawl_results
+      properties:
+        crawl_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResultCount'
+          description: 販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す
+      description: 収集結果の一覧
+      additionalProperties: false
+    ProductMonitoring.CrawlResultPage:
+      type: object
+      required:
+        - crawl_results
+        - page
+        - per_page
+        - has_more
+      properties:
+        crawl_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 収集結果。同じ出品は1件。該当なしは空の配列
+        page:
+          type: integer
+          format: int32
+          description: 指定したページ
+        per_page:
+          type: integer
+          format: int32
+          description: 1ページの上限。12
+        has_more:
+          type: boolean
+          description: 同じ条件の次のページがあるか
+      description: 収集結果の1ページ
+      additionalProperties: false
+    ProductMonitoring.CrawlResultSearchRequest:
+      type: object
+      properties:
+        required_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 必須語。各255文字以内
+          default: []
+        negative_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 除外語。各255文字以内
+          default: []
+        min_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の下限。null は下限なし
+        max_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の上限。null は上限なし。下限より小さくできない
+        sale_status:
+          allOf:
+            - $ref: '#/components/schemas/ProductMonitoring.SaleStatus'
+          default: all
+        sort:
+          allOf:
+            - $ref: '#/components/schemas/ProductMonitoring.CrawlResultSort'
+          default: newest
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          description: ページ。1から
+          default: 1
+      description: 収集結果の検索条件
+      additionalProperties: false
+    ProductMonitoring.CrawlResultSort:
+      type: string
+      enum:
+        - newest
+        - price_asc
+        - price_desc
+      description: 並び。`newest`（新着順。`recency_at` の降順、空は末尾、同じ位置は id の降順）、`price_asc`（価格の安い順）、`price_desc`（価格の高い順）。価格が同じときは id の降順
+    ProductMonitoring.CrawlSetting:
+      type: object
+      required:
+        - id
+        - name
+        - enabled
+        - crawl_interval_minutes
+        - search_keyword
+        - platforms
+        - search_urls
+        - required_keywords
+        - negative_keywords
+        - min_price
+        - max_price
+        - created_at
+        - updated_at
+        - crawl_enqueued_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 収集設定の id
+        name:
+          type: string
+          description: 名前。1〜255文字
+        enabled:
+          type: boolean
+          description: 取得を定期実行するか
+        crawl_interval_minutes:
+          type: integer
+          format: int32
+          description: 定期取得の取得間隔（分）
+        search_keyword:
+          type: string
+          nullable: true
+          description: 検索ワード。無いときは null
+        platforms:
+          type: array
+          items:
+            type: string
+          description: サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`
+        search_urls:
+          type: array
+          items:
+            type: string
+          description: 検索結果URL
+        required_keywords:
+          type: array
+          items:
+            type: string
+          description: 必須語
+        negative_keywords:
+          type: array
+          items:
+            type: string
+          description: 除外語
+        min_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 価格の下限。下限なしは null
+        max_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 価格の上限。上限なしは null
+        created_at:
+          type: string
+          format: date-time
+          description: 作成日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+        crawl_enqueued_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 定期取得で最後に一覧ジョブを積んだ日時。まだ積んでいないときは null
+      description: 収集設定
+      additionalProperties: false
+    ProductMonitoring.CrawlSettingList:
+      type: object
+      required:
+        - crawl_settings
+      properties:
+        crawl_settings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlSetting'
+          description: 収集設定。id の新しい順
+      description: 収集設定の一覧
+      additionalProperties: false
+    ProductMonitoring.CrawlSettingRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 名前。空白だけは不可
+        enabled:
+          type: boolean
+          description: 取得を定期実行するか
+          default: false
+        crawl_interval_minutes:
+          type: integer
+          format: int32
+          description: 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
+          default: 10
+        search_keyword:
+          type: string
+          nullable: true
+          description: 検索ワード。255文字以内。前後の空白を除き、空なら null で保存する。検索ワードとサイトは両方指定するか両方空にする
+        platforms:
+          type: array
+          items:
+            type: string
+          description: サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`。Yahoo!フリマを含むときは、検索ワードに `/` と制御文字を使えない
+          default: []
+        search_urls:
+          type: array
+          items:
+            type: string
+          maxItems: 5
+          description: 検索結果URL。1件2048バイトまで、重複は不可。各サイトの HTTPS の検索URLで、イオシスの `t=g` とじゃんぱらの `KEYWORDS` が空のものは不可。検索ワードとサイトが空なら1件以上必要
+          default: []
+        required_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 必須語。各255文字以内。前後の空白を除き、空と重複を除いて保存する
+          default: []
+        negative_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 除外語。必須語と同じ制約
+          default: []
+        min_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の下限。null は下限なし
+        max_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の上限。null は上限なし。下限より小さくできない
+      description: 収集設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する
+      additionalProperties: false
+    ProductMonitoring.DailyMarketPrice:
+      type: object
+      required:
+        - id
+        - date
+        - average_transaction_price
+        - transaction_count
+        - created_at
+        - updated_at
+        - monitor_id
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 日次相場の id
+        date:
+          type: string
+          format: date
+          description: 日付
+        average_transaction_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 平均取引価格。取引がなければ null
+        transaction_count:
+          type: integer
+          format: int32
+          description: 取引件数
+        created_at:
+          type: string
+          format: date-time
+          description: 作成日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+        monitor_id:
+          type: integer
+          format: int64
+          description: モニタリング設定の id
+      description: 日次相場
+      additionalProperties: false
+    ProductMonitoring.DailyMarketPriceList:
+      type: object
+      required:
+        - daily_market_prices
+      properties:
+        daily_market_prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.DailyMarketPrice'
+          description: 日次相場。モニタリング設定の id と日付の順
+      description: 日次相場の一覧
+      additionalProperties: false
+    ProductMonitoring.DisplayedExcludedListing:
+      type: object
+      required:
+        - id
+        - platform
+        - external_id
+        - created_at
+        - updated_at
+        - name
+        - product_url
+        - thumbnail_url
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 除外した出品の id
+        platform:
+          type: string
+          description: サイト
+        external_id:
+          type: string
+          description: サイト上の出品ID
+        created_at:
+          type: string
+          format: date-time
+          description: 除外した日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+        name:
+          type: string
+          nullable: true
+          description: 出品名。同じ出品の収集結果が残っていなければ null
+        product_url:
+          type: string
+          nullable: true
+          description: 出品URL。同じ出品の収集結果が残っていなければ null
+        thumbnail_url:
+          type: string
+          nullable: true
+          description: サムネイルURL。無いとき、または同じ出品の収集結果が残っていなければ null
+      description: 表示用の項目を付けた除外した出品。名前・商品ページ・画像は、同じ出品（`platform` と `external_id` の組）の収集結果のうち id が最も大きい行から引く
+      additionalProperties: false
+    ProductMonitoring.ExcludedListing:
+      type: object
+      required:
+        - id
+        - platform
+        - external_id
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 除外した出品の id
+        platform:
+          type: string
+          description: サイト
+        external_id:
+          type: string
+          description: サイト上の出品ID
+        created_at:
+          type: string
+          format: date-time
+          description: 除外した日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+      description: 除外した出品
+      additionalProperties: false
+    ProductMonitoring.ExcludedListingList:
+      type: object
+      required:
+        - excluded_listings
+      properties:
+        excluded_listings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.DisplayedExcludedListing'
+          description: 除外した出品。id の新しい順
+      description: 除外した出品の一覧
+      additionalProperties: false
+    ProductMonitoring.ExcludedListingRequest:
+      type: object
+      required:
+        - platform
+        - external_id
+      properties:
+        platform:
+          type: string
+          description: サイト。`mercari`、`iosys`、`janpara`、`yahoo_fleamarket`、`yahoo_auction`、`treasure_factory` のいずれか
+        external_id:
+          type: string
+          description: サイト上の出品ID。前後の空白を除いて1〜255文字
+      description: 除外する出品の登録内容
+      additionalProperties: false
+    ProductMonitoring.ExcludedSeller:
+      type: object
+      required:
+        - id
+        - platform
+        - seller_id
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 除外する出品者の id
+        platform:
+          type: string
+          description: サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`
+        seller_id:
+          type: string
+          description: サイト上の出品者ID
+        created_at:
+          type: string
+          format: date-time
+          description: 登録日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+      description: 除外する出品者
+      additionalProperties: false
+    ProductMonitoring.ExcludedSellerList:
+      type: object
+      required:
+        - excluded_sellers
+      properties:
+        excluded_sellers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.ExcludedSeller'
+          description: 除外する出品者。id の新しい順
+      description: 除外する出品者の一覧
+      additionalProperties: false
+    ProductMonitoring.ExcludedSellerRequest:
+      type: object
+      required:
+        - platform
+        - seller_id
+      properties:
+        platform:
+          type: string
+          description: サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction` のいずれか
+        seller_id:
+          type: string
+          description: サイト上の出品者ID。英数字と `_`・`.`・`-` で255文字以内。前後の空白を除き、大文字小文字を区別してそのまま保存する
+      description: 除外する出品者の登録内容
+      additionalProperties: false
+    ProductMonitoring.Monitor:
+      type: object
+      required:
+        - id
+        - name
+        - enabled
+        - newest_notification_enabled
+        - required_keywords
+        - negative_keywords
+        - min_price
+        - max_price
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: モニタリング設定の id
+        name:
+          type: string
+          description: 名前。1〜255文字
+        enabled:
+          type: boolean
+          description: 最安値の通知評価を行うか
+        newest_notification_enabled:
+          type: boolean
+          description: 新着の通知評価を行うか
+        required_keywords:
+          type: array
+          items:
+            type: string
+          description: 必須語
+        negative_keywords:
+          type: array
+          items:
+            type: string
+          description: 除外語
+        min_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 価格の下限。下限なしは null
+        max_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 価格の上限。上限なしは null
+        created_at:
+          type: string
+          format: date-time
+          description: 作成日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+      description: モニタリング設定
+      additionalProperties: false
+    ProductMonitoring.MonitorCrawlResultList:
+      type: object
+      required:
+        - crawl_results
+      properties:
+        crawl_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む
+        page:
+          type: integer
+          format: int32
+          description: 詳細のページ。1から。一覧のときは無い
+        per_page:
+          type: integer
+          format: int32
+          description: 詳細の1ページの件数。12。一覧のときは無い
+        has_more:
+          type: boolean
+          description: 詳細で、同じ条件の次のページがあるか。一覧のときは無い
+      description: モニタリング設定に合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧
+      additionalProperties: false
+    ProductMonitoring.MonitorList:
+      type: object
+      required:
+        - monitors
+        - discord_configured
+      properties:
+        monitors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.Monitor'
+          description: モニタリング設定。id の新しい順
+        discord_configured:
+          type: boolean
+          description: 通知先が使える形で設定されているか
+      description: モニタリング設定の一覧
+      additionalProperties: false
+    ProductMonitoring.MonitorRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 名前。空白だけは不可
+        enabled:
+          type: boolean
+          description: 最安値の通知評価を行うか
+          default: false
+        newest_notification_enabled:
+          type: boolean
+          description: 新着の通知評価を行うか
+          default: false
+        required_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 必須語。各255文字以内。前後の空白を除き、空と重複を除いて保存する
+          default: []
+        negative_keywords:
+          type: array
+          items:
+            type: string
+          maxItems: 50
+          description: 除外語。必須語と同じ制約
+          default: []
+        min_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の下限。null は下限なし
+        max_price:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          description: 価格の上限。null は上限なし。下限より小さくできない
+      description: モニタリング設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する
+      additionalProperties: false
+    ProductMonitoring.MonitorSummary:
+      type: object
+      required:
+        - lowest_price
+        - latest_average_transaction_price
+      properties:
+        lowest_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 一覧の8件の外も含めた販売中の最安値。該当がなければ null
+        latest_average_transaction_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 平均取引価格のある最新の日の平均取引価格。該当がなければ null
+      description: 販売中の最安値と直近の平均取引価格
+      additionalProperties: false
+    ProductMonitoring.SaleStatus:
+      type: string
+      enum:
+        - all
+        - on_sale
+        - sold
+      description: 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）
+    ProductMonitoring.TransactionList:
+      type: object
+      required:
+        - transactions
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 抽出条件に合い、売れた日が期間内の収集結果。売れた日の新しい順
+      description: 取引の一覧
       additionalProperties: false

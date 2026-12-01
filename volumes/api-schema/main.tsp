@@ -1,6 +1,7 @@
 import "@typespec/http";
 import "./common.tsp";
 import "./backmarket-monitoring.tsp";
+import "./product-monitoring.tsp";
 
 using Http;
 
