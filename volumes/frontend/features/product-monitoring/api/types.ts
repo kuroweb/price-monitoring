@@ -1,6 +1,7 @@
 export type CrawlSettingInput = {
   name: string
   enabled: boolean
+  crawlIntervalMinutes: number
   searchKeyword: string | null
   platforms: string[]
   searchUrls: string[]

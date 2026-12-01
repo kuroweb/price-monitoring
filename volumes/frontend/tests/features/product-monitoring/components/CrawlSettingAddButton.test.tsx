@@ -33,6 +33,7 @@ const setting: CrawlSetting = {
   id: 1,
   name: 'phone',
   enabled: true,
+  crawlIntervalMinutes: 10,
   searchKeyword: null,
   platforms: [],
   searchUrls: [mercariUrl],
@@ -78,8 +79,22 @@ describe('収集設定', () => {
     await user.click(screen.getByRole('checkbox', { name: 'ヤフオク' }))
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() => expect(createCrawlSetting).toHaveBeenCalledWith(
-      expect.objectContaining({ searchKeyword: 'iPad Pro', platforms: ['yahoo_auction'], searchUrls: [] }),
+      expect.objectContaining({
+        searchKeyword: 'iPad Pro', platforms: ['yahoo_auction'], searchUrls: [], crawlIntervalMinutes: 10,
+      }),
     ))
+  })
+
+  it('選んだ取得間隔で収集設定を更新すること', async () => {
+    vi.mocked(updateCrawlSetting).mockResolvedValue({ data: setting, error: null, status: 200 })
+    const user = userEvent.setup()
+    render(<CrawlSettingSection crawlSetting={{ ...setting, crawlIntervalMinutes: 60 }} crawlResults={[]} />)
+    await user.click(screen.getByRole('button', { name: '編集' }))
+    const interval = screen.getByRole('combobox', { name: '取得間隔' })
+    expect(interval).toHaveValue('60')
+    await user.selectOptions(interval, '1日')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+    expect(updateCrawlSetting).toHaveBeenCalledWith(1, expect.objectContaining({ crawlIntervalMinutes: 1440 }))
   })
 
   it('検索 URL と共通キーワードを一つの設定に保存し、各 URL のサイトを表示すること', async () => {
