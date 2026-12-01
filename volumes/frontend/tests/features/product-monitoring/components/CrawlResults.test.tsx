@@ -241,6 +241,7 @@ describe('収集結果の一覧', () => {
       'href',
       '/product-monitoring/crawl-settings/1',
     )
+    await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
     await user.click(screen.getByRole('button', { name: '編集' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('収集設定を更新')
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone')
