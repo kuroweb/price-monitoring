@@ -42,10 +42,20 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('出品者ページを、全文を title に持つ新しいタブのリンクで表示すること', () => {
+  render(<WatchTargetsTable watchTargets={[target]} />)
+  const link = screen.getByRole('link', { name: target.sellerUrl })
+  expect(link).toHaveAttribute('href', target.sellerUrl)
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(link).toHaveAttribute('title', target.sellerUrl)
+})
+
 describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
   it('対象名を確認し、キャンセルなら削除しないこと', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     mount()
+    await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
     await userEvent.click(screen.getByRole('button', { name: '削除' }))
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining(target))
     expect(remove).not.toHaveBeenCalled()
@@ -54,6 +64,7 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(remove).mockResolvedValueOnce({ data: null, error: null, status: 200 })
     mount()
+    await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
     await userEvent.click(screen.getByRole('button', { name: '削除' }))
     await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith(1))
   })
@@ -67,9 +78,11 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
         }),
     )
     mount()
+    await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
     const button = screen.getByRole('button', { name: '削除' })
     await userEvent.click(button)
     expect(button).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
     await userEvent.click(button)
     expect(remove).toHaveBeenCalledExactlyOnceWith(1)
     await act(async () => reject(new Error('offline')))
