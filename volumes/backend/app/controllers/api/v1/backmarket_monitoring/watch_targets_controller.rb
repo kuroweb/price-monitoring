@@ -26,7 +26,7 @@ module Api
         private
 
         def watch_target_params
-          params.permit(:name, :url, :enabled)
+          params.permit(:name, :seller_url, :enabled, models: [])
         end
 
         def set_watch_target

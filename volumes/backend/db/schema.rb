@@ -13,23 +13,25 @@
 ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "watch_target_id", null: false
+    t.bigint "listing_id", null: false
     t.string "name", null: false
-    t.integer "price"
-    t.string "condition"
-    t.string "memory"
-    t.string "storage"
-    t.string "cpu"
-    t.string "stock_status", null: false
+    t.string "description"
+    t.string "grade"
+    t.integer "price", null: false
+    t.integer "stock", null: false
+    t.string "product_url", null: false
     t.datetime "crawled_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["watch_target_id", "crawled_at"], name: "idx_on_watch_target_id_crawled_at_fbdae23d4f"
+    t.index ["watch_target_id", "listing_id", "crawled_at"], name: "idx_backmarket_monitoring_watch_results_on_listing"
     t.index ["watch_target_id"], name: "index_backmarket_monitoring_watch_results_on_watch_target_id"
   end
 
   create_table "backmarket_monitoring_watch_targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
-    t.string "url", null: false
+    t.string "seller_url", null: false
+    t.integer "merchant_id"
+    t.json "models", default: -> { "(json_array())" }, null: false
     t.boolean "enabled", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

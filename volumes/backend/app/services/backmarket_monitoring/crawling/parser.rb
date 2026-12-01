@@ -1,61 +1,50 @@
 module BackmarketMonitoring
   module Crawling
-    # 商品ページはハイドレーション後にスペックの要素を消すため、サーバーが返した HTML から読む
     class Parser
       class Unparsable < StandardError; end
-
-      IN_STOCK = "http://schema.org/InStock".freeze
 
       def self.call(...)
         new(...).call
       end
 
-      def initialize(html:)
-        @page = Nokogiri::HTML(html)
+      def initialize(json:)
+        @json = json
       end
 
       def call
-        in_stock? ? in_stock_attributes : out_of_stock_attributes
+        result = JSON.parse(json).dig("results", 0) || raise(Unparsable, "Search response has no result")
+        hits = result.fetch("hits")
+        raise Unparsable, "Search response is truncated" if result["nbHits"].to_i > hits.size
+
+        hits.map { |hit| listing(hit) }
+      rescue JSON::ParserError, KeyError => e
+        raise Unparsable, e.message
       end
 
       private
 
-      attr_reader :page
+      attr_reader :json
 
-      def in_stock?
-        return false if page.at_css('[data-test="out-of-stock-product"]')
-        raise Unparsable, "Product page has neither offer nor out-of-stock marker" unless product
-
-        product.dig("offers", "availability") == IN_STOCK
+      def listing(hit)
+        {
+          listing_id: Integer(hit.fetch("listingID")),
+          name: hit.fetch("title_model"),
+          description: description(hit),
+          grade: hit["backbox_grade_label"],
+          price: Float(hit.fetch("price")).round,
+          stock: Integer(hit.fetch("stockRaw")),
+          product_url: product_url(hit)
+        }
+      rescue ArgumentError, TypeError => e
+        raise Unparsable, "#{e.class}: #{e.message}"
       end
 
-      def in_stock_attributes
-        { name: product["name"], price: product.dig("offers", "price").presence&.to_i, condition:, memory: spec("メモリ"),
-          storage: spec("容量 (GB)"), cpu: spec("CPU"), stock_status: "in_stock" }
+      def description(hit)
+        Array(hit["sub_title_elements"]).join(" • ").presence
       end
 
-      def out_of_stock_attributes
-        { name: product&.[]("name") || page.at_css("h1")&.text&.squish, price: nil, condition:, memory: nil,
-          storage: nil, cpu: nil, stock_status: "out_of_stock" }
-      end
-
-      def product
-        @product ||= page.css('script[type="application/ld+json"]').lazy.filter_map do |script|
-          data = JSON.parse(script.text)
-          data if data.is_a?(Hash) && data["@type"] == "Product"
-        rescue JSON::ParserError
-          nil
-        end.first
-      end
-
-      # 選択中のグレードだけが太字になる
-      def condition
-        page.css("span.body-1-bold").map { |span| span.text.squish }.find { |text| text.match?(/\A[ABC]グレード\z/) }
-      end
-
-      def spec(label)
-        label_node = page.css("dt").find { |dt| dt.text.squish == label }
-        label_node&.next_element&.text.to_s.squish.presence
+      def product_url(hit)
+        hit.dig("link_grade_v2", "href") || raise(KeyError, "link_grade_v2")
       end
     end
   end

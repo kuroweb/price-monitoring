@@ -2,19 +2,23 @@ require "rails_helper"
 
 RSpec.describe "Backmarket モニタリングの監視対象", type: :request do
   let(:path) { "/api/v1/backmarket_monitoring/watch_targets" }
-  let(:url) { "https://www.backmarket.co.jp/ja-jp/p/macbook-air/f50eb5c8-ec88-45ac-8e81-07ce06216a88" }
+  let(:seller_url) { "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc" }
 
-  it "監視対象を登録・一覧・更新・削除すること" do
-    post path, params: { name: "MacBook Air", url:, enabled: true }, as: :json
+  it "出品者ページと機種の監視対象を登録・一覧・更新・削除すること" do
+    post path, params: { name: "Likewize", seller_url:, models: ["Mac Studio"], enabled: true }, as: :json
     expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to include("seller_url" => seller_url, "models" => ["mac studio"],
+                                            "merchant_id" => nil)
     id = response.parsed_body.fetch("id")
     later = create(:backmarket_monitoring_watch_target)
 
     get path
     expect(response.parsed_body.fetch("watch_targets").pluck("id")).to eq([later.id, id])
 
-    put "#{path}/#{id}", params: { name: "MacBook Air M2", url:, enabled: false }, as: :json
-    expect(response.parsed_body).to include("name" => "MacBook Air M2", "enabled" => false)
+    params = { name: "Likewize Mac", seller_url:, models: ["Mac Studio", "Mac mini"], enabled: false }
+    put "#{path}/#{id}", params:, as: :json
+    expect(response.parsed_body).to include("name" => "Likewize Mac", "models" => ["mac studio", "mac mini"],
+                                            "enabled" => false)
 
     create(:backmarket_monitoring_watch_result, watch_target_id: id)
     delete "#{path}/#{id}"
@@ -22,8 +26,11 @@ RSpec.describe "Backmarket モニタリングの監視対象", type: :request do
     expect(BackmarketMonitoring::WatchTarget.pluck(:id)).to eq([later.id])
   end
 
-  it "名前か URL が無ければ 400、無い監視対象は 404 を返すこと" do
-    post path, params: { name: "", url: }, as: :json
+  it "出品者ページ以外の URL や機種の無い登録は 400、無い監視対象は 404 を返すこと" do
+    post path, params: { name: "x", seller_url: "https://www.backmarket.co.jp/ja-jp/p/mac/1", models: ["mac"] },
+               as: :json
+    expect(response).to have_http_status(:bad_request)
+    post path, params: { name: "x", seller_url:, models: [] }, as: :json
     expect(response).to have_http_status(:bad_request)
     delete "#{path}/0"
     expect(response).to have_http_status(:not_found)

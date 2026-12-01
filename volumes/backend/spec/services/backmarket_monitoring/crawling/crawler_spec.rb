@@ -1,51 +1,26 @@
 require "rails_helper"
 
 RSpec.describe BackmarketMonitoring::Crawling::Crawler do
-  let(:url) { "https://www.backmarket.co.jp/ja-jp/p/macbook/f50eb5c8-ec88-45ac-8e81-07ce06216a88" }
-  let(:html) { Rails.root.join("spec/fixtures/files/backmarket_monitoring/in_stock.html").read }
   let(:client) { BackmarketMonitoring::Crawling::Client }
+  let(:json) { Rails.root.join("spec/fixtures/files/backmarket_monitoring/search_response.json").read }
+  let(:requests) { [] }
 
   before do
-    allow(BackmarketMonitoring::Crawling::Proxy).to receive(:call).and_return({ server: "host1:8080" })
-    allow(Kernel).to receive(:sleep)
+    allow(client).to receive(:fetch) do |**request|
+      requests << request
+      client::Response.new(status: 200, url: described_class::SEARCH_URL, body: json)
+    end
   end
 
-  def response(status:, url: self.url, body: html)
-    client::Response.new(status:, url:, body:)
-  end
+  it "出品者と機種で絞って検索 API に1回問い合わせ、出品を読むこと" do
+    listings = described_class.call(merchant_id: 14, models: ["mac studio", "mac mini"])
 
-  it "商品ページを取得して読み取ること" do
-    allow(client).to receive(:get).and_return(response(status: 200))
-
-    expect(described_class.call(url:)).to include(price: 100_000, stock_status: "in_stock")
-    expect(client).to have_received(:get).with(url:, proxy: { server: "host1:8080" })
-  end
-
-  it "チャレンジや取得の失敗では、別のプロキシで取得し直すこと" do
-    challenge = "https://www.backmarket.co.jp/testchallengepage?next=x"
-    allow(client).to receive(:get).and_invoke(
-      proc { response(status: 403, url: challenge) },
-      proc { response(status: 200, url: challenge) },
-      proc { raise client::RequestFailed },
-      proc { response(status: 200) }
-    )
-
-    expect(described_class.call(url:)).to include(stock_status: "in_stock")
-    expect(BackmarketMonitoring::Crawling::Proxy).to have_received(:call).exactly(4).times
-  end
-
-  it "取得し直しても止められたら失敗すること" do
-    allow(client).to receive(:get).and_return(response(status: 403))
-
-    expect { described_class.call(url:) }.to raise_error(described_class::Blocked)
-    expect(client).to have_received(:get).exactly(described_class::FETCH_TRIES).times
-  end
-
-  it "Backmarket 以外の URL は取得しないこと" do
-    allow(client).to receive(:get)
-
-    ["http://www.backmarket.co.jp/ja-jp/p/x", "https://example.com/ja-jp/p/x", "https://u:p@www.backmarket.co.jp/x"]
-      .each { |other| expect { described_class.call(url: other) }.to raise_error(ArgumentError) }
-    expect(client).not_to have_received(:get)
+    expect(listings.size).to eq(14)
+    expect(requests.size).to eq(1)
+    expect(requests.first).to include(url: described_class::SEARCH_URL, method: "POST",
+                                      headers: described_class::HEADERS)
+    params = URI.decode_www_form(JSON.parse(requests.first[:body]).dig("requests", 0, "params")).to_h
+    expect(params).to eq("filters" => 'merchant_id:14 AND (model_clean:"mac studio" OR model_clean:"mac mini")',
+                         "hitsPerPage" => "1000", "page" => "0")
   end
 end

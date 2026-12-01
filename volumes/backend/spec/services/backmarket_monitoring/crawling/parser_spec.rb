@@ -1,54 +1,32 @@
 require "rails_helper"
 
 RSpec.describe BackmarketMonitoring::Crawling::Parser do
-  def fixture(name)
-    Rails.root.join("spec/fixtures/files/backmarket_monitoring/#{name}.html").read
-  end
+  let(:json) { Rails.root.join("spec/fixtures/files/backmarket_monitoring/search_response.json").read }
 
-  it "在庫ありの商品ページから、名前・価格・グレード・スペックを読むこと" do
-    expect(described_class.call(html: fixture("in_stock"))).to eq(
-      name: "MacBook Neo 13 インチ (2026) - Apple A18 Pro 6-コア と 5-コア GPU - 8GB RAM - SSD 256GB - " \
-            "標準ディスプレイ - US配列キーボード",
-      price: 100_000,
-      condition: "Aグレード",
-      memory: "8 GB",
-      storage: "256 GB",
-      cpu: "Apple A18 Pro 6-コア",
-      stock_status: "in_stock"
+  it "検索 API の応答から、出品ごとに名前・構成・グレード・価格・在庫数・商品ページを読むこと" do
+    listings = described_class.call(json:)
+
+    expect(listings.size).to eq(14)
+    expect(listings.find { it[:listing_id] == 339_270 }).to match(
+      listing_id: 339_270,
+      name: "Mac Studio (M1 series)",
+      description: "Apple M1 Max 10-コア - 24-コア GPU • 1000 GB • RAM 32GB",
+      grade: "Aグレード",
+      price: 190_000,
+      stock: 4,
+      product_url: a_string_starting_with("https://www.backmarket.co.jp/ja-jp/p/")
     )
+    expect(listings.pluck(:grade)).to include("Bグレード")
   end
 
-  it "在庫切れの商品ページは、名前と在庫状態だけを読むこと" do
-    expect(described_class.call(html: fixture("out_of_stock"))).to eq(
-      name: "MacBook Air 13 インチ (2022) - Apple M2 8-コア と 8-コア GPU - 16GB RAM - SSD 256GB - " \
-            "標準ディスプレイ - JIS配列キーボード",
-      price: nil,
-      condition: nil,
-      memory: nil,
-      storage: nil,
-      cpu: nil,
-      stock_status: "out_of_stock"
-    )
-  end
+  it "結果が無い、件数より少ない、出品の必須項目が欠けた応答では失敗すること" do
+    data = JSON.parse(json)
+    truncated = data.deep_dup.tap { it["results"][0]["hits"].pop }
+    no_price = data.deep_dup.tap { it["results"][0]["hits"][0]["price"] = nil }
+    no_listing = data.deep_dup.tap { it["results"][0]["hits"][0].delete("listingID") }
 
-  it "商品の情報も在庫切れの表示も無いページでは失敗すること" do
-    html = '<script type="application/ld+json">invalid</script><h1>しばらくお待ちください...</h1>'
-
-    expect { described_class.call(html:) }.to raise_error(described_class::Unparsable)
-  end
-
-  it "在庫ありでもスペックが無ければ空にし、保存時の検証で止めること" do
-    html = '<script type="application/ld+json">{"@type":"Product","name":"MacBook",' \
-           '"offers":{"price":"1000.00","availability":"http://schema.org/InStock"}}</script>'
-
-    expect(described_class.call(html:)).to include(price: 1000, memory: nil, condition: nil, stock_status: "in_stock")
-  end
-
-  it "在庫ありで価格が無ければ 0 円にせず空にし、保存時の検証で止めること" do
-    html = '<script type="application/ld+json">{"@type":"Product","name":"MacBook",' \
-           '"offers":{"availability":"http://schema.org/InStock"}}</script>'
-
-    expect(described_class.call(html:)).to include(price: nil, stock_status: "in_stock")
-    expect(build(:backmarket_monitoring_watch_result, price: described_class.call(html:)[:price])).not_to be_valid
+    ["{}", "invalid", truncated.to_json, no_price.to_json, no_listing.to_json].each do |body|
+      expect { described_class.call(json: body) }.to raise_error(described_class::Unparsable)
+    end
   end
 end
