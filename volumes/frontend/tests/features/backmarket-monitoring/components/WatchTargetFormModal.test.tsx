@@ -1,0 +1,161 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
+import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
+
+const { refresh, successToast, errorToast } = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  successToast: vi.fn(),
+  errorToast: vi.fn(),
+}))
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
+vi.mock('react-toastify', () => ({ toast: { success: successToast, error: errorToast } }))
+vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
+  getWatchResults: vi.fn(),
+  getWatchTargets: vi.fn(),
+  createWatchTarget: vi.fn(),
+  updateWatchTarget: vi.fn(),
+  destroyWatchTarget: vi.fn(),
+}))
+
+const target: WatchTarget = {
+  id: 3,
+  name: 'MacBook',
+  sellerUrl:
+    'https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc',
+  merchantId: null,
+  models: ['mac studio'],
+  enabled: false,
+  crawlIntervalMinutes: 60,
+  crawlEnqueuedAt: null,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+}
+
+beforeEach(() => {
+  vi.mocked(createWatchTarget).mockReset()
+  vi.mocked(updateWatchTarget).mockReset()
+  vi.mocked(createWatchTarget).mockResolvedValue({ data: null, error: null, status: 200 })
+  vi.mocked(updateWatchTarget).mockResolvedValue({ data: null, error: null, status: 200 })
+})
+
+describe('WatchTargetFormModal', () => {
+  it('必須項目が空なら送信しないこと', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
+
+    await user.click(screen.getByRole('button', { name: '登録' }))
+
+    expect(createWatchTarget).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('入力した監視対象を登録し、成功通知・モーダル終了・画面更新を行うこと', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
+
+    await user.type(
+      within(screen.getByRole('group', { name: '名前' })).getByRole('textbox'),
+      'MacBook',
+    )
+    await user.type(
+      within(screen.getByRole('group', { name: '出品者ページの URL' })).getByRole('textbox'),
+      target.sellerUrl,
+    )
+    await user.type(
+      within(screen.getByRole('group', { name: '機種' })).getByRole('textbox'),
+      'Mac Studio, Mac mini',
+    )
+    expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('10')
+    await user.selectOptions(screen.getByRole('combobox', { name: '取得間隔' }), '1時間')
+    await user.click(screen.getByRole('button', { name: '登録' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    expect(createWatchTarget).toHaveBeenCalledExactlyOnceWith({
+      name: 'MacBook',
+      sellerUrl: target.sellerUrl,
+      models: ['Mac Studio', 'Mac mini'],
+      enabled: true,
+      crawlIntervalMinutes: 60,
+    })
+    expect(updateWatchTarget).not.toHaveBeenCalled()
+    expect(successToast).toHaveBeenCalledWith('監視対象を追加しました')
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it('既存値を表示し、変更した内容を対象 ID とともに更新すること', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={onClose} />)
+    const name = within(screen.getByRole('group', { name: '名前' })).getByRole('textbox')
+    expect(name).toHaveValue('MacBook')
+    expect(screen.getByRole('checkbox', { name: '有効' })).not.toBeChecked()
+
+    await user.clear(name)
+    await user.type(name, 'MacBook Pro')
+    await user.click(screen.getByRole('checkbox', { name: '有効' }))
+    await user.click(screen.getByRole('button', { name: '更新' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    expect(updateWatchTarget).toHaveBeenCalledExactlyOnceWith(3, {
+      name: 'MacBook Pro',
+      sellerUrl: target.sellerUrl,
+      models: ['mac studio'],
+      enabled: true,
+      crawlIntervalMinutes: 60,
+    })
+    expect(createWatchTarget).not.toHaveBeenCalled()
+    expect(successToast).toHaveBeenCalledWith('監視対象を更新しました')
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it('保存失敗では入力を保持し、モーダルを閉じずにエラーを通知すること', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    vi.mocked(updateWatchTarget).mockResolvedValue({
+      data: null,
+      status: 422,
+      error: { code: 422, message: 'invalid', details: [] },
+    })
+    render(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={onClose} />)
+
+    await user.click(screen.getByRole('button', { name: '更新' }))
+
+    await waitFor(() => expect(errorToast).toHaveBeenCalledWith('監視対象の更新に失敗しました'))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(successToast).not.toHaveBeenCalled()
+    expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
+  it('閉じる操作では保存せずにモーダルを閉じること', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
+
+    await user.click(screen.getByRole('button', { name: '閉じる' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(createWatchTarget).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('背景の閉じるボタンをキーボードで操作できること', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
+
+    screen.getByRole('button', { name: '背景から閉じる' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(createWatchTarget).not.toHaveBeenCalled()
+  })
+})

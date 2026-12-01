@@ -5,8 +5,10 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   namespace :api do # rubocop:disable Metrics/BlockLength
     namespace :v1 do # rubocop:disable Metrics/BlockLength
       resource :current_user, only: %i[show]
-      resources :backmarket_watch_targets, only: %i[index create update destroy]
-      resources :backmarket_recents, only: %i[index]
+      namespace :backmarket_monitoring do
+        resources :watch_targets, only: %i[index create update destroy]
+        resources :watch_results, only: %i[index]
+      end
       namespace :product_monitoring do
         resources :crawl_settings, only: %i[index show create update destroy] do
           post :sync, on: :member

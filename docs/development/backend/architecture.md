@@ -9,15 +9,14 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 - 複数モデルにまたがる作成更新や業務手順は `services` に寄せる
 - Active Record の永続化責務は `models` に寄せる
 - 非同期実行の入口は `app/sidekiq` に寄せ、実際の処理本体は service に寄せる
-- read 系のレスポンス組み立ては serializer に寄せ、 finder は取得条件の組み立てに絞る
 
 ## 置いてよい責務
 
 ### controllers
 
 - request params の受け取り
-- finder / service 呼び出しの起点
-- serializer を使った response の返却
+- service 呼び出しの起点
+- response の返却（`as_json` で組み立てる）
 
 ### services
 
@@ -35,16 +34,13 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 
 - controller に複雑な永続化ロジックをため込まない
 - sidekiq job にクロール本体や更新本体を書かない
-- serializer に検索条件や更新条件を持ち込まない
-- finder を更新系 service の代わりに使わない
 
 ## このプロジェクトでの見方
 
 ### API/BFF
 
 - `Api::V1::*Controller` が frontend からの入口
-- `backmarket_recents` `backmarket_watch_targets` と商品モニタリングのリソースは、リソース単位で controller を分ける
-- `Api::*Serializer` が response shape を決める
+- Backmarket モニタリングと商品モニタリングのリソースは、機能の名前空間（`Api::V1::BackmarketMonitoring`・`Api::V1::ProductMonitoring`）の下にリソース単位で controller を分ける
 
 ### 認証
 
@@ -55,14 +51,14 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 
 ### 業務処理
 
-- `Crawl::Backmarket::Syncer` と `Crawler` が Backmarket の同期処理を持つ
+- Backmarket モニタリングの取得・保存・通知は `BackmarketMonitoring::*` に置く。詳細は [内部仕様](../../features/backmarket-monitoring/internal-spec.md) を参照する
 - 商品モニタリングの取得・抽出・通知・日次相場は `ProductMonitoring::*` に置く。詳細は [内部仕様](../../features/product-monitoring/internal-spec.md) を参照する
 
 ### 非同期処理
 
-- `app/sidekiq/crawl/*` は Backmarket の enqueue と sync の job を置く
+- `app/sidekiq/backmarket_monitoring/*` は Backmarket モニタリングの取得の job を置く
 - `app/sidekiq/product_monitoring/*` は商品モニタリングの取得・集計・通知の job を置く
-- job 自体は薄く保ち、実処理は `services/crawl/*` や `services/product_monitoring/*` に委譲する
+- job 自体は薄く保ち、実処理は `services/backmarket_monitoring/*` や `services/product_monitoring/*` に委譲する
 
 ## 避けること
 
@@ -75,8 +71,8 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 - [`volumes/backend/app/controllers/api/v1/product_monitoring/monitors_controller.rb`](../../../volumes/backend/app/controllers/api/v1/product_monitoring/monitors_controller.rb)
 - [`volumes/backend/app/controllers/concerns/oidc_token_control.rb`](../../../volumes/backend/app/controllers/concerns/oidc_token_control.rb)
 - [`volumes/backend/app/services/product_monitoring/monitor/writer.rb`](../../../volumes/backend/app/services/product_monitoring/monitor/writer.rb)
-- [`volumes/backend/app/sidekiq/crawl/backmarket/sync_job.rb`](../../../volumes/backend/app/sidekiq/crawl/backmarket/sync_job.rb)
-- [`volumes/backend/app/services/crawl/backmarket/crawler.rb`](../../../volumes/backend/app/services/crawl/backmarket/crawler.rb)
+- [`volumes/backend/app/sidekiq/backmarket_monitoring/crawling/sync_job.rb`](../../../volumes/backend/app/sidekiq/backmarket_monitoring/crawling/sync_job.rb)
+- [`volumes/backend/app/services/backmarket_monitoring/crawling/syncer.rb`](../../../volumes/backend/app/services/backmarket_monitoring/crawling/syncer.rb)
 
 ## 更新時に確認する source of truth
 
@@ -84,5 +80,3 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 - `volumes/backend/app/models/`
 - `volumes/backend/app/services/`
 - `volumes/backend/app/sidekiq/`
-- `volumes/backend/app/serializers/`
-- `volumes/backend/app/finders/`

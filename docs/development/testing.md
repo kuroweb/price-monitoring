@@ -53,7 +53,7 @@ just test-frontend-coverage
 対象ファイルやテスト名を絞る場合は引数を渡す。角括弧を含むパスは、シェルの展開を避けるため引用する。
 
 ```bash
-just test-frontend BackmarketWatchTargetsTable.test.tsx
+just test-frontend WatchTargetsTable.test.tsx
 just test-frontend 'tests/features/product-monitoring/components/CrawlResultSearch.test.tsx'
 just test-frontend -t '最初のページ'
 ```

@@ -2,8 +2,10 @@
 const nextConfig = {
   async redirects() {
     return [
-      { source: '/backmarket_recents', destination: '/backmarket', permanent: true },
-      { source: '/admin/backmarket_watch', destination: '/admin/backmarket', permanent: true },
+      { source: '/backmarket', destination: '/backmarket-monitoring', permanent: true },
+      { source: '/admin/backmarket', destination: '/backmarket-monitoring/watch-targets', permanent: true },
+      { source: '/backmarket_recents', destination: '/backmarket-monitoring', permanent: true },
+      { source: '/admin/backmarket_watch', destination: '/backmarket-monitoring/watch-targets', permanent: true },
     ]
   },
   allowedDevOrigins: ['dev.price-monitoring.com'],

@@ -1,0 +1,293 @@
+{
+  "results": [
+    {
+      "hits": [
+        {
+          "objectID": "1f76579b-8eae-4dac-b2c3-38917497521c_10_0",
+          "listingID": 70069,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 8-コア - 10-コア GPU • 256 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 94000.0,
+          "price_with_currency": "￥94,000",
+          "currency": "JPY",
+          "stockRaw": 3,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2023-m-23-2-ghz-ssd-256-gb-16-gb-ram/1f76579b-8eae-4dac-b2c3-38917497521c?l=10"
+          }
+        },
+        {
+          "objectID": "a46f13f6-2dca-408f-bd95-33758458d760_10_0",
+          "listingID": 15252,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M1 series, 2020)",
+          "sub_title_elements": [
+            "Apple M1 8-コア - 8-コア GPU • 256 GB • RAM 8GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 69500.0,
+          "price_with_currency": "￥69,500",
+          "currency": "JPY",
+          "stockRaw": 5,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini/a46f13f6-2dca-408f-bd95-33758458d760?l=10"
+          }
+        },
+        {
+          "objectID": "c62a7c0c-3b87-4d0b-848a-ff05a31926e4_10_0",
+          "listingID": 61476,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M1 series, 2020)",
+          "sub_title_elements": [
+            "Apple M1 8-コア - 8-コア GPU • 512 GB • RAM 8GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 79000.0,
+          "price_with_currency": "￥79,000",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2020-m-13-2-ghz-ssd-512-gb-8-gb-ram/c62a7c0c-3b87-4d0b-848a-ff05a31926e4?l=10"
+          }
+        },
+        {
+          "objectID": "2c6ef21f-b31e-42b1-b7e3-15565ba77db3_10_0",
+          "listingID": 75713,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 8-コア - 10-コア GPU • 256 GB • RAM 8GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 80000.0,
+          "price_with_currency": "￥80,000",
+          "currency": "JPY",
+          "stockRaw": 23,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2023-m-23-2-ghz-ssd-256-gb-8-gb-ram/2c6ef21f-b31e-42b1-b7e3-15565ba77db3?l=10"
+          }
+        },
+        {
+          "objectID": "8bba0fcf-e460-4cfb-928b-caf1c2d458f4_10_0",
+          "listingID": 75714,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 8-コア - 10-コア GPU • 512 GB • RAM 8GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 89000.0,
+          "price_with_currency": "￥89,000",
+          "currency": "JPY",
+          "stockRaw": 6,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2023-m-23-2-ghz-ssd-256-gb-hdd-256-gb-8-gb-ram/8bba0fcf-e460-4cfb-928b-caf1c2d458f4?l=10"
+          }
+        },
+        {
+          "objectID": "c9efa5ec-1e39-4bad-90cf-5788052bc8b4_11_0",
+          "listingID": 70076,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M1 series, 2020)",
+          "sub_title_elements": [
+            "Apple M1 8-コア - 8-コア GPU • 512 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Bグレード",
+          "backbox_grade_value": 11,
+          "price": 90000.0,
+          "price_with_currency": "￥90,000",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2020-m-13-2-ghz-ssd-256-gb-hdd-256-gb-16-gb-ram/c9efa5ec-1e39-4bad-90cf-5788052bc8b4?l=11"
+          }
+        },
+        {
+          "objectID": "9ce735dd-df5c-4814-bc9d-0d93a3187985_10_0",
+          "listingID": 132823,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M1 series, 2020)",
+          "sub_title_elements": [
+            "Apple M1 8-コア - 8-コア GPU • 1000 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 97000.0,
+          "price_with_currency": "￥97,000",
+          "currency": "JPY",
+          "stockRaw": 2,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2020-m-13-2-ghz-ssd-1000-gb-16-gb-ram/9ce735dd-df5c-4814-bc9d-0d93a3187985?l=10"
+          }
+        },
+        {
+          "objectID": "9ce735dd-df5c-4814-bc9d-0d93a3187985_11_0",
+          "listingID": 184771,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M1 series, 2020)",
+          "sub_title_elements": [
+            "Apple M1 8-コア - 8-コア GPU • 1000 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Bグレード",
+          "backbox_grade_value": 11,
+          "price": 103500.0,
+          "price_with_currency": "￥103,500",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2020-m-13-2-ghz-ssd-1000-gb-16-gb-ram/9ce735dd-df5c-4814-bc9d-0d93a3187985?l=11"
+          }
+        },
+        {
+          "objectID": "24eb4ca7-a716-4a1f-ae67-665602717104_10_0",
+          "listingID": 109488,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 Pro 10-コア - 16-コア GPU • 512 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 122000.0,
+          "price_with_currency": "￥122,000",
+          "currency": "JPY",
+          "stockRaw": 39,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2023-m-2-pro-3-5-ghz-ssd-512-gb-16-gb-ram/24eb4ca7-a716-4a1f-ae67-665602717104?l=10"
+          }
+        },
+        {
+          "objectID": "982c76da-eb1e-40d6-9d45-c518db2e1435_10_0",
+          "listingID": 109824,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 Pro 10-コア - 16-コア GPU • 1000 GB • RAM 16GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 136000.0,
+          "price_with_currency": "￥136,000",
+          "currency": "JPY",
+          "stockRaw": 9,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/ghz-gb-ram/982c76da-eb1e-40d6-9d45-c518db2e1435?l=10"
+          }
+        },
+        {
+          "objectID": "a32bfb25-5978-4b33-81e8-89baca12b437_11_0",
+          "listingID": 369891,
+          "merchant_id": 14,
+          "model": "999 Mac mini",
+          "model_clean": "mac mini",
+          "title_model": "Mac mini (M2 series, 2023)",
+          "sub_title_elements": [
+            "Apple M2 8-コア - 10-コア GPU • 512 GB • RAM 24GB"
+          ],
+          "backbox_grade_label": "Bグレード",
+          "backbox_grade_value": 11,
+          "price": 153000.0,
+          "price_with_currency": "￥153,000",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-mini-2023-m-2-ghz-512-gb-ssd-24-gb-ram/a32bfb25-5978-4b33-81e8-89baca12b437?l=11"
+          }
+        },
+        {
+          "objectID": "60ba5edd-7dca-4497-84cb-2c8526e60aab_10_0",
+          "listingID": 339270,
+          "merchant_id": 14,
+          "model": "999 Mac Studio",
+          "model_clean": "mac studio",
+          "title_model": "Mac Studio (M1 series)",
+          "sub_title_elements": [
+            "Apple M1 Max 10-コア - 24-コア GPU • 1000 GB • RAM 32GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 190000.0,
+          "price_with_currency": "￥190,000",
+          "currency": "JPY",
+          "stockRaw": 4,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-studio-m-1-max-3-2-ghz-1000-gb-ram-32-gb/60ba5edd-7dca-4497-84cb-2c8526e60aab?l=10"
+          }
+        },
+        {
+          "objectID": "040eea16-766b-4c64-859c-838e4340c3a4_10_0",
+          "listingID": 339262,
+          "merchant_id": 14,
+          "model": "999 Mac Studio",
+          "model_clean": "mac studio",
+          "title_model": "Mac Studio (M1 series)",
+          "sub_title_elements": [
+            "Apple M1 Max 10-コア - 24-コア GPU • 2000 GB • RAM 32GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 243000.0,
+          "price_with_currency": "￥243,000",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-studio-m-1-max-3-2-ghz-2000-gb-ram-32-gb/040eea16-766b-4c64-859c-838e4340c3a4?l=10"
+          }
+        },
+        {
+          "objectID": "1f3995e9-5024-46bc-8f64-b8a254a604b6_10_0",
+          "listingID": 340905,
+          "merchant_id": 14,
+          "model": "999 Mac Studio",
+          "model_clean": "mac studio",
+          "title_model": "Mac Studio (M2 series)",
+          "sub_title_elements": [
+            "Apple M2 Max 12-コア - 30-コア GPU • 1000 GB • RAM 32GB"
+          ],
+          "backbox_grade_label": "Aグレード",
+          "backbox_grade_value": 10,
+          "price": 300000.0,
+          "price_with_currency": "￥300,000",
+          "currency": "JPY",
+          "stockRaw": 1,
+          "link_grade_v2": {
+            "href": "https://www.backmarket.co.jp/ja-jp/p/mac-studio-m-2-max-3-68-ghz-1000-gb-ram-32-gb/1f3995e9-5024-46bc-8f64-b8a254a604b6?l=10"
+          }
+        }
+      ],
+      "nbHits": 14,
+      "page": 0,
+      "nbPages": 1,
+      "hitsPerPage": 1000,
+      "index": "prod_index_backbox_ja-jp"
+    }
+  ]
+}
