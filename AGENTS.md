@@ -18,7 +18,6 @@
 | Sidekiq の各プロセス固有の調査 | `backend-batch-1` / `backend-batch-2` / `backend-batch-3` | Ruby / Bundler / Sidekiq（アプリは `backend` と共通） |
 | OIDC Provider | `auth-provider` | Ruby / Bundler / Rails / RSpec、必要な Node.js / npm |
 | Playwright サーバー | `backend-playwright` | Node.js / npm / Playwright |
-| Camoufox サーバー | `backend-camoufox` | Python / pip / Camoufox / Playwright |
 
 ## 作業時の判断基準
 

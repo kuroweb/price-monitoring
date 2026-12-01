@@ -15,7 +15,7 @@
 
 バックエンドと認証アプリ の更新では「[Pull Request の自動テスト](pipeline.md#pull-request-の自動テスト)」に従って RuboCop と RSpec が動き、Frontend の更新では lint・型検査・Vitest が動く。ローカルでの確認は [テスト手順](../testing.md)を参照する。Dependabot の更新 PR も「[PR の自動レビュー](code-review.md)」の対象となる。
 
-Docker イメージと Dockerfile 内の `npm install` / `pip install` は、この設定の対象に含めない。Playwright のクライアントとサーバーはメジャー・マイナーバージョンを揃える必要がある ([公式仕様](https://playwright.dev/docs/api/class-browsertype))。そのため `playwright-ruby-client` のメジャー・マイナー更新は Dependabot の対象から除外し、サーバーと合わせて手動で更新する。Camoufox 0.5.8 は Playwright 1.63 未満を要求するため ([依存要件](https://pypi.org/project/camoufox/0.5.8/))、更新時は `containers/backend_playwright/**` と `containers/backend_camoufox/**` の指定、および `ProductMonitoring::Crawling::Client` / `Crawl::CamoufoxClient` の接続APIを合わせて確認する。これらのイメージには独立したCIジョブがないため、各Dockerfileのビルドと両方の接続確認を行う。
+Docker イメージと Dockerfile 内の `npm install` / `pip install` は、この設定の対象に含めない。Playwright のクライアントとサーバーはメジャー・マイナーバージョンを揃える必要がある ([公式仕様](https://playwright.dev/docs/api/class-browsertype))。そのため `playwright-ruby-client` のメジャー・マイナー更新は Dependabot の対象から除外し、サーバーと合わせて手動で更新する。更新時は `containers/backend_playwright/**` の指定と `ProductMonitoring::Crawling::Client` の接続APIを合わせて確認する。このイメージには独立したCIジョブがないため、Dockerfileのビルドと接続確認を行う。
 
 Frontend の `typescript` は 7 系への更新を Dependabot の対象から除外する。typescript-eslint が TypeScript 7 に対応しておらず、7 系では lint が動かないためである。typescript-eslint の peer の範囲に 7 系が入ったら除外を外して更新する。
 

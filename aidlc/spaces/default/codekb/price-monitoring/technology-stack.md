@@ -34,8 +34,6 @@
 | Auth Provider | Doorkeeper | 5.9.9 | 同 lock |
 | Auth Provider | doorkeeper-openid_connect | 2.1.0 | 同 lock |
 | ブラウザ | Playwright サーバー | 1.62.0 | `containers/backend_playwright/Dockerfile` |
-| ブラウザ | Python | 3.12 | `containers/backend_camoufox/Dockerfile` |
-| ブラウザ | Camoufox | 0.5.8 | 同 Dockerfile |
 | データ | MySQL | `mysql/mysql-server:8.0` | `docker-compose.yml` |
 | データ | Redis | `redis:latest` | 同。タグは latest のまま |
 | 実行 | Docker Compose / just | Compose ファイルと `justfile` | ローカル |

@@ -26,7 +26,7 @@ BFF 用 MySQL 8.0 と Redis、Provider 用 MySQL 8.0 と Redis。Compose サー�
 
 ## Batch Browsers
 
-Playwright サーバー（イメージ `mcr.microsoft.com/playwright:v1.62.0-jammy`、ポート 8888）と Camoufox サーバー（Python 3.12、Camoufox 0.5.8、ポート 8890）。Sidekiq が WebSocket で使う。商品計測の取得は `ProductMonitoring::Crawling::Client` と `Crawling::Proxy` を通る。
+Playwright サーバー（イメージ `mcr.microsoft.com/playwright:v1.62.0-jammy`、ポート 8888）。Sidekiq が WebSocket で使う。商品計測の取得は `ProductMonitoring::Crawling::Client` と `Crawling::Proxy` を通る。
 
 ## Product Monitoring
 
