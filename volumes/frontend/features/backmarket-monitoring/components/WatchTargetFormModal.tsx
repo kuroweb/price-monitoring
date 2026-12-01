@@ -13,11 +13,7 @@ import {
   ScrollableModalForm,
 } from '@/components/ui/ScrollableModalBox'
 import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
-import type {
-  WatchTarget,
-  CreateWatchTargetData,
-  UpdateWatchTargetData,
-} from '@/features/backmarket-monitoring/api/types'
+import type { WatchTarget, CreateWatchTargetData } from '@/features/backmarket-monitoring/api/types'
 import {
   CRAWL_INTERVALS,
   DEFAULT_CRAWL_INTERVAL_MINUTES,
@@ -61,7 +57,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   }, [reset, target])
 
   const onSubmit = async (values: FormValues) => {
-    const data: CreateWatchTargetData | UpdateWatchTargetData = {
+    const data: CreateWatchTargetData = {
       ...values,
       models: parseModels(values.models),
     }

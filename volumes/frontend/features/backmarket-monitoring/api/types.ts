@@ -1,48 +1,15 @@
-export type WatchResult = {
-  listingId: number
-  name: string
-  description: string | null
-  grade: string | null
-  price: number
-  stock: number
-  productUrl: string
-  crawledAt: string
-}
+import type { ApiSchema } from '@/lib/api-schema'
 
-export type WatchResultSection = {
-  watchTargetId: number
-  watchTargetName: string
-  sellerUrl: string
-  watchResults: WatchResult[]
-}
+export type WatchResult = ApiSchema<'BackmarketMonitoring.WatchResult'>
 
-export type WatchResultList = {
-  watchResultSections: WatchResultSection[]
-}
+export type WatchResultSection = ApiSchema<'BackmarketMonitoring.WatchResultSection'>
 
-export type WatchTarget = {
-  id: number
-  name: string
-  sellerUrl: string
-  merchantId: number | null
-  models: string[]
-  enabled: boolean
-  crawlIntervalMinutes: number
-  crawlEnqueuedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
+export type WatchResultList = ApiSchema<'BackmarketMonitoring.WatchResultList'>
 
-export type WatchTargetList = {
-  watchTargets: WatchTarget[]
-}
+export type WatchTarget = ApiSchema<'BackmarketMonitoring.WatchTarget'>
 
-export type CreateWatchTargetData = {
-  name: string
-  sellerUrl: string
-  models: string[]
-  enabled: boolean
-  crawlIntervalMinutes: number
-}
+export type WatchTargetList = ApiSchema<'BackmarketMonitoring.WatchTargetList'>
 
-export type UpdateWatchTargetData = CreateWatchTargetData
+export type CreateWatchTargetData = ApiSchema<'BackmarketMonitoring.CreateWatchTargetRequest'>
+
+export type UpdateWatchTargetData = ApiSchema<'BackmarketMonitoring.UpdateWatchTargetRequest'>
