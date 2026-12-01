@@ -25,9 +25,11 @@ vi.mock('@/features/product-monitoring/components/MonitorList', () => ({
   ),
 }))
 
+const timestamps = { createdAt: '2026-11-20T09:00:00.000+09:00', updatedAt: '2026-11-20T09:00:00.000+09:00' }
 const monitor: Monitor = {
   id: 1, name: 'iPad', enabled: false, newestNotificationEnabled: false,
   requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
+  ...timestamps,
 }
 const summary = { lowestPrice: 30000, latestAverageTransactionPrice: 32000 }
 

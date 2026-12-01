@@ -34,6 +34,8 @@ const monitor: Monitor = {
   negativeKeywords: ['case'],
   minPrice: null,
   maxPrice: 1000,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
 const summary: GetMonitorSummary = { lowestPrice: 700, latestAverageTransactionPrice: 900 }
 const result: CrawlResult = {
@@ -50,8 +52,11 @@ const result: CrawlResult = {
   soldAt: null,
   endsAt: null,
   sellerId: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  recencyAt: null,
 }
-const excludedFields = { id: 1, name: null, productUrl: null, thumbnailUrl: null, createdAt: '2026-12-01T00:00:00Z' }
+const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' }
 
 beforeEach(() => vi.clearAllMocks())
 

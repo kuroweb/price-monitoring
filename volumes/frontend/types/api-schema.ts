@@ -57,6 +57,302 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/product_monitoring/crawl_results': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 除外した出品と除外する出品者の出品を除いた収集結果を返す */
+    get: operations['CrawlResults_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/crawl_results/search': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description 保存済みの収集結果から、抽出条件に合う出品を1ページ返す。除外した出品と除外する出品者の出品は含めない。収集や保存は実行しない */
+    post: operations['CrawlResults_search']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/crawl_results/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description 収集結果の行を削除する */
+    delete: operations['CrawlResults_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/crawl_settings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 収集設定を id の新しい順に返す */
+    get: operations['CrawlSettings_list']
+    put?: never
+    /** @description 収集設定を検証して保存し、保存した収集設定を返す */
+    post: operations['CrawlSettings_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/crawl_settings/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 収集設定を返す */
+    get: operations['CrawlSettings_read']
+    /** @description 収集設定を検証して保存し、保存後の収集設定を返す。必須語・除外語・価格帯を変えたときは、新しい条件に合わない保存済みの収集結果を削除する */
+    put: operations['CrawlSettings_update']
+    post?: never
+    /** @description 収集設定を削除する。削除できなかったときは 400 を返す */
+    delete: operations['CrawlSettings_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/crawl_settings/{id}/sync': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description 保存済みの条件で取得して保存するジョブを受け付ける。取得は応答のあとで、応答の時点で完了しているとは限らない。保存済みの検索結果URLが検索URLとして不正なときは 400 を返す */
+    post: operations['CrawlSettings_sync']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/daily_market_prices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description すべてのモニタリング設定の日次相場を、モニタリング設定の id と日付の順に返す */
+    get: operations['DailyMarketPrices_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/excluded_listings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 除外した出品を id の新しい順に返す */
+    get: operations['ExcludedListings_list']
+    put?: never
+    /** @description サイトと出品IDの組を、除外した出品として登録する。どの収集設定の収集結果かによらず、同じ組の収集結果をすべて外す。同じ組が登録済みなら 409 を返す */
+    post: operations['ExcludedListings_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/excluded_listings/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description 除外を取り消す。収集結果は消さない */
+    delete: operations['ExcludedListings_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/excluded_sellers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 除外する出品者を id の新しい順に返す */
+    get: operations['ExcludedSellers_list']
+    put?: never
+    /** @description サイトと出品者IDの組を、除外する出品者として登録する。同じ組が登録済みなら 409 を返す */
+    post: operations['ExcludedSellers_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/excluded_sellers/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description 除外する出品者の登録を解除する。収集結果は消さない */
+    delete: operations['ExcludedSellers_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description モニタリング設定を id の新しい順に返し、通知先が設定されているかも返す */
+    get: operations['Monitors_list']
+    put?: never
+    /** @description モニタリング設定を検証して保存し、保存した設定を返す */
+    post: operations['Monitors_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** @description モニタリング設定を検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する */
+    put: operations['Monitors_update']
+    post?: never
+    /** @description モニタリング設定と、その日次相場を削除する */
+    delete: operations['Monitors_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description 今日を含む直近30日の日次相場を集計して保存する */
+    post: operations['Monitors_aggregateDailyMarketPrices']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors/{id}/crawl_results': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 抽出条件に合う、除外されていない収集結果を返す */
+    get: operations['Monitors_crawlResults']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors/{id}/summary': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す */
+    get: operations['Monitors_summary']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/product_monitoring/monitors/{id}/transactions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が90以上なら 400 を返す */
+    get: operations['Monitors_transactions']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -211,6 +507,509 @@ export interface components {
     'Common.ErrorResponse': {
       error: components['schemas']['Common.Error']
     }
+    /** @description 収集結果 */
+    'ProductMonitoring.CrawlResult': {
+      /**
+       * Format: int64
+       * @description 収集結果の id
+       */
+      id: number
+      /**
+       * Format: int64
+       * @description 収集設定の id
+       */
+      crawl_setting_id: number
+      /** @description サイト */
+      platform: string
+      /** @description サイト上の出品ID */
+      external_id: string
+      /** @description 出品名 */
+      name: string
+      /** @description 出品URL */
+      product_url: string
+      /** @description サムネイルURL。無いときは null */
+      thumbnail_url: string | null
+      /**
+       * Format: int32
+       * @description 価格
+       */
+      price: number
+      /**
+       * Format: int32
+       * @description 即決価格。無いときは null
+       */
+      buyout_price: number | null
+      /** @description 売り切れなら true、販売中なら false、不明なら null */
+      sold: boolean | null
+      /**
+       * Format: date-time
+       * @description 売れた日。無いときは null
+       */
+      sold_at: string | null
+      /**
+       * Format: date-time
+       * @description 終了日時。無いときは null
+       */
+      ends_at: string | null
+      /**
+       * Format: date-time
+       * @description 作成日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+      /**
+       * Format: date-time
+       * @description 新着順の時刻。売れた日が無い売り切れは null
+       */
+      recency_at: string | null
+      /** @description サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null */
+      seller_id: string | null
+    }
+    /** @description 収集設定と販売状態ごとの収集結果の件数 */
+    'ProductMonitoring.CrawlResultCount': {
+      /**
+       * Format: int64
+       * @description 収集設定の id
+       */
+      crawl_setting_id: number
+      /** @description その件数の販売状態。収集結果の `sold` と同じ */
+      sold: boolean | null
+      /**
+       * Format: int32
+       * @description 件数
+       */
+      count: number
+    }
+    /** @description 収集結果の一覧 */
+    'ProductMonitoring.CrawlResultList': {
+      /** @description 収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて */
+      crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
+      /** @description 販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す */
+      counts?: components['schemas']['ProductMonitoring.CrawlResultCount'][]
+    }
+    /** @description 収集結果の1ページ */
+    'ProductMonitoring.CrawlResultPage': {
+      /** @description 収集結果。同じ出品は1件。該当なしは空の配列 */
+      crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
+      /**
+       * Format: int32
+       * @description 指定したページ
+       */
+      page: number
+      /**
+       * Format: int32
+       * @description 1ページの上限。12
+       */
+      per_page: number
+      /** @description 同じ条件の次のページがあるか */
+      has_more: boolean
+    }
+    /** @description 収集結果の検索条件 */
+    'ProductMonitoring.CrawlResultSearchRequest': {
+      /**
+       * @description 必須語。各255文字以内
+       * @default []
+       */
+      required_keywords?: string[]
+      /**
+       * @description 除外語。各255文字以内
+       * @default []
+       */
+      negative_keywords?: string[]
+      /**
+       * Format: int32
+       * @description 価格の下限。null は下限なし
+       */
+      min_price?: number | null
+      /**
+       * Format: int32
+       * @description 価格の上限。null は上限なし。下限より小さくできない
+       */
+      max_price?: number | null
+      /** @default all */
+      sale_status?: components['schemas']['ProductMonitoring.SaleStatus']
+      /** @default newest */
+      sort?: components['schemas']['ProductMonitoring.CrawlResultSort']
+      /**
+       * Format: int32
+       * @description ページ。1から
+       * @default 1
+       */
+      page?: number
+    }
+    /**
+     * @description 並び。`newest`（新着順。`recency_at` の降順、空は末尾、同じ位置は id の降順）、`price_asc`（価格の安い順）、`price_desc`（価格の高い順）。価格が同じときは id の降順
+     * @enum {string}
+     */
+    'ProductMonitoring.CrawlResultSort': 'newest' | 'price_asc' | 'price_desc'
+    /** @description 収集設定 */
+    'ProductMonitoring.CrawlSetting': {
+      /**
+       * Format: int64
+       * @description 収集設定の id
+       */
+      id: number
+      /** @description 名前。1〜255文字 */
+      name: string
+      /** @description 取得を定期実行するか */
+      enabled: boolean
+      /**
+       * Format: int32
+       * @description 定期取得の取得間隔（分）
+       */
+      crawl_interval_minutes: number
+      /** @description 検索ワード。無いときは null */
+      search_keyword: string | null
+      /** @description サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` */
+      platforms: string[]
+      /** @description 検索結果URL */
+      search_urls: string[]
+      /** @description 必須語 */
+      required_keywords: string[]
+      /** @description 除外語 */
+      negative_keywords: string[]
+      /**
+       * Format: int32
+       * @description 価格の下限。下限なしは null
+       */
+      min_price: number | null
+      /**
+       * Format: int32
+       * @description 価格の上限。上限なしは null
+       */
+      max_price: number | null
+      /**
+       * Format: date-time
+       * @description 作成日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+      /**
+       * Format: date-time
+       * @description 定期取得で最後に一覧ジョブを積んだ日時。まだ積んでいないときは null
+       */
+      crawl_enqueued_at: string | null
+    }
+    /** @description 収集設定の一覧 */
+    'ProductMonitoring.CrawlSettingList': {
+      /** @description 収集設定。id の新しい順 */
+      crawl_settings: components['schemas']['ProductMonitoring.CrawlSetting'][]
+    }
+    /** @description 収集設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する */
+    'ProductMonitoring.CrawlSettingRequest': {
+      /** @description 名前。空白だけは不可 */
+      name: string
+      /**
+       * @description 取得を定期実行するか
+       * @default false
+       */
+      enabled?: boolean
+      /**
+       * Format: int32
+       * @description 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
+       * @default 10
+       */
+      crawl_interval_minutes?: number
+      /** @description 検索ワード。255文字以内。前後の空白を除き、空なら null で保存する。検索ワードとサイトは両方指定するか両方空にする */
+      search_keyword?: string | null
+      /**
+       * @description サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`。Yahoo!フリマを含むときは、検索ワードに `/` と制御文字を使えない
+       * @default []
+       */
+      platforms?: string[]
+      /**
+       * @description 検索結果URL。1件2048バイトまで、重複は不可。各サイトの HTTPS の検索URLで、イオシスの `t=g` とじゃんぱらの `KEYWORDS` が空のものは不可。検索ワードとサイトが空なら1件以上必要
+       * @default []
+       */
+      search_urls?: string[]
+      /**
+       * @description 必須語。各255文字以内。前後の空白を除き、空と重複を除いて保存する
+       * @default []
+       */
+      required_keywords?: string[]
+      /**
+       * @description 除外語。必須語と同じ制約
+       * @default []
+       */
+      negative_keywords?: string[]
+      /**
+       * Format: int32
+       * @description 価格の下限。null は下限なし
+       */
+      min_price?: number | null
+      /**
+       * Format: int32
+       * @description 価格の上限。null は上限なし。下限より小さくできない
+       */
+      max_price?: number | null
+    }
+    /** @description 日次相場 */
+    'ProductMonitoring.DailyMarketPrice': {
+      /**
+       * Format: int64
+       * @description 日次相場の id
+       */
+      id: number
+      /**
+       * Format: date
+       * @description 日付
+       */
+      date: string
+      /**
+       * Format: int32
+       * @description 平均取引価格。取引がなければ null
+       */
+      average_transaction_price: number | null
+      /**
+       * Format: int32
+       * @description 取引件数
+       */
+      transaction_count: number
+      /**
+       * Format: date-time
+       * @description 作成日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+      /**
+       * Format: int64
+       * @description モニタリング設定の id
+       */
+      monitor_id: number
+    }
+    /** @description 日次相場の一覧 */
+    'ProductMonitoring.DailyMarketPriceList': {
+      /** @description 日次相場。モニタリング設定の id と日付の順 */
+      daily_market_prices: components['schemas']['ProductMonitoring.DailyMarketPrice'][]
+    }
+    /** @description 表示用の項目を付けた除外した出品。名前・商品ページ・画像は、同じ出品（`platform` と `external_id` の組）の収集結果のうち id が最も大きい行から引く */
+    'ProductMonitoring.DisplayedExcludedListing': {
+      /**
+       * Format: int64
+       * @description 除外した出品の id
+       */
+      id: number
+      /** @description サイト */
+      platform: string
+      /** @description サイト上の出品ID */
+      external_id: string
+      /**
+       * Format: date-time
+       * @description 除外した日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+      /** @description 出品名。同じ出品の収集結果が残っていなければ null */
+      name: string | null
+      /** @description 出品URL。同じ出品の収集結果が残っていなければ null */
+      product_url: string | null
+      /** @description サムネイルURL。無いとき、または同じ出品の収集結果が残っていなければ null */
+      thumbnail_url: string | null
+    }
+    /** @description 除外した出品 */
+    'ProductMonitoring.ExcludedListing': {
+      /**
+       * Format: int64
+       * @description 除外した出品の id
+       */
+      id: number
+      /** @description サイト */
+      platform: string
+      /** @description サイト上の出品ID */
+      external_id: string
+      /**
+       * Format: date-time
+       * @description 除外した日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+    }
+    /** @description 除外した出品の一覧 */
+    'ProductMonitoring.ExcludedListingList': {
+      /** @description 除外した出品。id の新しい順 */
+      excluded_listings: components['schemas']['ProductMonitoring.DisplayedExcludedListing'][]
+    }
+    /** @description 除外する出品の登録内容 */
+    'ProductMonitoring.ExcludedListingRequest': {
+      /** @description サイト。`mercari`、`iosys`、`janpara`、`yahoo_fleamarket`、`yahoo_auction`、`treasure_factory` のいずれか */
+      platform: string
+      /** @description サイト上の出品ID。前後の空白を除いて1〜255文字 */
+      external_id: string
+    }
+    /** @description 除外する出品者 */
+    'ProductMonitoring.ExcludedSeller': {
+      /**
+       * Format: int64
+       * @description 除外する出品者の id
+       */
+      id: number
+      /** @description サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction` */
+      platform: string
+      /** @description サイト上の出品者ID */
+      seller_id: string
+      /**
+       * Format: date-time
+       * @description 登録日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+    }
+    /** @description 除外する出品者の一覧 */
+    'ProductMonitoring.ExcludedSellerList': {
+      /** @description 除外する出品者。id の新しい順 */
+      excluded_sellers: components['schemas']['ProductMonitoring.ExcludedSeller'][]
+    }
+    /** @description 除外する出品者の登録内容 */
+    'ProductMonitoring.ExcludedSellerRequest': {
+      /** @description サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction` のいずれか */
+      platform: string
+      /** @description サイト上の出品者ID。英数字と `_`・`.`・`-` で255文字以内。前後の空白を除き、大文字小文字を区別してそのまま保存する */
+      seller_id: string
+    }
+    /** @description モニタリング設定 */
+    'ProductMonitoring.Monitor': {
+      /**
+       * Format: int64
+       * @description モニタリング設定の id
+       */
+      id: number
+      /** @description 名前。1〜255文字 */
+      name: string
+      /** @description 最安値の通知評価を行うか */
+      enabled: boolean
+      /** @description 新着の通知評価を行うか */
+      newest_notification_enabled: boolean
+      /** @description 必須語 */
+      required_keywords: string[]
+      /** @description 除外語 */
+      negative_keywords: string[]
+      /**
+       * Format: int32
+       * @description 価格の下限。下限なしは null
+       */
+      min_price: number | null
+      /**
+       * Format: int32
+       * @description 価格の上限。上限なしは null
+       */
+      max_price: number | null
+      /**
+       * Format: date-time
+       * @description 作成日時
+       */
+      created_at: string
+      /**
+       * Format: date-time
+       * @description 更新日時
+       */
+      updated_at: string
+    }
+    /** @description モニタリング設定に合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧 */
+    'ProductMonitoring.MonitorCrawlResultList': {
+      /** @description 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む */
+      crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
+      /**
+       * Format: int32
+       * @description 詳細のページ。1から。一覧のときは無い
+       */
+      page?: number
+      /**
+       * Format: int32
+       * @description 詳細の1ページの件数。12。一覧のときは無い
+       */
+      per_page?: number
+      /** @description 詳細で、同じ条件の次のページがあるか。一覧のときは無い */
+      has_more?: boolean
+    }
+    /** @description モニタリング設定の一覧 */
+    'ProductMonitoring.MonitorList': {
+      /** @description モニタリング設定。id の新しい順 */
+      monitors: components['schemas']['ProductMonitoring.Monitor'][]
+      /** @description 通知先が使える形で設定されているか */
+      discord_configured: boolean
+    }
+    /** @description モニタリング設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する */
+    'ProductMonitoring.MonitorRequest': {
+      /** @description 名前。空白だけは不可 */
+      name: string
+      /**
+       * @description 最安値の通知評価を行うか
+       * @default false
+       */
+      enabled?: boolean
+      /**
+       * @description 新着の通知評価を行うか
+       * @default false
+       */
+      newest_notification_enabled?: boolean
+      /**
+       * @description 必須語。各255文字以内。前後の空白を除き、空と重複を除いて保存する
+       * @default []
+       */
+      required_keywords?: string[]
+      /**
+       * @description 除外語。必須語と同じ制約
+       * @default []
+       */
+      negative_keywords?: string[]
+      /**
+       * Format: int32
+       * @description 価格の下限。null は下限なし
+       */
+      min_price?: number | null
+      /**
+       * Format: int32
+       * @description 価格の上限。null は上限なし。下限より小さくできない
+       */
+      max_price?: number | null
+    }
+    /** @description 販売中の最安値と直近の平均取引価格 */
+    'ProductMonitoring.MonitorSummary': {
+      /**
+       * Format: int32
+       * @description 一覧の8件の外も含めた販売中の最安値。該当がなければ null
+       */
+      lowest_price: number | null
+      /**
+       * Format: int32
+       * @description 平均取引価格のある最新の日の平均取引価格。該当がなければ null
+       */
+      latest_average_transaction_price: number | null
+    }
+    /**
+     * @description 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）
+     * @enum {string}
+     */
+    'ProductMonitoring.SaleStatus': 'all' | 'on_sale' | 'sold'
+    /** @description 取引の一覧 */
+    'ProductMonitoring.TransactionList': {
+      /** @description 抽出条件に合い、売れた日が期間内の収集結果。売れた日の新しい順 */
+      transactions: components['schemas']['ProductMonitoring.CrawlResult'][]
+    }
   }
   responses: never
   parameters: never
@@ -357,6 +1156,802 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlResults_list: {
+    parameters: {
+      query?: {
+        /** @description 収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない */
+        crawl_setting_id?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlResultList']
+        }
+      }
+    }
+  }
+  CrawlResults_search: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.CrawlResultSearchRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlResultPage']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlResults_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 収集結果の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlSettings_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlSettingList']
+        }
+      }
+    }
+  }
+  CrawlSettings_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.CrawlSettingRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlSetting']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlSettings_read: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 収集設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlSetting']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlSettings_update: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 収集設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.CrawlSettingRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.CrawlSetting']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlSettings_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 収集設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  CrawlSettings_sync: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 収集設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has been accepted for processing, but processing has not yet completed. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  DailyMarketPrices_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.DailyMarketPriceList']
+        }
+      }
+    }
+  }
+  ExcludedListings_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.ExcludedListingList']
+        }
+      }
+    }
+  }
+  ExcludedListings_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.ExcludedListingRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.ExcludedListing']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 同じ内容が登録済み */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  ExcludedListings_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 除外した出品の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  ExcludedSellers_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.ExcludedSellerList']
+        }
+      }
+    }
+  }
+  ExcludedSellers_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.ExcludedSellerRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.ExcludedSeller']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 同じ内容が登録済み */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  ExcludedSellers_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description 除外する出品者の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.MonitorList']
+        }
+      }
+    }
+  }
+  Monitors_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.MonitorRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.Monitor']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_update: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductMonitoring.MonitorRequest']
+      }
+    }
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.Monitor']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_aggregateDailyMarketPrices: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.EmptyResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_crawlResults: {
+    parameters: {
+      query?: {
+        /** @description 詳細の販売状態。省略時は `all` */
+        sale_status?: components['schemas']['ProductMonitoring.SaleStatus']
+        /** @description 詳細の並び。省略時は `newest` */
+        sort?: components['schemas']['ProductMonitoring.CrawlResultSort']
+        /** @description 詳細のページ。1から。省略時は 1 */
+        page?: number
+      }
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.MonitorCrawlResultList']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_summary: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.MonitorSummary']
+        }
+      }
+      /** @description 対象が無い */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  Monitors_transactions: {
+    parameters: {
+      query: {
+        /** @description 開始日 */
+        start_date: string
+        /** @description 終了日 */
+        end_date: string
+      }
+      header?: never
+      path: {
+        /** @description モニタリング設定の id */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.TransactionList']
+        }
+      }
+      /** @description 入力が不正 */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Common.ErrorResponse']
         }
       }
       /** @description 対象が無い */

@@ -26,9 +26,11 @@ vi.mock('@/features/product-monitoring/components/MonitorDetail', () => ({
   ),
 }))
 
+const timestamps = { createdAt: '2026-11-20T09:00:00.000+09:00', updatedAt: '2026-11-20T09:00:00.000+09:00' }
 const monitor: Monitor = {
   id: 1, name: 'iPad', enabled: false, newestNotificationEnabled: false,
   requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
+  ...timestamps,
 }
 
 beforeEach(() => {
@@ -55,7 +57,7 @@ describe('商品モニタリング詳細ページ', () => {
 
   it('取引商品の取得に失敗しても日次相場を表示する', async () => {
     vi.mocked(getDailyMarketPrices).mockResolvedValueOnce({
-      data: { dailyMarketPrices: [{ id: 2, monitorId: 1, date: '2026-11-09', averageTransactionPrice: 30000, transactionCount: 1 }] },
+      data: { dailyMarketPrices: [{ id: 2, monitorId: 1, date: '2026-11-09', averageTransactionPrice: 30000, transactionCount: 1, ...timestamps }] },
       status: 200, error: null,
     })
     vi.mocked(getMonitorTransactions).mockRejectedValueOnce(new Error('network'))
@@ -73,9 +75,9 @@ describe('商品モニタリング詳細ページ', () => {
   it('古い日次相場が残っていても直近30日だけの商品を取得する', async () => {
     vi.mocked(getDailyMarketPrices).mockResolvedValueOnce({
       data: { dailyMarketPrices: [
-        { id: 1, monitorId: 1, date: '2026-01-01', averageTransactionPrice: 100, transactionCount: 1 },
-        { id: 2, monitorId: 1, date: '2026-10-11', averageTransactionPrice: 200, transactionCount: 1 },
-        { id: 3, monitorId: 1, date: '2026-11-09', averageTransactionPrice: 300, transactionCount: 1 },
+        { id: 1, monitorId: 1, date: '2026-01-01', averageTransactionPrice: 100, transactionCount: 1, ...timestamps },
+        { id: 2, monitorId: 1, date: '2026-10-11', averageTransactionPrice: 200, transactionCount: 1, ...timestamps },
+        { id: 3, monitorId: 1, date: '2026-11-09', averageTransactionPrice: 300, transactionCount: 1, ...timestamps },
       ] }, status: 200, error: null,
     })
     vi.mocked(getMonitorTransactions).mockResolvedValueOnce({ data: { transactions: [] }, status: 200, error: null })

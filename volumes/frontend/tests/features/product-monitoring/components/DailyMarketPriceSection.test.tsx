@@ -19,6 +19,8 @@ vi.mock('@/features/product-monitoring/api/actions', () => ({
   aggregateDailyMarketPrices: vi.fn(),
 }))
 
+const timestamps = { createdAt: '2026-11-20T09:00:00.000+09:00', updatedAt: '2026-11-20T09:00:00.000+09:00' }
+
 const setting: Monitor = {
   id: 1,
   enabled: true, newestNotificationEnabled: false,
@@ -27,6 +29,8 @@ const setting: Monitor = {
   negativeKeywords: ['case'],
   minPrice: null,
   maxPrice: 1000,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
 
 const purchase = (id: number, soldAt: string): CrawlResult => ({
@@ -43,6 +47,9 @@ const purchase = (id: number, soldAt: string): CrawlResult => ({
   soldAt,
   endsAt: null,
   sellerId: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  recencyAt: soldAt,
 })
 
 beforeEach(() => vi.clearAllMocks())
@@ -65,6 +72,7 @@ describe('日次相場', () => {
             date: '2026-11-01',
             averageTransactionPrice: null,
             transactionCount: 0,
+            ...timestamps,
           },
           {
             id: 2,
@@ -72,6 +80,7 @@ describe('日次相場', () => {
             date: '2026-11-02',
             averageTransactionPrice: 300,
             transactionCount: 2,
+            ...timestamps,
           },
         ]}
         transactions={[]}
@@ -101,6 +110,7 @@ describe('日次相場', () => {
           date: `2026-11-0${index + 1}`,
           averageTransactionPrice: 300,
           transactionCount: 1,
+          ...timestamps,
         }))}
         transactions={[
           purchase(2, '2026-11-08T12:00:00.000+09:00'),
@@ -123,7 +133,7 @@ describe('日次相場', () => {
       <DailyMarketPriceSection
         monitor={setting}
         dailyMarketPrices={dates.map((date, i) => ({
-          id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2,
+          id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...timestamps,
         }))}
         transactions={dates.slice().reverse().flatMap((date, i) => [
           purchase(28 - i * 2, `${date}T12:00:00.000+09:00`),
@@ -162,6 +172,7 @@ describe('日次相場', () => {
             date: '2026-11-01',
             averageTransactionPrice: 300,
             transactionCount: 1,
+            ...timestamps,
           },
         ]}
         transactions={null}

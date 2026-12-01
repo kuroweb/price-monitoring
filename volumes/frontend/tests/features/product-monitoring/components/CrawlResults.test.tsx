@@ -42,6 +42,9 @@ const setting: CrawlSetting = {
   negativeKeywords: [],
   minPrice: null,
   maxPrice: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  crawlEnqueuedAt: null,
 }
 const result: CrawlResult = {
   id: 10,
@@ -57,15 +60,16 @@ const result: CrawlResult = {
   soldAt: null,
   endsAt: null,
   sellerId: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  recencyAt: null,
 }
 const excludedListing: ExcludedListing = {
   id: 1,
   platform: 'iosys',
   externalId: 'item-1',
-  name: 'Phone blue',
-  productUrl: 'https://iosys.co.jp/items/item-1',
-  thumbnailUrl: null,
   createdAt: '2026-12-01T00:00:00Z',
+  updatedAt: '2026-12-01T00:00:00Z',
 }
 
 beforeEach(() => {
@@ -174,7 +178,7 @@ describe('収集結果', () => {
 describe('出品者の除外', () => {
   const sellerResult = { ...result, platform: 'yahoo_auction', sellerId: 'seller-1' }
   const created = {
-    data: { id: 1, platform: 'yahoo_auction', sellerId: 'seller-1', createdAt: '2026-11-28T00:00:00Z' },
+    data: { id: 1, platform: 'yahoo_auction', sellerId: 'seller-1', createdAt: '2026-11-28T00:00:00Z', updatedAt: '2026-11-28T00:00:00Z' },
     error: null,
     status: 200,
   }
