@@ -11,13 +11,13 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | --- | --- | --- | --- |
 | id | bigint | NOT NULL | PK |
 | watch_target_id | bigint | NOT NULL | FK → `backmarket_monitoring_watch_targets.id` |
+| listing_id | bigint | NOT NULL |  |
 | name | string | NOT NULL |  |
-| price | integer |  |  |
-| condition | string |  |  |
-| memory | string |  |  |
-| storage | string |  |  |
-| cpu | string |  |  |
-| stock_status | string | NOT NULL |  |
+| description | string |  |  |
+| grade | string |  |  |
+| price | integer | NOT NULL |  |
+| stock | integer | NOT NULL |  |
+| product_url | string | NOT NULL |  |
 | crawled_at | datetime | NOT NULL |  |
 | created_at | datetime | NOT NULL |  |
 | updated_at | datetime | NOT NULL |  |
@@ -26,7 +26,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 
 | 名前 | カラム | 備考 |
 | --- | --- | --- |
-| idx_on_watch_target_id_crawled_at_fbdae23d4f | watch_target_id, crawled_at |  |
+| idx_backmarket_monitoring_watch_results_on_listing | watch_target_id, listing_id, crawled_at |  |
 | index_backmarket_monitoring_watch_results_on_watch_target_id | watch_target_id |  |
 
 ## backmarket_monitoring_watch_targets
@@ -37,7 +37,9 @@ BFF / batch のテーブルのカラム・インデックス・外部キーを�
 | --- | --- | --- | --- |
 | id | bigint | NOT NULL | PK |
 | name | string | NOT NULL |  |
-| url | string | NOT NULL |  |
+| seller_url | string | NOT NULL |  |
+| merchant_id | integer |  |  |
+| models | json | NOT NULL | default `[]` |
 | enabled | boolean | NOT NULL | default `true` |
 | created_at | datetime | NOT NULL |  |
 | updated_at | datetime | NOT NULL |  |

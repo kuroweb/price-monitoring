@@ -5,25 +5,29 @@
 ## 設計方針
 
 - コードは `BackmarketMonitoring::` の名前空間、テーブルは `backmarket_monitoring_` で始める。商品モニタリング（`ProductMonitoring::`）のコードを参照せず、プロキシの取得と Discord への送信も自前で持つ。
-- ブラウザは使わない。Backmarket は Cloudflare のチャレンジで Camoufox・Chromium をほぼ止めるので、Chrome の TLS を真似る curl_cffi（`impersonate="chrome"`）で HTML を取得する。
-- 商品ページはハイドレーション後にスペックの要素を消すので、サーバーが返した HTML を Nokogiri で読む。
+- 監視の単位は、出品者と機種の組にする。商品ページを1件ずつ登録する方式は、構成やグレードの数だけ登録が要るので採らない。
+- 取得は、出品者ページの一覧が使っている Backmarket の検索 API（`search.backmarket.co.jp`、Algolia 互換）に、出品者と機種で1回問い合わせる。出品者ページの HTML は機種で絞れず、全件（数百件・十数ページ）を取る必要がある。
+- ブラウザは使わない。Backmarket は Cloudflare のチャレンジで Camoufox・Chromium をほぼ止めるので、Chrome の TLS を真似る curl_cffi（`impersonate="chrome"`）で取得する。
 
 ## 取得して保存する流れ
 
 ```mermaid
 sequenceDiagram
     participant Cron as sidekiq-cron
-    participant Enqueue as EnqueueSyncJob
     participant Sync as SyncJob
-    participant Site as Backmarket
+    participant Page as 出品者ページ
+    participant API as 検索 API
     participant DB as DB
     participant Discord as Discord
-    Cron->>Enqueue: 8〜23時台の15分ごと
-    Enqueue->>Sync: 有効な監視対象ごとに投入
-    Sync->>Site: プロキシ経由でトップ、続けて商品ページを取得
-    Site-->>Sync: HTML（403 なら別のプロキシで取得し直す）
-    Sync->>DB: 前回と違えば取得結果を保存
-    Sync->>Discord: 値下がり・在庫復活なら通知
+    Cron->>Sync: 8〜23時台の15分ごと（EnqueueSyncJob 経由）
+    opt merchant_id が未取得
+        Sync->>Page: 出品者ページの HTML を取得
+        Sync->>DB: merchant_id を保存
+    end
+    Sync->>API: merchant_id と機種で問い合わせ（403 なら別のプロキシで取り直す）
+    API-->>Sync: 出品の一覧
+    Sync->>DB: 前回と違う出品を保存・消えた出品を在庫0で保存
+    Sync->>Discord: 値下がり・入荷の出品を通知
 ```
 
 `config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積み、有効な監視対象ごとに `BackmarketMonitoring::Crawling::SyncJob` を積む。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ監視対象の SyncJob は重ねて実行しない。削除された監視対象はスキップする。
@@ -33,24 +37,31 @@ sequenceDiagram
 | クラス | 役割 |
 | --- | --- |
 | `Crawling::Proxy` | `DYNAMIC_PROXY_LIST_URL` の一覧から1件を選ぶ。一覧は1日キャッシュする。一覧が空なら失敗する |
-| `Crawling::Client` | curl_cffi の Python（`CURL_CFFI_PYTHON_COMMAND`）を子プロセスで動かす。1つのセッションでトップ（`/ja-jp`）を開いてから商品ページを開き、状態コード・最終 URL・本文を返す。プロキシの認証情報は環境変数で渡し、プロセスの引数に出さない |
-| `Crawling::Crawler` | URL が `https://www.backmarket.co.jp` の商品ページかを確かめてから取得する。2xx 以外、別ホストへの転送、チャレンジのページ（`/testchallengepage`）は止められたとみなし、プロキシを替えて最大10回取得する。プロキシの約6割が止められる（2026-12 時点） |
-| `Crawling::Parser` | HTML から取得結果の値を読む |
+| `Crawling::Client` | curl_cffi の Python（`CURL_CFFI_PYTHON_COMMAND`）を子プロセスで動かし、1回取得する。トップページは開かない。タイムアウトは5秒。2xx 以外、別ホストへの転送、チャレンジのページ（`/testchallengepage`）は止められたとみなし、プロキシを替えて最大10回取得する。プロキシの認証情報は URL エンコードし、環境変数で渡す |
+| `Crawling::MerchantIdFetcher` | 出品者ページの HTML の埋め込みデータ（`"merchant_id:<数値>"`）から merchant_id を読む。監視対象の merchant_id が空のときだけ呼ぶ。出品者ページの URL を変えると空に戻る |
+| `Crawling::Crawler` | 検索 API に1回問い合わせる。条件は `merchant_id:<数値> AND (model_clean:"<機種>" OR ...)`、`hitsPerPage=1000`。同じ商品の別グレードも個別に見るため、`distinct` は付けない |
+| `Crawling::Parser` | 応答の出品（hit）を取得結果の値に変える。件数（`nbHits`）より少ない応答、必須の項目が欠けた出品があれば失敗する |
+
+検索 API には、ブラウザと同じく、ダミーのアプリ ID とキー（`dummy_app_id` / `dummy_key`）と `BM-Search-Domain: search` を送る。本物のキーは Backmarket 側で付く。機種名は小文字で保存し（`model_clean` が小文字のため）、引用符と `\` を受け付けない（条件式を壊さないため）。
 
 Parser は次のように読む。
 
-| 項目 | 読み方 |
+| 取得結果の項目 | 検索 API の項目 |
 | --- | --- |
-| 在庫状態 | `[data-test="out-of-stock-product"]` があれば在庫切れ。なければ JSON-LD の `Product` の `offers.availability` が `InStock` なら在庫あり。どちらも無いページは失敗する |
-| 商品名 | JSON-LD の `Product` の `name`。在庫切れのページは JSON-LD を持たないので `h1` |
-| 価格 | 在庫ありのときだけ、JSON-LD の `offers.price` |
-| グレード | `span.body-1-bold` のうち `A・B・Cグレード` の文字のもの。選択中のグレードだけが太字になる |
-| メモリ・ストレージ・CPU | 在庫ありのときだけ、スペックの `dt`（`メモリ`・`容量 (GB)`・`CPU`）の次の `dd` |
+| `listing_id` | `listingID` |
+| `name` | `title_model` |
+| `description` | `sub_title_elements` を ` • ` でつないだもの |
+| `grade` | `backbox_grade_label` |
+| `price` | `price`（円に丸める） |
+| `stock` | `stockRaw` |
+| `product_url` | `link_grade_v2.href` |
 
 ## 保存
 
-`Crawling::Syncer` は、取得した値を前回（`crawled_at` が最も新しい）の取得結果と比べ、`WatchResult::COMPARISON_ATTRIBUTES`（名前・価格・グレード・メモリ・ストレージ・CPU・在庫状態）がすべて同じなら保存しない。在庫ありで価格・グレード・スペックのどれかが空なら、モデルの検証で失敗し、保存も通知もしない。
+`Crawling::Syncer` は、出品ごとに、その監視対象で最新（`id` が最も大きい）の取得結果と比べ、`WatchResult::COMPARISON_ATTRIBUTES`（名前・構成・グレード・価格・在庫数・商品ページの URL）がすべて同じなら保存しない。前回あって今回の取得に無い出品は、在庫を0にした取得結果を保存する。また現れたときに入荷として扱うためである。
+
+取得が0件のときは何も保存せず、`Watch target <id> returned no listings` を warn で残す。facet 名の変更などで黙って0件になったときに、全出品を在庫0にして、直ったときに全件を入荷として通知するのを防ぐためである。
 
 ## 通知
 
-`Notification::ChangeNotifier` が、保存した取得結果と前回の取得結果から理由を決め、`Notification::DiscordWebhook` で送る。送信先は `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL`。`https://discord.com/api/webhooks/` で始まらない値や未設定なら送らない。本文は2000文字までに切り詰め、メンションを無効にする。送信の失敗はログに残し、取得結果の保存は取り消さない。
+`Notification::ChangeNotifier` が、保存した取得結果と、その出品の前回の取得結果から理由を決め、`Notification::DiscordWebhook` で送る。監視対象に取得結果が1件も無い初回の同期では呼ばない。送信先は `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL`。`https://discord.com/api/webhooks/` で始まらない値や未設定なら送らない。本文は2000文字までに切り詰め、メンションを無効にする。送信の失敗はログに残し、取得結果の保存は取り消さない。

@@ -1,6 +1,6 @@
 # Backmarket モニタリングの操作
 
-オペレーション。Backmarket モニタリングを操作する人向けの手順だけを書く。開発環境はホストのリポジトリルートから[ローカル開発](../../development/README.md)に沿って起動し、DB を準備する。画面と通知の振る舞いは[外部仕様](external-spec.md)、エンドポイントは[API](api.md)を参照する。
+オペレーション。Backmarket モニタリングを操作・運用する人向けの手順だけを書く。開発環境はホストのリポジトリルートから[ローカル開発](../../development/README.md)に沿って起動し、DB を準備する。画面と通知の振る舞いは[外部仕様](external-spec.md)、エンドポイントは[API](api.md)を参照する。
 
 ## 全体の流れ
 
@@ -9,13 +9,13 @@ sequenceDiagram
     actor user as 利用者
     participant target as 監視対象
     participant crawl as 取得
-    participant site as Backmarket
+    participant api as Backmarket の検索 API
     participant discord as Discord
-    user->>target: 商品ページの URL を登録
+    user->>target: 出品者ページの URL と機種を登録
     loop 8〜23時台の15分ごと
-        crawl->>site: 有効な監視対象の商品ページを取得
-        crawl->>crawl: 前回と違えば取得結果を保存
-        crawl->>discord: 値下がり・在庫復活を通知
+        crawl->>api: 出品者と機種で出品を取得
+        crawl->>crawl: 前回と違う出品を保存
+        crawl->>discord: 値下がり・入荷を通知
     end
     user->>crawl: 取得結果の画面で確認
 ```
@@ -26,19 +26,32 @@ sequenceDiagram
 
 | 画面 | パス | 確認できること | できる操作 |
 | --- | --- | --- | --- |
-| 取得結果 | `/backmarket-monitoring` | 監視対象ごとの新しい取得結果（最大5件） | 監視対象の編集 |
-| 監視対象 | `/backmarket-monitoring/watch-targets` | 監視対象の名前・URL・有効 | 追加・編集・複製・削除 |
+| 取得結果 | `/backmarket-monitoring` | 監視対象ごとの、在庫のある出品（安い順） | 監視対象の編集 |
+| 監視対象 | `/backmarket-monitoring/watch-targets` | 監視対象の名前・出品者ページ・機種・有効 | 追加・編集・複製・削除 |
 
 旧パスの `/backmarket` と `/admin/backmarket` は、それぞれ上の画面へ転送する。
 
 ## 監視対象を登録する
 
-1. 監視対象の画面で「監視対象を追加」を押す。
-2. 名前と、Backmarket の商品ページの URL（`https://www.backmarket.co.jp/ja-jp/p/...`）を入れ、「登録」を押す。
-3. 次の取得（8〜23時台の15分ごと）の後、取得結果の画面に出る。
+1. Backmarket で出品者ページ（商品ページの出品者名から開く。`https://www.backmarket.co.jp/ja-jp/s/...`）を開き、URL を控える。「取り扱い商品」で機種を絞ったときの「モデル」の名前（例: `Mac Studio`）も控える。
+2. 監視対象の画面で「監視対象を追加」を押す。
+3. 名前、出品者ページの URL、機種（カンマか改行で区切る）を入れ、「登録」を押す。
+4. 次の取得（8〜23時台の15分ごと）の後、取得結果の画面に出る。初回の取得では通知しない。
 
 取得を止めるときは、監視対象の「…」から「編集」を開き、「有効」を外して「更新」を押す。**削除すると取得結果も消える**ので、履歴を残すなら無効にする。
 
 ## 通知先を設定する
 
 通知先は環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。ローカルではリポジトリルートの `.env` に書き、`docker compose up -d` で backend の各コンテナを作り直す。未設定なら通知しない。
+
+## 検索 API が壊れたときに気づく
+
+取得は、Backmarket が自社の画面のために公開している検索 API に依存する。公式に提供された API ではないので、予告なく変わり得る。本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で、VictoriaLogs を次の文字列で検索する。
+
+| 症状 | ログの文字列 | 考えられる原因 |
+| --- | --- | --- |
+| 取得が毎回失敗する | `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
+| 取得結果が増えない | `returned no listings` | facet 名（`merchant_id`・`model_clean`）の変更、機種名の変更、出品者が機種をすべて取り下げた |
+| 取得はできるが失敗する | `Search response`、`Unparsable` | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
+
+出品者ページで同じ出品者・機種の一覧を開き、出品があるのに 0 件が続くなら、検索 API の変更を疑う。

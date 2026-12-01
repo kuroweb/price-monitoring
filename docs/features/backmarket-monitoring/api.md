@@ -17,7 +17,9 @@
 | watch_targets | array | 監視対象 |
 | watch_targets[].id | integer | 監視対象の id |
 | watch_targets[].name | string | 名前 |
-| watch_targets[].url | string | 商品ページの URL |
+| watch_targets[].seller_url | string | 出品者ページの URL |
+| watch_targets[].merchant_id | integer または null | 出品者の数値 ID。初回の同期で読むまでは null |
+| watch_targets[].models | string の配列 | 機種。小文字 |
 | watch_targets[].enabled | boolean | 取得を定期実行するか |
 | watch_targets[].created_at | string | 作成日時 |
 | watch_targets[].updated_at | string | 更新日時 |
@@ -27,11 +29,13 @@
   "watch_targets": [
     {
       "id": 1,
-      "name": "MacBook Air M2",
-      "url": "https://www.backmarket.co.jp/ja-jp/p/macbook-air-13-6-inch-2022/f50eb5c8-ec88-45ac-8e81-07ce06216a88",
+      "name": "Likewize Mac",
+      "seller_url": "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc",
+      "merchant_id": 14,
+      "models": ["mac studio", "mac mini"],
       "enabled": true,
       "created_at": "2026-12-01T09:00:00.000+09:00",
-      "updated_at": "2026-12-01T09:00:00.000+09:00"
+      "updated_at": "2026-12-01T09:15:00.000+09:00"
     }
   ]
 }
@@ -44,33 +48,36 @@
 | 場所 | 名前 | 型 | 必須 | 説明 |
 | --- | --- | --- | --- | --- |
 | body | name | string | 必須 | 名前 |
-| body | url | string | 必須 | 商品ページの URL |
+| body | seller_url | string | 必須 | 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない |
+| body | models | string の配列 | 必須 | 機種。1〜20件、各100文字以内、`"` と `\` は不可。小文字にし、重複を除いて保存する |
 | body | enabled | boolean | 任意 | 省略時は true |
 
 ```json
 {
-  "name": "MacBook Air M2",
-  "url": "https://www.backmarket.co.jp/ja-jp/p/macbook-air-13-6-inch-2022/f50eb5c8-ec88-45ac-8e81-07ce06216a88",
+  "name": "Likewize Mac",
+  "seller_url": "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc",
+  "models": ["Mac Studio", "Mac mini"],
   "enabled": true
 }
 ```
 
 **200** は `GET /api/v1/backmarket_monitoring/watch_targets` の `watch_targets[]` と同じ項目の1件。
 
-**400** は名前か URL が空のとき。
+**400** は名前が空、出品者ページ以外の URL、機種が空か不正なとき。
 
 ## `PUT /api/v1/backmarket_monitoring/watch_targets/{id}`
 
-監視対象を更新し、更新した監視対象を返す。
+監視対象を更新し、更新した監視対象を返す。出品者ページの URL を変えると `merchant_id` は null に戻り、次の同期で読み直す。
 
 | 場所 | 名前 | 型 | 必須 | 説明 |
 | --- | --- | --- | --- | --- |
 | path | id | integer | 必須 | 監視対象の id |
 | body | name | string | 任意 | 名前 |
-| body | url | string | 任意 | 商品ページの URL |
+| body | seller_url | string | 任意 | 出品者ページの URL |
+| body | models | string の配列 | 任意 | 機種 |
 | body | enabled | boolean | 任意 | 取得を定期実行するか |
 
-**200** は `POST` と同じ。**400** は名前か URL を空にしたとき。**404** は監視対象が無いとき。
+**200** は `POST` と同じ。**400** は `POST` と同じ条件。**404** は監視対象が無いとき。
 
 ## `DELETE /api/v1/backmarket_monitoring/watch_targets/{id}`
 
@@ -84,7 +91,7 @@
 
 ## `GET /api/v1/backmarket_monitoring/watch_results`
 
-監視対象ごとに、`crawled_at` の新しい順に取得結果を最大5件返す。監視対象は id の新しい順で、取得結果が無い監視対象は含めない。
+監視対象ごとに、在庫のある出品の最新の取得結果を、価格の安い順に返す。監視対象は id の新しい順で、在庫のある出品が無い監視対象は含めない。
 
 リクエストボディなし。
 
@@ -95,15 +102,15 @@
 | watch_result_sections | array | 監視対象ごとの取得結果 |
 | watch_result_sections[].watch_target_id | integer | 監視対象の id |
 | watch_result_sections[].watch_target_name | string | 監視対象の名前 |
-| watch_result_sections[].url | string | 監視対象の商品ページの URL |
-| watch_result_sections[].watch_results | array | 取得結果 |
+| watch_result_sections[].seller_url | string | 出品者ページの URL |
+| watch_result_sections[].watch_results | array | 出品ごとの最新の取得結果 |
+| watch_result_sections[].watch_results[].listing_id | integer | 出品の ID |
 | watch_result_sections[].watch_results[].name | string | 商品名 |
-| watch_result_sections[].watch_results[].price | integer または null | 価格（円）。在庫切れは null |
-| watch_result_sections[].watch_results[].condition | string または null | グレード。`Aグレード` など |
-| watch_result_sections[].watch_results[].memory | string または null | メモリ。在庫切れは null |
-| watch_result_sections[].watch_results[].storage | string または null | ストレージ。在庫切れは null |
-| watch_result_sections[].watch_results[].cpu | string または null | CPU。在庫切れは null |
-| watch_result_sections[].watch_results[].stock_status | string | `in_stock` または `out_of_stock` |
+| watch_result_sections[].watch_results[].description | string または null | 構成（CPU・容量・メモリなど） |
+| watch_result_sections[].watch_results[].grade | string または null | グレード。`Aグレード` など |
+| watch_result_sections[].watch_results[].price | integer | 価格（円） |
+| watch_result_sections[].watch_results[].stock | integer | 在庫数 |
+| watch_result_sections[].watch_results[].product_url | string | 出品の商品ページの URL |
 | watch_result_sections[].watch_results[].crawled_at | string | 取得日時 |
 
 ```json
@@ -111,17 +118,17 @@
   "watch_result_sections": [
     {
       "watch_target_id": 1,
-      "watch_target_name": "MacBook Air M2",
-      "url": "https://www.backmarket.co.jp/ja-jp/p/macbook-air-13-6-inch-2022/f50eb5c8-ec88-45ac-8e81-07ce06216a88",
+      "watch_target_name": "Likewize Mac",
+      "seller_url": "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc",
       "watch_results": [
         {
-          "name": "MacBook Air 13 インチ (2022) - Apple M2 8-コア と 8-コア GPU - 16GB RAM - SSD 256GB",
-          "price": 100000,
-          "condition": "Aグレード",
-          "memory": "16 GB",
-          "storage": "256 GB",
-          "cpu": "Apple M2 8-コア",
-          "stock_status": "in_stock",
+          "listing_id": 339270,
+          "name": "Mac Studio (M1 series)",
+          "description": "Apple M1 Max 10-コア - 24-コア GPU • 1000 GB • RAM 32GB",
+          "grade": "Aグレード",
+          "price": 190000,
+          "stock": 4,
+          "product_url": "https://www.backmarket.co.jp/ja-jp/p/mac-studio-m-1-max-3-2-ghz-1000-gb-ram-32-gb/60ba5edd-7dca-4497-84cb-2c8526e60aab?l=10",
           "crawled_at": "2026-12-01T09:15:00.000+09:00"
         }
       ]
