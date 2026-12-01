@@ -7,7 +7,8 @@ module BackmarketMonitoring
 
     validates :listing_id, :name, :price, :stock, :product_url, :crawled_at, presence: true
 
-    scope :latest_per_listing, -> { where(id: unscoped.select("MAX(id)").group(:watch_target_id, :listing_id)) }
+    # 呼び出し元の絞り込み（監視対象など）をサブクエリにも効かせ、全履歴をまとめないようにする
+    scope :latest_per_listing, -> { where(id: except(:order).select("MAX(id)").group(:watch_target_id, :listing_id)) }
 
     def same_values?(other)
       COMPARISON_ATTRIBUTES.all? { |attribute| public_send(attribute) == other[attribute] }

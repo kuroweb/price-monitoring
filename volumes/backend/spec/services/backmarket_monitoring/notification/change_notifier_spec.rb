@@ -30,6 +30,14 @@ RSpec.describe BackmarketMonitoring::Notification::ChangeNotifier do
     expect(webhook).to have_received(:post).with(a_string_including("検知理由: 入荷", "価格: ¥190,000\n")).twice
   end
 
+  it "在庫0から前回より安く戻った出品は、値下がりでなく入荷だけで通知すること" do
+    sold_out = result(price: 200_000, stock: 0, crawled_at: 3.hours.ago)
+
+    described_class.call(watch_result: result(price: 190_000), previous_result: sold_out)
+
+    expect(webhook).to have_received(:post).with(a_string_including("検知理由: 入荷\n")).once
+  end
+
   it "値上がり・在庫数だけの変化・売り切れは通知しないこと" do
     previous = result(crawled_at: 2.hours.ago)
     described_class.call(watch_result: result(price: 200_000), previous_result: previous)

@@ -27,7 +27,7 @@ module BackmarketMonitoring
       def reasons
         @reasons ||= [].tap do |reasons|
           reasons << :arrived if previous_result.nil? || !previous_result.in_stock?
-          reasons << :price_dropped if previous_result && watch_result.price < previous_result.price
+          reasons << :price_dropped if previous_result&.in_stock? && watch_result.price < previous_result.price
         end
       end
 
