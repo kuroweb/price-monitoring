@@ -18,6 +18,14 @@ RSpec.describe BackmarketMonitoring::WatchTarget do
     expect(build(:backmarket_monitoring_watch_target, models: ["mac\\"])).not_to be_valid
   end
 
+  it "取得間隔は既定で10分とし、10分の倍数の選択肢だけを受け付けること" do
+    expect(described_class.new.crawl_interval_minutes).to eq(10)
+    expect(build(:backmarket_monitoring_watch_target, crawl_interval_minutes: 1440)).to be_valid
+    [0, 15, 90, 1441].each do |minutes|
+      expect(build(:backmarket_monitoring_watch_target, crawl_interval_minutes: minutes)).not_to be_valid
+    end
+  end
+
   it "出品者ページの URL を変えたら、読み直すために merchant_id を空にすること" do
     target = create(:backmarket_monitoring_watch_target, merchant_id: 14)
     target.update!(name: "renamed")

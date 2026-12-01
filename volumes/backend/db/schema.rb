@@ -33,6 +33,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.integer "merchant_id"
     t.json "models", default: -> { "(json_array())" }, null: false
     t.boolean "enabled", default: true, null: false
+    t.integer "crawl_interval_minutes", default: 10, null: false
+    t.datetime "crawl_enqueued_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end

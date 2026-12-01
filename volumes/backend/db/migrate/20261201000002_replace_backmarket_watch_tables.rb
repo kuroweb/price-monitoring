@@ -26,6 +26,9 @@ class ReplaceBackmarketWatchTables < ActiveRecord::Migration[8.1]
       t.integer :merchant_id
       t.json :models, null: false, default: -> { "(json_array())" }
       t.boolean :enabled, null: false, default: true
+      # 既定の10分は定期取得の起動間隔と同じで、間隔を選ばない監視対象は起動ごとに取得する
+      t.integer :crawl_interval_minutes, null: false, default: 10
+      t.datetime :crawl_enqueued_at
       t.timestamps
     end
 
