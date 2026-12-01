@@ -5,32 +5,33 @@ RSpec.describe "除外する出品者", type: :request do
 
   it "サイトと出品者IDを登録・一覧・解除すること" do
     post path, params: { platform: "mercari", seller_id: " Seller_1 " }, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("platform" => "mercari", "seller_id" => "Seller_1")
     id = response.parsed_body.fetch("id")
     later = create(:product_monitoring_excluded_seller, platform: "yahoo_auction", seller_id: "a")
 
     get path
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("excluded_sellers").pluck("id")).to eq([later.id, id])
 
     delete "#{path}/#{id}"
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(ProductMonitoring::ExcludedSeller.pluck(:id)).to eq([later.id])
   end
 
   it "対象外のサイトと形式の違う出品者IDは理由を付けて 400、同じ組は 409、無い登録の解除は 404 を返すこと" do
     post path, params: { platform: "iosys", seller_id: "a" }, as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_schema_conform(400)
     expect(response.parsed_body.dig("error", "message")).to eq("サイトの指定が不正です")
     post path, params: { platform: "mercari", seller_id: "has space" }, as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_schema_conform(400)
     expect(response.parsed_body.dig("error", "message")).to start_with("出品者IDは")
 
     create(:product_monitoring_excluded_seller, platform: "mercari", seller_id: "Seller_1")
     post path, params: { platform: "mercari", seller_id: "Seller_1" }, as: :json
-    expect(response).to have_http_status(:conflict)
+    assert_schema_conform(409)
     delete "#{path}/0"
-    expect(response).to have_http_status(:not_found)
+    assert_schema_conform(404)
   end
 
   it "登録すると収集結果の一覧・監視の表示・取引から外し、元の収集結果は消さず、解除すると戻すこと" do
@@ -44,16 +45,20 @@ RSpec.describe "除外する出品者", type: :request do
     unknown = create(:product_monitoring_crawl_result, platform: "mercari", external_id: "m2", sold: true, sold_at:)
     shown = lambda do
       get "/api/v1/product_monitoring/crawl_results"
+      assert_schema_conform(200)
       listed = response.parsed_body.fetch("crawl_results").pluck("id")
       get "/api/v1/product_monitoring/monitors/#{monitor.id}/crawl_results"
+      assert_schema_conform(200)
       monitored = response.parsed_body.fetch("crawl_results").pluck("id")
       get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
           params: { start_date: Time.zone.today, end_date: Time.zone.today }
+      assert_schema_conform(200)
       [listed, monitored, response.parsed_body.fetch("transactions").pluck("id")]
     end
 
     # 画面は一覧の seller_id を使って出品者を除外する
     get "/api/v1/product_monitoring/crawl_results"
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").to_h { [it.fetch("id"), it.fetch("seller_id")] })
       .to include(results[0].id => "Seller_1", unknown.id => nil)
 

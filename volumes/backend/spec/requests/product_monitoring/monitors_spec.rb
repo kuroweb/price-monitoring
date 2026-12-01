@@ -8,17 +8,22 @@ RSpec.describe "モニタリング設定", type: :request do
 
   it "設定を登録・取得・更新・削除する" do
     post "/api/v1/product_monitoring/monitors", params: settings, as: :json
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     id = response.parsed_body.fetch("id")
     get "/api/v1/product_monitoring/monitors"
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("monitors").pluck("id")).to include(id)
     expect(response.parsed_body).to have_key("discord_configured")
     put "/api/v1/product_monitoring/monitors/#{id}", params: settings.merge(min_price: 2_000), as: :json
-    expect(response).to have_http_status(:bad_request)
+    assert_schema_conform(400)
     put "/api/v1/product_monitoring/monitors/#{id}", params: settings.merge(name: "updated"), as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("name")).to eq("updated")
     delete "/api/v1/product_monitoring/monitors/#{id}"
+    assert_schema_conform(200)
     expect(ProductMonitoring::Monitor.exists?(id)).to be(false)
+    put "/api/v1/product_monitoring/monitors/#{id}", params: settings, as: :json
+    assert_schema_conform(404)
   end
 
   it "全計測から条件に一致する商品を売り切れも含めて新着順に重複なく返す" do
@@ -34,6 +39,7 @@ RSpec.describe "モニタリング設定", type: :request do
                                              external_id: "sold")
     create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 1, sold: false)
     get "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("external_id")).to eq(%w[sold two one])
   end
 
@@ -51,6 +57,7 @@ RSpec.describe "モニタリング設定", type: :request do
 
   it "新着通知の指定を保存し、条件か新着通知の指定を変えたときだけ新着通知の基準を取り直す" do
     post "/api/v1/product_monitoring/monitors", params: settings.merge(newest_notification_enabled: true), as: :json
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("newest_notification_enabled" => true)
     expect(response.parsed_body).not_to have_key("newest_notified_until")
     setting = ProductMonitoring::Monitor.find(response.parsed_body.fetch("id"))
@@ -79,6 +86,7 @@ RSpec.describe "モニタリング設定", type: :request do
 
     get "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
 
+    assert_schema_conform(200)
     expect(response.parsed_body.keys).to eq(["crawl_results"])
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected.reverse.map(&:id))
   end
@@ -98,16 +106,18 @@ RSpec.describe "モニタリング設定", type: :request do
     path = "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
 
     get path, params: { sale_status: "all", sort: "newest", page: 1 }
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => true)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(items.last(12).reverse.map(&:id))
 
     get path, params: { sale_status: "all", sort: "newest", page: 2 }
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 2, "per_page" => 12, "has_more" => false)
     expected = items.first(11).reverse.map(&:id) + [undated.id]
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected)
 
     get path, params: { page: 3 }
+    assert_schema_conform(200)
     expect(response.parsed_body).to include("page" => 3, "crawl_results" => [], "has_more" => false)
   end
 
@@ -126,9 +136,11 @@ RSpec.describe "モニタリング設定", type: :request do
     path = "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
 
     get path, params: { sale_status: "sold", sort: "price_desc", page: 1 }
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([undated.id, pricey_sold.id])
 
     get path, params: { sale_status: "on_sale", sort: "price_asc", page: 1 }
+    assert_schema_conform(200)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([cheap_on_sale.id, unknown.id])
     expect(response.parsed_body.fetch("has_more")).to be(false)
   end
@@ -138,12 +150,12 @@ RSpec.describe "モニタリング設定", type: :request do
     path = "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
 
     get path, params: { sale_status: "other", sort: "newest", page: 1 }
-    expect(response).to have_http_status(:bad_request)
+    assert_response_schema_confirm(400)
     get path, params: { sale_status: "all", sort: "name", page: 1 }
-    expect(response).to have_http_status(:bad_request)
+    assert_response_schema_confirm(400)
     [0, -1, "", "1.5", "0x2", "1_2", ["2"], { value: "2" }].each do |page|
       get path, params: { page: }
-      expect(response).to have_http_status(:bad_request)
+      assert_response_schema_confirm(400)
     end
   end
 
@@ -163,7 +175,7 @@ RSpec.describe "モニタリング設定", type: :request do
 
       get "/api/v1/product_monitoring/monitors/#{setting.id}/summary"
 
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       expect(response.parsed_body).to eq("lowest_price" => 300, "latest_average_transaction_price" => 800)
     end
 
@@ -174,12 +186,13 @@ RSpec.describe "モニタリング設定", type: :request do
 
       get "/api/v1/product_monitoring/monitors/#{setting.id}/summary"
 
+      assert_schema_conform(200)
       expect(response.parsed_body).to eq("lowest_price" => nil, "latest_average_transaction_price" => nil)
     end
 
     it "存在しないモニタリング設定は 404 を返すこと" do
       get "/api/v1/product_monitoring/monitors/0/summary"
-      expect(response).to have_http_status(:not_found)
+      assert_schema_conform(404)
     end
   end
 
@@ -189,9 +202,10 @@ RSpec.describe "モニタリング設定", type: :request do
       create(:product_monitoring_crawl_result, name: "phone", price: 500, sold: true, sold_at: Time.zone.now)
 
       post "/api/v1/product_monitoring/monitors/#{monitor.id}/aggregate_daily_market_prices"
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
 
       get "/api/v1/product_monitoring/daily_market_prices"
+      assert_schema_conform(200)
       results = response.parsed_body.fetch("daily_market_prices")
       expect(results.size).to eq(30)
       expect(results.last).to include("date" => Time.zone.today.to_s, "average_transaction_price" => 500,
@@ -212,7 +226,7 @@ RSpec.describe "モニタリング設定", type: :request do
 
       get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
           params: { start_date: date.to_s, end_date: (date + 1).to_s }
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       expect(response.parsed_body.fetch("transactions").pluck("external_id")).to eq(%w[new old])
     end
 
@@ -220,18 +234,18 @@ RSpec.describe "モニタリング設定", type: :request do
       monitor = create(:product_monitoring_monitor)
       get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
           params: { start_date: "invalid", end_date: "2026-11-01" }
-      expect(response).to have_http_status(:bad_request)
+      assert_response_schema_confirm(400)
     end
 
     it "取引の期間は90日以内で開始日以前に終了しないこと" do
       setting = create(:product_monitoring_monitor)
       url = "/api/v1/product_monitoring/monitors/#{setting.id}/transactions"
       get url, params: { start_date: "2026-01-01", end_date: "2026-03-31" }
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       get url, params: { start_date: "2026-01-01", end_date: "2026-04-01" }
-      expect(response).to have_http_status(:bad_request)
+      assert_schema_conform(400)
       get url, params: { start_date: "2026-01-02", end_date: "2026-01-01" }
-      expect(response).to have_http_status(:bad_request)
+      assert_schema_conform(400)
     end
   end
 end

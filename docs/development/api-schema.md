@@ -25,8 +25,6 @@ flowchart LR
 
 TypeSpec を `api-schema` コンテナで出力し、`volumes/api-schema/generated` を `backend`（batch を含む）と `frontend` の `/api-schema` に読み取り専用でマウントする。両方のコンテナが同じ1ファイルを読むので、コピーを持たない。
 
-TypeSpec へ移したのは Backmarket モニタリングである。商品モニタリングは移すまで [商品モニタリングの API](../features/product-monitoring/api.md) を正本とする。
-
 ## API を変える手順
 
 1. **TypeSpec を直す**: `volumes/api-schema/<機能>.tsp` のモデルとエンドポイントを直す。新しい機能は `<機能>.tsp` を作り、`main.tsp` から import する。
@@ -37,7 +35,7 @@ TypeSpec へ移したのは Backmarket モニタリングである。商品モ�
    ```
 
 3. **backend を合わせる**: 実装と request spec を直す。request spec ではレスポンスの後に `assert_schema_conform(<ステータス>)` を呼び、リクエストとレスポンスを OpenAPI で検証する。不正な入力を送って 400 を確かめる spec は、リクエストの検証で先に落ちるので `assert_response_schema_confirm(<ステータス>)` でレスポンスだけ検証する。
-4. **frontend を合わせる**: `features/<機能>/api/types.ts` で、生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
+4. **frontend を合わせる**: `features/<機能>/api/types.ts` で、生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。クエリパラメータの型は `ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
 5. **確かめる**: [テスト](testing.md) の手順で RSpec・RuboCop と frontend の型検査・lint・テストを実行する。
 
 Pull Request では、TypeSpec を出力し直して `generated/` に差分が出るか、frontend の型を作り直して `types/api-schema.ts` に差分が出ると CI が落ちる。条件は [CI/CD のパイプライン](cicd/pipeline.md#pull-request-の自動テスト) を参照する。

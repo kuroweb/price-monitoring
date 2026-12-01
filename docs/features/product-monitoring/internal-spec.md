@@ -1,6 +1,6 @@
 # 商品モニタリングの内部仕様
 
-保存、抽出、取得、ジョブ、設計方針を書く。エンドポイントの解説は置かない。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、テーブル定義は[テーブル定義](../../development/database/tables.md)、エンドポイントの項目は[API](api.md)、操作の手順は[オペレーション](operations.md)を参照する。
+保存、抽出、取得、ジョブ、設計方針を書く。エンドポイントの解説は置かない。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、テーブル定義は[テーブル定義](../../development/database/tables.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/product-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
 
 ## 設計方針
 

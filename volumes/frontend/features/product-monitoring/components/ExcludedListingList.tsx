@@ -7,11 +7,11 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
 import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
-import type { ExcludedListing } from '@/features/product-monitoring/api/types'
+import type { DisplayedExcludedListing } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
 
 interface Props {
-  excludedListings: ExcludedListing[]
+  excludedListings: DisplayedExcludedListing[]
 }
 
 export default function ExcludedListingList({ excludedListings }: Props) {
@@ -20,9 +20,9 @@ export default function ExcludedListingList({ excludedListings }: Props) {
   const inFlightRef = useRef(false)
 
   // 収集結果が残っていない出品は名前が分からないので、出品IDで示す
-  const label = (listing: ExcludedListing) => listing.name ?? listing.externalId
+  const label = (listing: DisplayedExcludedListing) => listing.name ?? listing.externalId
 
-  const restore = async (listing: ExcludedListing) => {
+  const restore = async (listing: DisplayedExcludedListing) => {
     if (inFlightRef.current) return
     if (!window.confirm(`「${label(listing)}」の除外を取り消しますか？`)) return
     inFlightRef.current = true

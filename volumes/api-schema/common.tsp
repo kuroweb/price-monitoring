@@ -42,3 +42,10 @@ model NotFoundResponse {
   @statusCode statusCode: 404;
   @body body: ErrorResponse;
 }
+
+@doc("同じ内容が登録済み")
+@error
+model ConflictResponse {
+  @statusCode statusCode: 409;
+  @body body: ErrorResponse;
+}

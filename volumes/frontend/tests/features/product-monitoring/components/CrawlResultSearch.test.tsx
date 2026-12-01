@@ -52,6 +52,9 @@ const listing: CrawlResult = {
   soldAt: null,
   endsAt: null,
   sellerId: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  recencyAt: null,
 }
 
 beforeEach(() => vi.resetAllMocks())
@@ -71,7 +74,9 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
       status: 200,
     })
   vi.mocked(createMonitor).mockImplementation(async (input) => ({
-    data: { ...input, id: 2 }, error: null, status: 200,
+    data: { ...input, id: 2, createdAt: '2026-11-20T09:00:00.000+09:00', updatedAt: '2026-11-20T09:00:00.000+09:00' },
+    error: null,
+    status: 200,
   }))
   renderSearch()
 
@@ -270,7 +275,9 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     .mockResolvedValueOnce(resultPage([], 2, false))
     .mockResolvedValueOnce(resultPage([earlier], 1, true))
   vi.mocked(createExcludedListing).mockResolvedValue({
-    data: { ...target, id: 1, thumbnailUrl: null, createdAt: '2026-11-25T00:00:00Z' }, error: null, status: 200,
+    data: { id: 1, platform: target.platform, externalId: target.externalId, createdAt: '2026-11-25T00:00:00Z', updatedAt: '2026-11-25T00:00:00Z' },
+    error: null,
+    status: 200,
   })
   vi.mocked(destroyCrawlResult).mockResolvedValue({ data: {}, error: null, status: 200 })
   renderSearch()
@@ -391,7 +398,7 @@ it('確認後に出品者を除外し、検索をやり直してその出品者�
     .mockResolvedValueOnce(resultPage([target, other], 1, false))
     .mockResolvedValueOnce(resultPage([other], 1, false))
   vi.mocked(createExcludedSeller).mockResolvedValue({
-    data: { id: 1, platform: 'mercari', sellerId: 'Seller_1', createdAt: '2026-11-28T00:00:00Z' },
+    data: { id: 1, platform: 'mercari', sellerId: 'Seller_1', createdAt: '2026-11-28T00:00:00Z', updatedAt: '2026-11-28T00:00:00Z' },
     error: null,
     status: 200,
   })

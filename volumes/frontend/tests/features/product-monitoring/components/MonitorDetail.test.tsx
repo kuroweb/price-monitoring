@@ -29,13 +29,18 @@ const monitor: Monitor = {
   negativeKeywords: ['ケース'],
   minPrice: 10000,
   maxPrice: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
 const listing: CrawlResult = {
   id: 7, crawlSettingId: 1, platform: 'iosys', externalId: 'listing-1',
   name: 'iPad 128GB', productUrl: 'https://example.com/item', thumbnailUrl: null,
   price: 30000, buyoutPrice: null, sold: false, soldAt: null, endsAt: null, sellerId: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+  recencyAt: null,
 }
-const excludedFields = { id: 1, name: null, productUrl: null, thumbnailUrl: null, createdAt: '2026-12-01T00:00:00Z' }
+const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' }
 
 beforeEach(() => vi.clearAllMocks())
 

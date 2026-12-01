@@ -4,7 +4,7 @@ import { toast } from 'react-toastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
-import type { ExcludedListing } from '@/features/product-monitoring/api/types'
+import type { DisplayedExcludedListing } from '@/features/product-monitoring/api/types'
 import ExcludedListingList from '@/features/product-monitoring/components/ExcludedListingList'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({ destroyExcludedListing: vi.fn() }))
 
-const listing: ExcludedListing = {
+const listing: DisplayedExcludedListing = {
   id: 1,
   platform: 'mercari',
   externalId: 'm1',
@@ -20,9 +20,10 @@ const listing: ExcludedListing = {
   productUrl: 'https://jp.mercari.com/item/m1',
   thumbnailUrl: null,
   createdAt: '2026-12-01T09:00:00.000+09:00',
+  updatedAt: '2026-12-01T09:00:00.000+09:00',
 }
 // 収集結果が残っていない出品は、名前・商品ページ・画像が分からない
-const gone: ExcludedListing = { ...listing, id: 2, externalId: 'm2', name: null, productUrl: null }
+const gone: DisplayedExcludedListing = { ...listing, id: 2, externalId: 'm2', name: null, productUrl: null }
 
 beforeEach(() => vi.clearAllMocks())
 
