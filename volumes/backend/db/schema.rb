@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
   create_table "backmarket_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "backmarket_watch_target_id", null: false
     t.string "name", null: false
@@ -76,6 +76,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000001) do
     t.integer "max_price"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "crawl_interval_minutes", default: 10, null: false
+    t.datetime "crawl_enqueued_at"
   end
 
   create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
