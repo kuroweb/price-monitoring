@@ -42,6 +42,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('出品者ページを、全文を title に持つ新しいタブのリンクで表示すること', () => {
+  render(<WatchTargetsTable watchTargets={[target]} />)
+  const link = screen.getByRole('link', { name: target.sellerUrl })
+  expect(link).toHaveAttribute('href', target.sellerUrl)
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(link).toHaveAttribute('title', target.sellerUrl)
+})
+
 describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
   it('対象名を確認し、キャンセルなら削除しないこと', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
