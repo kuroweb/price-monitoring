@@ -72,6 +72,10 @@ rubocop-backend *args:
 rubocop-auth-provider *args:
 	docker compose exec auth-provider bundle exec rubocop "$@"
 
+api-schema:
+	docker compose run --rm --build api-schema
+	docker compose run --rm --no-deps frontend npm run generate:api-types
+
 test-frontend *args:
 	docker compose exec frontend npm test -- {{args}}
 

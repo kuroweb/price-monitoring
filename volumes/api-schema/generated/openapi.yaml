@@ -1,0 +1,368 @@
+openapi: 3.0.0
+info:
+  title: Price Monitoring API
+  description: BFF（Rails）が frontend に返す API の契約。日時は ISO 8601 の文字列。
+  version: 0.0.0
+tags:
+  - name: BackmarketMonitoring
+paths:
+  /api/v1/backmarket_monitoring/watch_results:
+    get:
+      operationId: WatchResults_list
+      description: 収集設定ごとに、在庫のある出品の最新の収集結果を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackmarketMonitoring.WatchResultList'
+      tags:
+        - BackmarketMonitoring
+  /api/v1/backmarket_monitoring/watch_targets:
+    get:
+      operationId: WatchTargets_list
+      description: 収集設定を id の新しい順に返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackmarketMonitoring.WatchTargetList'
+      tags:
+        - BackmarketMonitoring
+    post:
+      operationId: WatchTargets_create
+      description: 収集設定を保存し、保存した収集設定を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackmarketMonitoring.WatchTarget'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - BackmarketMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackmarketMonitoring.CreateWatchTargetRequest'
+  /api/v1/backmarket_monitoring/watch_targets/{id}:
+    put:
+      operationId: WatchTargets_update
+      description: 収集設定を更新し、更新した収集設定を返す
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackmarketMonitoring.WatchTarget'
+        '400':
+          description: 入力が不正
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - BackmarketMonitoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackmarketMonitoring.UpdateWatchTargetRequest'
+    delete:
+      operationId: WatchTargets_delete
+      description: 収集設定と、その収集結果を削除する
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 収集設定の id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.EmptyResponse'
+        '404':
+          description: 対象が無い
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Common.ErrorResponse'
+      tags:
+        - BackmarketMonitoring
+components:
+  schemas:
+    BackmarketMonitoring.CreateWatchTargetRequest:
+      type: object
+      required:
+        - name
+        - seller_url
+        - models
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 名前。空白だけは不可
+        seller_url:
+          type: string
+          description: 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない
+        models:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 20
+          description: モデル。各100文字以内、`"` と `\` は不可。小文字にし、重複を除いて保存する
+        enabled:
+          type: boolean
+          description: 取得を定期実行するか
+          default: true
+        crawl_interval_minutes:
+          type: integer
+          format: int32
+          description: 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
+          default: 10
+      description: 収集設定の登録内容
+      additionalProperties: false
+    BackmarketMonitoring.UpdateWatchTargetRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: 名前。空白だけは不可
+        seller_url:
+          type: string
+          description: 出品者ページの URL。登録と同じ形式
+        models:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 20
+          description: モデル。登録と同じ制約
+        enabled:
+          type: boolean
+          description: 取得を定期実行するか
+        crawl_interval_minutes:
+          type: integer
+          format: int32
+          description: 取得間隔（分）。登録と同じ選択肢
+      description: 収集設定の更新内容。省略した項目は変えない。出品者ページの URL を変えると `merchant_id` は null に戻り、次の同期で読み直す
+      additionalProperties: false
+    BackmarketMonitoring.WatchResult:
+      type: object
+      required:
+        - listing_id
+        - name
+        - description
+        - grade
+        - price
+        - stock
+        - product_url
+        - crawled_at
+      properties:
+        listing_id:
+          type: integer
+          format: int64
+          description: 出品の ID
+        name:
+          type: string
+          description: 商品名
+        description:
+          type: string
+          nullable: true
+          description: 構成（CPU・容量・メモリなど）
+        grade:
+          type: string
+          nullable: true
+          description: グレード。`Aグレード` など
+        price:
+          type: integer
+          format: int32
+          description: 価格（円）
+        stock:
+          type: integer
+          format: int32
+          description: 在庫
+        product_url:
+          type: string
+          description: 出品の商品ページの URL
+        crawled_at:
+          type: string
+          format: date-time
+          description: 取得日時
+      description: 出品ごとの最新の収集結果
+      additionalProperties: false
+    BackmarketMonitoring.WatchResultList:
+      type: object
+      required:
+        - watch_result_sections
+      properties:
+        watch_result_sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackmarketMonitoring.WatchResultSection'
+          description: 収集設定ごとの収集結果。収集設定の id の新しい順で、在庫のある出品が無い収集設定は含めない
+      description: 収集結果の一覧
+      additionalProperties: false
+    BackmarketMonitoring.WatchResultSection:
+      type: object
+      required:
+        - watch_target_id
+        - watch_target_name
+        - seller_url
+        - watch_results
+      properties:
+        watch_target_id:
+          type: integer
+          format: int64
+          description: 収集設定の id
+        watch_target_name:
+          type: string
+          description: 収集設定の名前
+        seller_url:
+          type: string
+          description: 出品者ページの URL
+        watch_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackmarketMonitoring.WatchResult'
+          description: 在庫のある出品の最新の収集結果。価格の安い順
+      description: 収集設定ごとの収集結果
+      additionalProperties: false
+    BackmarketMonitoring.WatchTarget:
+      type: object
+      required:
+        - id
+        - name
+        - seller_url
+        - merchant_id
+        - models
+        - enabled
+        - crawl_interval_minutes
+        - crawl_enqueued_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: 収集設定の id
+        name:
+          type: string
+          description: 名前
+        seller_url:
+          type: string
+          description: 出品者ページの URL
+        merchant_id:
+          type: integer
+          format: int32
+          nullable: true
+          description: 出品者の数値 ID。初回の同期で読むまでは null
+        models:
+          type: array
+          items:
+            type: string
+          description: モデル。小文字
+        enabled:
+          type: boolean
+          description: 取得を定期実行するか
+        crawl_interval_minutes:
+          type: integer
+          format: int32
+          description: 定期取得の取得間隔（分）
+        crawl_enqueued_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 定期取得で最後に同期ジョブを積んだ日時。まだ積んでいないときは null
+        created_at:
+          type: string
+          format: date-time
+          description: 作成日時
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新日時
+      description: 収集設定
+      additionalProperties: false
+    BackmarketMonitoring.WatchTargetList:
+      type: object
+      required:
+        - watch_targets
+      properties:
+        watch_targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackmarketMonitoring.WatchTarget'
+          description: 収集設定。id の新しい順
+      description: 収集設定の一覧
+      additionalProperties: false
+    Common.EmptyResponse:
+      type: object
+      description: 中身の無いレスポンス
+      additionalProperties: false
+    Common.Error:
+      type: object
+      required:
+        - code
+        - message
+        - details
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP ステータスコード
+        message:
+          type: string
+          description: エラーの説明
+        details:
+          type: array
+          items: {}
+          description: エラーの詳細。いまは常に空の配列
+      description: エラーの内容
+      additionalProperties: false
+    Common.ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/Common.Error'
+      description: エラーのレスポンス
+      additionalProperties: false
