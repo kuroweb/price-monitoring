@@ -32,10 +32,10 @@ endif
 all: build-all push-all
 
 # Dockerイメージをビルドする
-build-all: build-backend build-backend-playwright build-backend-camoufox build-frontend build-auth-provider
+build-all: build-backend build-backend-playwright build-frontend build-auth-provider
 
 # Dockerイメージをプッシュする
-push-all: push-backend push-backend-playwright push-backend-camoufox push-frontend push-auth-provider
+push-all: push-backend push-backend-playwright push-frontend push-auth-provider
 
 #
 # backend
@@ -68,22 +68,6 @@ build-backend-playwright:
 
 push-backend-playwright:
 	docker push $(backend_playwright_tag)
-
-#
-# camoufox
-#
-
-backend_camoufox_image := $(registry)/$(project)-backend-camoufox-$(environment)
-backend_camoufox_tag := $(backend_camoufox_image):$(tag_suffix)
-backend_camoufox_dockerfile := containers/backend_camoufox/Dockerfile.$(environment)
-
-build-backend-camoufox:
-	docker buildx build $(build_output) $(call cache_opts,$(backend_camoufox_image)) \
-	-t $(backend_camoufox_tag) \
-	-f $(backend_camoufox_dockerfile) .
-
-push-backend-camoufox:
-	docker push $(backend_camoufox_tag)
 
 #
 # frontend
