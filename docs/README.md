@@ -26,6 +26,7 @@
 | [Orca の worktree](development/worktree.md) | Orca の worktree の setup・初期化・ポート |
 | [別の Mac から開発する](development/remote.md) | 開発ホストの環境を別の Mac から使う |
 | [AI-DLC](development/ai-dlc.md) | AI-DLC の起動・再開・知識の登録・更新 |
+| [API の契約](development/api-schema.md) | TypeSpec で API を変え、OpenAPI と frontend の型を出力して backend・frontend を合わせる |
 
 ## 領域別の開発
 
@@ -67,6 +68,6 @@
 | [Backmarket モニタリング](features/backmarket-monitoring/README.md) | Backmarket モニタリングの文書の索引 |
 | [Backmarket モニタリングの外部仕様](features/backmarket-monitoring/external-spec.md) | 画面と通知から見える振る舞い |
 | [Backmarket モニタリングの内部仕様](features/backmarket-monitoring/internal-spec.md) | 取得・保存・通知・ジョブの実装 |
-| [Backmarket モニタリングの API](features/backmarket-monitoring/api.md) | エンドポイントごとの契約 |
+| [Backmarket モニタリングの API の契約](../volumes/api-schema/backmarket-monitoring.tsp) | エンドポイントごとの契約の正本（TypeSpec）。出力した [OpenAPI](../volumes/api-schema/generated/openapi.yaml) |
 | [Backmarket モニタリングのオペレーション](features/backmarket-monitoring/operations.md) | Backmarket モニタリングの操作手順 |
 | [Backmarket モニタリングの DB](features/backmarket-monitoring/database.md) | Backmarket モニタリングのテーブル間の関連（ER 図） |

@@ -31,7 +31,7 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ### features/<機能>/api と共有の土台
 
-- 機能の通信は `features/<機能>/api/` に置く。`types.ts` に request / response の型、リソースごとのファイルに HTTP request（`lib/http-client` を使う）、`actions.ts` に server action と path revalidation を置く
+- 機能の通信は `features/<機能>/api/` に置く。`types.ts` に request / response の型（TypeSpec へ移した機能は、OpenAPI から生成した `types/api-schema.ts` の型に `lib/api-schema.ts` の `ApiSchema` で名前を付ける。[API の契約](../api-schema.md) を参照）、リソースごとのファイルに HTTP request（`lib/http-client` を使う）、`actions.ts` に server action と path revalidation を置く
 - `lib/http-client` と `lib/revalidate-paths` は全機能で共有する土台として `lib/` に置く
 - page や feature から直接 backend の details を広げすぎない
 

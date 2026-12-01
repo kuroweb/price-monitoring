@@ -8,6 +8,13 @@ frontend の npm 依存関係は `frontend` コンテナで追加・更新する
 docker compose run --rm frontend npm i
 ```
 
+TypeSpec の npm 依存関係は `api-schema` コンテナで追加・更新する。`node_modules` はイメージに入れていてホストに置かないので、`package.json` と `package-lock.json` を書き換えたら `just api-schema` でイメージをビルドし直して出力する。
+
+```bash
+docker compose run --rm api-schema npm i
+just api-schema
+```
+
 Ruby の依存関係は対象アプリのコンテナで扱う。BFF / batch は `backend`、Provider は `auth-provider` を使う。読み取り目的の調査も同じ実行先を使う。
 
 ```bash

@@ -20,8 +20,11 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | --- | --- |
 | `volumes/backend/**` / `containers/backend/**` | `backend` コンテナで RuboCop を実行し、テスト DB を準備して RSpec を実行 |
 | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop を実行し、テスト DB と Tailwind アセットを準備して RSpec を実行 |
-| `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、lint・型検査・Vitest を実行 |
-| `docker-compose.yml` / `.github/workflows/ci-pr.yml` / `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | 上記すべての検証を実行 |
+| `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、OpenAPI から型を作り直し、lint・型検査・Vitest を実行。作り直した `types/api-schema.ts` がコミットと違えば落とす |
+| `volumes/api-schema/**` / `containers/api-schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI を出力し直し、`volumes/api-schema/generated/` がコミットと違えば落とす |
+| `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、バックエンドと Frontend の検証も実行 |
+| `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
+| `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 
 Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証アプリの起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
