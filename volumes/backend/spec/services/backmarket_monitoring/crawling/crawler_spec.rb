@@ -12,7 +12,7 @@ RSpec.describe BackmarketMonitoring::Crawling::Crawler do
     end
   end
 
-  it "出品者と機種で絞って検索 API に1回問い合わせ、出品を読むこと" do
+  it "出品者とモデルで絞って検索 API に1回問い合わせ、出品を読むこと" do
     listings = described_class.call(merchant_id: 14, models: ["mac studio", "mac mini"])
 
     expect(listings.size).to eq(14)

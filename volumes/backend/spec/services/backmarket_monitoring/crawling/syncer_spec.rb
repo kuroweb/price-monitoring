@@ -62,7 +62,7 @@ RSpec.describe BackmarketMonitoring::Crawling::Syncer do
     expect(Rails.logger).to have_received(:warn).with(/Watch target #{watch_target.id} returned no listings/)
   end
 
-  it "merchant_id が無ければ出品者ページから読んで保存し、無効な監視対象は取得しないこと" do
+  it "merchant_id が無ければ出品者ページから読んで保存し、無効な収集設定は取得しないこと" do
     watch_target.update!(merchant_id: nil)
     allow(BackmarketMonitoring::Crawling::MerchantIdFetcher).to receive(:call)
       .with(seller_url: watch_target.seller_url).and_return(14)

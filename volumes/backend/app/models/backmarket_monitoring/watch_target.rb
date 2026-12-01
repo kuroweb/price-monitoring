@@ -22,7 +22,7 @@ module BackmarketMonitoring
 
     private
 
-    # 出品者ページで機種を絞ると URL の # 以降に条件が付くため、取り除いて保存する
+    # 出品者ページでモデルを絞ると URL の # 以降に条件が付くため、取り除いて保存する
     def normalize_seller_url
       self.seller_url = seller_url.to_s.strip.split(/[?#]/).first
     end
@@ -37,7 +37,7 @@ module BackmarketMonitoring
     end
 
     def validate_model_names
-      # 検索 API の条件式で機種名を引用符で囲むため、引用符を壊す文字を受け付けない
+      # 検索 API の条件式でモデル名を引用符で囲むため、引用符を壊す文字を受け付けない
       return if models.all? { |model| model.length <= MAX_MODEL_LENGTH && !model.match?(/["\\]/) }
 
       errors.add(:models, :invalid)

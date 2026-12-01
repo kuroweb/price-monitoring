@@ -1,6 +1,6 @@
 module BackmarketMonitoring
   module Crawling
-    # 出品者ページの一覧と同じく、Backmarket の検索 API（Algolia 互換）に出品者と機種で問い合わせる
+    # 出品者ページの一覧と同じく、Backmarket の検索 API（Algolia 互換）に出品者とモデルで問い合わせる
     class Crawler
       SEARCH_URL = "https://search.backmarket.co.jp/1/indexes/*/queries".freeze
       INDEX_NAME = "prod_index_backbox_ja-jp".freeze

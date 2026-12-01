@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe BackmarketMonitoring::WatchResult do
-  it "出品ごとに最新の取得結果を選ぶこと" do
+  it "出品ごとに最新の収集結果を選ぶこと" do
     target = create(:backmarket_monitoring_watch_target)
     create(:backmarket_monitoring_watch_result, watch_target: target, listing_id: 1, price: 200_000)
     latest = create(:backmarket_monitoring_watch_result, watch_target: target, listing_id: 1, price: 190_000)
