@@ -42,7 +42,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('出品者ページを、全文を title に持つ新しいタブのリンクで表示すること', () => {
+it('出品者ページの URL を、全文を title に持つ新しいタブのリンクで表示すること', () => {
   render(<WatchTargetsTable watchTargets={[target]} />)
   const link = screen.getByRole('link', { name: target.sellerUrl })
   expect(link).toHaveAttribute('href', target.sellerUrl)

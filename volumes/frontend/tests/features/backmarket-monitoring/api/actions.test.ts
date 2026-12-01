@@ -19,7 +19,7 @@ beforeEach(() => {
 })
 
 describe('Server Action から API と再検証への連携', () => {
-  it('監視対象を作成して取得結果と監視対象の画面を再検証すること', async () => {
+  it('収集設定を作成して収集結果と収集設定の画面を再検証すること', async () => {
     const data = {
       name: 'Likewize',
       sellerUrl:
@@ -39,7 +39,7 @@ describe('Server Action から API と再検証への連携', () => {
     ])
   })
 
-  it('監視対象の無効化は PUT で送り、取得結果と監視対象の画面を再検証すること', async () => {
+  it('収集設定の無効化は PUT で送り、収集結果と収集設定の画面を再検証すること', async () => {
     const data = {
       name: 'Likewize',
       sellerUrl:
@@ -59,7 +59,7 @@ describe('Server Action から API と再検証への連携', () => {
     ])
   })
 
-  it('監視対象削除後に取得結果と監視対象の画面を再検証すること', async () => {
+  it('収集設定削除後に収集結果と収集設定の画面を再検証すること', async () => {
     await destroyWatchTarget(3)
     expect(http).toHaveBeenCalledWith('/api/v1/backmarket_monitoring/watch_targets/3', {
       method: 'DELETE',

@@ -11,6 +11,10 @@ vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }))
 const activeLinks = () =>
   screen.getAllByRole('link').filter((item) => item.hasAttribute('aria-current'))
 
+// 商品モニタリングと Backmarket モニタリングに同じ名前の項目があるため、リンク先で選ぶ
+const menuLink = (name: string, href: string) =>
+  screen.getAllByRole('link', { name }).find((item) => item.getAttribute('href') === href)
+
 describe('Sidebar', () => {
   beforeEach(() => {
     navigation.pathname = '/product-monitoring/monitors/1'
@@ -20,7 +24,7 @@ describe('Sidebar', () => {
     const close = vi.fn()
     const user = userEvent.setup()
     render(<Sidebar open setOpen={close} />)
-    expect(screen.getByRole('link', { name: '収集設定' })).toHaveAttribute('href', '/product-monitoring/crawl-settings')
+    expect(menuLink('収集設定', '/product-monitoring/crawl-settings')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '最安値一覧' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'カテゴリ管理' })).not.toBeInTheDocument()
     const link = screen.getByRole('link', { name: 'モニタリング設定' })
@@ -30,15 +34,15 @@ describe('Sidebar', () => {
     expect(close).toHaveBeenCalledWith(false)
   })
 
-  it('監視対象の画面では、親のパスを持つ取得結果でなく監視対象だけを強調すること', () => {
+  it('収集設定の画面では、親のパスを持つ収集結果でなく収集設定だけを強調すること', () => {
     navigation.pathname = '/backmarket-monitoring/watch-targets'
     render(<Sidebar open setOpen={vi.fn()} />)
-    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '監視対象' })])
+    expect(activeLinks()).toEqual([menuLink('収集設定', '/backmarket-monitoring/watch-targets')])
   })
 
-  it('取得結果の画面では取得結果だけを強調すること', () => {
+  it('収集結果の画面では収集結果だけを強調すること', () => {
     navigation.pathname = '/backmarket-monitoring'
     render(<Sidebar open setOpen={vi.fn()} />)
-    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '取得結果' })])
+    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '収集結果' })])
   })
 })

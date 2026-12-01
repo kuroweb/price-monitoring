@@ -72,16 +72,16 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
           : await updateWatchTarget(target.id, data)
 
       if (res.status === 200) {
-        toast.success(mode === 'create' ? '監視対象を追加しました' : '監視対象を更新しました')
+        toast.success(mode === 'create' ? '収集設定を追加しました' : '収集設定を更新しました')
         onClose()
       } else {
         toast.error(
-          mode === 'create' ? '監視対象の追加に失敗しました' : '監視対象の更新に失敗しました',
+          mode === 'create' ? '収集設定の追加に失敗しました' : '収集設定の更新に失敗しました',
         )
       }
       router.refresh()
     } catch {
-      toast.error('監視対象の保存に失敗しました')
+      toast.error('収集設定の保存に失敗しました')
     }
   }
 
@@ -90,7 +90,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       <input type='checkbox' className='modal-toggle' checked={isOpen} onChange={() => onClose()} />
       <div className='modal' role='dialog'>
         <ScrollableModalBox
-          title={mode === 'create' ? '監視対象を追加' : '監視対象を更新'}
+          title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
           onClose={onClose}
         >
           <ScrollableModalForm onSubmit={handleSubmit(onSubmit)}>
@@ -109,7 +109,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
                   />
                 </fieldset>
                 <fieldset disabled={isSubmitting} className='fieldset w-full'>
-                  <legend className='fieldset-legend'>機種</legend>
+                  <legend className='fieldset-legend'>モデル</legend>
                   <textarea
                     {...register('models', {
                       validate: (value) => parseModels(value).length > 0,

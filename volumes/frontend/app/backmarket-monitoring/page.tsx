@@ -17,17 +17,17 @@ const Page = async () => {
       (response) => response.status < 200 || response.status >= 300 || !response.data,
     )
   )
-    throw new Error('Backmarket情報を取得できませんでした')
+    throw new Error('収集結果を取得できませんでした')
 
   return (
     <Layout>
       <div className='grid grid-cols-1 gap-4'>
         <div className='card w-full bg-base-300'>
           <div className='card-body'>
-            <h2 className='card-title'>Backmarket 取得結果</h2>
+            <h2 className='card-title'>Backmarket 収集結果</h2>
             <div className='space-y-4 pt-6'>
               {watchResultSections.length === 0 && (
-                <p>取得結果はまだありません。「監視対象」の画面で追加してください。</p>
+                <p>収集結果はまだありません。「収集設定」の画面で追加してください。</p>
               )}
               {watchResultSections.map((section, index) => {
                 const target = watchTargets.find((target) => target.id === section.watchTargetId)

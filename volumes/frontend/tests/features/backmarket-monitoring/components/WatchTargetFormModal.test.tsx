@@ -56,7 +56,7 @@ describe('WatchTargetFormModal', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('入力した監視対象を登録し、成功通知・モーダル終了・画面更新を行うこと', async () => {
+  it('入力した収集設定を登録し、成功通知・モーダル終了・画面更新を行うこと', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
@@ -70,7 +70,7 @@ describe('WatchTargetFormModal', () => {
       target.sellerUrl,
     )
     await user.type(
-      within(screen.getByRole('group', { name: '機種' })).getByRole('textbox'),
+      within(screen.getByRole('group', { name: 'モデル' })).getByRole('textbox'),
       'Mac Studio, Mac mini',
     )
     expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('10')
@@ -86,7 +86,7 @@ describe('WatchTargetFormModal', () => {
       crawlIntervalMinutes: 60,
     })
     expect(updateWatchTarget).not.toHaveBeenCalled()
-    expect(successToast).toHaveBeenCalledWith('監視対象を追加しました')
+    expect(successToast).toHaveBeenCalledWith('収集設定を追加しました')
     expect(refresh).toHaveBeenCalledOnce()
   })
 
@@ -112,7 +112,7 @@ describe('WatchTargetFormModal', () => {
       crawlIntervalMinutes: 60,
     })
     expect(createWatchTarget).not.toHaveBeenCalled()
-    expect(successToast).toHaveBeenCalledWith('監視対象を更新しました')
+    expect(successToast).toHaveBeenCalledWith('収集設定を更新しました')
     expect(refresh).toHaveBeenCalledOnce()
   })
 
@@ -128,7 +128,7 @@ describe('WatchTargetFormModal', () => {
 
     await user.click(screen.getByRole('button', { name: '更新' }))
 
-    await waitFor(() => expect(errorToast).toHaveBeenCalledWith('監視対象の更新に失敗しました'))
+    await waitFor(() => expect(errorToast).toHaveBeenCalledWith('収集設定の更新に失敗しました'))
     expect(onClose).not.toHaveBeenCalled()
     expect(successToast).not.toHaveBeenCalled()
     expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()

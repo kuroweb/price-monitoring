@@ -9,14 +9,14 @@ const Page = async () => {
     watchTargetsResponse.status >= 300 ||
     !watchTargetsResponse.data
   )
-    throw new Error('監視対象を取得できませんでした')
+    throw new Error('収集設定を取得できませんでした')
 
   return (
     <Layout>
       <div className='grid grid-cols-1 gap-4'>
         <div className='card w-full bg-base-300'>
           <div className='card-body'>
-            <h2 className='card-title'>Backmarket 監視対象の管理</h2>
+            <h2 className='card-title'>Backmarket 収集設定の管理</h2>
             <WatchTargetsTable watchTargets={watchTargetsResponse.data.watchTargets ?? []} />
           </div>
         </div>
