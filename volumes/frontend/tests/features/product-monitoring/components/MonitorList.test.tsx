@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createMonitor,
   destroyMonitor,
-  setCrawlResultExcluded,
+  createExcludedListing,
   updateMonitor,
 } from '@/features/product-monitoring/api/actions'
 import type {
@@ -22,7 +22,7 @@ vi.mock('@/features/product-monitoring/api/actions', () => ({
   createMonitor: vi.fn(),
   updateMonitor: vi.fn(),
   destroyMonitor: vi.fn(),
-  setCrawlResultExcluded: vi.fn(),
+  createExcludedListing: vi.fn(),
 }))
 
 const monitor: Monitor = {
@@ -49,9 +49,9 @@ const result: CrawlResult = {
   sold: false,
   soldAt: null,
   endsAt: null,
-  excludedAt: null,
   sellerId: null,
 }
+const excludedFields = { id: 1, name: null, productUrl: null, thumbnailUrl: null, createdAt: '2026-12-01T00:00:00Z' }
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -139,12 +139,14 @@ describe('商品モニタリング', () => {
 
   it('商品画像の操作メニューから除外できる', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    vi.mocked(setCrawlResultExcluded).mockResolvedValue({ data: result, error: null, status: 200 })
+    vi.mocked(createExcludedListing).mockResolvedValue({
+      data: { ...excludedFields, platform: 'iosys', externalId: '1' }, error: null, status: 200,
+    })
     const user = userEvent.setup()
     render(<MonitorList sections={[{ monitor, crawlResults: [result], summary }]} />)
     await user.click(screen.getByRole('button', { name: 'phone listingの操作' }))
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(setCrawlResultExcluded).toHaveBeenCalledWith(result.id, true))
+    await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: '1' }))
     expect(refresh).toHaveBeenCalled()
   })
 

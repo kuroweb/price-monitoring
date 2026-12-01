@@ -32,7 +32,6 @@ module ProductMonitoring
                               "identified=#{matched.count { |listing| listing[:seller_id] }}")
           end
 
-          # 条件に一致した出品を保存する。除外した出品も価格などは更新し、excluded_at は上書きしない
           def save(matched)
             priced = matched.reject { |listing| listing[:price].nil? }
             return if priced.empty?

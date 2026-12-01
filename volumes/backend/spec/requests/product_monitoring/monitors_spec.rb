@@ -32,7 +32,7 @@ RSpec.describe "モニタリング設定", type: :request do
     create(:product_monitoring_crawl_result, name: "phone case", price: 1, sold: false)
     create(:product_monitoring_crawl_result, name: "phone", price: 1, sold: true, sold_at: Time.current,
                                              external_id: "sold")
-    create(:product_monitoring_crawl_result, name: "phone", price: 1, sold: false, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 1, sold: false)
     get "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
     expect(response.parsed_body.fetch("crawl_results").pluck("external_id")).to eq(%w[sold two one])
   end
@@ -153,7 +153,7 @@ RSpec.describe "モニタリング設定", type: :request do
       create(:product_monitoring_crawl_result, name: "phone", price: 300, sold: false)
       9.times { create(:product_monitoring_crawl_result, name: "phone", price: 900, sold: false) }
       create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: true)
-      create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: false, excluded_at: Time.current)
+      create(:product_monitoring_crawl_result, :excluded, name: "phone", price: 100, sold: false)
       create(:product_monitoring_crawl_result, name: "phone case", price: 100, sold: false)
       setting.daily_market_prices.create!(date: Date.current - 2, average_transaction_price: 700,
                                           transaction_count: 1)

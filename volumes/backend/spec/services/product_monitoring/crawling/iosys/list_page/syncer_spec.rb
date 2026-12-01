@@ -37,21 +37,21 @@ RSpec.describe ProductMonitoring::Crawling::Iosys::ListPage::Syncer do
     it "削除された出品を再取得すると再登録すること" do
       create(:product_monitoring_crawl_result, crawl_setting:, external_id: "a", name: "Phone old").destroy!
       described_class.call(crawl_setting:)
-      expect(results.find_by!(external_id: "a")).to have_attributes(name: "Phone blue", excluded_at: nil)
+      expect(results.find_by!(external_id: "a")).to have_attributes(name: "Phone blue")
     end
 
-    it "除外済み出品の除外状態を保って価格を更新すること" do
-      excluded_at = 1.day.ago.change(usec: 0)
-      create(:product_monitoring_crawl_result, crawl_setting:, external_id: "excluded", name: "Phone red", price: 100,
-                                               excluded_at:)
+    it "除外した出品も価格を更新し、除外を残すこと" do
+      create(:product_monitoring_crawl_result, :excluded, crawl_setting:, external_id: "excluded", name: "Phone red",
+                                                          price: 100)
       described_class.call(crawl_setting:)
-      expect(results.find_by(external_id: "excluded")).to have_attributes(price: 300, excluded_at:)
+      expect(results.find_by(external_id: "excluded").price).to eq(300)
+      expect(ProductMonitoring::ExcludedListing.exists?(platform: "iosys", external_id: "excluded")).to be(true)
     end
 
     it "除外済み出品が101件以上あっても保存すること" do
-      create_list(:product_monitoring_crawl_result, 101, crawl_setting:, name: "Phone", excluded_at: 1.day.ago)
-      create(:product_monitoring_crawl_result, crawl_setting:, external_id: "excluded", name: "Phone red", price: 100,
-                                               excluded_at: 1.day.ago)
+      create_list(:product_monitoring_crawl_result, 101, :excluded, crawl_setting:, name: "Phone")
+      create(:product_monitoring_crawl_result, :excluded, crawl_setting:, external_id: "excluded", name: "Phone red",
+                                                          price: 100)
       described_class.call(crawl_setting:)
       expect(results.find_by(external_id: "excluded").price).to eq(300)
     end

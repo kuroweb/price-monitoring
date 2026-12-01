@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMonitorCrawlResults, setCrawlResultExcluded } from '@/features/product-monitoring/api/actions'
+import { getMonitorCrawlResults, createExcludedListing } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
 
@@ -10,7 +10,7 @@ const { refresh, toastError } = vi.hoisted(() => ({ refresh: vi.fn(), toastError
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('react-toastify', () => ({ toast: { error: toastError, success: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
-  setCrawlResultExcluded: vi.fn(),
+  createExcludedListing: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
 }))
 vi.mock('@/features/product-monitoring/components/MonitorFormModal', () => ({
@@ -33,8 +33,9 @@ const monitor: Monitor = {
 const listing: CrawlResult = {
   id: 7, crawlSettingId: 1, platform: 'iosys', externalId: 'listing-1',
   name: 'iPad 128GB', productUrl: 'https://example.com/item', thumbnailUrl: null,
-  price: 30000, buyoutPrice: null, sold: false, soldAt: null, endsAt: null, excludedAt: null, sellerId: null,
+  price: 30000, buyoutPrice: null, sold: false, soldAt: null, endsAt: null, sellerId: null,
 }
+const excludedFields = { id: 1, name: null, productUrl: null, thumbnailUrl: null, createdAt: '2026-12-01T00:00:00Z' }
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -72,13 +73,15 @@ describe('商品モニタリング詳細', () => {
 
   it('確認後に販売中の収集結果を除外し画面を更新する', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
-    vi.mocked(setCrawlResultExcluded).mockResolvedValueOnce({ data: listing, status: 200, error: null })
+    vi.mocked(createExcludedListing).mockResolvedValueOnce({
+      data: { ...excludedFields, platform: 'iosys', externalId: 'listing-1' }, status: 200, error: null,
+    })
     render(<MonitorDetail monitor={monitor} crawlResults={[listing]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />)
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(setCrawlResultExcluded).toHaveBeenCalledWith(7, true))
+    await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'listing-1' }))
     expect(refresh).toHaveBeenCalled()
   })
 
@@ -140,7 +143,7 @@ describe('商品モニタリング詳細', () => {
 
   it('除外に失敗した場合はエラーを示し画面を更新しない', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
-    vi.mocked(setCrawlResultExcluded).mockResolvedValueOnce({ data: null, status: 500, error: null })
+    vi.mocked(createExcludedListing).mockResolvedValueOnce({ data: null, status: 500, error: null })
     render(<MonitorDetail monitor={monitor} crawlResults={[listing]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />)
 
     const user = userEvent.setup()

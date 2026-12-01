@@ -11,8 +11,8 @@ RSpec.describe ProductMonitoring::Notification::NewestNotifier do
 
   before { stub_const("ENV", ENV.to_hash.merge("PRODUCT_MONITORING_DISCORD_WEBHOOK_URL" => webhook)) }
 
-  def save_result(at, **attributes)
-    travel_to(at) { create(:product_monitoring_crawl_result, name: "phone", sold: false, **attributes) }
+  def save_result(at, *traits, **attributes)
+    travel_to(at) { create(:product_monitoring_crawl_result, *traits, name: "phone", sold: false, **attributes) }
   end
 
   def evaluate(at)
@@ -50,7 +50,7 @@ RSpec.describe ProductMonitoring::Notification::NewestNotifier do
     save_result(start - 1.hour, platform: "iosys", external_id: "known")
     evaluate(start)
     request = stub_request(:post, webhook).to_return(status: 204)
-    save_result(start + 1.minute, excluded_at: start)
+    save_result(start + 1.minute, :excluded)
     save_result(start + 1.minute, sold: true)
     save_result(start + 1.minute, sold: nil)
     save_result(start + 1.minute, name: "tablet")

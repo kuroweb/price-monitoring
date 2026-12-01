@@ -4,15 +4,15 @@ import { toast } from 'react-toastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  createExcludedListing,
   createExcludedSeller,
-  getCrawlResults,
   destroyCrawlResult,
-  setCrawlResultExcluded,
   syncCrawlSetting,
 } from '@/features/product-monitoring/api/actions'
 import type {
   CrawlResult,
   CrawlSetting,
+  ExcludedListing,
 } from '@/features/product-monitoring/api/types'
 import CrawlSettingDetail from '@/features/product-monitoring/components/CrawlSettingDetail'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
@@ -26,8 +26,7 @@ vi.mock('@/features/product-monitoring/api/actions', () => ({
   destroyCrawlSetting: vi.fn(),
   destroyCrawlResult: vi.fn(),
   syncCrawlSetting: vi.fn(),
-  setCrawlResultExcluded: vi.fn(),
-  getCrawlResults: vi.fn(),
+  createExcludedListing: vi.fn(),
   createExcludedSeller: vi.fn(),
 }))
 
@@ -57,17 +56,20 @@ const result: CrawlResult = {
   sold: true,
   soldAt: null,
   endsAt: null,
-  excludedAt: null,
   sellerId: null,
+}
+const excludedListing: ExcludedListing = {
+  id: 1,
+  platform: 'iosys',
+  externalId: 'item-1',
+  name: 'Phone blue',
+  productUrl: 'https://iosys.co.jp/items/item-1',
+  thumbnailUrl: null,
+  createdAt: '2026-12-01T00:00:00Z',
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.mocked(getCrawlResults).mockResolvedValue({
-    data: { crawlResults: [] },
-    error: null,
-    status: 200,
-  })
 })
 
 describe('収集結果', () => {
@@ -124,8 +126,8 @@ describe('収集結果', () => {
       error: null,
       status: 202,
     })
-    vi.mocked(setCrawlResultExcluded).mockResolvedValue({
-      data: result,
+    vi.mocked(createExcludedListing).mockResolvedValue({
+      data: excludedListing,
       error: null,
       status: 200,
     })
@@ -150,8 +152,22 @@ describe('収集結果', () => {
       '取得を開始しました。しばらくしてから再読み込みしてください',
     )
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(setCrawlResultExcluded).toHaveBeenCalledWith(10, true))
+    await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'item-1' }))
     expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('別の収集設定の同じ出品で除外済みなら、成功として画面を読み直すこと', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(createExcludedListing).mockResolvedValue({
+      data: null, error: { code: 409, message: 'Conflict.', details: [] }, status: 409,
+    })
+    const user = userEvent.setup()
+    render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[result]} />)
+
+    await user.click(screen.getByRole('button', { name: '除外' }))
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+    expect(toast.success).toHaveBeenCalledWith('この出品は除外済みです')
+    expect(toast.error).not.toHaveBeenCalled()
   })
 })
 
@@ -217,8 +233,8 @@ describe('出品者の除外', () => {
 describe('収集結果の一覧', () => {
   it('最新の収集結果だけを表示し、収集結果を除外して詳細ページへリンクすること', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    vi.mocked(setCrawlResultExcluded).mockResolvedValue({
-      data: result,
+    vi.mocked(createExcludedListing).mockResolvedValue({
+      data: excludedListing,
       error: null,
       status: 200,
     })
@@ -248,7 +264,7 @@ describe('収集結果の一覧', () => {
     await user.click(screen.getByRole('button', { name: '閉じる' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: '除外' })[0])
-    await waitFor(() => expect(setCrawlResultExcluded).toHaveBeenCalledWith(1, true))
+    await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'item-1' }))
     expect(refresh).toHaveBeenCalled()
   })
 })

@@ -1,7 +1,7 @@
 module Api
   module V1
     module ProductMonitoring
-      # 収集結果。crawl_setting_id でその収集設定の収集結果に絞り、excluded=true で除外した収集結果だけを返す
+      # 除外していない収集結果。crawl_setting_id でその収集設定の収集結果に絞る
       class CrawlResultsController < Api::ApplicationController
         PREVIEW_COUNT = 8
         ExtractionCriteria = ::ProductMonitoring::Monitor::ExtractionCriteria
@@ -26,14 +26,6 @@ module Api
           render json: build_error_json(400, e.message, []), status: :bad_request
         end
 
-        # 除外と取り消し。行は消さず excluded_at で表す
-        def update
-          crawl_result = ::ProductMonitoring::CrawlResult.find(params[:id])
-          excluded = ActiveModel::Type::Boolean.new.cast(params.require(:excluded))
-          crawl_result.update!(excluded_at: excluded ? Time.current : nil)
-          render json: crawl_result.as_json, status: :ok
-        end
-
         def destroy
           ::ProductMonitoring::CrawlResult.find(params[:id]).destroy!
           render json: {}, status: :ok
@@ -55,11 +47,7 @@ module Api
         end
 
         def filtered_results
-          if ActiveModel::Type::Boolean.new.cast(params[:excluded])
-            ::ProductMonitoring::CrawlResult.excluded
-          else
-            ::ProductMonitoring::CrawlResult.not_excluded.not_excluded_seller
-          end
+          ::ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller
         end
 
         def preview_results(results)

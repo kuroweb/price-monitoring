@@ -5,6 +5,7 @@ import { revalidatePaths } from '@/lib/revalidate-paths'
 import * as CrawlResultApi from './crawlResults'
 import * as CrawlApi from './crawlSettings'
 import * as DailyMarketPriceApi from './dailyMarketPrices'
+import * as ExcludedListingApi from './excludedListings'
 import * as ExcludedSellerApi from './excludedSellers'
 import * as MonitorApi from './monitors'
 
@@ -14,6 +15,7 @@ import type {
   GetCrawlResultsParams,
   SearchCrawlResultsParams,
   CrawlSettingInput,
+  ExcludedListingInput,
   ExcludedSellerInput,
   MonitorInput,
 } from './types'
@@ -44,15 +46,6 @@ export async function destroyCrawlSetting(id: number) {
 
 export async function syncCrawlSetting(id: number) {
   return CrawlApi.syncCrawlSetting(id)
-}
-
-export async function setCrawlResultExcluded(id: number, excluded: boolean) {
-  const result = await CrawlResultApi.setCrawlResultExcluded(id, excluded)
-  if (result.data) {
-    revalidateCrawl()
-    revalidatePaths([['/product-monitoring', 'layout']])
-  }
-  return result
 }
 
 export async function destroyCrawlResult(id: number) {
@@ -138,6 +131,23 @@ export async function createExcludedSeller(input: ExcludedSellerInput) {
 
 export async function destroyExcludedSeller(id: number) {
   const result = await ExcludedSellerApi.destroyExcludedSeller(id)
+  if (result.status === 200) revalidatePaths([['/product-monitoring', 'layout']])
+  return result
+}
+
+export async function getExcludedListings() {
+  return ExcludedListingApi.getExcludedListings()
+}
+
+// 除外した出品は収集設定に属さず計測全体に効くので、商品モニタリングの画面をすべて読み直す
+export async function createExcludedListing(input: ExcludedListingInput) {
+  const result = await ExcludedListingApi.createExcludedListing(input)
+  if (result.data) revalidatePaths([['/product-monitoring', 'layout']])
+  return result
+}
+
+export async function destroyExcludedListing(id: number) {
+  const result = await ExcludedListingApi.destroyExcludedListing(id)
   if (result.status === 200) revalidatePaths([['/product-monitoring', 'layout']])
   return result
 }

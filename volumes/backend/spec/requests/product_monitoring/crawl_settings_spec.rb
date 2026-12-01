@@ -83,22 +83,6 @@ RSpec.describe "商品クロール設定", type: :request do
     expect(response).to have_http_status(:accepted)
     expect(sync_job).to have_received(:perform_async).with(crawl_setting.id, true)
   end
-
-  it "出品を削除せずに除外と復元を行うこと" do
-    result = create(:product_monitoring_crawl_result)
-    patch "/api/v1/product_monitoring/crawl_results/#{result.id}", params: { excluded: true }, as: :json
-    expect(response).to have_http_status(:ok)
-    expect(result.reload.excluded_at).to be_present
-
-    get "/api/v1/product_monitoring/crawl_results"
-    expect(response.parsed_body.fetch("crawl_results")).to be_empty
-    get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: result.crawl_setting_id, excluded: true }
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([result.id])
-
-    patch "/api/v1/product_monitoring/crawl_results/#{result.id}", params: { excluded: false }, as: :json
-    expect(result.reload.excluded_at).to be_nil
-  end
-
 end
 
 RSpec.describe "検索ワードによる収集設定", type: :request do

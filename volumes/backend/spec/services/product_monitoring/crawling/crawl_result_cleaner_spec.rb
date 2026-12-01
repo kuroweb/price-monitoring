@@ -12,7 +12,7 @@ RSpec.describe ProductMonitoring::Crawling::CrawlResultCleaner do
     create(:product_monitoring_crawl_result, crawl_setting:, name: "Phone case", price: 500)
     create(:product_monitoring_crawl_result, crawl_setting:, name: "Phone cheap", price: 99)
     create(:product_monitoring_crawl_result, crawl_setting:, name: "Phone rich", price: 1001)
-    create(:product_monitoring_crawl_result, crawl_setting:, name: "Tablet", price: 500, excluded_at: Time.current)
+    create(:product_monitoring_crawl_result, :excluded, crawl_setting:, name: "Tablet", price: 500)
     described_class.call(crawl_setting:)
     expect(crawl_setting.crawl_results.pluck(:id)).to eq([kept.id])
   end
