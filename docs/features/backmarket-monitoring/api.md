@@ -21,6 +21,8 @@
 | watch_targets[].merchant_id | integer または null | 出品者の数値 ID。初回の同期で読むまでは null |
 | watch_targets[].models | string の配列 | 機種。小文字 |
 | watch_targets[].enabled | boolean | 取得を定期実行するか |
+| watch_targets[].crawl_interval_minutes | integer | 定期取得の取得間隔（分） |
+| watch_targets[].crawl_enqueued_at | string または null | 定期取得で最後に同期ジョブを積んだ日時。まだ積んでいないときは null |
 | watch_targets[].created_at | string | 作成日時 |
 | watch_targets[].updated_at | string | 更新日時 |
 
@@ -34,6 +36,8 @@
       "merchant_id": 14,
       "models": ["mac studio", "mac mini"],
       "enabled": true,
+      "crawl_interval_minutes": 10,
+      "crawl_enqueued_at": "2026-12-01T09:10:00.000+09:00",
       "created_at": "2026-12-01T09:00:00.000+09:00",
       "updated_at": "2026-12-01T09:15:00.000+09:00"
     }
@@ -51,19 +55,21 @@
 | body | seller_url | string | 必須 | 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない |
 | body | models | string の配列 | 必須 | 機種。1〜20件、各100文字以内、`"` と `\` は不可。小文字にし、重複を除いて保存する |
 | body | enabled | boolean | 任意 | 省略時は true |
+| body | crawl_interval_minutes | integer | 任意 | 10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか。省略時は 10 |
 
 ```json
 {
   "name": "Likewize Mac",
   "seller_url": "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc",
   "models": ["Mac Studio", "Mac mini"],
-  "enabled": true
+  "enabled": true,
+  "crawl_interval_minutes": 10
 }
 ```
 
 **200** は `GET /api/v1/backmarket_monitoring/watch_targets` の `watch_targets[]` と同じ項目の1件。
 
-**400** は名前が空、出品者ページ以外の URL、機種が空か不正なとき。
+**400** は名前が空、出品者ページ以外の URL、機種が空か不正、取得間隔が選択肢に無いとき。
 
 ## `PUT /api/v1/backmarket_monitoring/watch_targets/{id}`
 
@@ -76,6 +82,7 @@
 | body | seller_url | string | 任意 | 出品者ページの URL |
 | body | models | string の配列 | 任意 | 機種 |
 | body | enabled | boolean | 任意 | 取得を定期実行するか |
+| body | crawl_interval_minutes | integer | 任意 | 取得間隔（分）。`POST` と同じ選択肢 |
 
 **200** は `POST` と同じ。**400** は `POST` と同じ条件。**404** は監視対象が無いとき。
 

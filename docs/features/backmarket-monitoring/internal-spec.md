@@ -5,6 +5,7 @@
 ## 設計方針
 
 - コードは `BackmarketMonitoring::` の名前空間、テーブルは `backmarket_monitoring_` で始める。商品モニタリング（`ProductMonitoring::`）のコードを参照せず、プロキシの取得と Discord への送信も自前で持つ。
+- 取得間隔は監視対象ごとに持ち、商品モニタリングの収集設定と同じ選択肢・既定値・判定にそろえる（コードは共有しない）。
 - 監視の単位は、出品者と機種の組にする。商品ページを1件ずつ登録する方式は、構成やグレードの数だけ登録が要るので採らない。
 - 取得は、出品者ページの一覧が使っている Backmarket の検索 API（`search.backmarket.co.jp`、Algolia 互換）に、出品者と機種で1回問い合わせる。出品者ページの HTML は機種で絞れず、全件（数百件・十数ページ）を取る必要がある。
 - ブラウザは使わない。Backmarket は Cloudflare のチャレンジで Camoufox・Chromium をほぼ止めるので、Chrome の TLS を真似る curl_cffi（`impersonate="chrome"`）で取得する。
@@ -19,7 +20,7 @@ sequenceDiagram
     participant API as 検索 API
     participant DB as DB
     participant Discord as Discord
-    Cron->>Sync: 8〜23時台の15分ごと（EnqueueSyncJob 経由）
+    Cron->>Sync: 10分ごとに起動し、取得間隔が経った監視対象だけ（EnqueueSyncJob 経由）
     opt merchant_id が未取得
         Sync->>Page: 出品者ページの HTML を取得
         Sync->>DB: merchant_id を保存
@@ -30,7 +31,7 @@ sequenceDiagram
     Sync->>Discord: 値下がり・入荷の出品を通知
 ```
 
-`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積み、有効な監視対象ごとに `BackmarketMonitoring::Crawling::SyncJob` を積む。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ監視対象の SyncJob は重ねて実行しない。削除された監視対象はスキップする。
+`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が、10分ごとに `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積む。EnqueueSyncJob は、有効な監視対象のうち、最後に同期ジョブを積んだ時刻（`crawl_enqueued_at`）から取得間隔（`crawl_interval_minutes`）が経ったものだけに `BackmarketMonitoring::Crawling::SyncJob` を積み、時刻を更新する。時刻の更新では監視対象の `updated_at` を進めない。EnqueueSyncJob は同期ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。取得間隔は10〜50分の10分刻みと1・2・3・4・6・8・12時間・1日から選び、既定は10分。cron が10分ごとに起動するので、10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ監視対象の SyncJob は重ねて実行しない。削除された監視対象はスキップする。
 
 ## 取得
 

@@ -65,6 +65,7 @@ Backmarket の出品者が出している出品のうち、指定した機種の
 | --- | --- | --- |
 | Backmarket モニタリング | backmarket monitoring | 監視対象の取得から、取得結果の表示と変化通知までを含む機能全体 |
 | 監視対象 | watch target | 利用者が登録する、出品者（出品者ページの URL）と機種の組。無効にすると取得しない |
+| 取得間隔 | crawl interval | 監視対象ごとに、出品を取り直す間隔。10〜50分の10分刻みと1・2・3・4・6・8・12時間・1日から選び、既定は10分 |
 | 出品者 | seller | Backmarket で商品を出品している事業者。出品者ページの URL で指定し、検索では数値の merchant_id で絞る |
 | 機種 | model | Backmarket が商品に付ける機種名（例: Mac Studio、Mac mini）。出品者ページの絞り込みの「モデル」と同じ |
 | 出品 | listing | 出品者が出している、構成・グレードごとの1件の売り物。listing_id で区別する |
