@@ -12,14 +12,12 @@ RSpec.describe "Backmarket モニタリングの収集結果", type: :request do
 
     get "/api/v1/backmarket_monitoring/watch_results"
 
-    expect(response).to have_http_status(:ok)
+    assert_schema_conform(200)
     sections = response.parsed_body.fetch("watch_result_sections")
     expect(sections.size).to eq(1)
     expect(sections.first).to include("watch_target_id" => target.id, "watch_target_name" => target.name,
                                       "seller_url" => target.seller_url)
     expect(sections.first.fetch("watch_results").pluck("listing_id", "price")).to eq([[1, 180_000], [2, 190_000]])
-    expect(sections.first.fetch("watch_results").first.keys)
-      .to match_array(%w[listing_id name description grade price stock product_url crawled_at])
     expect([cheaper, other]).to all(be_persisted)
   end
 end

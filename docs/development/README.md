@@ -21,6 +21,7 @@
 | [Orca の worktree](worktree.md) | Orca の worktree でメインと並行して動かす |
 | [別の Mac から開発する](remote.md) | 開発ホストの環境を別の Mac から使う |
 | [AI-DLC](ai-dlc.md) | AI-DLC で機能の検討・実装を進める |
+| [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる |
 
 ## 規約
 

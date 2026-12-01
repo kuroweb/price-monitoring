@@ -20,6 +20,7 @@ jobs:
       backend_ci: ${{ steps.filter.outputs.backend_ci }}
       auth_provider_ci: ${{ steps.filter.outputs.auth_provider_ci }}
       frontend_ci: ${{ steps.filter.outputs.frontend_ci }}
+      api_schema_ci: ${{ steps.filter.outputs.api_schema_ci }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -29,6 +30,7 @@ jobs:
             frontend_ci:
               - 'volumes/frontend/**'
               - 'containers/frontend/**'
+              - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
@@ -36,10 +38,16 @@ jobs:
             backend_ci:
               - 'volumes/backend/**'
               - 'containers/backend/**'
+              - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
+            api_schema_ci:
+              - 'volumes/api-schema/**'
+              - 'containers/api-schema/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/ci-pr.yml'
             auth_provider_ci:
               - 'volumes/auth-provider/**'
               - 'containers/auth-provider/**'
@@ -59,7 +67,23 @@ jobs:
         run: |
           touch .env
           docker compose build frontend
-          docker compose run --rm --no-deps frontend sh -c 'npm ci && npm run lint && npm run typecheck && npm test'
+          docker compose run --rm --no-deps frontend sh -c 'npm ci && npm run generate:api-types && npm run lint && npm run typecheck && npm test'
+          git add -N volumes/frontend/types
+          git diff --exit-code -- volumes/frontend/types
+
+  api_schema_ci:
+    needs: check_changes
+    if: needs.check_changes.outputs.api_schema_ci == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Check OpenAPI Output
+        run: |
+          touch .env
+          docker compose run --rm --build api-schema
+          git add -N volumes/api-schema/generated
+          git diff --exit-code -- volumes/api-schema/generated
 
   backend_rubocop:
     needs: check_changes

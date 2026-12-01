@@ -26,6 +26,7 @@ x-backend: &backend
   volumes:
     - ./volumes/backend:/app
     - backend-bundle:/usr/local/bundle
+    - ./volumes/api-schema/generated:/api-schema:ro
     # TODO: esbuildなどでnpmパッケージが必要になったタイミングで有効化
     # - backend-node-modules:/app/node_modules
 
@@ -63,6 +64,18 @@ services:
     tty: true
     volumes:
       - ./volumes/frontend:/app
+      - ./volumes/api-schema/generated:/api-schema:ro
+
+  api-schema:
+    build:
+      context: .
+      dockerfile: containers/api-schema/Dockerfile
+    # 出力するときだけ動かすので、just up では起動しない
+    profiles: ["tools"]
+    volumes:
+      - ./volumes/api-schema:/app
+      # ソースのマウントでイメージの node_modules を隠さない
+      - /app/node_modules
 
   backend:
     <<: *backend

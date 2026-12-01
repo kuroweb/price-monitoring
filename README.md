@@ -21,6 +21,10 @@ AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-
 - Rails
 - OpenID Connect（実装中）
 
+### API スキーマ
+
+- TypeSpec（OpenAPI 3.0 を出力）
+
 ### 運用監視
 
 - Datadog
