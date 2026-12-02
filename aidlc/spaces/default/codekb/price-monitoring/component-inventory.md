@@ -6,7 +6,7 @@
 
 ## Frontend
 
-Next.js の画面。`volumes/frontend`。商品計測と商品モニタリングの route は `app/product-crawl-results` と `app/product-monitoring`。販売状態の表示は `features/product-monitoring`。BFF へは `lib/http-client.ts` で依存する。
+Next.js の画面。`volumes/frontend`。商品計測と商品モニタリングの route は `app/product-monitoring`。販売状態の表示は `features/product-monitoring`。BFF へは `lib/http-client.ts` で依存する。
 
 ## Backend
 
