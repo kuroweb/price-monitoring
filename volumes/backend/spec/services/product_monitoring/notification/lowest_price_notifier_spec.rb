@@ -6,13 +6,54 @@ RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
 
   before { stub_const("ENV", ENV.to_hash.merge("PRODUCT_MONITORING_DISCORD_WEBHOOK_URL" => webhook)) }
 
-  it "初回は通知せず、変化時に通知し、同じ最安を再通知しない" do
+  it "初回は通知せず、値下がりで通知し、同じ最安を再通知しない" do
     result = create(:product_monitoring_crawl_result, sold: false, price: 100)
     request = stub_request(:post, webhook).to_return(status: 204)
     described_class.call(monitor: setting)
     expect(request).not_to have_been_requested
     result.update!(price: 90)
     described_class.call(monitor: setting)
+    described_class.call(monitor: setting)
+    expect(request).to have_been_requested.once
+  end
+
+  it "値上がりでは通知せず基準を更新し、更新後の基準から値下がりしたときに通知する" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    request = stub_request(:post, webhook).to_return(status: 204)
+    described_class.call(monitor: setting)
+    result.update!(price: 120)
+    described_class.call(monitor: setting)
+    expect(request).not_to have_been_requested
+    expect(setting.reload.last_lowest_signature).to eq("price:120")
+    result.update!(price: 110)
+    described_class.call(monitor: setting)
+    expect(request).to have_been_requested.once
+    expect(setting.reload.last_lowest_signature).to eq("price:110")
+  end
+
+  it "価格が下がらない最安値の出品の入れ替わりでは通知しない" do
+    first = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    request = stub_request(:post, webhook).to_return(status: 204)
+    described_class.call(monitor: setting)
+    second = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    described_class.call(monitor: setting)
+    first.update!(sold: true)
+    described_class.call(monitor: setting)
+    create(:product_monitoring_crawl_result, sold: false, price: 150)
+    second.update!(price: 200)
+    described_class.call(monitor: setting)
+    expect(request).not_to have_been_requested
+    expect(setting.reload.last_lowest_signature).to eq("price:150")
+  end
+
+  it "旧形式の基準は基準なしとして扱い、通知せず新形式で作り直す" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    request = stub_request(:post, webhook).to_return(status: 204)
+    setting.update!(last_lowest_signature: Digest::SHA256.hexdigest("legacy"))
+    described_class.call(monitor: setting)
+    expect(request).not_to have_been_requested
+    expect(setting.reload.last_lowest_signature).to eq("price:100")
+    result.update!(price: 90)
     described_class.call(monitor: setting)
     expect(request).to have_been_requested.once
   end
