@@ -69,9 +69,7 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ## 管理画面の操作と状態表示
 
-- Backmarket モニタリングの収集設定一覧の操作は「…」にまとめ、編集・複製・削除を選べるようにする。
-- 収集設定の削除では対象名を確認し、処理中は削除の再操作を防ぐ。作成・更新フォームも送信中の表示とボタンの無効化で再送信を防ぐ。
-- 商品モニタリングの画面操作は [外部仕様](../../features/product-monitoring/external-spec.md) を参照する。
+- 各機能の画面操作は、各機能の外部仕様（[商品モニタリング](../../features/product-monitoring/external-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/external-spec.md#収集設定)）を参照する。
 - API の取得失敗はエラー画面で再試行を案内し、取得成功時の空一覧と区別する。成功時に対象がなければ追加や絞り込み変更を案内する。
 
 ## 代表コード

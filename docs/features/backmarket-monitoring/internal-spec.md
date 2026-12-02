@@ -31,7 +31,7 @@ sequenceDiagram
     Sync->>Discord: 値下がり・入荷の出品を通知
 ```
 
-`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が、10分ごとに `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積む。EnqueueSyncJob は、有効な収集設定のうち、最後に同期ジョブを積んだ時刻（`crawl_enqueued_at`）から取得間隔（`crawl_interval_minutes`）が経ったものだけに `BackmarketMonitoring::Crawling::SyncJob` を積み、時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。EnqueueSyncJob は同期ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。取得間隔は10〜50分の10分刻みと1・2・3・4・6・8・12時間・1日から選び、既定は10分。cron が10分ごとに起動するので、10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ収集設定の SyncJob は重ねて実行しない。削除された収集設定はスキップする。
+`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が、10分ごとに `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積む。EnqueueSyncJob は、有効な収集設定のうち、最後に同期ジョブを積んだ時刻（`crawl_enqueued_at`）から取得間隔（`crawl_interval_minutes`）が経ったものだけに `BackmarketMonitoring::Crawling::SyncJob` を積み、時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。EnqueueSyncJob は同期ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。取得間隔の選択肢は [外部仕様](external-spec.md#収集設定の取得間隔) のとおりで、cron が10分ごとに起動するので、10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ収集設定の SyncJob は重ねて実行しない。削除された収集設定はスキップする。
 
 ## 取得
 
