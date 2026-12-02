@@ -123,7 +123,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 
 ## product_monitoring_daily_market_prices
 
-商品モニタリングの日次相場を持つ。`product_monitoring_monitors` の行ごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
+商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
 
 ### カラム
 
@@ -135,7 +135,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | transaction_count | integer | NOT NULL | default `0` | 取引件数 |
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
-| monitor_id | bigint | NOT NULL | FK → `product_monitoring_monitors.id` | 集計の対象 |
+| monitor_id | bigint | NOT NULL | FK → `product_monitoring_monitors.id` | 集計したモニター |
 
 ### インデックス
 
@@ -186,7 +186,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 
 ## product_monitoring_monitors
 
-全収集設定の収集結果から、抽出条件（必須語・除外語・価格帯）で見たい商品を選ぶ設定を持つ（[GLOSSARY.md](../../../GLOSSARY.md) の monitor）。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。
+モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。
 
 ### カラム
 
