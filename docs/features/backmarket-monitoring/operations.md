@@ -12,7 +12,7 @@ sequenceDiagram
     participant api as Backmarket の検索 API
     participant discord as Discord
     user->>target: 出品者ページの URL とモデルを登録
-    loop 収集設定ごとの取得間隔（既定10分）
+    loop 収集設定ごとの取得間隔
         crawl->>api: 出品者とモデルで出品を取得
         crawl->>crawl: 前回と違う出品を保存
         crawl->>discord: 値下がり・入荷を通知
@@ -29,20 +29,18 @@ sequenceDiagram
 | 収集結果 | `/backmarket-monitoring` | 収集設定ごとの、在庫のある出品（安い順） | 収集設定の編集 |
 | 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の名前・出品者ページの URL・モデル・取得間隔・有効 | 追加・編集・複製・削除 |
 
-旧パスの `/backmarket` と `/admin/backmarket` は、それぞれ上の画面へ転送する。
-
 ## 収集設定を登録する
 
 1. Backmarket で出品者ページ（商品ページの出品者名から開く。`https://www.backmarket.co.jp/ja-jp/s/...`）を開き、URL を控える。「取り扱い商品」でモデルを絞ったときの「モデル」の名前（例: `Mac Studio`）も控える。
 2. 収集設定の画面で「収集設定を追加」を押す。
-3. 名前、出品者ページの URL、モデル（カンマか改行で区切る）を入れ、「取得間隔」を選んで（既定は10分）、「登録」を押す。
-4. 次の定期取得（10分ごとに起動し、取得間隔が経っていれば取得する）の後、収集結果の画面に出る。初回の取得では通知しない。
+3. 名前、出品者ページの URL、モデル（カンマか改行で区切る）を入れ、「取得間隔」を選んで、「登録」を押す。取得間隔の選択肢は[外部仕様](external-spec.md#収集設定の取得間隔)を参照する。
+4. 次の定期取得の後、収集結果の画面に出る。初回の取得では通知しないので、登録直後に通知が来なくても異常ではない（[変化通知](external-spec.md#変化通知)）。
 
 取得を止めるときは、収集設定の「…」から「編集」を開き、「有効」を外して「更新」を押す。**削除すると収集結果も消える**ので、履歴を残すなら無効にする。
 
 ## 通知先を設定する
 
-通知先は環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。ローカルではリポジトリルートの `.env` に書き、`docker compose up -d` で backend の各コンテナを作り直す。未設定なら通知しない。
+通知先は環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。ローカルではリポジトリルートの `.env` に書き、[`just up`](../../development/operations/local-environment.md) で backend の各コンテナを作り直す。未設定なら通知しない。
 
 ## 検索 API が壊れたときに気づく
 
