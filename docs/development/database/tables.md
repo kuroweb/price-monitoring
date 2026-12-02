@@ -5,7 +5,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## backmarket_monitoring_watch_results
 
-1行は、出品を取得した時点の収集結果。保存の規則は [Backmarket モニタリングの内部仕様](../../features/backmarket-monitoring/internal-spec.md#保存) を参照する。
+Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は [Backmarket モニタリングの内部仕様](../../features/backmarket-monitoring/internal-spec.md#保存) を参照する。
 
 ### カラム
 
@@ -33,7 +33,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## backmarket_monitoring_watch_targets
 
-1行は、出品者とモデルの組からなる収集設定。
+Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。
 
 ### カラム
 
@@ -56,7 +56,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_crawl_results
 
-1行は、収集設定がサイトから集めた収集結果。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#取得して保存する) を参照する。
+商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#取得して保存する) を参照する。
 
 ### カラム
 
@@ -96,7 +96,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_crawl_settings
 
-1行は、収集結果を集める収集設定。
+商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。定期取得は取得間隔と最後に一覧ジョブを積んだ日時から、取得する収集設定を選ぶ。
 
 ### カラム
 
@@ -123,7 +123,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_daily_market_prices
 
-1行は、`product_monitoring_monitors` の1行の1日分の日次相場。
+商品モニタリングの日次相場を持つ。`product_monitoring_monitors` の行ごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
 
 ### カラム
 
@@ -146,7 +146,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_excluded_listings
 
-1行は、除外した出品。
+利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。収集結果の表示・通知・日次相場の集計で、この組に一致する収集結果を外すのに使う。
 
 ### カラム
 
@@ -166,7 +166,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_excluded_sellers
 
-1行は、除外する出品者。
+利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）の組で一意で、どの設定にも属さない。収集結果の表示・通知・日次相場の集計で、この出品者の収集結果を外すのに使う。
 
 ### カラム
 
@@ -186,7 +186,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## product_monitoring_monitors
 
-1行は、抽出条件で収集結果を選ぶ設定（[GLOSSARY.md](../../../GLOSSARY.md) の monitor）。
+全収集設定の収集結果から、抽出条件（必須語・除外語・価格帯）で見たい商品を選ぶ設定を持つ（[GLOSSARY.md](../../../GLOSSARY.md) の monitor）。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。
 
 ### カラム
 
@@ -211,7 +211,7 @@ BFF / batch のテーブルのカラム・インデックス・外部キーと�
 
 ## users
 
-1行は、BFF にログインした会員。
+BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。
 
 ### カラム
 
