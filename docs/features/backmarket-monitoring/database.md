@@ -1,6 +1,6 @@
 # Backmarket モニタリングの DB
 
-Backmarket モニタリングのテーブル間の関連を確認する開発者向けに、ER 図で示す。カラム・インデックス・外部キーは [テーブル定義](../../development/database/tables.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
+Backmarket モニタリングのテーブル間の関連を確認する開発者向けに、ER 図で示す。物理定義は [schema.rb](../../../volumes/backend/db/schema.rb)、カラムの意味は [テーブル定義](../../development/database/tables.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
 
 ## アソシエーション
 
