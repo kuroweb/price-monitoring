@@ -1,6 +1,9 @@
 module ProductMonitoring
   module Notification
     class LowestPriceNotifier
+      # 列を足さずに前回の最安値を last_lowest_signature に持つ。price: で始まらない以前の形式の値は基準なしとして読む
+      PRICE_PREFIX = "price:".freeze
+
       def self.call(monitor:)
         new(monitor:).call
       end
@@ -24,17 +27,27 @@ module ProductMonitoring
 
       def evaluate
         results = Search::LowestCrawlResults.call(monitor: monitor)
-        signature = lowest_signature(results)
-        previous = monitor.last_lowest_signature
-        return if previous == signature
-        return if previous.present? && results.any? && DiscordWebhook.configured? &&
-                  !DiscordWebhook.post(content(results))
+        # 出品が一度なくなっても前回の最安値と比べるため、基準を残す
+        return if results.empty?
 
-        monitor.update!(last_lowest_signature: signature)
+        price = results.first.price
+        baseline = "#{PRICE_PREFIX}#{price}"
+        return if monitor.last_lowest_signature == baseline
+        return if cheaper_than_previous?(price) && DiscordWebhook.configured? && !DiscordWebhook.post(content(results))
+
+        monitor.update!(last_lowest_signature: baseline)
       end
 
-      def lowest_signature(results)
-        Digest::SHA256.hexdigest(results.map { |r| [r.platform, r.external_id, r.price] }.sort.to_json)
+      def cheaper_than_previous?(price)
+        previous = previous_price
+        previous.present? && price < previous
+      end
+
+      def previous_price
+        value = monitor.last_lowest_signature
+        return unless value&.start_with?(PRICE_PREFIX)
+
+        Integer(value.delete_prefix(PRICE_PREFIX), exception: false)
       end
 
       def content(results)
