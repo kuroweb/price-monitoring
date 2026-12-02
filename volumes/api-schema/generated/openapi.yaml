@@ -372,7 +372,7 @@ paths:
   /api/v1/product_monitoring/daily_market_prices:
     get:
       operationId: DailyMarketPrices_list
-      description: すべてのモニタリング設定の日次相場を、モニタリング設定の id と日付の順に返す
+      description: すべてのモニターの日次相場を、モニターの id と日付の順に返す
       parameters: []
       responses:
         '200':
@@ -530,7 +530,7 @@ paths:
   /api/v1/product_monitoring/monitors:
     get:
       operationId: Monitors_list
-      description: モニタリング設定を id の新しい順に返し、通知先が設定されているかも返す
+      description: モニターを id の新しい順に返し、通知先が設定されているかも返す
       parameters: []
       responses:
         '200':
@@ -543,7 +543,7 @@ paths:
         - ProductMonitoring
     post:
       operationId: Monitors_create
-      description: モニタリング設定を検証して保存し、保存した設定を返す
+      description: モニターを検証して保存し、保存した設定を返す
       parameters: []
       responses:
         '200':
@@ -569,12 +569,12 @@ paths:
   /api/v1/product_monitoring/monitors/{id}:
     put:
       operationId: Monitors_update
-      description: モニタリング設定を検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する
+      description: モニターを検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する
       parameters:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -607,12 +607,12 @@ paths:
               $ref: '#/components/schemas/ProductMonitoring.MonitorRequest'
     delete:
       operationId: Monitors_delete
-      description: モニタリング設定と、その日次相場を削除する
+      description: モニターと、その日次相場を削除する
       parameters:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -639,7 +639,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -666,7 +666,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -722,7 +722,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -749,7 +749,7 @@ paths:
         - name: id
           in: path
           required: true
-          description: モニタリング設定の id
+          description: モニターの id
           schema:
             type: integer
             format: int64
@@ -1430,7 +1430,7 @@ components:
         monitor_id:
           type: integer
           format: int64
-          description: モニタリング設定の id
+          description: モニターの id
       description: 日次相場
       additionalProperties: false
     ProductMonitoring.DailyMarketPriceList:
@@ -1442,7 +1442,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductMonitoring.DailyMarketPrice'
-          description: 日次相場。モニタリング設定の id と日付の順
+          description: 日次相場。モニターの id と日付の順
       description: 日次相場の一覧
       additionalProperties: false
     ProductMonitoring.DisplayedExcludedListing:
@@ -1616,7 +1616,7 @@ components:
         id:
           type: integer
           format: int64
-          description: モニタリング設定の id
+          description: モニターの id
         name:
           type: string
           description: 名前。1〜255文字
@@ -1654,7 +1654,7 @@ components:
           type: string
           format: date-time
           description: 更新日時
-      description: モニタリング設定
+      description: モニター
       additionalProperties: false
     ProductMonitoring.MonitorCrawlResultList:
       type: object
@@ -1677,7 +1677,7 @@ components:
         has_more:
           type: boolean
           description: 詳細で、同じ条件の次のページがあるか。一覧のときは無い
-      description: モニタリング設定に合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧
+      description: モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧
       additionalProperties: false
     ProductMonitoring.MonitorList:
       type: object
@@ -1689,11 +1689,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductMonitoring.Monitor'
-          description: モニタリング設定。id の新しい順
+          description: モニター。id の新しい順
         discord_configured:
           type: boolean
           description: 通知先が使える形で設定されているか
-      description: モニタリング設定の一覧
+      description: モニターの一覧
       additionalProperties: false
     ProductMonitoring.MonitorRequest:
       type: object
@@ -1739,7 +1739,7 @@ components:
           nullable: true
           minimum: 0
           description: 価格の上限。null は上限なし。下限より小さくできない
-      description: モニタリング設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する
+      description: モニターの登録・更新の内容。更新でも、省略した項目は既定値で保存する
       additionalProperties: false
     ProductMonitoring.MonitorSummary:
       type: object

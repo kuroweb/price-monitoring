@@ -233,10 +233,10 @@ model CrawlResultPage {
   has_more: boolean;
 }
 
-@doc("モニタリング設定")
+@doc("モニター")
 @extension("additionalProperties", false)
 model Monitor {
-  @doc("モニタリング設定の id")
+  @doc("モニターの id")
   id: int64;
 
   @doc("名前。1〜255文字")
@@ -267,17 +267,17 @@ model Monitor {
   updated_at: offsetDateTime;
 }
 
-@doc("モニタリング設定の一覧")
+@doc("モニターの一覧")
 @extension("additionalProperties", false)
 model MonitorList {
-  @doc("モニタリング設定。id の新しい順")
+  @doc("モニター。id の新しい順")
   monitors: Monitor[];
 
   @doc("通知先が使える形で設定されているか")
   discord_configured: boolean;
 }
 
-@doc("モニタリング設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する")
+@doc("モニターの登録・更新の内容。更新でも、省略した項目は既定値で保存する")
 @extension("additionalProperties", false)
 model MonitorRequest {
   @doc("名前。空白だけは不可")
@@ -308,7 +308,7 @@ model MonitorRequest {
   max_price?: int32 | null;
 }
 
-@doc("モニタリング設定に合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧")
+@doc("モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧")
 @extension("additionalProperties", false)
 model MonitorCrawlResultList {
   @doc("収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む")
@@ -362,14 +362,14 @@ model DailyMarketPrice {
   @doc("更新日時")
   updated_at: offsetDateTime;
 
-  @doc("モニタリング設定の id")
+  @doc("モニターの id")
   monitor_id: int64;
 }
 
 @doc("日次相場の一覧")
 @extension("additionalProperties", false)
 model DailyMarketPriceList {
-  @doc("日次相場。モニタリング設定の id と日付の順")
+  @doc("日次相場。モニターの id と日付の順")
   daily_market_prices: DailyMarketPrice[];
 }
 
@@ -542,26 +542,26 @@ interface CrawlResults {
 @tag("ProductMonitoring")
 @route("/api/v1/product_monitoring/monitors")
 interface Monitors {
-  @doc("モニタリング設定を id の新しい順に返し、通知先が設定されているかも返す")
+  @doc("モニターを id の新しい順に返し、通知先が設定されているかも返す")
   @get
   list(): MonitorList;
 
-  @doc("モニタリング設定を検証して保存し、保存した設定を返す")
+  @doc("モニターを検証して保存し、保存した設定を返す")
   @post
   create(@body body: MonitorRequest): Monitor | Common.BadRequestResponse;
 
-  @doc("モニタリング設定を検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する")
+  @doc("モニターを検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する")
   @put
   @route("{id}")
   update(
-    @doc("モニタリング設定の id") @path id: int64,
+    @doc("モニターの id") @path id: int64,
     @body body: MonitorRequest,
   ): Monitor | Common.BadRequestResponse | Common.NotFoundResponse;
 
-  @doc("モニタリング設定と、その日次相場を削除する")
+  @doc("モニターと、その日次相場を削除する")
   @delete
   @route("{id}")
-  delete(@doc("モニタリング設定の id") @path id: int64):
+  delete(@doc("モニターの id") @path id: int64):
     | EmptyOk
     | Common.NotFoundResponse;
 
@@ -569,7 +569,7 @@ interface Monitors {
   @get
   @route("{id}/crawl_results")
   crawlResults(
-    @doc("モニタリング設定の id") @path id: int64,
+    @doc("モニターの id") @path id: int64,
     @doc("詳細の販売状態。省略時は `all`") @query sale_status?: SaleStatus,
     @doc("詳細の並び。省略時は `newest`") @query sort?: CrawlResultSort,
     @doc("詳細のページ。1から。省略時は 1")
@@ -581,14 +581,14 @@ interface Monitors {
   @doc("販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す")
   @get
   @route("{id}/summary")
-  summary(@doc("モニタリング設定の id") @path id: int64):
+  summary(@doc("モニターの id") @path id: int64):
     | MonitorSummary
     | Common.NotFoundResponse;
 
   @doc("今日を含む直近30日の日次相場を集計して保存する")
   @post
   @route("{id}/aggregate_daily_market_prices")
-  aggregateDailyMarketPrices(@doc("モニタリング設定の id") @path id: int64):
+  aggregateDailyMarketPrices(@doc("モニターの id") @path id: int64):
     | EmptyOk
     | Common.NotFoundResponse;
 
@@ -596,7 +596,7 @@ interface Monitors {
   @get
   @route("{id}/transactions")
   transactions(
-    @doc("モニタリング設定の id") @path id: int64,
+    @doc("モニターの id") @path id: int64,
     @doc("開始日") @query start_date: plainDate,
     @doc("終了日") @query end_date: plainDate,
   ): TransactionList | Common.BadRequestResponse | Common.NotFoundResponse;
@@ -605,7 +605,7 @@ interface Monitors {
 @tag("ProductMonitoring")
 @route("/api/v1/product_monitoring/daily_market_prices")
 interface DailyMarketPrices {
-  @doc("すべてのモニタリング設定の日次相場を、モニタリング設定の id と日付の順に返す")
+  @doc("すべてのモニターの日次相場を、モニターの id と日付の順に返す")
   @get
   list(): DailyMarketPriceList;
 }

@@ -1,6 +1,8 @@
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import { getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
+import { backmarketMonitoringTabs } from '@/features/backmarket-monitoring/lib/tabs'
 
 const Page = async () => {
   const watchTargetsResponse = await getWatchTargets()
@@ -13,6 +15,7 @@ const Page = async () => {
 
   return (
     <Layout>
+      <Tabs label='Backmarket モニタリング' items={backmarketMonitoringTabs} />
       <div className='grid grid-cols-1 gap-4'>
         <div className='card w-full bg-base-300'>
           <div className='card-body'>

@@ -8,7 +8,7 @@ module ProductMonitoring
       end
 
       def initialize(monitor:, params:)
-        raise ArgumentError, "モニタリング設定の形式が不正です" unless params.respond_to?(:to_h)
+        raise ArgumentError, "モニターの形式が不正です" unless params.respond_to?(:to_h)
 
         @monitor = monitor
         @values = params.to_h.deep_symbolize_keys

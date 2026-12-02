@@ -127,7 +127,7 @@ export default function MonitorDetail({
     <div className='space-y-4'>
       <nav className='breadcrumbs p-0 text-sm text-base-content/65' aria-label='パンくずリスト'>
         <ul>
-          <li><Link href='/product-monitoring/monitors'>モニタリング設定</Link></li>
+          <li><Link href='/product-monitoring/monitors'>モニター</Link></li>
           <li aria-current='page'>{monitor.name}</li>
         </ul>
       </nav>

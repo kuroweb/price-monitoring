@@ -105,7 +105,7 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
   await user.click(screen.getByRole('button', { name: '次へ' }))
   expect(await screen.findByText('iPad Pro 2')).toBeInTheDocument()
   expect(searchCrawlResults).toHaveBeenLastCalledWith({ ...criteria, saleStatus: 'all', sort: 'price_asc', page: 2 })
-  await user.click(screen.getByRole('button', { name: 'この条件でモニタリングを作成' }))
+  await user.click(screen.getByRole('button', { name: 'この条件でモニターを作成' }))
 
   const modal = within(screen.getByRole('dialog'))
   expect(modal.getByLabelText(/必須語/)).toHaveValue('"iPad Pro" 64GB Wi-Fi')
@@ -123,7 +123,7 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
 
 it('検索前、失敗、0件を区別し、結果が0件でも条件を引き継げる', async () => {
   const user = userEvent.setup()
-  const createButton = { name: 'この条件でモニタリングを作成' }
+  const createButton = { name: 'この条件でモニターを作成' }
   vi.mocked(searchCrawlResults)
     .mockResolvedValueOnce({ data: null, error: null, status: 503 })
     .mockResolvedValueOnce({

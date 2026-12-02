@@ -169,7 +169,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** @description すべてのモニタリング設定の日次相場を、モニタリング設定の id と日付の順に返す */
+    /** @description すべてのモニターの日次相場を、モニターの id と日付の順に返す */
     get: operations['DailyMarketPrices_list']
     put?: never
     post?: never
@@ -256,10 +256,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** @description モニタリング設定を id の新しい順に返し、通知先が設定されているかも返す */
+    /** @description モニターを id の新しい順に返し、通知先が設定されているかも返す */
     get: operations['Monitors_list']
     put?: never
-    /** @description モニタリング設定を検証して保存し、保存した設定を返す */
+    /** @description モニターを検証して保存し、保存した設定を返す */
     post: operations['Monitors_create']
     delete?: never
     options?: never
@@ -275,10 +275,10 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    /** @description モニタリング設定を検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する */
+    /** @description モニターを検証して保存し、保存後の設定を返す。抽出条件を変えたときは、それまでの日次相場を削除する */
     put: operations['Monitors_update']
     post?: never
-    /** @description モニタリング設定と、その日次相場を削除する */
+    /** @description モニターと、その日次相場を削除する */
     delete: operations['Monitors_delete']
     options?: never
     head?: never
@@ -785,13 +785,13 @@ export interface components {
       updated_at: string
       /**
        * Format: int64
-       * @description モニタリング設定の id
+       * @description モニターの id
        */
       monitor_id: number
     }
     /** @description 日次相場の一覧 */
     'ProductMonitoring.DailyMarketPriceList': {
-      /** @description 日次相場。モニタリング設定の id と日付の順 */
+      /** @description 日次相場。モニターの id と日付の順 */
       daily_market_prices: components['schemas']['ProductMonitoring.DailyMarketPrice'][]
     }
     /** @description 表示用の項目を付けた除外した出品。名前・商品ページ・画像は、同じ出品（`platform` と `external_id` の組）の収集結果のうち id が最も大きい行から引く */
@@ -890,11 +890,11 @@ export interface components {
       /** @description サイト上の出品者ID。英数字と `_`・`.`・`-` で255文字以内。前後の空白を除き、大文字小文字を区別してそのまま保存する */
       seller_id: string
     }
-    /** @description モニタリング設定 */
+    /** @description モニター */
     'ProductMonitoring.Monitor': {
       /**
        * Format: int64
-       * @description モニタリング設定の id
+       * @description モニターの id
        */
       id: number
       /** @description 名前。1〜255文字 */
@@ -928,7 +928,7 @@ export interface components {
        */
       updated_at: string
     }
-    /** @description モニタリング設定に合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧 */
+    /** @description モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧 */
     'ProductMonitoring.MonitorCrawlResultList': {
       /** @description 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む */
       crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
@@ -945,14 +945,14 @@ export interface components {
       /** @description 詳細で、同じ条件の次のページがあるか。一覧のときは無い */
       has_more?: boolean
     }
-    /** @description モニタリング設定の一覧 */
+    /** @description モニターの一覧 */
     'ProductMonitoring.MonitorList': {
-      /** @description モニタリング設定。id の新しい順 */
+      /** @description モニター。id の新しい順 */
       monitors: components['schemas']['ProductMonitoring.Monitor'][]
       /** @description 通知先が使える形で設定されているか */
       discord_configured: boolean
     }
-    /** @description モニタリング設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する */
+    /** @description モニターの登録・更新の内容。更新でも、省略した項目は既定値で保存する */
     'ProductMonitoring.MonitorRequest': {
       /** @description 名前。空白だけは不可 */
       name: string
@@ -1735,7 +1735,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never
@@ -1780,7 +1780,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never
@@ -1812,7 +1812,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never
@@ -1851,7 +1851,7 @@ export interface operations {
       }
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never
@@ -1892,7 +1892,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never
@@ -1929,7 +1929,7 @@ export interface operations {
       }
       header?: never
       path: {
-        /** @description モニタリング設定の id */
+        /** @description モニターの id */
         id: number
       }
       cookie?: never

@@ -261,7 +261,7 @@ export default function CrawlResultSearch() {
                 disabled={pending}
                 onClick={() => setCreatingMonitor(true)}
               >
-                この条件でモニタリングを作成
+                この条件でモニターを作成
               </button>
             )}
           </header>

@@ -5,6 +5,8 @@ import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
+import { matchesPath } from '@/lib/path'
+
 type Props = {
   open: boolean
   setOpen: Dispatch<SetStateAction<boolean>>
@@ -13,6 +15,7 @@ type Props = {
 type MenuItem = {
   label: string
   href: string
+  basePath: string
   icon: ReactNode
 }
 
@@ -39,42 +42,23 @@ const listIcon = (
   </svg>
 )
 
-const menuGroups: { title: string; items: MenuItem[] }[] = [
+const menuItems: MenuItem[] = [
   {
-    title: '商品モニタリング',
-    items: [
-      { label: 'モニタリング設定', href: '/product-monitoring/monitors', icon: settingsIcon },
-      { label: '収集設定', href: '/product-monitoring/crawl-settings', icon: listIcon },
-      { label: '収集結果を検索', href: '/product-monitoring/crawl-results/search', icon: listIcon },
-      { label: '除外する出品者', href: '/product-monitoring/excluded-sellers', icon: settingsIcon },
-      { label: '除外した出品', href: '/product-monitoring/excluded-listings', icon: settingsIcon },
-    ],
+    label: '商品モニタリング',
+    href: '/product-monitoring/monitors',
+    basePath: '/product-monitoring',
+    icon: settingsIcon,
   },
   {
-    title: 'Backmarket モニタリング',
-    items: [
-      { label: '収集結果', href: '/backmarket-monitoring', icon: listIcon },
-      { label: '収集設定', href: '/backmarket-monitoring/watch-targets', icon: settingsIcon },
-    ],
+    label: 'Backmarket モニタリング',
+    href: '/backmarket-monitoring',
+    basePath: '/backmarket-monitoring',
+    icon: listIcon,
   },
 ]
 
-const matchesPath = (pathname: string, href: string) =>
-  pathname === href || pathname.startsWith(`${href}/`)
-
-// 親のパスを href に持つ項目も前方一致するため、最も具体的な 1 つだけを選択状態にする
-const findActiveHref = (pathname: string) =>
-  menuGroups
-    .flatMap((group) => group.items.map((item) => item.href))
-    .filter((href) => matchesPath(pathname, href))
-    .reduce<string | undefined>(
-      (longest, href) => (longest === undefined || href.length > longest.length ? href : longest),
-      undefined,
-    )
-
 const Sidebar = ({ open, setOpen }: Props) => {
   const pathname = usePathname()
-  const activeHref = findActiveHref(pathname)
 
   return (
     <>
@@ -85,32 +69,27 @@ const Sidebar = ({ open, setOpen }: Props) => {
       >
         <div className='flex h-full min-h-0 flex-1 flex-col bg-base-300'>
           <nav className='flex flex-1 flex-col overflow-y-auto pb-4 pt-5'>
-            {menuGroups.map((group) => (
-              <div key={group.title} className='pb-4'>
-                <p className='px-4 pb-2 text-sm font-normal text-gray-500'>{group.title}</p>
-                <ul className='space-y-1'>
-                  {group.items.map((item) => {
-                    const active = item.href === activeHref
+            <ul className='space-y-1'>
+              {menuItems.map((item) => {
+                const active = matchesPath(pathname, item.basePath)
 
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          onClick={() => setOpen(false)}
-                          aria-current={active ? 'page' : undefined}
-                          className={`flex items-center rounded-lg px-4 py-2 text-base font-normal hover:bg-base-200 ${
-                            active ? 'bg-base-200 font-semibold' : ''
-                          }`}
-                        >
-                          {item.icon}
-                          <span className='ml-3'>{item.label}</span>
-                        </Link>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            ))}
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-base font-normal hover:bg-base-200 ${
+                        active ? 'bg-base-200 font-semibold' : ''
+                      }`}
+                    >
+                      {item.icon}
+                      <span className='ml-3'>{item.label}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
           </nav>
         </div>
       </aside>

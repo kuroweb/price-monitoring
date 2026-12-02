@@ -194,7 +194,7 @@ RSpec.describe SessionsController, type: :request do
   end
 
   describe "GET /auth/failure のリクエスト" do
-    it "認証失敗を示してモニタリング設定の一覧へリダイレクトすること" do
+    it "認証失敗を示してモニターの一覧へリダイレクトすること" do
       get "/auth/failure", params: { message: "invalid_credentials" }
 
       expect(response).to redirect_to("/product-monitoring/monitors?auth_error=1")

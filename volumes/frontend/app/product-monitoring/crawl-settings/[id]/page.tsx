@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import { getCrawlResults, getCrawlSetting } from '@/features/product-monitoring/api/actions'
 import CrawlSettingDetail from '@/features/product-monitoring/components/CrawlSettingDetail'
+import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const id = Number((await params).id)
@@ -19,6 +21,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
 
   return (
     <Layout>
+      <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
           <div className='breadcrumbs p-0 text-sm'>
