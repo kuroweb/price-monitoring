@@ -46,16 +46,18 @@ RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
     expect(setting.reload.last_lowest_signature).to eq("price:150")
   end
 
-  it "旧形式の基準は基準なしとして扱い、通知せず新形式で作り直す" do
-    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
-    request = stub_request(:post, webhook).to_return(status: 204)
-    setting.update!(last_lowest_signature: Digest::SHA256.hexdigest("legacy"))
-    described_class.call(monitor: setting)
-    expect(request).not_to have_been_requested
-    expect(setting.reload.last_lowest_signature).to eq("price:100")
-    result.update!(price: 90)
-    described_class.call(monitor: setting)
-    expect(request).to have_been_requested.once
+  [Digest::SHA256.hexdigest("legacy"), "empty"].each do |legacy|
+    it "以前の形式の基準 #{legacy} は基準なしとして扱い、通知せず作り直す" do
+      result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+      request = stub_request(:post, webhook).to_return(status: 204)
+      setting.update!(last_lowest_signature: legacy)
+      described_class.call(monitor: setting)
+      expect(request).not_to have_been_requested
+      expect(setting.reload.last_lowest_signature).to eq("price:100")
+      result.update!(price: 90)
+      described_class.call(monitor: setting)
+      expect(request).to have_been_requested.once
+    end
   end
 
   it "無効なモニタリングは最安の変化を通知せず基準も更新しない" do
@@ -98,14 +100,26 @@ RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
     expect(request).to have_been_requested.once
   end
 
-  it "最安消失時は通知せず、再出現時に通知する" do
-    result = create(:product_monitoring_crawl_result, sold: false)
+  it "最安値の出品がなくなっても基準を残し、同じ価格で再び現れたときは通知しない" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    request = stub_request(:post, webhook).to_return(status: 204)
+    described_class.call(monitor: setting)
+    result.update!(sold: true)
+    described_class.call(monitor: setting)
+    expect(setting.reload.last_lowest_signature).to eq("price:100")
+    result.update!(sold: false)
+    described_class.call(monitor: setting)
+    expect(request).not_to have_been_requested
+  end
+
+  it "最安値の出品がなくなったあと、前回より安い価格で現れたときに通知する" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
     request = stub_request(:post, webhook).to_return(status: 204)
     described_class.call(monitor: setting)
     result.update!(sold: true)
     described_class.call(monitor: setting)
     expect(request).not_to have_been_requested
-    result.update!(sold: false)
+    create(:product_monitoring_crawl_result, sold: false, price: 90)
     described_class.call(monitor: setting)
     expect(request).to have_been_requested.once
   end

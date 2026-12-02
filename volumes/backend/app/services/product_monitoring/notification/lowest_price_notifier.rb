@@ -1,9 +1,8 @@
 module ProductMonitoring
   module Notification
     class LowestPriceNotifier
-      # 列を足さずに前回の最安値を last_lowest_signature に持つ。接頭辞の無い旧形式のハッシュは基準なしとして読む
+      # 列を足さずに前回の最安値を last_lowest_signature に持つ。price: で始まらない以前の形式の値は基準なしとして読む
       PRICE_PREFIX = "price:".freeze
-      EMPTY_BASELINE = "empty".freeze
 
       def self.call(monitor:)
         new(monitor:).call
@@ -28,19 +27,20 @@ module ProductMonitoring
 
       def evaluate
         results = Search::LowestCrawlResults.call(monitor: monitor)
-        baseline = results.empty? ? EMPTY_BASELINE : "#{PRICE_PREFIX}#{results.first.price}"
+        # 出品が一度なくなっても前回の最安値と比べるため、基準を残す
+        return if results.empty?
+
+        price = results.first.price
+        baseline = "#{PRICE_PREFIX}#{price}"
         return if monitor.last_lowest_signature == baseline
-        return if notify?(results) && DiscordWebhook.configured? && !DiscordWebhook.post(content(results))
+        return if cheaper_than_previous?(price) && DiscordWebhook.configured? && !DiscordWebhook.post(content(results))
 
         monitor.update!(last_lowest_signature: baseline)
       end
 
-      def notify?(results)
-        return false if results.empty?
-        return true if monitor.last_lowest_signature == EMPTY_BASELINE
-
+      def cheaper_than_previous?(price)
         previous = previous_price
-        previous.present? && results.first.price < previous
+        previous.present? && price < previous
       end
 
       def previous_price
