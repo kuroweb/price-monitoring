@@ -12,7 +12,7 @@ Orca の worktree で、メインと並行して別の開発環境を動かす�
 
 setup が使うのは、作った worktree にある `orca.yaml`、つまり作成元のブランチにコミットされた内容になる。`orca.yaml` の変更は、作成元のブランチにコミットするまで新しい worktree に反映されない。`orca.yaml` を初めて使うときと変更した後は、Orca の確認画面で setup の実行を許可する。
 
-公開 URL は `https://dev.price-monitoring.com:<port>/` と `https://dev.auth-provider.com:<port>/` になる。worktree で `just url` を実行すると、ポートを埋めた URL を表示する。
+公開 URL と確認方法は [接続先](environment.md#接続先) を参照する。
 
 ## worktree 削除時の後片付け
 
@@ -37,7 +37,7 @@ just ps
 
 DB はコピーされないので、[アプリの初期化と起動](setup.md#アプリの初期化と起動) の `just prepare` を実行する。コピーされた署名鍵は生成し直さない。既存 DB の認証設定を変えるときは [Provider DB の再作成](auth-provider/setup.md#ローカル-provider-db-の再作成) を使う。
 
-frontend はソースを `/app` にマウントしてイメージ内の `node_modules` を隠すので、setup がメインの `node_modules` をコピーする。ブランチの `package-lock.json` がメインと異なるときは、起動前に `docker compose run --rm frontend npm ci` を実行する。
+frontend はソースを `/app` にマウントしてイメージ内の `node_modules` を隠すので、setup がメインの `node_modules` をコピーする。ブランチの `package-lock.json` がメインと異なるときは、起動前に [依存関係の更新・調査](operations/dependencies.md) の `npm ci` を実行する。
 
 ## ポートの衝突
 

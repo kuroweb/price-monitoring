@@ -1,6 +1,6 @@
 # Rails バージョンアップ
 
-このページは、price-monitoring の Rails（BFF / batch）をメジャー・マイナー更新するときの手順をまとめた handbook です。
+Rails（BFF / batch）をメジャー・マイナー更新する開発者向けの手順。
 責務境界は [Backend の責務分離](../architecture.md) を参照する。
 以下のシェル例はホストのリポジトリルートから実行し、アプリの処理は `backend` コンテナ内で行う。
 
@@ -13,7 +13,7 @@
 
 ## 手順
 
-1. **前提**: [初回セットアップ](../../setup.md) に従い DB / Redis / `backend` を起動して状態を確認する。
+1. **前提**: [ローカル環境の起動と状態確認](../../operations/local-environment.md) に従い DB / Redis / `backend` を起動して状態を確認する。
 2. **Gemfile**: `volumes/backend/Gemfile` の `rails` を目標バージョンに更新する。
 3. **bundle**: ホストではなくコンテナ内で更新する。
 
@@ -36,13 +36,13 @@
    docker compose run --rm backend bin/rails db:migrate
    ```
 
-7. **検証**: [共通テスト手順](../../testing.md) の BFF 側 RSpec と、以下の自動読み込み確認を実行する。
+7. **検証**: [テスト](../../testing.md) の BFF の RSpec と、以下の自動読み込み確認を実行する。
 
    ```bash
    docker compose run --rm backend bin/rails zeitwerk:check
    ```
 
-8. **ローカルへの反映**: [ローカル環境の再起動手順](../../operations/local-environment.md) に従い backend / batch コンテナを再起動する。イメージの再ビルドが必要なら [イメージの準備](../../setup.md#イメージの準備) から行う。Integration / Production への反映は [CI/CD](../../cicd/pipeline.md) を参照する。
+8. **ローカルへの反映**: [ローカル環境の起動と状態確認](../../operations/local-environment.md) に従い backend / batch コンテナを再起動する。イメージの再ビルドが必要なら [イメージの準備](../../setup.md#イメージの準備) から行う。Integration / Production への反映は [CI/CD](../../cicd/pipeline.md) を参照する。
 
 ## 避けること
 

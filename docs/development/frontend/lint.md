@@ -24,4 +24,4 @@ JSX の変数参照は ESLint 10 のスコープ解析を使い、JavaScript の
 
 依存更新時は正常なコードの lint だけでなく、違反の報告と自動修正も確認する。
 `tests/tooling/eslint-config.test.ts` が実際の設定を読み込み、import、React、Hooks、Next.js、アクセシビリティ、JSX の代表入力を検証する。
-実行方法は [ローカル開発のテスト手順](../testing.md) を参照する。
+実行方法は [テスト](../testing.md) を参照する。

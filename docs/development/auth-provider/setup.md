@@ -10,7 +10,7 @@
 openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
 ```
 
-鍵を準備したら [開発環境の準備](../setup.md#アプリの初期化と起動) の `just prepare` を使う。BFF DB、Provider DB と seed、サービス起動の順に処理する。worktree の DB はメインと別なので、鍵がコピー済みでも DB の準備は必要になる。
+鍵を準備したら [開発環境の準備](../setup.md#アプリの初期化と起動) の `just prepare` を使う。worktree の DB はメインと別なので、鍵がコピー済みでも DB の準備は必要になる。
 
 Provider 固有の環境変数は任意の `volumes/auth-provider/.env` に置く。Compose の `environment` に定義された DB 接続、`DOMAIN_NAME`、OIDC クライアント設定などは、このファイルの同名値より優先される。
 
@@ -35,7 +35,7 @@ just up
 just ps
 ```
 
-初回準備や日常の起動にこの削除操作は不要。`just prepare` / `just up` は DB を削除しない。Compose の環境変数を変えたら `just up` でコンテナを作り直す。`just restart` では反映されない。
+初回準備や日常の起動にこの削除操作は不要。Compose の環境変数を変えたら `just up` でコンテナを作り直す。`just restart` では反映されない。
 
 ### worktreeのポート変更
 
