@@ -8,6 +8,12 @@ frontend の npm 依存関係は `frontend` コンテナで追加・更新する
 docker compose run --rm frontend npm i
 ```
 
+ブランチを切り替えて `package-lock.json` が変わったときなど、lockfile のとおりに入れ直すときは `npm ci` を使う。`frontend` が起動していなくても使えるよう `run --rm` で実行する。
+
+```bash
+docker compose run --rm frontend npm ci
+```
+
 TypeSpec の npm 依存関係は `api-schema` コンテナで追加・更新する。`node_modules` はイメージに入れていてホストに置かないので、`package.json` と `package-lock.json` を書き換えたら `just api-schema` でイメージをビルドし直して出力する。
 
 ```bash

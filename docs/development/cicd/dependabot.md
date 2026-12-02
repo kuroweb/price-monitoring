@@ -62,7 +62,7 @@ Socket Security の GitHub App をリポジトリにインストールすると�
 | 対象 | 依存関係ファイル | 無料版での検査 |
 | --- | --- | --- |
 | バックエンド・認証アプリ | `Gemfile.lock` | 対象 |
-| Frontend | `package-lock.json` | 対象 |
+| Frontend・API スキーマ（TypeSpec） | `package-lock.json` | 対象 |
 | GitHub Actions | `.github/workflows/*.yml` | 対象外（有料版の機能） |
 
 無料版は公開・非公開のリポジトリを問わず使え、スキャンは月 1,000 回、開発者の席は 1 人までである。席は直近 90 日に対象リポジトリへコミットした人で数える。上限は [Socket の料金表](https://socket.dev/pricing) を参照する。

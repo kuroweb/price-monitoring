@@ -40,7 +40,7 @@ docker compose exec frontend npm run typecheck
 
 ## frontend のテスト
 
-単体・コンポーネントテストは Vitest と React Testing Library を使う。バックエンドや認証アプリへの接続は不要。初回導入時や依存関係の更新後は、起動中の `frontend` コンテナで `docker compose exec frontend npm ci` を実行する。
+単体・コンポーネントテストは Vitest と React Testing Library を使う。バックエンドや認証アプリへの接続は不要。初回導入時や依存関係の更新後は、[依存関係の更新・調査](operations/dependencies.md) の `npm ci` で入れ直す。
 
 ```bash
 just test-frontend
