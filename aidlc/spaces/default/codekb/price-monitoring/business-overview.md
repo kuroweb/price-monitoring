@@ -11,7 +11,7 @@ Web 上の商品の最安値と相場を、自宅のホームラボで調べる�
 - 商品モニタリング設定の条件で、販売中の安い出品と日次の相場を見る
 - Backmarket の監視対象を登録する
 
-商品計測の画面は `/product-crawl-results`、商品モニタリングは `/product-monitoring`。有効な商品計測設定は 10 分ごと、相場集計は毎日 0 時、モニタリング評価は 10 分ごとに Sidekiq が動かす（`volumes/backend/config/schedule.yml`）。
+商品計測と商品モニタリングの画面は `/product-monitoring` 配下（収集設定は `/product-monitoring/crawl-settings`、収集結果の検索は `/product-monitoring/crawl-results/search`）。有効な商品計測設定は 10 分ごと、相場集計は毎日 0 時、モニタリング評価は 10 分ごとに Sidekiq が動かす（`volumes/backend/config/schedule.yml`）。
 
 ## 販売状態
 
