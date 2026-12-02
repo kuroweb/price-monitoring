@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import Sidebar from '@/components/layouts/Sidebar'
 
@@ -11,38 +11,42 @@ vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }))
 const activeLinks = () =>
   screen.getAllByRole('link').filter((item) => item.hasAttribute('aria-current'))
 
-// 商品モニタリングと Backmarket モニタリングに同じ名前の項目があるため、リンク先で選ぶ
-const menuLink = (name: string, href: string) =>
-  screen.getAllByRole('link', { name }).find((item) => item.getAttribute('href') === href)
-
 describe('Sidebar', () => {
-  beforeEach(() => {
-    navigation.pathname = '/product-monitoring/monitors/1'
+  it('機能ごとに1項目だけを出し、機能の入口へリンクすること', () => {
+    navigation.pathname = '/product-monitoring/monitors'
+    render(<Sidebar open setOpen={vi.fn()} />)
+    expect(screen.getAllByRole('link').map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
+      ['商品モニタリング', '/product-monitoring/monitors'],
+      ['Backmarket モニタリング', '/backmarket-monitoring'],
+    ])
   })
 
-  it('詳細画面でもモニタリング設定を強調し、項目を押すと閉じること', async () => {
+  it.each([
+    '/product-monitoring/monitors/1',
+    '/product-monitoring/crawl-settings/1',
+    '/product-monitoring/crawl-results/search',
+    '/product-monitoring/excluded-listings',
+  ])('%s では商品モニタリングだけを強調すること', (pathname) => {
+    navigation.pathname = pathname
+    render(<Sidebar open setOpen={vi.fn()} />)
+    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '商品モニタリング' })])
+  })
+
+  it.each(['/backmarket-monitoring', '/backmarket-monitoring/watch-targets'])(
+    '%s では Backmarket モニタリングだけを強調すること',
+    (pathname) => {
+      navigation.pathname = pathname
+      render(<Sidebar open setOpen={vi.fn()} />)
+      expect(activeLinks()).toEqual([screen.getByRole('link', { name: 'Backmarket モニタリング' })])
+    },
+  )
+
+  it('項目を押すと閉じること', async () => {
+    navigation.pathname = '/product-monitoring/monitors'
     const close = vi.fn()
     const user = userEvent.setup()
     render(<Sidebar open setOpen={close} />)
-    expect(menuLink('収集設定', '/product-monitoring/crawl-settings')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: '最安値一覧' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'カテゴリ管理' })).not.toBeInTheDocument()
-    const link = screen.getByRole('link', { name: 'モニタリング設定' })
-    expect(link).toHaveAttribute('aria-current', 'page')
-    expect(activeLinks()).toEqual([link])
-    await user.click(link)
+    await user.click(screen.getByRole('link', { name: 'Backmarket モニタリング' }))
     expect(close).toHaveBeenCalledWith(false)
-  })
-
-  it('収集設定の画面では、親のパスを持つ収集結果でなく収集設定だけを強調すること', () => {
-    navigation.pathname = '/backmarket-monitoring/watch-targets'
-    render(<Sidebar open setOpen={vi.fn()} />)
-    expect(activeLinks()).toEqual([menuLink('収集設定', '/backmarket-monitoring/watch-targets')])
-  })
-
-  it('収集結果の画面では収集結果だけを強調すること', () => {
-    navigation.pathname = '/backmarket-monitoring'
-    render(<Sidebar open setOpen={vi.fn()} />)
-    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '収集結果' })])
   })
 })

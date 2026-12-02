@@ -79,7 +79,7 @@ export default function MonitorFormModal({
         return
       }
       toast.success(
-        monitor ? 'モニタリング設定を更新しました' : 'モニタリング設定を登録しました',
+        monitor ? 'モニターを更新しました' : 'モニターを登録しました',
       )
       onClose()
       router.refresh()
@@ -96,7 +96,7 @@ export default function MonitorFormModal({
       <input type='checkbox' className='modal-toggle' checked onChange={onClose} />
       <div className='modal' role='dialog'>
         <ScrollableModalBox
-          title={monitor ? 'モニタリング設定を更新' : 'モニタリング設定を追加'}
+          title={monitor ? 'モニターを更新' : 'モニターを追加'}
           onClose={onClose}
         >
           <ScrollableModalForm

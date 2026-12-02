@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import {
   getDailyMarketPrices,
   getMonitorTransactions,
@@ -8,6 +9,7 @@ import {
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
+import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   const rawId = (await params).id
@@ -19,7 +21,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     getMonitorCrawlResults(id, { saleStatus: 'all', sort: 'newest', page: 1 }).catch(() => null),
     getDailyMarketPrices().catch(() => null),
   ])
-  if (!settingsResponse.data) throw new Error('モニタリング設定を取得できませんでした')
+  if (!settingsResponse.data) throw new Error('モニターを取得できませんでした')
   const monitor = settingsResponse.data.monitors.find((item) => item.id === id)
   if (!monitor) notFound()
 
@@ -39,6 +41,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
 
   return (
     <Layout>
+      <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
           <MonitorDetail

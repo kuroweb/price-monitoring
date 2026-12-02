@@ -28,19 +28,19 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
   const average = summary?.latestAverageTransactionPrice
 
   const destroy = async () => {
-    if (deletingRef.current || !window.confirm(`モニタリング設定「${monitor.name}」を削除しますか？`)) return
+    if (deletingRef.current || !window.confirm(`モニター「${monitor.name}」を削除しますか？`)) return
     deletingRef.current = true
     setDeleting(true)
     try {
       const result = await destroyMonitor(monitor.id)
       if (result.status !== 200) {
-        toast.error('モニタリング設定の削除に失敗しました')
+        toast.error('モニターの削除に失敗しました')
         return
       }
-      toast.success('モニタリング設定を削除しました')
+      toast.success('モニターを削除しました')
       router.refresh()
     } catch {
-      toast.error('モニタリング設定の削除に失敗しました')
+      toast.error('モニターの削除に失敗しました')
     } finally {
       deletingRef.current = false
       setDeleting(false)
@@ -103,11 +103,11 @@ export default function MonitorList({ sections }: Props) {
   return (
     <>
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h2 className='card-title'>モニタリング設定</h2>
-        <button type='button' className='btn' onClick={() => setAdding(true)}>モニタリング設定を追加</button>
+        <h2 className='card-title'>モニター</h2>
+        <button type='button' className='btn' onClick={() => setAdding(true)}>モニターを追加</button>
       </div>
       {sections.length === 0 ? (
-        <p className='pt-4'>モニタリング設定はまだありません。</p>
+        <p className='pt-4'>モニターはまだありません。</p>
       ) : (
         <div className='divide-y divide-base-200 pt-4 [&>section]:py-5 [&>section:first-child]:pt-0'>
           {sections.map((section) => <WatchSection key={section.monitor.id} {...section} />)}

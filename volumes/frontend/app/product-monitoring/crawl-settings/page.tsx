@@ -1,10 +1,12 @@
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import {
   getCrawlResults,
   getCrawlSettings,
 } from '@/features/product-monitoring/api/actions'
 import CrawlSettingAddButton from '@/features/product-monitoring/components/CrawlSettingAddButton'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
+import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async () => {
   const [settingsResponse, resultsResponse] = await Promise.all([
@@ -19,6 +21,7 @@ const Page = async () => {
 
   return (
     <Layout>
+      <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
           <div className='flex flex-wrap items-center justify-between gap-2'>

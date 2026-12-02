@@ -47,7 +47,8 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 ### route entry
 
 - `app/backmarket-monitoring/` が Backmarket モニタリングの入口。入口に収集結果、`watch-targets/` に収集設定の一覧を置く
-- `app/product-monitoring/` が商品モニタリングの入口。`monitors/` にモニタリング設定、`crawl-settings/` に収集設定の一覧・詳細を置く。入口はモニタリング設定の一覧へリダイレクトする
+- `app/product-monitoring/` が商品モニタリングの入口。`monitors/` にモニター、`crawl-settings/` に収集設定の一覧・詳細を置く。入口はモニターの一覧へリダイレクトする
+- サイドバーは機能ごとに1項目を持ち、機能の中の画面は各 page の上部に置く `components/ui/Tabs` で切り替える。タブの項目は `features/<機能>/lib/tabs.ts` に置く
 
 ### feature 単位の UI
 

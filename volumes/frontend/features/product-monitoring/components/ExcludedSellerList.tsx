@@ -120,7 +120,7 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
                   <td className='w-1/12'>
                     <button
                       type='button'
-                      className='btn btn-ghost btn-sm'
+                      className='btn btn-ghost btn-sm whitespace-nowrap'
                       disabled={busy}
                       aria-label={`${platformName(seller.platform)}の出品者「${seller.sellerId}」の除外を解除する`}
                       onClick={() => release(seller)}

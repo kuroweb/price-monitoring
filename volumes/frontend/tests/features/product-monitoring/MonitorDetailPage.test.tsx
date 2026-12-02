@@ -14,6 +14,7 @@ import type { Monitor } from '@/features/product-monitoring/api/types'
 
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND') } }))
 vi.mock('@/components/layouts/Layout', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
+vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   getMonitors: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
@@ -69,7 +70,7 @@ describe('商品モニタリング詳細ページ', () => {
 
   it('設定の取得自体に失敗した場合は404として扱わない', async () => {
     vi.mocked(getMonitors).mockResolvedValueOnce({ data: null, status: 500, error: null })
-    await expect(Page({ params: Promise.resolve({ id: '1' }) })).rejects.toThrow('モニタリング設定を取得できませんでした')
+    await expect(Page({ params: Promise.resolve({ id: '1' }) })).rejects.toThrow('モニターを取得できませんでした')
   })
 
   it('古い日次相場が残っていても直近30日だけの商品を取得する', async () => {

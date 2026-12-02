@@ -1,4 +1,5 @@
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import AuthenticationError from '@/features/auth/components/AuthenticationError'
 import {
   getMonitorCrawlResults,
@@ -6,6 +7,7 @@ import {
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import MonitorList from '@/features/product-monitoring/components/MonitorList'
+import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async ({
   searchParams,
@@ -14,7 +16,7 @@ const Page = async ({
 } = {}) => {
   const resolvedSearchParams = searchParams ? await searchParams : {}
   const response = await getMonitors()
-  if (!response.data) throw new Error('モニタリング設定を取得できませんでした')
+  if (!response.data) throw new Error('モニターを取得できませんでした')
 
   const sections = await Promise.all(
     response.data.monitors.map(async (monitor) => {
@@ -32,6 +34,7 @@ const Page = async ({
 
   return (
     <Layout>
+      <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       {resolvedSearchParams.auth_error === '1' && <AuthenticationError />}
       <div className='card w-full bg-base-300'>
         <div className='card-body'>

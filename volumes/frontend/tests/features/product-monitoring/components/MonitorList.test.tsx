@@ -69,7 +69,7 @@ describe('商品モニタリング', () => {
     })
     const user = userEvent.setup()
     render(<MonitorList sections={[]} />)
-    await user.click(screen.getByRole('button', { name: 'モニタリング設定を追加' }))
+    await user.click(screen.getByRole('button', { name: 'モニターを追加' }))
     await user.type(screen.getByRole('textbox', { name: '名前' }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /必須語/ }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /除外語/ }), 'case')

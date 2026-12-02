@@ -13,6 +13,7 @@ import {
 import type { Monitor } from '@/features/product-monitoring/api/types'
 
 vi.mock('@/components/layouts/Layout', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
+vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   getMonitors: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
@@ -43,7 +44,7 @@ beforeEach(() => {
 })
 
 describe('商品モニタリング一覧ページ', () => {
-  it('モニタリング設定ごとに収集結果と summary を取り、日次相場は取らない', async () => {
+  it('モニターごとに収集結果と summary を取り、日次相場は取らない', async () => {
     render(await Page())
     expect(screen.getByText(`crawlResults:[];summary:${JSON.stringify(summary)}`)).toBeInTheDocument()
     expect(getMonitorSummary).toHaveBeenCalledWith(1)

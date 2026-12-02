@@ -1,6 +1,8 @@
 import Layout from '@/components/layouts/Layout'
+import Tabs from '@/components/ui/Tabs'
 import { getExcludedListings } from '@/features/product-monitoring/api/actions'
 import ExcludedListingList from '@/features/product-monitoring/components/ExcludedListingList'
+import { exclusionTabs, productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async () => {
   const response = await getExcludedListings()
@@ -8,6 +10,8 @@ const Page = async () => {
 
   return (
     <Layout>
+      <Tabs label='商品モニタリング' items={productMonitoringTabs} />
+      <Tabs label='除外' items={exclusionTabs} variant='box' />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
           <h2 className='card-title'>除外した出品</h2>

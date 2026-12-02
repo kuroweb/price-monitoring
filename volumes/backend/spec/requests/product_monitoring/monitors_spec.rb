@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "モニタリング設定", type: :request do
+RSpec.describe "モニター", type: :request do
   let(:settings) do
     { name: "phone", enabled: true, required_keywords: ["phone"],
       negative_keywords: ["case"], min_price: nil, max_price: 1_000 }
@@ -190,7 +190,7 @@ RSpec.describe "モニタリング設定", type: :request do
       expect(response.parsed_body).to eq("lowest_price" => nil, "latest_average_transaction_price" => nil)
     end
 
-    it "存在しないモニタリング設定は 404 を返すこと" do
+    it "存在しないモニターは 404 を返すこと" do
       get "/api/v1/product_monitoring/monitors/0/summary"
       assert_schema_conform(404)
     end

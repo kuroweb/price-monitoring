@@ -1,6 +1,6 @@
 module ProductMonitoring
   module Search
-    # 条件に一致する出品を、重複なく最大8件返す。モニタリング設定のカードに使う。
+    # 条件に一致する出品を、重複なく最大8件返す。モニターのカードに使う。
     # 並びは recency_at の降順、同じ時刻は id の降順。recency_at がない行は出さない。
     class NewestCrawlResults
       LIMIT = 8
