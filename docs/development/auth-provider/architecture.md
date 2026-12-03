@@ -1,6 +1,7 @@
 # 認証基盤の構成
 
 認証を開発・運用する人向けに、Provider / Client の境界と配置を解説する。
+
 認証基盤は price-monitoring と同じリポジトリ・Docker Compose で管理する。OIDC Provider と Client は別の Rails アプリとし、モデル・DB・Redis を共有しない。
 
 ## 会員登録とログイン

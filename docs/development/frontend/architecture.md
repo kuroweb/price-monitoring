@@ -1,6 +1,7 @@
 # Frontend の責務分離
 
 frontend を変更する開発者向けに、このプロジェクトで route / feature / data access をどう分けるかを揃えるための設計解説。
+
 実装時は `app` を入口、`features` を機能ごとの UI と通信境界として扱う。
 
 ## 判断基準
@@ -31,7 +32,7 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ### features/<機能>/api と共有の土台
 
-- 機能の通信は `features/<機能>/api/` に置く。`types.ts` に request / response の型（OpenAPI から生成した `types/api-schema.ts` の型に `lib/api-schema.ts` の `ApiSchema`・`ApiQuery` で名前を付ける。[API スキーマ](../api-schema.md) を参照）、リソースごとのファイルに HTTP request（`lib/http-client` を使う）、`actions.ts` に server action と path revalidation を置く
+- 機能の通信は `features/<機能>/api/` に置く。`types.ts` に request / response の型（型は [API スキーマ](../api-schema.md) の手順で付ける）、リソースごとのファイルに HTTP request（`lib/http-client` を使う）、`actions.ts` に server action と path revalidation を置く
 - `lib/http-client` と `lib/revalidate-paths` は全機能で共有する土台として `lib/` に置く
 - page や feature から直接 backend の details を広げすぎない
 

@@ -1,6 +1,7 @@
 # Backend の責務分離
 
 BFF / batch を変更する開発者向けに、このプロジェクトでどこに何を書くかを揃えるための設計解説。
+
 実装時は「controller で受ける」「service で組み立てる」「sidekiq で非同期化する」の境界を先に確認する。
 
 ## 判断基準
@@ -45,7 +46,6 @@ BFF / batch を変更する開発者向けに、このプロジェクトでど�
 ### 認証
 
 - Provider / Client の配置・境界と、Provider のセットアップ・運用は [認証基盤](../auth-provider/README.md) を参照する
-
 - `SessionsController` と `OidcTokenControl` が OIDC ログイン・トークン検証の境界
 - 認可や session の扱いは controller / concern に閉じ、service へ散らさない
 

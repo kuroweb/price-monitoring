@@ -6,7 +6,7 @@ Web上の商品の最安値と相場を調べるツールで、自宅のホー�
 
 要件定義、設計、開発、デプロイ、運用監視まで、このリポジトリで一通り検証できる。
 
-AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC での開発](docs/development/ai-dlc.md) にある。
+AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC](docs/development/ai-dlc.md) にある。
 
 ## 技術スタック
 

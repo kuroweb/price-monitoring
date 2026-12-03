@@ -1,10 +1,12 @@
 # 認証の検証
 
-認証を変更する開発者向けの、テスト準備とログイン・ログアウトの確認手順。構成は [認証基盤の構成](architecture.md) を参照する。
+認証を変更する開発者向けの、テスト準備とログイン・ログアウトの確認手順。以下はホストのリポジトリルートで実行する。構成は [認証基盤の構成](architecture.md) を参照する。
 
 共通の起動・状態確認・RSpec 実行方法は [テスト](../testing.md) を参照する。
 
-Provider のテスト DB・アセットを初回または関連変更後に準備する。ホストのリポジトリルートから実行し、処理はテスト環境の `auth-provider` コンテナで行う。
+## テスト準備
+
+Provider のテスト DB・アセットを初回または関連変更後に準備する。処理はテスト環境の `auth-provider` コンテナで行う。
 
 ```bash
 docker compose run --rm -e RAILS_ENV=test auth-provider bundle exec rails db:prepare
@@ -17,11 +19,13 @@ BFF の OIDC 関連テストを絞って確認する場合は、起動中の `ba
 just rspec-backend spec/requests/sessions_controller_spec.rb spec/requests/oidc_token_control_spec.rb
 ```
 
-認証・proxy のログ確認はホストから次を実行する。
+認証・proxy のログ確認は次を実行する。
 
 ```bash
 docker compose logs --tail=100 auth-provider nginx
 ```
+
+## ログインとログアウトの確認
 
 アプリのヘッダーの「ログイン・新規登録」から Provider の新規登録へ進み、入力エラーの表示と、登録後に同意画面で許可するとアプリのトップへ戻り、ヘッダーに登録した名前が表示されることを確認する。登録済みユーザーでもログインを確認する。ヘッダーの名前からマイページを開き、名前とメールアドレスを確認する。同じメニューのログアウトでトップへ戻り、ヘッダーにログインの入口が表示されることと、続けてログインすると Provider でパスワードを求められることを確認する。未ログインでマイページを開いた場合もログインの入口を表示する。BFF のログイン状態は https://dev.price-monitoring.com/auth/test でも確認できる。
 

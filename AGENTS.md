@@ -7,7 +7,7 @@
 
 - 開発環境は Docker Compose を使う。依存関係のインストール・更新・調査、アプリの起動、テストは、下表のコンテナで実行する。
 - ホストで `bundle` / `npm` / `npx` / `pip` などを使って依存関係を入れ替えたり、`rails` / `rspec` などでアプリを起動・テストしたりしない。読み取り目的の `bundle show` などでも lockfile や依存関係が変わり得る。
-- lint・型検査は、ホストでも実行できる。AI-DLC のセンサーは、ホストでプロジェクトの `eslint`・`tsc`（`volumes/frontend/node_modules`）を使う。
+- ホストでプロジェクトの `eslint`・`tsc`（`volumes/frontend/node_modules`）を使うのは AI-DLC のセンサーだけとする。それ以外で lint・型検査を実行するときは、[テスト](docs/development/testing.md) のとおりコンテナで行う。
 - ホストではファイルの編集・検索、Git / GitHub CLI、Docker Compose / just / make、pre-commit、AI-DLC の `aidlc`、証明書・hosts の準備を行える。ホストにアプリ用の依存関係をインストールしない。
 - コマンドはリポジトリルートから Docker Compose / just 経由で実行する。実行例は [ローカル環境の起動と状態確認](docs/development/operations/local-environment.md) と [テスト](docs/development/testing.md) を参照する。
 
