@@ -790,6 +790,20 @@ paths:
                 $ref: '#/components/schemas/Common.ErrorResponse'
       tags:
         - ProductMonitoring
+  /api/v1/product_monitoring/today_overview:
+    get:
+      operationId: TodayOverviews_show
+      description: 全モニターについて、今日（日本時間の0時から今まで）の値下がりと新着を返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductMonitoring.TodayOverview'
+      tags:
+        - ProductMonitoring
 components:
   schemas:
     BackmarketMonitoring.CreateWatchTargetRequest:
@@ -1766,6 +1780,99 @@ components:
         - on_sale
         - sold
       description: 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）
+    ProductMonitoring.TodayMonitor:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: モニターの id
+        name:
+          type: string
+          description: 名前
+      description: 今日の値下がりと新着で示すモニター
+      additionalProperties: false
+    ProductMonitoring.TodayNewArrival:
+      type: object
+      required:
+        - monitor
+        - count
+        - crawl_results
+      properties:
+        monitor:
+          $ref: '#/components/schemas/ProductMonitoring.TodayMonitor'
+        count:
+          type: integer
+          format: int32
+          description: 今日の新着の件数
+        crawl_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 今日の新着。新着通知と同じ規則で、今日の0時より後に初めて保存された、条件に一致する除外されていない販売中の収集結果。同じ出品は1件で、新しい順に最大8件
+      description: 今日、新着があったモニター
+      additionalProperties: false
+    ProductMonitoring.TodayOverview:
+      type: object
+      required:
+        - since
+        - price_drops
+        - new_arrivals
+      properties:
+        since:
+          type: string
+          format: date-time
+          description: 今日の始まり。日本時間の0時
+        price_drops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.TodayPriceDrop'
+          description: 今日の値下がり
+        new_arrivals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.TodayNewArrival'
+          description: 今日の新着
+      description: 今日の値下がりと新着。どちらもモニターの id の新しい順で、該当のないモニターは含まない
+      additionalProperties: false
+    ProductMonitoring.TodayPriceDrop:
+      type: object
+      required:
+        - monitor
+        - previous_price
+        - price
+        - dropped_at
+        - drop_count
+        - crawl_results
+      properties:
+        monitor:
+          $ref: '#/components/schemas/ProductMonitoring.TodayMonitor'
+        previous_price:
+          type: integer
+          format: int32
+          description: 今日最後の値下がりの前の最安値
+        price:
+          type: integer
+          format: int32
+          description: 今日最後の値下がりの後の最安値
+        dropped_at:
+          type: string
+          format: date-time
+          description: 今日最後の値下がりを検出した日時
+        drop_count:
+          type: integer
+          format: int32
+          description: 今日の値下がりの回数
+        crawl_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
+          description: 今の最安値と同じ価格の、除外されていない販売中の収集結果。同じ出品は1件で、最大8件。今の最安値は、売り切れなどで値下がりの後の最安値と違うことがある。該当がなければ空の配列
+      description: 今日、最安値が下がったモニター。前後と時刻は今日最後の値下がりのもの
+      additionalProperties: false
     ProductMonitoring.TransactionList:
       type: object
       required:

@@ -353,6 +353,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/product_monitoring/today_overview': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description 全モニターについて、今日（日本時間の0時から今まで）の値下がりと新着を返す */
+    get: operations['TodayOverviews_show']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -1005,6 +1022,65 @@ export interface components {
      * @enum {string}
      */
     'ProductMonitoring.SaleStatus': 'all' | 'on_sale' | 'sold'
+    /** @description 今日の値下がりと新着で示すモニター */
+    'ProductMonitoring.TodayMonitor': {
+      /**
+       * Format: int64
+       * @description モニターの id
+       */
+      id: number
+      /** @description 名前 */
+      name: string
+    }
+    /** @description 今日、新着があったモニター */
+    'ProductMonitoring.TodayNewArrival': {
+      monitor: components['schemas']['ProductMonitoring.TodayMonitor']
+      /**
+       * Format: int32
+       * @description 今日の新着の件数
+       */
+      count: number
+      /** @description 今日の新着。新着通知と同じ規則で、今日の0時より後に初めて保存された、条件に一致する除外されていない販売中の収集結果。同じ出品は1件で、新しい順に最大8件 */
+      crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
+    }
+    /** @description 今日の値下がりと新着。どちらもモニターの id の新しい順で、該当のないモニターは含まない */
+    'ProductMonitoring.TodayOverview': {
+      /**
+       * Format: date-time
+       * @description 今日の始まり。日本時間の0時
+       */
+      since: string
+      /** @description 今日の値下がり */
+      price_drops: components['schemas']['ProductMonitoring.TodayPriceDrop'][]
+      /** @description 今日の新着 */
+      new_arrivals: components['schemas']['ProductMonitoring.TodayNewArrival'][]
+    }
+    /** @description 今日、最安値が下がったモニター。前後と時刻は今日最後の値下がりのもの */
+    'ProductMonitoring.TodayPriceDrop': {
+      monitor: components['schemas']['ProductMonitoring.TodayMonitor']
+      /**
+       * Format: int32
+       * @description 今日最後の値下がりの前の最安値
+       */
+      previous_price: number
+      /**
+       * Format: int32
+       * @description 今日最後の値下がりの後の最安値
+       */
+      price: number
+      /**
+       * Format: date-time
+       * @description 今日最後の値下がりを検出した日時
+       */
+      dropped_at: string
+      /**
+       * Format: int32
+       * @description 今日の値下がりの回数
+       */
+      drop_count: number
+      /** @description 今の最安値と同じ価格の、除外されていない販売中の収集結果。同じ出品は1件で、最大8件。今の最安値は、売り切れなどで値下がりの後の最安値と違うことがある。該当がなければ空の配列 */
+      crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
+    }
     /** @description 取引の一覧 */
     'ProductMonitoring.TransactionList': {
       /** @description 抽出条件に合い、売れた日が期間内の収集結果。売れた日の新しい順 */
@@ -1961,6 +2037,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Common.ErrorResponse']
+        }
+      }
+    }
+  }
+  TodayOverviews_show: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductMonitoring.TodayOverview']
         }
       }
     }

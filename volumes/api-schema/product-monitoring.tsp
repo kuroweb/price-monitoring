@@ -341,6 +341,62 @@ model TransactionList {
   transactions: CrawlResult[];
 }
 
+@doc("今日の値下がりと新着で示すモニター")
+@extension("additionalProperties", false)
+model TodayMonitor {
+  @doc("モニターの id")
+  id: int64;
+
+  @doc("名前")
+  name: string;
+}
+
+@doc("今日、最安値が下がったモニター。前後と時刻は今日最後の値下がりのもの")
+@extension("additionalProperties", false)
+model TodayPriceDrop {
+  monitor: TodayMonitor;
+
+  @doc("今日最後の値下がりの前の最安値")
+  previous_price: int32;
+
+  @doc("今日最後の値下がりの後の最安値")
+  price: int32;
+
+  @doc("今日最後の値下がりを検出した日時")
+  dropped_at: offsetDateTime;
+
+  @doc("今日の値下がりの回数")
+  drop_count: int32;
+
+  @doc("今の最安値と同じ価格の、除外されていない販売中の収集結果。同じ出品は1件で、最大8件。今の最安値は、売り切れなどで値下がりの後の最安値と違うことがある。該当がなければ空の配列")
+  crawl_results: CrawlResult[];
+}
+
+@doc("今日、新着があったモニター")
+@extension("additionalProperties", false)
+model TodayNewArrival {
+  monitor: TodayMonitor;
+
+  @doc("今日の新着の件数")
+  count: int32;
+
+  @doc("今日の新着。新着通知と同じ規則で、今日の0時より後に初めて保存された、条件に一致する除外されていない販売中の収集結果。同じ出品は1件で、新しい順に最大8件")
+  crawl_results: CrawlResult[];
+}
+
+@doc("今日の値下がりと新着。どちらもモニターの id の新しい順で、該当のないモニターは含まない")
+@extension("additionalProperties", false)
+model TodayOverview {
+  @doc("今日の始まり。日本時間の0時")
+  since: offsetDateTime;
+
+  @doc("今日の値下がり")
+  price_drops: TodayPriceDrop[];
+
+  @doc("今日の新着")
+  new_arrivals: TodayNewArrival[];
+}
+
 @doc("日次相場")
 @extension("additionalProperties", false)
 model DailyMarketPrice {
@@ -600,6 +656,14 @@ interface Monitors {
     @doc("開始日") @query start_date: plainDate,
     @doc("終了日") @query end_date: plainDate,
   ): TransactionList | Common.BadRequestResponse | Common.NotFoundResponse;
+}
+
+@tag("ProductMonitoring")
+@route("/api/v1/product_monitoring/today_overview")
+interface TodayOverviews {
+  @doc("全モニターについて、今日（日本時間の0時から今まで）の値下がりと新着を返す")
+  @get
+  show(): TodayOverview;
 }
 
 @tag("ProductMonitoring")
