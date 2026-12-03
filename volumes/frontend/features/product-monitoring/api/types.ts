@@ -1,6 +1,7 @@
 import type { ApiQuery, ApiSchema } from '@/lib/api-schema'
 
 export type CrawlSetting = ApiSchema<'ProductMonitoring.CrawlSetting'>
+export type CrawlStatus = ApiSchema<'ProductMonitoring.CrawlStatus'>
 export type GetCrawlSettings = ApiSchema<'ProductMonitoring.CrawlSettingList'>
 // フォームは省略せず全項目を送るので、既定値のある任意項目も必須にする
 export type CrawlSettingInput = Required<ApiSchema<'ProductMonitoring.CrawlSettingRequest'>>

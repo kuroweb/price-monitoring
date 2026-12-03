@@ -34,6 +34,7 @@ const setting: CrawlSetting = {
   createdAt: '2026-11-20T09:00:00.000+09:00',
   updatedAt: '2026-11-20T09:00:00.000+09:00',
   crawlEnqueuedAt: null,
+  crawlStatuses: [],
 }
 beforeEach(() => {
   vi.clearAllMocks()

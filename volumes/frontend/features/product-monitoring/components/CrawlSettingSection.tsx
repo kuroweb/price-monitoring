@@ -18,6 +18,7 @@ import CrawlSettingFormModal from '@/features/product-monitoring/components/Craw
 import { useCrawlResultActions } from '../hooks/useCrawlResultActions'
 
 import CrawlResultCard from './CrawlResultCard'
+import CrawlStatusList from './CrawlStatusList'
 
 const PREVIEW_COUNT = 8
 const COPY_SUFFIX = '（コピー）'
@@ -34,6 +35,7 @@ export default function CrawlSettingSection({
   crawlResults,
 }: Props) {
   const href = `/product-monitoring/crawl-settings/${crawlSetting.id}`
+  const stalled = crawlSetting.crawlStatuses.some((status) => status.stalled)
   const { busy, exclude, excludeSeller, remove } = useCrawlResultActions()
   const router = useRouter()
   const [modal, setModal] = useState<{
@@ -70,12 +72,13 @@ export default function CrawlSettingSection({
   return (
     <section className='space-y-3' aria-label={crawlSetting.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
-        <div>
+        <div className='flex flex-wrap items-center gap-2'>
           <h3 className='text-lg font-semibold leading-tight'>
             <Link className='link-hover' href={href}>
               {crawlSetting.name}
             </Link>
           </h3>
+          {stalled && <span className='badge badge-error'>取得が止まっています</span>}
         </div>
         <div className='flex gap-1'>
           <SettingRowMenu
@@ -94,6 +97,7 @@ export default function CrawlSettingSection({
           />
         </div>
       </div>
+      <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} />
       {crawlResults.length === 0 ? (
         <p className='text-sm opacity-70'>収集結果はありません。</p>
       ) : (

@@ -11,6 +11,7 @@ import CrawlSettingFormModal from '@/features/product-monitoring/components/Craw
 import { useCrawlResultActions } from '../hooks/useCrawlResultActions'
 
 import CrawlResultCard from './CrawlResultCard'
+import CrawlStatusList from './CrawlStatusList'
 import ResultPagination from './ResultPagination'
 
 const RESULTS_PER_PAGE = 12
@@ -87,6 +88,10 @@ export default function CrawlSettingDetail({
             {busy ? '取得中…' : '取得して保存'}
           </button>
         </div>
+      </div>
+      <div className='space-y-2'>
+        <h3 className='font-semibold'>取得の状況</h3>
+        <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} showPastErrors />
       </div>
       {crawlResults.length === 0 ? (
         <p className='text-sm'>収集結果はありません。「取得して保存」で取得してください。</p>
