@@ -56,7 +56,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 
 ## product_monitoring_crawl_results
 
-商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#取得して保存する) を参照する。
+商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#保存) を参照する。
 
 ### カラム
 
@@ -199,7 +199,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | negative_keywords | json | NOT NULL | default `[]` | 抽出条件の除外語の配列 |
 | min_price | integer |  |  | 抽出条件の価格の下限。NULL は下限なし |
 | max_price | integer |  |  | 抽出条件の価格の上限。NULL は上限なし |
-| last_lowest_signature | string |  |  | 最安値通知の基準。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知の評価) を参照する |
+| last_lowest_signature | string |  |  | 最安値通知の基準。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知) を参照する |
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | newest_notification_enabled | boolean | NOT NULL | default `false` | 新着の通知評価を行うか |
