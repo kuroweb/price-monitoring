@@ -46,9 +46,10 @@ frontend を変更する開発者向けに、このプロジェクトで route /
 
 ### route entry
 
+- `app/page.tsx` がトップ。商品モニタリングの今日の値下がりと新着を、モニターをまたいで出す
 - `app/backmarket-monitoring/` が Backmarket モニタリングの入口。入口に収集結果、`watch-targets/` に収集設定の一覧を置く
 - `app/product-monitoring/` が商品モニタリングの入口。`monitors/` にモニター、`crawl-settings/` に収集設定の一覧・詳細を置く。入口はモニターの一覧へリダイレクトする
-- サイドバーは機能ごとに1項目を持ち、機能の中の画面は各 page の上部に置く `components/ui/Tabs` で切り替える。タブの項目は `features/<機能>/lib/tabs.ts` に置く
+- サイドバーは先頭にトップの1項目、続けて機能ごとに1項目を持ち、機能の中の画面は各 page の上部に置く `components/ui/Tabs` で切り替える。タブの項目は `features/<機能>/lib/tabs.ts` に置く
 
 ### feature 単位の UI
 

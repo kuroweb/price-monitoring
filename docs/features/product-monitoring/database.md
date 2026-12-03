@@ -33,8 +33,13 @@ erDiagram
     bigint id PK
     bigint monitor_id FK
   }
+  product_monitoring_lowest_price_drops {
+    bigint id PK
+    bigint monitor_id FK
+  }
   product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "1 対 0..多"
   product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "1 対 0..多"
+  product_monitoring_monitors ||--o{ product_monitoring_lowest_price_drops : "1 対 0..多"
   product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
   product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
   product_monitoring_excluded_sellers }o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"

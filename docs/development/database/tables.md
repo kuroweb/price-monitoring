@@ -184,6 +184,27 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | --- | --- | --- |
 | idx_on_platform_seller_id_cb8d72eaac | platform, seller_id | unique |
 
+## product_monitoring_lowest_price_drops
+
+商品モニタリングの最安値の値下がりを持つ。最安値の評価で、モニターの最安値が直前の最安値より下がったときに1行足す。トップの今日の値下がりが読む。モニターの条件を変えたときと、モニターを消したときに消す。
+
+### カラム
+
+| カラム | 型 | NULL | 備考 | 意味 |
+| --- | --- | --- | --- | --- |
+| id | bigint | NOT NULL | PK | ID |
+| monitor_id | bigint | NOT NULL | FK → `product_monitoring_monitors.id` | 値下がりしたモニター |
+| previous_price | integer | NOT NULL |  | 下がる前の最安値 |
+| price | integer | NOT NULL |  | 下がった後の最安値 |
+| created_at | datetime | NOT NULL |  | 値下がりを検出した日時 |
+| updated_at | datetime | NOT NULL |  | 更新日時 |
+
+### インデックス
+
+| 名前 | カラム | 備考 |
+| --- | --- | --- |
+| idx_on_monitor_id_created_at_158ae1c43b | monitor_id, created_at |  |
+
 ## product_monitoring_monitors
 
 モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。
@@ -199,7 +220,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | negative_keywords | json | NOT NULL | default `[]` | 抽出条件の除外語の配列 |
 | min_price | integer |  |  | 抽出条件の価格の下限。NULL は下限なし |
 | max_price | integer |  |  | 抽出条件の価格の上限。NULL は上限なし |
-| last_lowest_signature | string |  |  | 最安値通知の基準。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知の評価) を参照する |
+| last_lowest_signature | string |  |  | 最安値の評価の基準。最安値通知と値下がりの記録で比べる。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知の評価) を参照する |
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | newest_notification_enabled | boolean | NOT NULL | default `false` | 新着の通知評価を行うか |
