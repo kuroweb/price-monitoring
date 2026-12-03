@@ -45,7 +45,13 @@ module ProductMonitoring
         setting.last_lowest_signature = nil if changed.intersect?(%w[enabled] + CONDITION_COLUMNS)
         setting.newest_notified_until = nil if changed.intersect?(%w[newest_notification_enabled] + CONDITION_COLUMNS)
         setting.save!
-        setting.daily_market_prices.delete_all if condition_changed
+        clear_condition_history(setting) if condition_changed
+      end
+
+      # 条件を変えると最安値の基準も作り直すので、前の条件での日次相場と値下がりは残さない
+      def clear_condition_history(setting)
+        setting.daily_market_prices.delete_all
+        setting.lowest_price_drops.delete_all
       end
 
       def validate_name

@@ -12,13 +12,10 @@ module ProductMonitoring
         @monitor = monitor
       end
 
+      # 値下がりを記録するため、最安値通知が無効なモニターも評価する
       def call
         # 比較から送信・基準更新まで直列化し、同じ変化の重複通知や条件変更との競合を防ぐ
-        monitor.with_lock do
-          return unless monitor.enabled?
-
-          evaluate
-        end
+        monitor.with_lock { evaluate }
       end
 
       private
@@ -33,14 +30,22 @@ module ProductMonitoring
         price = results.first.price
         baseline = "#{PRICE_PREFIX}#{price}"
         return if monitor.last_lowest_signature == baseline
-        return if cheaper_than_previous?(price) && DiscordWebhook.configured? && !DiscordWebhook.post(content(results))
+        return unless drop_handled?(price, results)
 
         monitor.update!(last_lowest_signature: baseline)
       end
 
-      def cheaper_than_previous?(price)
+      def drop_handled?(price, results)
         previous = previous_price
-        previous.present? && price < previous
+        return true unless previous && price < previous
+        return false if notify? && !DiscordWebhook.post(content(results))
+
+        monitor.lowest_price_drops.create!(previous_price: previous, price:)
+        true
+      end
+
+      def notify?
+        monitor.enabled? && DiscordWebhook.configured?
       end
 
       def previous_price

@@ -60,14 +60,39 @@ RSpec.describe ProductMonitoring::Notification::LowestPriceNotifier do
     end
   end
 
-  it "無効なモニタリングは最安の変化を通知せず基準も更新しない" do
+  it "最安値通知が無効なモニターは通知せず、基準を更新して値下がりを記録すること" do
     result = create(:product_monitoring_crawl_result, sold: false, price: 100)
     request = stub_request(:post, webhook).to_return(status: 204)
-    described_class.call(monitor: setting)
     setting.update!(enabled: false)
+    described_class.call(monitor: setting)
     result.update!(price: 90)
-    expect { described_class.call(monitor: setting) }.not_to(change { setting.reload.last_lowest_signature })
+    described_class.call(monitor: setting)
     expect(request).not_to have_been_requested
+    expect(setting.reload.last_lowest_signature).to eq("price:90")
+    expect(setting.lowest_price_drops.pluck(:previous_price, :price)).to eq([[100, 90]])
+  end
+
+  it "値下がりだけを記録し、初回・同じ価格・値上がりは記録しないこと" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    stub_request(:post, webhook).to_return(status: 204)
+    described_class.call(monitor: setting)
+    described_class.call(monitor: setting)
+    result.update!(price: 120)
+    described_class.call(monitor: setting)
+    result.update!(price: 110)
+    described_class.call(monitor: setting)
+    expect(setting.lowest_price_drops.pluck(:previous_price, :price)).to eq([[120, 110]])
+  end
+
+  it "送信に失敗した値下がりは記録せず、再試行で送れたときに1件だけ記録すること" do
+    result = create(:product_monitoring_crawl_result, sold: false, price: 100)
+    described_class.call(monitor: setting)
+    result.update!(price: 90)
+    stub_request(:post, webhook).to_return({ status: 500 }, { status: 204 })
+    described_class.call(monitor: setting)
+    expect(setting.lowest_price_drops).to be_empty
+    described_class.call(monitor: setting)
+    expect(setting.lowest_price_drops.pluck(:previous_price, :price)).to eq([[100, 90]])
   end
 
   it "送信失敗では基準を更新せず次回再試行する" do

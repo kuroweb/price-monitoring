@@ -43,16 +43,21 @@ RSpec.describe "モニター", type: :request do
     expect(response.parsed_body.fetch("crawl_results").pluck("external_id")).to eq(%w[sold two one])
   end
 
-  it "条件の変更時だけ古い相場を消し、設定削除時にも相場を削除する" do
+  it "条件の変更時だけ古い相場と値下がりを消し、設定削除時にも削除すること" do
     setting = ProductMonitoring::Monitor.create!(settings)
     setting.daily_market_prices.create!(date: Date.current, transaction_count: 1)
+    setting.lowest_price_drops.create!(previous_price: 200, price: 100)
     put "/api/v1/product_monitoring/monitors/#{setting.id}", params: settings.merge(name: "updated"), as: :json
     expect(setting.daily_market_prices.count).to eq(1)
+    expect(setting.lowest_price_drops.count).to eq(1)
     put "/api/v1/product_monitoring/monitors/#{setting.id}", params: settings.merge(max_price: 500), as: :json
     expect(setting.daily_market_prices.count).to eq(0)
+    expect(setting.lowest_price_drops.count).to eq(0)
     setting.daily_market_prices.create!(date: Date.current, transaction_count: 1)
+    setting.lowest_price_drops.create!(previous_price: 200, price: 100)
     delete "/api/v1/product_monitoring/monitors/#{setting.id}"
     expect(ProductMonitoring::DailyMarketPrice.count).to eq(0)
+    expect(ProductMonitoring::LowestPriceDrop.count).to eq(0)
   end
 
   it "新着通知の指定を保存し、条件か新着通知の指定を変えたときだけ新着通知の基準を取り直す" do

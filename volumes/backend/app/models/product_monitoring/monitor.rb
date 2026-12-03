@@ -4,6 +4,7 @@ module ProductMonitoring
     self.ignored_columns += %w[discord_enabled]
 
     has_many :daily_market_prices, dependent: :destroy
+    has_many :lowest_price_drops, dependent: :delete_all
     %i[required_keywords negative_keywords].each do |name|
       attribute name, default: -> { [] }
     end

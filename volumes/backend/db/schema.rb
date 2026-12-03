@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "watch_target_id", null: false
     t.bigint "listing_id", null: false
@@ -110,6 +110,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
     t.index ["platform", "seller_id"], name: "idx_on_platform_seller_id_cb8d72eaac", unique: true
   end
 
+  create_table "product_monitoring_lowest_price_drops", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "monitor_id", null: false
+    t.integer "previous_price", null: false
+    t.integer "price", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["monitor_id", "created_at"], name: "idx_on_monitor_id_created_at_158ae1c43b"
+  end
+
   create_table "product_monitoring_monitors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.boolean "enabled", default: false, null: false
@@ -138,4 +147,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
   add_foreign_key "backmarket_monitoring_watch_results", "backmarket_monitoring_watch_targets", column: "watch_target_id"
   add_foreign_key "product_monitoring_crawl_results", "product_monitoring_crawl_settings", column: "crawl_setting_id"
   add_foreign_key "product_monitoring_daily_market_prices", "product_monitoring_monitors", column: "monitor_id"
+  add_foreign_key "product_monitoring_lowest_price_drops", "product_monitoring_monitors", column: "monitor_id"
 end
