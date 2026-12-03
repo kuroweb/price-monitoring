@@ -1251,6 +1251,7 @@ components:
         - created_at
         - updated_at
         - crawl_enqueued_at
+        - crawl_statuses
       properties:
         id:
           type: integer
@@ -1313,6 +1314,11 @@ components:
           format: date-time
           nullable: true
           description: 定期取得で最後に一覧ジョブを積んだ日時。まだ積んでいないときは null
+        crawl_statuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMonitoring.CrawlStatus'
+          description: サイトごとの取得の状況。サイトの並びは `platform` の昇順。一覧ジョブをまだ積んでいないサイトは含まない
       description: 収集設定
       additionalProperties: false
     ProductMonitoring.CrawlSettingList:
@@ -1390,6 +1396,41 @@ components:
           minimum: 0
           description: 価格の上限。null は上限なし。下限より小さくできない
       description: 収集設定の登録・更新の内容。更新でも、省略した項目は既定値で保存する
+      additionalProperties: false
+    ProductMonitoring.CrawlStatus:
+      type: object
+      required:
+        - platform
+        - last_succeeded_at
+        - last_failed_at
+        - last_error
+        - failing
+        - stalled
+      properties:
+        platform:
+          type: string
+          description: サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`
+        last_succeeded_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: そのサイトの検索結果URLをすべて取得できた最後の日時。まだ無いときは null
+        last_failed_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 最後に取得に失敗した日時。成功しても消さない。まだ無いときは null
+        last_error:
+          type: string
+          nullable: true
+          description: 最後の失敗の要約（例外の種類とメッセージ、255文字まで）。URL は取得先サイトのホストだけを残し、プロキシの接続先・認証情報は伏せる。まだ無いときは null
+        failing:
+          type: boolean
+          description: 最後の成功より後に失敗しているか
+        stalled:
+          type: boolean
+          description: 有効な設定で失敗中のまま、最後の成功（一度も成功していなければ初めて一覧ジョブを積んだ時刻）から取得間隔の3倍（最低1時間）が経ったか
+      description: 収集設定のサイトごとの取得の状況
       additionalProperties: false
     ProductMonitoring.DailyMarketPrice:
       type: object

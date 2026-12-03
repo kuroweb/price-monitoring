@@ -697,6 +697,8 @@ export interface components {
        * @description 定期取得で最後に一覧ジョブを積んだ日時。まだ積んでいないときは null
        */
       crawl_enqueued_at: string | null
+      /** @description サイトごとの取得の状況。サイトの並びは `platform` の昇順。一覧ジョブをまだ積んでいないサイトは含まない */
+      crawl_statuses: components['schemas']['ProductMonitoring.CrawlStatus'][]
     }
     /** @description 収集設定の一覧 */
     'ProductMonitoring.CrawlSettingList': {
@@ -750,6 +752,27 @@ export interface components {
        * @description 価格の上限。null は上限なし。下限より小さくできない
        */
       max_price?: number | null
+    }
+    /** @description 収集設定のサイトごとの取得の状況 */
+    'ProductMonitoring.CrawlStatus': {
+      /** @description サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory` */
+      platform: string
+      /**
+       * Format: date-time
+       * @description そのサイトの検索結果URLをすべて取得できた最後の日時。まだ無いときは null
+       */
+      last_succeeded_at: string | null
+      /**
+       * Format: date-time
+       * @description 最後に取得に失敗した日時。成功しても消さない。まだ無いときは null
+       */
+      last_failed_at: string | null
+      /** @description 最後の失敗の要約（例外の種類とメッセージ、255文字まで）。URL は取得先サイトのホストだけを残し、プロキシの接続先・認証情報は伏せる。まだ無いときは null */
+      last_error: string | null
+      /** @description 最後の成功より後に失敗しているか */
+      failing: boolean
+      /** @description 有効な設定で失敗中のまま、最後の成功（一度も成功していなければ初めて一覧ジョブを積んだ時刻）から取得間隔の3倍（最低1時間）が経ったか */
+      stalled: boolean
     }
     /** @description 日次相場 */
     'ProductMonitoring.DailyMarketPrice': {

@@ -51,6 +51,31 @@ model CrawlSetting {
 
   @doc("定期取得で最後に一覧ジョブを積んだ日時。まだ積んでいないときは null")
   crawl_enqueued_at: offsetDateTime | null;
+
+  @doc("サイトごとの取得の状況。サイトの並びは `platform` の昇順。一覧ジョブをまだ積んでいないサイトは含まない")
+  crawl_statuses: CrawlStatus[];
+}
+
+@doc("収集設定のサイトごとの取得の状況")
+@extension("additionalProperties", false)
+model CrawlStatus {
+  @doc("サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`")
+  platform: string;
+
+  @doc("そのサイトの検索結果URLをすべて取得できた最後の日時。まだ無いときは null")
+  last_succeeded_at: offsetDateTime | null;
+
+  @doc("最後に取得に失敗した日時。成功しても消さない。まだ無いときは null")
+  last_failed_at: offsetDateTime | null;
+
+  @doc("最後の失敗の要約（例外の種類とメッセージ、255文字まで）。URL は取得先サイトのホストだけを残し、プロキシの接続先・認証情報は伏せる。まだ無いときは null")
+  last_error: string | null;
+
+  @doc("最後の成功より後に失敗しているか")
+  failing: boolean;
+
+  @doc("有効な設定で失敗中のまま、最後の成功（一度も成功していなければ初めて一覧ジョブを積んだ時刻）から取得間隔の3倍（最低1時間）が経ったか")
+  stalled: boolean;
 }
 
 @doc("収集設定の一覧")
