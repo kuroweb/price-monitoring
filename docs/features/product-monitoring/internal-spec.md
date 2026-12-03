@@ -136,7 +136,7 @@ sequenceDiagram
 | トレファク（`TreasureFactory`） | `SearchUrl` / `Crawler` / `Syncer` / `SyncJob` | なし |
 
 - `SearchUrl` は、ホスト・検索パス・サイト名と、検索ワードからの検索結果URLの組み立て、登録する検索結果URLの検証を持つ。
-- 一覧の `Crawler` は、設定の検索結果URLのうちそのサイトの分を、ページを送りながら取得して出品を返す。失敗したURLはログに残して次のURLへ進み、全URLが失敗したらジョブを失敗にして再試行する。イオシス・じゃんぱら・メルカリ・Yahoo!フリマは、全URLを最後のページまで取得できたかも返す。メルカリ・ヤフオク・じゃんぱらは1ページの解析を `Parser` に分ける。1ページの件数が上限（実際の件数より大きい値）を超えたときと、メルカリで全セルを描画しきれなかったときも、一覧を最後まで取得できなかったとする。メルカリで描画しきれなかったときは、原因を追えるよう、ページのエラー（クエリを除く）と失敗した通信の種類・ホストごとの件数を警告ログに出す。
+- 一覧の `Crawler` は、設定の検索結果URLのうちそのサイトの分を、ページを送りながら取得して出品を返す。失敗したURLはログと[取得の状況](#取得の状況)に残して次のURLへ進み、全URLが失敗したらジョブを失敗にして再試行する。イオシス・じゃんぱら・メルカリ・Yahoo!フリマは、全URLを最後のページまで取得できたかも返す。メルカリ・ヤフオク・じゃんぱらは1ページの解析を `Parser` に分ける。1ページの件数が上限（実際の件数より大きい値）を超えたときと、メルカリで全セルを描画しきれなかったときも、一覧を最後まで取得できなかったとする。メルカリで描画しきれなかったときは、原因を追えるよう、ページのエラー（クエリを除く）と失敗した通信の種類・ホストごとの件数を警告ログに出す。
 - 一覧の `Syncer` は、取得した出品のうち収集設定の条件に一致するものを保存（upsert と販売状態の更新）し、`CrawlResultCleaner` で条件外を削除する。保存の処理はサイトごとの `Syncer` に置く。イオシス・じゃんぱらの `Syncer` は一覧の売り切れ表示と一覧から消えた出品を販売状態に反映し、メルカリ・Yahoo!フリマの `Syncer` は個別確認の候補を選んで詳細ジョブを積む。
 - 個別確認の `Crawler` は個別ページから販売状態と売れた日を返し、個別確認の `Syncer` が同じ出品の行に反映する。詳細ジョブは `Syncer` を呼ぶだけである。
 - 条件外の削除は設定更新時にも `CrawlResultCleaner` で行う。
@@ -155,3 +155,30 @@ Yahoo!フリマはメルカリと同じく JavaScript を実行して描画し�
 
 画面に返す取得失敗の文言は固定である。
 
+## 取得の状況
+
+取得の失敗に VictoriaLogs を見なくても気付けるよう、一覧の取得の成否を `product_monitoring_crawl_statuses` に収集設定とサイトの組で持つ。一覧の取得はサイトごとのジョブで、収集設定の単位だと1サイトの失敗が他のサイトの成功に隠れるため、サイトの単位にした。検索結果URLの単位は、URL が検索ワードからの組み立てと設定の編集で変わり、行を追い続けられないので採らない。
+
+```mermaid
+sequenceDiagram
+    participant Enqueue as 定期取得・手動取得
+    participant Job as 一覧ジョブ
+    participant Crawler as Crawler
+    participant DB as crawl_statuses
+    participant Notify as CrawlFailureNotificationJob
+    participant Discord as Discord
+    Enqueue->>DB: 行が無ければ作る
+    Enqueue->>Job: 積む
+    Job->>Crawler: 取得
+    Crawler->>DB: 失敗した URL ごとに直近のエラーを記録
+    Job->>DB: 失敗が無ければ最終成功日時を記録、例外なら直近のエラーを記録
+    Notify->>DB: 10分ごとに評価
+    Notify->>Discord: 止まった・復旧したサイトを1回ずつ通知
+```
+
+- 行は定期取得（`Crawling::EnqueueSyncJob`）と手動取得が一覧ジョブを積むときに `CrawlStatus::Recorder.prepare` で作る。ジョブと `Crawler` は行を更新するだけで作らないので、設定から外したサイトのジョブが後から終わっても行は戻らない。`CrawlSetting::Writer` は保存のトランザクションで、`UrlRouter` が返さなくなったサイトの行を消す。
+- 一覧ジョブは `CrawlStatus::Recorder.track` で `Syncer` を包む。ジョブの開始より後に失敗の記録が無ければ `last_succeeded_at` を進める。各サイトの `Crawler` が URL の失敗を `Recorder.failed` で記録するので、一部の URL の失敗でも成功にしない。ジョブが例外で終わったときは、開始より後に失敗の記録が無ければ例外を記録して投げ直す。全 URL 失敗の例外（`All search URLs failed`）で、URL の失敗の原因を上書きしないため。
+- 成功しても `last_failed_at` と `last_error` は消さない。最後の失敗が最後の成功より後なら失敗中とする。
+- `last_error` は例外の種類とメッセージを255文字に切り詰める。URL は取得先サイトのホストだけを残し、それ以外の URL、`@` を含む語（プロキシの認証情報・メールアドレス）、`ホスト:ポート`、IPv4 アドレスを `[FILTERED]` にする。ログの `Crawl failed for` は変えない。
+- 止まっているかの判定は `CrawlStatus::StallPolicy` にまとめ、API の `stalled` と通知で共有する。有効な設定で失敗中のまま、`last_succeeded_at`（無ければ行の `created_at`）から取得間隔の3倍（最低1時間）が経ったら止まっているとする。失敗が無くジョブが動いていないだけのとき（キューの詰まりなど）は対象外で、Sidekiq の監視で気付く。
+- `Notification::CrawlFailureNotificationJob` が10分ごとに `Notification::CrawlFailureNotifier` を呼ぶ。キューは `product_monitoring_crawl_failure_notification_job` で、通知・集計と同じ `general_process` で処理する。一覧ジョブと同じプロセスにすると、取得が詰まったときに通知も遅れるため。止まっていて `failure_notified_at` が空なら失敗を送って時刻を残し、`failure_notified_at` があって失敗中でなくなっていれば復旧を送って空に戻す。送信に失敗したら記録を変えず、次の評価で送り直す。送信先は最安値通知・新着通知と同じ `Notification::DiscordWebhook`（`PRODUCT_MONITORING_DISCORD_WEBHOOK_URL`）で、未設定なら評価しない。

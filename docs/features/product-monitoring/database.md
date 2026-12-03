@@ -9,6 +9,11 @@ erDiagram
   product_monitoring_crawl_settings {
     bigint id PK
   }
+  product_monitoring_crawl_statuses {
+    bigint id PK
+    bigint crawl_setting_id FK
+    string platform
+  }
   product_monitoring_crawl_results {
     bigint id PK
     bigint crawl_setting_id FK
@@ -34,6 +39,7 @@ erDiagram
     bigint monitor_id FK
   }
   product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "1 対 0..多"
+  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_statuses : "1 対 0..多（サイトごと）"
   product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "1 対 0..多"
   product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
   product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"

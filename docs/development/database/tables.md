@@ -121,6 +121,30 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 
 なし
 
+## product_monitoring_crawl_statuses
+
+商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとのジョブなので、収集設定とサイトの組で一意。一覧ジョブを積むときに行を作り、ジョブが最終成功日時と直近のエラーを更新する。収集設定の画面と、取得の失敗の Discord 通知が読む。記録の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#取得の状況) を参照する。
+
+### カラム
+
+| カラム | 型 | NULL | 備考 | 意味 |
+| --- | --- | --- | --- | --- |
+| id | bigint | NOT NULL | PK | ID |
+| crawl_setting_id | bigint | NOT NULL | FK → `product_monitoring_crawl_settings.id` | 収集設定 |
+| platform | string | NOT NULL |  | サイト |
+| last_succeeded_at | datetime |  |  | そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない |
+| last_failed_at | datetime |  |  | 最後に取得に失敗した日時。成功しても消さない |
+| last_error | string |  |  | 最後の失敗の要約。検索条件・プロキシの接続先・認証情報は伏せる |
+| failure_notified_at | datetime |  |  | 取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す |
+| created_at | datetime | NOT NULL |  | 初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える |
+| updated_at | datetime | NOT NULL |  | 更新日時 |
+
+### インデックス
+
+| 名前 | カラム | 備考 |
+| --- | --- | --- |
+| idx_on_crawl_setting_id_platform_04625c9807 | crawl_setting_id, platform | unique |
+
 ## product_monitoring_daily_market_prices
 
 商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
