@@ -6,6 +6,7 @@ module ProductMonitoring
     end
 
     has_many :crawl_results, dependent: :destroy
+    has_many :crawl_statuses, dependent: :delete_all
 
     validates :name, presence: true
   end

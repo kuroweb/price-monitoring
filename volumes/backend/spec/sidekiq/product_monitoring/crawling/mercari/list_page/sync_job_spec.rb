@@ -11,6 +11,17 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::SyncJob do
     expect(syncer).to have_received(:call).with(crawl_setting: setting)
   end
 
+  it "同期の成否をメルカリの取得の状況に記録すること" do
+    ProductMonitoring::CrawlStatus::Recorder.prepare(crawl_setting: setting, platforms: [ProductMonitoring::Crawling::Mercari])
+    status = setting.crawl_statuses.find_by!(platform: "mercari")
+    described_class.new.perform(setting.id)
+    expect(status.reload.last_succeeded_at).to be_present
+
+    allow(syncer).to receive(:call).and_raise("All search URLs failed")
+    expect { described_class.new.perform(setting.id) }.to raise_error("All search URLs failed")
+    expect(status.reload.last_error).to eq("RuntimeError: All search URLs failed")
+  end
+
   it "無効な設定は手動のときだけ同期すること" do
     setting.update!(enabled: false)
     described_class.new.perform(setting.id)

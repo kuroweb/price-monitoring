@@ -2,7 +2,8 @@ module ProductMonitoring
   module Crawling
     module YahooFleamarket
       module ListPage
-        class Crawler
+        # 一覧の取得・解析・検証を1か所にまとめるため、行数の上限を外す
+        class Crawler # rubocop:disable Metrics/ClassLength
           MAX_PAGES = 5
           # 実際の1ページの件数（Yahoo!フリマは100件）より大きくする。超えた分は取得しないので、一覧を最後まで取得できなかったとする
           MAX_RESULTS_PER_PAGE = 200
@@ -38,6 +39,7 @@ module ProductMonitoring
           rescue StandardError => e
             # 検索ワードがパスに入るので、ログには検索ワードを伏せた URL を出す
             Rails.logger.warn("Crawl failed for https://#{SearchUrl::HOST}/search/[FILTERED]: #{e.class}: #{e.message}")
+            CrawlStatus::Recorder.failed(crawl_setting:, platform: SearchUrl::PLATFORM, error: e)
             false
           end
 
