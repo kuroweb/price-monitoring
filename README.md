@@ -152,6 +152,7 @@ flowchart LR
 | --- | --- |
 | 開発環境を初めて準備する手順 | [初回セットアップ](docs/development/setup.md) |
 | 開発・設計・運用の文書の一覧 | [文書の索引](docs/README.md) |
+| プロジェクトの用語 | [GLOSSARY.md](GLOSSARY.md) |
 | AI エージェントの実行制約と作業判断 | [AGENTS.md](AGENTS.md) |
 | Rails BFF / batch のディレクトリの入口 | [backend](volumes/backend/README.md) |
 | Next.js の画面のディレクトリの入口 | [frontend](volumes/frontend/README.md) |
