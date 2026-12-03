@@ -24,6 +24,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
             get :transactions
           end
         end
+        resource :today_overview, only: %i[show]
         resources :daily_market_prices, only: %i[index]
         resources :excluded_sellers, only: %i[index create destroy]
         resources :excluded_listings, only: %i[index create destroy]
