@@ -1,10 +1,10 @@
-# Frontend の Lint の構成
+# frontend の Lint の構成
 
 frontend の lint 設定や依存を変更する開発者向けに、ESLint の構成を解説する。
 
 ESLint 10 の flat config を `volumes/frontend/eslint.config.mjs` で管理する。
 `eslint-config-next` の一括設定は使わず、ESLint 10 をサポートするプラグインを直接組み合わせる。
-ルールの設定と依存バージョンの正本は、それぞれこの設定ファイルと `volumes/frontend/package.json` / `package-lock.json`。
+ルールの設定と依存バージョンの一次情報は、それぞれこの設定ファイルと `volumes/frontend/package.json` / `package-lock.json`。
 
 | 検査 | 担当 |
 | --- | --- |

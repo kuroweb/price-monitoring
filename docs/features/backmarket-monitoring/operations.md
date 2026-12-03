@@ -1,4 +1,4 @@
-# Backmarket モニタリングの操作
+# Backmarket モニタリングのオペレーション
 
 Backmarket モニタリングを操作・運用する人向けの手順。開発環境はホストのリポジトリルートから[開発の文書](../../development/README.md)に沿って起動し、DB を準備する。画面と通知の振る舞いは[外部仕様](external-spec.md)、エンドポイントは[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)を参照する。
 

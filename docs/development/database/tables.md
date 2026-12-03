@@ -222,7 +222,7 @@ BFF にログインした会員を持つ。認証は Provider が行い、BFF �
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | email | string | NOT NULL | default `""` | メールアドレス |
-| provider_name | string | NOT NULL | default `""` | ログインに使った OIDC Provider の名前 |
+| provider_name | string | NOT NULL | default `""` | ログインに使った Provider の名前 |
 | provider_uid | string | NOT NULL | default `""` | Provider での会員の識別子 |
 
 ### インデックス

@@ -1,24 +1,15 @@
-# ローカル開発環境の構成
+# ローカル開発環境の接続先
 
-開発参加者向けに、ローカル開発環境の用語・接続先・API の接続経路を解説する。
+開発参加者向けに、メインと worktree の接続先と、API の接続経路を示す。
 
-アプリのコマンドの実行先は [AGENTS.md](../../AGENTS.md#コマンドの実行場所) の表を参照する。
-
-## 用語
-
-| 用語 | 意味 |
-| --- | --- |
-| ホスト | Docker を動かしているマシン。コンテナの外側 |
-| メイン | リポジトリの元のチェックアウト。worktree の setup のコピー元 |
-| worktree | Orca が作る、メインとは別のチェックアウト。Compose project もメインと分かれる |
-| 開発ホスト | 別の Mac から使うときの、環境を動かしているマシン |
+用語（ホスト・メイン・worktree・開発ホストなど）は [GLOSSARY.md](../../GLOSSARY.md#開発)、アプリのコマンドの実行場所は [AGENTS.md](../../AGENTS.md#コマンドの実行場所) の表を参照する。
 
 ## 接続先
 
 | 接続先 | メイン | worktree |
 | --- | --- | --- |
-| メインアプリ | https://dev.price-monitoring.com/ | `https://dev.price-monitoring.com:<port>/` |
-| 認証プロバイダー | https://dev.auth-provider.com/ | `https://dev.auth-provider.com:<port>/` |
+| frontend・BFF | https://dev.price-monitoring.com/ | `https://dev.price-monitoring.com:<port>/` |
+| Provider | https://dev.auth-provider.com/ | `https://dev.auth-provider.com:<port>/` |
 
 `<port>` は worktree の `.env` の `WORKTREE_HTTPS_PORT`。`just url` で、実行したディレクトリの環境の URL を表示できる。
 
