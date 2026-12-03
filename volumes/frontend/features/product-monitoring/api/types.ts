@@ -28,6 +28,10 @@ export type GetMonitorSummary = ApiSchema<'ProductMonitoring.MonitorSummary'>
 export type GetMonitorTransactions = ApiSchema<'ProductMonitoring.TransactionList'>
 export type GetMonitorTransactionsParams = ApiQuery<'Monitors_transactions'>
 
+export type GetTodayOverview = ApiSchema<'ProductMonitoring.TodayOverview'>
+export type TodayPriceDrop = ApiSchema<'ProductMonitoring.TodayPriceDrop'>
+export type TodayNewArrival = ApiSchema<'ProductMonitoring.TodayNewArrival'>
+
 export type DailyMarketPrice = ApiSchema<'ProductMonitoring.DailyMarketPrice'>
 export type GetDailyMarketPrices = ApiSchema<'ProductMonitoring.DailyMarketPriceList'>
 

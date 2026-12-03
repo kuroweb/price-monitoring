@@ -1,7 +1,16 @@
-import { redirect } from 'next/navigation'
+import Layout from '@/components/layouts/Layout'
+import { getTodayOverview } from '@/features/product-monitoring/api/actions'
+import TodayOverview from '@/features/product-monitoring/components/TodayOverview'
 
 const Page = async () => {
-  redirect('/product-monitoring/monitors')
+  const response = await getTodayOverview()
+  if (!response.data) throw new Error('今日の値下がりと新着を取得できませんでした')
+
+  return (
+    <Layout>
+      <TodayOverview overview={response.data} />
+    </Layout>
+  )
 }
 
 export default Page

@@ -8,6 +8,7 @@ import * as DailyMarketPriceApi from './dailyMarketPrices'
 import * as ExcludedListingApi from './excludedListings'
 import * as ExcludedSellerApi from './excludedSellers'
 import * as MonitorApi from './monitors'
+import * as TodayOverviewApi from './todayOverview'
 
 import type {
   GetMonitorTransactionsParams,
@@ -86,6 +87,10 @@ export async function getMonitorTransactions(
   params: GetMonitorTransactionsParams,
 ) {
   return MonitorApi.getMonitorTransactions(id, params)
+}
+
+export async function getTodayOverview() {
+  return TodayOverviewApi.getTodayOverview()
 }
 
 export async function getMonitors() {

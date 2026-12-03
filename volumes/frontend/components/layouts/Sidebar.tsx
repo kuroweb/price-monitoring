@@ -42,7 +42,19 @@ const listIcon = (
   </svg>
 )
 
+const homeIcon = (
+  <svg className={iconClassName} xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
+    <path fill='currentColor' d='M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z' />
+  </svg>
+)
+
 const menuItems: MenuItem[] = [
+  {
+    label: '今日の値下がり・新着',
+    href: '/',
+    basePath: '/',
+    icon: homeIcon,
+  },
   {
     label: '商品モニタリング',
     href: '/product-monitoring/monitors',

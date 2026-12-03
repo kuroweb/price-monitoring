@@ -1,14 +1,27 @@
-import { redirect } from 'next/navigation'
 import { describe, expect, it, vi } from 'vitest'
 
 import Page from '@/app/page'
+import { getTodayOverview } from '@/features/product-monitoring/api/actions'
 
-vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+vi.mock('@/components/layouts/Layout', () => ({ default: () => null }))
+vi.mock('@/features/product-monitoring/api/actions', () => ({ getTodayOverview: vi.fn() }))
 
 describe('トップページ', () => {
-  it('商品モニタリングへ移動すること', async () => {
+  it('今日の値下がりと新着を取得すること', async () => {
+    vi.mocked(getTodayOverview).mockResolvedValue({
+      data: { since: '2026-12-03T00:00:00.000+09:00', priceDrops: [], newArrivals: [] },
+      status: 200,
+      error: null,
+    })
+
     await Page()
 
-    expect(redirect).toHaveBeenCalledWith('/product-monitoring/monitors')
+    expect(getTodayOverview).toHaveBeenCalled()
+  })
+
+  it('取得に失敗したらエラーにすること', async () => {
+    vi.mocked(getTodayOverview).mockResolvedValue({ data: null, status: 500, error: null })
+
+    await expect(Page()).rejects.toThrow('今日の値下がりと新着を取得できませんでした')
   })
 })

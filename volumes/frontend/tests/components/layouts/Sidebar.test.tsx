@@ -16,6 +16,7 @@ describe('Sidebar', () => {
     navigation.pathname = '/product-monitoring/monitors'
     render(<Sidebar open setOpen={vi.fn()} />)
     expect(screen.getAllByRole('link').map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
+      ['今日の値下がり・新着', '/'],
       ['商品モニタリング', '/product-monitoring/monitors'],
       ['Backmarket モニタリング', '/backmarket-monitoring'],
     ])
@@ -30,6 +31,12 @@ describe('Sidebar', () => {
     navigation.pathname = pathname
     render(<Sidebar open setOpen={vi.fn()} />)
     expect(activeLinks()).toEqual([screen.getByRole('link', { name: '商品モニタリング' })])
+  })
+
+  it('トップでは今日の値下がり・新着だけを強調すること', () => {
+    navigation.pathname = '/'
+    render(<Sidebar open setOpen={vi.fn()} />)
+    expect(activeLinks()).toEqual([screen.getByRole('link', { name: '今日の値下がり・新着' })])
   })
 
   it.each(['/backmarket-monitoring', '/backmarket-monitoring/watch-targets'])(
