@@ -1,6 +1,6 @@
 # frontend の層の責務
 
-frontend を変更する開発者向けに、page・component・api・共通部品の各層に書くものと書かないものを定める。
+frontend を変更する開発者向けに、page・layout・component・api・共通部品の各層に書くものと書かないものを定める。
 
 置き場所・名前・エラー表示・テストなどの書き方は [コーディング規約](../coding-conventions.md#frontend)、画面ごとの振る舞いは各機能の外部仕様（[商品モニタリング](../../features/product-monitoring/external-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/external-spec.md)）を参照する。
 
@@ -9,23 +9,26 @@ frontend を変更する開発者向けに、page・component・api・共通部�
 | 層 | 書くもの | 書かないもの（置く層） |
 | --- | --- | --- |
 | page（`app/`） | 画面の入口。search params の受け取り、server action でのデータの取得、取得失敗時の例外、layout と component の組み立て | 画面の部品と状態（component）、HTTP の呼び出し（api） |
+| layout（`components/layouts/`） | 全画面に共通の枠（ヘッダー・サイドバー）。ヘッダーのログイン状態の表示には auth 機能の component を使う | 画面ごとの部品と状態（component） |
 | component（`features/<機能>/components/`・`hooks/`） | 画面の部品、その画面だけの状態、server action の呼び出し | HTTP の呼び出しと再検証（api）、API の path |
 | api（`features/<機能>/api/`） | BFF との通信。request・response の型、HTTP の呼び出し、server action と再検証 | 画面の表示や状態の都合の処理（component） |
-| 共通部品（`components/ui/`・`components/layouts/`・`lib/`） | 機能に依らない部品、全画面に共通の枠、HTTP クライアントと再検証の関数 | 機能ごとの条件分岐（component） |
+| 共通部品（`components/ui/`・`lib/`） | 機能に依らない部品、HTTP クライアントと再検証の関数 | 機能ごとの条件分岐（component） |
 
 ## 呼び出しの向き
 
 ```mermaid
 flowchart LR
+  page --> layout
   page --> component
   page --> api
+  layout --> component
   component --> api
-  page --> common["共通部品"]
+  layout --> common["共通部品"]
   component --> common
   api --> common
 ```
 
-page と component は、api のうち server action と型だけを使う。HTTP を呼ぶのは api だけである。
+page と component は、api のうち server action と型だけを使う。HTTP を呼ぶのは api だけである。共通部品からはほかの層を呼ばない。
 
 ## 代表コード
 
