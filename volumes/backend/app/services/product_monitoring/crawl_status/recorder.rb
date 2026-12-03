@@ -33,19 +33,21 @@ module ProductMonitoring
           result
         rescue StandardError => e
           # 検索URLの失敗を記録済みなら、その原因を全URL失敗の例外で上書きしない
-          record_failure(not_failed_since(crawl_setting, platform, started_at), e)
+          record_failure(not_failed_since(crawl_setting, platform, started_at), crawl_setting, e)
           raise
         end
 
         def failed(crawl_setting:, platform:, error:)
-          record_failure(CrawlStatus.where(crawl_setting_id: crawl_setting.id, platform:), error)
+          record_failure(CrawlStatus.where(crawl_setting_id: crawl_setting.id, platform:), crawl_setting, error)
         end
 
-        def summary(error)
-          "#{error.class}: #{error.message}"
-            .gsub(URL) { |url| site_origin(url) || "[FILTERED]" }
-            .gsub(USERINFO, "[FILTERED]").gsub(HOST_PORT, "[FILTERED]").gsub(IPV4, "[FILTERED]")
-            .squish.truncate(ERROR_MAX_LENGTH)
+        # 検索ワードは URL の外（ページの文言やセレクター）に入ることもあるので、語として伏せる
+        def summary(error, search_keyword: nil)
+          message = "#{error.class}: #{error.message}"
+          message = message.gsub(/#{Regexp.escape(search_keyword)}/i, "[FILTERED]") if search_keyword.present?
+          message.gsub(URL) { |url| site_origin(url) || "[FILTERED]" }
+                 .gsub(USERINFO, "[FILTERED]").gsub(HOST_PORT, "[FILTERED]").gsub(IPV4, "[FILTERED]")
+                 .squish.truncate(ERROR_MAX_LENGTH)
         end
 
         private
@@ -59,9 +61,10 @@ module ProductMonitoring
                      .where("last_failed_at IS NULL OR last_failed_at < ?", time)
         end
 
-        def record_failure(statuses, error)
+        def record_failure(statuses, crawl_setting, error)
           now = Time.current
-          statuses.update_all(last_failed_at: now, last_error: summary(error), updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+          last_error = summary(error, search_keyword: crawl_setting.search_keyword)
+          statuses.update_all(last_failed_at: now, last_error:, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
         end
 
         # 取得先のサイトのホストだけ残し、パスとクエリの検索条件は残さない

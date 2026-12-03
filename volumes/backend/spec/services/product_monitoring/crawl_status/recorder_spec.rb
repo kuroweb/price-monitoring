@@ -73,6 +73,12 @@ RSpec.describe ProductMonitoring::CrawlStatus::Recorder do
       )
     end
 
+    it "URL の外にある検索ワードも大文字小文字を問わず伏せること" do
+      error = RuntimeError.new("Timeout waiting for text=\"Secret Phone\"")
+      expect(described_class.summary(error, search_keyword: "secret phone"))
+        .to eq("RuntimeError: Timeout waiting for text=\"[FILTERED]\"")
+    end
+
     it "255文字に切り詰めること" do
       expect(described_class.summary(RuntimeError.new("a" * 300)).length).to eq(255)
     end
