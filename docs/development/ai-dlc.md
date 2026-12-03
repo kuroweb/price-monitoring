@@ -32,7 +32,7 @@ AI-DLC の考え方とステージの一覧は [公式ドキュメント](https:
 
 ## Orca の worktree
 
-worktree の準備と起動は [Orca の worktree](worktree.md) に従う。AI-DLC の記録は Git 管理される一方、アクティブな space や intent を示すカーソルは個人用で Git 管理されない。新しい worktree でのカーソルの扱いは、最初の intent で確認する。
+worktree の準備と起動は [Orca の worktree](orca/worktree.md) に従う。AI-DLC の記録は Git 管理される一方、アクティブな space や intent を示すカーソルは個人用で Git 管理されない。新しい worktree でのカーソルの扱いは、最初の intent で確認する。
 
 ## 承認ゲート
 
