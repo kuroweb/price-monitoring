@@ -148,5 +148,12 @@ flowchart LR
 
 ## 開発・運用の入口
 
-初めて開発する場合は [初回セットアップ](docs/development/setup.md) に従う。文書は [文書の索引](docs/README.md) からたどる。AI エージェント向けの実行制約は [AGENTS.md](AGENTS.md) にある。
-アプリのディレクトリから読み始める場合は [backend](volumes/backend/README.md) / [frontend](volumes/frontend/README.md) / [auth-provider](volumes/auth-provider/README.md) / [api-schema](volumes/api-schema/README.md) を参照する。
+| 知りたいこと | 文書 |
+| --- | --- |
+| 開発環境を初めて準備する手順 | [初回セットアップ](docs/development/setup.md) |
+| 開発・設計・運用の文書の一覧 | [文書の索引](docs/README.md) |
+| AI エージェントの実行制約と作業判断 | [AGENTS.md](AGENTS.md) |
+| Rails BFF / batch のディレクトリの入口 | [backend](volumes/backend/README.md) |
+| Next.js の画面のディレクトリの入口 | [frontend](volumes/frontend/README.md) |
+| OIDC Provider のディレクトリの入口 | [auth-provider](volumes/auth-provider/README.md) |
+| API スキーマ（TypeSpec）のディレクトリの入口 | [api-schema](volumes/api-schema/README.md) |
