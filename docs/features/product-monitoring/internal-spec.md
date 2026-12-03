@@ -5,12 +5,12 @@
 ## 設計方針
 
 - カテゴリは持たない。カテゴリなどの絞り込みは検索結果URLで指定する。
-- 将来の賃貸ページのクロールと区別するため、テーブル名は `product_monitoring_`、ドメイン名は「商品」で始める。
+- 機能の名前は、将来の賃貸ページのクロールと区別するため「商品」モニタリング（`ProductMonitoring`）とする。名前の使い方は [コーディング規約](../../development/coding-conventions.md#機能の名前) に従う。
 - 必須語・除外語・価格帯は収集設定の全URLで共有する。サイトごとに条件を変える構成は採らない。
 - 取得間隔は収集設定ごとに持つ。取得は収集設定ごとに行い、モニターは取得しないため。
 - 収集結果は収集設定に属し、URLには属さない。同じ収集設定の複数 URL で見つかった出品は1行にし、別の収集設定では行が分かれる。
 - モニターは収集設定に紐付けず、全収集設定の収集結果を条件で絞り込む。外部キーがないことは [DB](database.md#アソシエーション) に置く。
-- 集める側とモニタリングする側は互いのコードを参照しない。保存条件・抽出条件（価格帯・必須語・除外語）の判定は設定ごとの Matcher（`CrawlSetting::Matcher` と `Monitor::Matcher`）が持つ。収集設定の入力は `CrawlSetting::Writer` が検証する。収集結果の検索とモニターの保存は、`Monitor::ExtractionCriteria` で抽出条件の検証・正規化を共有する。Writer は取得・検索・通知・集計（`Crawling`・`Search`・`Notification`・`Aggregation`）とは別の名前空間に置く。モデルには判定を置かない。
+- 集める側とモニタリングする側は互いのコードを参照しない。保存条件・抽出条件（価格帯・必須語・除外語）の判定は設定ごとの Matcher（`CrawlSetting::Matcher` と `Monitor::Matcher`）が持つ。収集設定の入力は `CrawlSetting::Writer` が検証する。収集結果の検索とモニターの保存は、`Monitor::ExtractionCriteria` で抽出条件の検証・正規化を共有する。
 - モニタリングする側は収集結果を読むだけで、書き込まない。集める側で販売状態、売れた日、新着順の時刻、除外、出品の同一性の保存を変えるときは、商品モニタリングへの影響を確認する。
 
 ## 取得して保存する
@@ -140,7 +140,7 @@ sequenceDiagram
 - 条件外の削除は設定更新時にも `CrawlResultCleaner` で行う。
 - `UrlRouter` は、収集設定の検索ワード・サイト・検索結果URLを、`PLATFORMS` に並べた各プラットフォームの `SearchUrl` で検証し、サイトごとに取得するURLへ振り分ける。定期取得・手動取得が対象サイトを、各サイトの `Crawler` が取得するURLを、設定の保存時は URL の検証を、これで行う。対応しない URL は取得時も失敗にする。
 - 定期取得（`Crawling::EnqueueSyncJob`）は有効な設定ごとに、手動取得はその設定について、対象サイトの一覧ジョブを直接積む。定期取得は、収集設定に最後に一覧ジョブを積んだ時刻（`crawl_enqueued_at`）を持ち、その時刻から取得間隔が経った設定だけ、対象サイトの一覧ジョブをすべて積んで時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。定期取得のジョブは一覧ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。手動取得はこの時刻を変えない。ジョブもサービスと同じく、集める側は `Crawling`、モニタリングする側は `Notification`・`Aggregation` の下に置く。
-- キューはジョブごとに分かれ、名前はクラス名から `Crawling`・`Notification`・`Aggregation` を除いて作る（`Crawling::Mercari::ListPage::SyncJob` なら `product_monitoring_mercari_list_page_sync_job`）。Sidekiq のダッシュボードや Datadog で、サイトと一覧・個別確認の別を見分けられる。定期取得と一覧ジョブは `crawl_process`、詳細ジョブは `crawl_process_2`、集計と通知は `general_process` の設定で処理する。
+- キューはジョブごとに分かれ、名前は [コーディング規約](../../development/coding-conventions.md#job) に従うので、サイトと一覧・個別確認の別を見分けられる。定期取得と一覧ジョブは `crawl_process`、詳細ジョブは `crawl_process_2`、集計と通知は `general_process` の設定で処理する。
 - ブラウザの接続は `Client` を使う。遷移後の URL と HTML サイズの確認、失敗の判定は各サイトの `Crawler` が行う。サイトを追加するときは、そのサイトの `ListPage` 一式を追加して `UrlRouter::PLATFORMS` に登録し、ジョブのキューを `config/sidekiq` に追加する。定期取得は `UrlRouter` で対象サイトを決めるので、スケジュールは変えない。
 
 Yahoo!フリマはメルカリと同じく JavaScript を実行して描画し、遷移後の HTTPS ホストと描画後 HTML の10 MiB 上限を検証する。更新日時の描画に必要な `paypayfleamarket.c.yimg.jp` のスクリプトを許可する。検索一覧の次ページリンクを確認してページ送りする。

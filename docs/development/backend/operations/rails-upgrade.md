@@ -2,7 +2,7 @@
 
 Rails（BFF / batch）をメジャー・マイナー更新する開発者向けの手順。
 
-責務境界は [Backend の責務分離](../architecture.md) を参照する。
+層の責務は [backend の層の責務](../architecture.md) を参照する。
 以下のシェル例はホストのリポジトリルートから実行し、アプリの処理は `backend` コンテナ内で行う。
 
 ## 判断基準

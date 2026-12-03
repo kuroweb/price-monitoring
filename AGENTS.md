@@ -31,7 +31,7 @@
 - 監視・運用に影響する変更では Datadog / BugSnag への影響を確認する。
 - 操作や構成を変えたら [文書の索引](docs/README.md) で正本を特定し、[文書規約](docs/development/documentation-conventions.md) に従って更新し、`justfile` / `Makefile` / workflow との整合を保つ。
 - デプロイ用の make タスクは、ローカル開発修正だけなら原則触らない。
-- コードは [コーディング規約](docs/development/coding-conventions.md)（コメントの書き方など）に従って書く。
+- コードは [コーディング規約](docs/development/coding-conventions.md)（命名・配置・コメント・テスト・エラー処理）に従って書き、層の責務は各レイヤーの architecture（[backend](docs/development/backend/architecture.md)・[frontend](docs/development/frontend/architecture.md)）に従う。
 
 ## 変更後チェックリスト
 

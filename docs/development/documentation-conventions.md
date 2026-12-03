@@ -22,7 +22,8 @@
 | 機能の目的・仕様・制約、処理やデータの意味 | 機能文書。横断的な流れや、データの生成・参照・更新・削除に必要な関係を書く |
 | プロジェクトの用語 | [GLOSSARY.md](../../GLOSSARY.md) |
 | 機能の操作手順 | 機能文書内、または同じ機能配下の目的別文書。仕様を複製せず、操作に必要な注意と仕様へのリンクを書く |
-| Backend / Frontend の実装上の責務と共通規約 | 各レイヤーの文書。レイヤーに共通する書き方は [コーディング規約](coding-conventions.md)。機能固有の振る舞いは機能文書へリンクする |
+| コードの書き方（命名・配置・コメント・テスト・エラー処理） | [コーディング規約](coding-conventions.md)。共通の決まりと backend・frontend ごとの決まりを節で分ける |
+| backend・frontend の層の責務 | 各レイヤーの architecture（[backend](backend/architecture.md)・[frontend](frontend/architecture.md)）。層ごとに書くもの・書かないものと呼び出しの向きだけを書き、書き方はコーディング規約へ、機能固有の振る舞いは機能文書へリンクする |
 | API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。API を変える手順と書き方は [API スキーマ](api-schema.md) |
 | DB のカラム・インデックス・外部キーと、各カラムの意味 | [テーブル定義](database/tables.md)。物理定義の一次情報は [schema.rb](../../volumes/backend/db/schema.rb) で、テーブル定義はその写しに意味の列を足したもの。migration で schema.rb が変わったら、同じ変更でテーブル定義も直す。機能文書には複製しない |
 | テーブル間の関連の意味と ER 図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../features/product-monitoring/database.md)）。テーブル定義には関連の意味や ER 図を置かない。機能文書がまだ無い領域は、テーブル定義の外部キーだけで示す |
