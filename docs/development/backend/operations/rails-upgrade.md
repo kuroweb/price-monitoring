@@ -1,13 +1,14 @@
 # Rails バージョンアップ
 
 Rails（BFF / batch）をメジャー・マイナー更新する開発者向けの手順。
-責務境界は [Backend の責務分離](../architecture.md) を参照する。
+
+層の責務は [backend の層の責務](../architecture.md) を参照する。
 以下のシェル例はホストのリポジトリルートから実行し、アプリの処理は `backend` コンテナ内で行う。
 
 ## 判断基準
 
 - [Upgrading Ruby on Rails](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html) に沿う（`bundle update` → `app:update` → 検証）
-- gem の更新と設定生成は **Docker 経由**、検証は **`just rspec-backend`**
+- gem の更新と設定生成は Docker 経由、検証は `just rspec-backend`
 - マイナーバージョンは一つずつ上げ、deprecation を潰してから次へ進む
 - `app:update` の生成物は正規手順の一部として残し、diff を見てから取捨選択する
 
@@ -47,24 +48,4 @@ Rails（BFF / batch）をメジャー・マイナー更新する開発者向け�
 ## 避けること
 
 - GitHub 上のテンプレートを手でコピーして `app:update` の代わりにしない（差分の取りこぼしやプロジェクト固有ファイルの欠落につながる）。
-- `app:update` の成果物だけを「範囲外」と判断して削除する（正規手順の一部である）。
-- [実行先の規約](../../../../AGENTS.md#コマンドの実行場所) に反して、ホストでアプリの依存関係を操作する。
-
-## 関連 docs
-
-- [プロジェクト README](../../../../README.md)
-- [`../README.md`](../README.md)
-- [Upgrading Ruby on Rails](https://guides.rubyonrails.org/upgrading_ruby_on_rails.html)（外部）
-
-## 代表コード
-
-- [`volumes/backend/Gemfile`](../../../../volumes/backend/Gemfile)
-- [`volumes/backend/config/application.rb`](../../../../volumes/backend/config/application.rb)
-
-## 更新時に確認する source of truth
-
-- `volumes/backend/Gemfile` / `volumes/backend/Gemfile.lock`
-- `volumes/backend/config/application.rb`
-- `volumes/backend/config/environments/`
-- `volumes/backend/config/initializers/new_framework_defaults_*.rb`
-- `volumes/backend/db/migrate/`
+- [コマンドの実行場所](../../../../AGENTS.md#コマンドの実行場所) に反して、ホストでアプリの依存関係を操作する。

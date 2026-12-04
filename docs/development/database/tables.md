@@ -56,7 +56,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 
 ## product_monitoring_crawl_results
 
-商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#取得して保存する) を参照する。
+商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#保存) を参照する。
 
 ### カラム
 
@@ -134,7 +134,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | platform | string | NOT NULL |  | サイト |
 | last_succeeded_at | datetime |  |  | そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない |
 | last_failed_at | datetime |  |  | 最後に取得に失敗した日時。成功しても消さない |
-| last_error | string |  |  | 最後の失敗の要約。検索条件・プロキシの接続先・認証情報は伏せる |
+| last_error | string |  |  | 最後の失敗の要約。検索ワード・検索条件・プロキシの接続先・認証情報は伏せる |
 | failure_notified_at | datetime |  |  | 取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す |
 | created_at | datetime | NOT NULL |  | 初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
@@ -223,7 +223,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | negative_keywords | json | NOT NULL | default `[]` | 抽出条件の除外語の配列 |
 | min_price | integer |  |  | 抽出条件の価格の下限。NULL は下限なし |
 | max_price | integer |  |  | 抽出条件の価格の上限。NULL は上限なし |
-| last_lowest_signature | string |  |  | 最安値通知の基準。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知の評価) を参照する |
+| last_lowest_signature | string |  |  | 最安値通知の基準。形式は [商品モニタリングの内部仕様](../../features/product-monitoring/internal-spec.md#通知) を参照する |
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | newest_notification_enabled | boolean | NOT NULL | default `false` | 新着の通知評価を行うか |
@@ -246,7 +246,7 @@ BFF にログインした会員を持つ。認証は Provider が行い、BFF �
 | created_at | datetime | NOT NULL |  | 作成日時 |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | email | string | NOT NULL | default `""` | メールアドレス |
-| provider_name | string | NOT NULL | default `""` | ログインに使った OIDC Provider の名前 |
+| provider_name | string | NOT NULL | default `""` | ログインに使った Provider の名前 |
 | provider_uid | string | NOT NULL | default `""` | Provider での会員の識別子 |
 
 ### インデックス

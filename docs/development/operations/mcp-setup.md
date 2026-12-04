@@ -1,6 +1,6 @@
 # 本番ログ調査用 MCP のセットアップ
 
-Claude Code・Codex・Cursor に公式 `mcp-victorialogs` を導入する開発者向けの初回手順。任意の checkout のリポジトリルートから、ホストの端末でクライアントごとに一度実行する。k8s リポジトリの clone、just、Orca、アプリの起動は不要。
+Claude Code・Codex・Cursor に公式 `mcp-victorialogs` を導入する開発者向けの初回手順。任意のチェックアウトのリポジトリルートから、ホストの端末でクライアントごとに一度実行する。k8s リポジトリの clone、just、Orca、アプリの起動は不要。
 
 ## 公式バイナリのインストール
 
@@ -39,7 +39,7 @@ Claude Code・Codex・Cursor に公式 `mcp-victorialogs` を導入する開発�
 
 バージョンと SHA-256 は [公式 v1.10.0 の checksums.txt](https://github.com/VictoriaMetrics/mcp-victorialogs/releases/download/v1.10.0/checksums.txt) に合わせて固定している。チェックサム検証に失敗した場合は配置しない。同じ固定版の再インストールもこのコマンドで行える。
 
-バイナリはユーザー領域の安定したパスに置く。登録に checkout のパスを使わないので、導入元の worktree を削除・移動しても使える。Orca の workspace 作成・起動ごとの事前準備には追加しない。
+バイナリはユーザー領域の安定したパスに置く。登録にチェックアウトのパスを使わないので、導入元の worktree を削除・移動しても使える。Orca の workspace 作成・起動ごとの事前準備には追加しない。
 
 ## 登録先と既存設定の確認
 
@@ -138,6 +138,6 @@ codex mcp get victorialogs --json
 - [Cursor MCP](https://cursor.com/docs/mcp): ユーザーの JSON 設定。
 - [k8s のログ収集仕様](https://github.com/kuroweb/k8s/blob/master/docs/logging.md): 接続先・公開範囲の正本。導入手順はこのページで完結する。
 
-2026-11-23 に macOS arm64 の隔離した HOME・ユーザー設定で、配布物の実取得、固定 SHA-256、配置と記載コマンドを確認した。Claude Code 2.1.323、Codex CLI 0.171.0、Cursor Agent 2026.11.19-f005e9d でユーザー登録を確認し、モックサーバーを使うことで本番には接続していない。導入元の checkout 削除後も、通常のクライアントコマンドで読み込めることを確認した。
+2026-11-23 に macOS arm64 の隔離した HOME・ユーザー設定で、配布物の実取得、固定 SHA-256、配置と記載コマンドを確認した。Claude Code 2.1.323、Codex CLI 0.171.0、Cursor Agent 2026.11.19-f005e9d でユーザー登録を確認し、モックサーバーを使うことで本番には接続していない。導入元のチェックアウトの削除後も、通常のクライアントコマンドで読み込めることを確認した。
 
 実バイナリは接続先をループバックに変えた `initialize` / `tools/list` のみで確認し、公開された 12 ツールの `readOnlyHint: true` と `flags` がないことを確認した。検索ツールは呼んでいない。Cursor GUI、Linux・macOS x86_64 の実行、本番への到達性は未確認。

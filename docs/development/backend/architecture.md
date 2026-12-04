@@ -1,82 +1,41 @@
-# Backend の責務分離
+# backend の層の責務
 
-BFF / batch を変更する開発者向けに、このプロジェクトでどこに何を書くかを揃えるための設計解説。
-実装時は「controller で受ける」「service で組み立てる」「sidekiq で非同期化する」の境界を先に確認する。
+backend（BFF と batch）を変更する開発者向けに、controller・model・service・job の各層に書くものと書かないものを定める。
 
-## 判断基準
+置き場所・名前・エラー処理などの書き方は [コーディング規約](../coding-conventions.md#backend)、機能ごとの処理は各機能の内部仕様（[商品モニタリング](../../features/product-monitoring/internal-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/internal-spec.md)）を参照する。
 
-- `controllers` は HTTP の入出力、認可、パラメータ受け取り、レスポンス返却に寄せる
-- 複数モデルにまたがる作成更新や業務手順は `services` に寄せる
-- Active Record の永続化責務は `models` に寄せる
-- 非同期実行の入口は `app/sidekiq` に寄せ、実際の処理本体は service に寄せる
+## 層
 
-## 置いてよい責務
+| 層 | 書くもの | 書かないもの（置く層） |
+| --- | --- | --- |
+| controller | パラメータの受け取り、対象の読み込み（`find`）、service の呼び出し、job の投入、1つの model への単純な読み取り（`order` など）、応答の組み立て。OIDC のログイン・ログアウトとトークンの更新 | 入力の検証と正規化（service の Writer）、複数の条件を組み合わせる読み取りと集計（service）、トランザクション（service） |
+| model | 関連、scope、属性の既定値、DB の制約に対応する `validates`（`presence` など） | 入力の形式・上限・選択肢の検証と正規化（service の Writer）、表示用の整形（controller）、業務の手順（service） |
+| service | 業務の手順。入力の検証・正規化と保存、条件の判定、複数の条件を組み合わせる読み取り、外部サイトからの取得と保存、通知の送信、集計 | HTTP の入出力とセッション（controller）、非同期実行の設定（job） |
+| job | 非同期実行の入口。対象を読み直して service を呼ぶ。定期起動では、対象を選んで対象ごとの job を積む | 取得・保存・通知・集計の処理の本体（service） |
 
-### controllers
+API の controller は認証も認可もしない。会員ごとの権限分離が無いことは [認証基盤の構成](../auth-provider/architecture.md#会員登録とログイン) に書く。
 
-- request params の受け取り
-- service 呼び出しの起点
-- response の返却（`as_json` で組み立てる）
+## 呼び出しの向き
 
-### services
+```mermaid
+flowchart LR
+  controller --> service
+  controller --> model
+  controller --> job
+  job --> service
+  service --> model
+  service --> job
+```
 
-- 複数の model や setting をまとめて更新する処理
-- クロール処理や同期処理の手順制御
-- 集計処理の orchestration
-
-### sidekiq
-
-- queue 設定
-- job の起動引数
-- timeout や retry の制御
-
-## 置かない責務
-
-- controller に複雑な永続化ロジックをため込まない
-- sidekiq job にクロール本体や更新本体を書かない
-
-## このプロジェクトでの見方
-
-### API/BFF
-
-- `Api::V1::*Controller` が frontend からの入口
-- Backmarket モニタリングと商品モニタリングのリソースは、機能の名前空間（`Api::V1::BackmarketMonitoring`・`Api::V1::ProductMonitoring`）の下にリソース単位で controller を分ける
-
-### 認証
-
-- Provider / Client の配置・境界と、Provider のセットアップ・運用は [認証基盤](../auth-provider/README.md) を参照する
-
-- `SessionsController` と `OidcTokenControl` が OIDC ログイン・トークン検証の境界
-- 認可や session の扱いは controller / concern に閉じ、service へ散らさない
-
-### 業務処理
-
-- Backmarket モニタリングの取得・保存・通知は `BackmarketMonitoring::*` に置く。詳細は [内部仕様](../../features/backmarket-monitoring/internal-spec.md) を参照する
-- 商品モニタリングの取得・抽出・通知・日次相場は `ProductMonitoring::*` に置く。詳細は [内部仕様](../../features/product-monitoring/internal-spec.md) を参照する
-
-### 非同期処理
-
-- `app/sidekiq/backmarket_monitoring/*` は Backmarket モニタリングの取得の job を置く
-- `app/sidekiq/product_monitoring/*` は商品モニタリングの取得・集計・通知の job を置く
-- job 自体は薄く保ち、実処理は `services/backmarket_monitoring/*` や `services/product_monitoring/*` に委譲する
-
-## 避けること
-
-- 新しい API を追加するたびに controller へ業務手順を直書きする
-- クロール対象ごとの重複ロジックを job 側へ増やす
-- response shape の都合で model に presentation 寄りの責務を足す
+controller・job が service を呼び、service が model を読み書きする。service は、取得の続きを非同期にするときだけ job を積む。model からほかの層は呼ばない。
 
 ## 代表コード
 
-- [`volumes/backend/app/controllers/api/v1/product_monitoring/monitors_controller.rb`](../../../volumes/backend/app/controllers/api/v1/product_monitoring/monitors_controller.rb)
-- [`volumes/backend/app/controllers/concerns/oidc_token_control.rb`](../../../volumes/backend/app/controllers/concerns/oidc_token_control.rb)
-- [`volumes/backend/app/services/product_monitoring/monitor/writer.rb`](../../../volumes/backend/app/services/product_monitoring/monitor/writer.rb)
-- [`volumes/backend/app/sidekiq/backmarket_monitoring/crawling/sync_job.rb`](../../../volumes/backend/app/sidekiq/backmarket_monitoring/crawling/sync_job.rb)
-- [`volumes/backend/app/services/backmarket_monitoring/crawling/syncer.rb`](../../../volumes/backend/app/services/backmarket_monitoring/crawling/syncer.rb)
-
-## 更新時に確認する source of truth
-
-- `volumes/backend/app/controllers/`
-- `volumes/backend/app/models/`
-- `volumes/backend/app/services/`
-- `volumes/backend/app/sidekiq/`
+| 何の例か | ファイル |
+| --- | --- |
+| パラメータを受け取り、Writer を呼んで応答を返すだけの controller | [`excluded_sellers_controller.rb`](../../../volumes/backend/app/controllers/api/v1/product_monitoring/excluded_sellers_controller.rb) |
+| OIDC のトークンの更新を controller の concern に置く | [`oidc_token_control.rb`](../../../volumes/backend/app/controllers/concerns/oidc_token_control.rb) |
+| 関連・既定値・DB の制約に対応する `validates` だけを持つ model | [`crawl_setting.rb`](../../../volumes/backend/app/models/product_monitoring/crawl_setting.rb) |
+| 入力の検証と正規化をまとめ、条件外の収集結果の削除と同じトランザクションで保存する Writer | [`crawl_setting/writer.rb`](../../../volumes/backend/app/services/product_monitoring/crawl_setting/writer.rb) |
+| 取得・保存・通知の手順を持つ service | [`crawling/syncer.rb`](../../../volumes/backend/app/services/backmarket_monitoring/crawling/syncer.rb) |
+| 対象を読み直して service を呼ぶだけの job | [`crawling/sync_job.rb`](../../../volumes/backend/app/sidekiq/backmarket_monitoring/crawling/sync_job.rb) |

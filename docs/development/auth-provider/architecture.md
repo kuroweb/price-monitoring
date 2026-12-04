@@ -1,7 +1,8 @@
 # 認証基盤の構成
 
 認証を開発・運用する人向けに、Provider / Client の境界と配置を解説する。
-認証基盤は price-monitoring と同じリポジトリ・Docker Compose で管理する。OIDC Provider と Client は別の Rails アプリとし、モデル・DB・Redis を共有しない。
+
+認証基盤は price-monitoring と同じリポジトリ・Docker Compose で管理する。Provider と Client は別の Rails アプリとし、モデル・DB・Redis を共有しない。
 
 ## 会員登録とログイン
 
@@ -19,7 +20,7 @@
 
 ## 同意画面
 
-Provider は、Client へのログイン時に、その Client へ渡す情報（scope）を示した同意画面を出す。判定は Doorkeeper 標準のままで、Client が自前（BFF）かどうかで差を作らない。自前の Client を判定する仕組み（DB の列や設定値）を持つと、判定の正本と Client の登録手順が増えるため。
+Provider は、Client へのログイン時に、その Client へ渡す情報（scope）を示した同意画面を出す。判定は Doorkeeper 標準のままで、Client が自前（BFF）かどうかで差を作らない。自前の Client を判定する仕組み（DB の列や設定値）を持つと、判定の置き場所と Client の登録手順が増えるため。
 
 | 状況 | 同意画面 |
 | --- | --- |

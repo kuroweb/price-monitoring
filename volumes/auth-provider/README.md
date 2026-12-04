@@ -4,7 +4,5 @@
 
 - [プロジェクト全体と開発の入口](../../README.md)
 - [認証基盤の文書](../../docs/development/auth-provider/README.md)
-- [ローカル開発](../../docs/development/README.md) — セットアップ・日常操作・テストの案内
-- [CI/CD](../../docs/development/cicd/pipeline.md)
-- [文書の索引](../../docs/README.md)
-- [文書の役割と正本](../../docs/development/documentation-conventions.md)
+- [開発の文書](../../docs/development/README.md)
+- [文書規約](../../docs/development/documentation-conventions.md)

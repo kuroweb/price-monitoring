@@ -6,17 +6,17 @@ Web上の商品の最安値と相場を調べるツールで、自宅のホー�
 
 要件定義、設計、開発、デプロイ、運用監視まで、このリポジトリで一通り検証できる。
 
-AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC での開発](docs/development/ai-dlc.md) にある。
+AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC](docs/development/ai-dlc.md) にある。
 
 ## 技術スタック
 
-### Frontend
+### frontend
 
 - Next.js
 - TypeScript
 - TailwindCSS
 
-### Backend
+### backend・Provider
 
 - Rails
 - OpenID Connect
@@ -44,29 +44,29 @@ flowchart LR
     end
 
     subgraph application["アプリケーション"]
-      subgraph frontend["Frontend"]
+      subgraph frontend["frontend"]
         nextjs["Next.js"]
       end
 
-      subgraph backend["Backend（BFF）"]
+      subgraph backend["BFF"]
         rails["Rails（OIDC Client）"]
       end
 
-      subgraph batch["Backend（Batch）"]
+      subgraph batch["batch"]
         sidekiq["Sidekiq"]
         playwright["Playwright"]
       end
 
-      subgraph backend_data["BFF / Batch用データストア"]
+      subgraph backend_data["BFF / batch 用データストア"]
         mysql[(MySQL)]
         redis[(Redis)]
       end
 
-      subgraph auth["Auth Provider"]
+      subgraph auth["Provider"]
         auth_rails["Rails（OIDC Provider）"]
       end
 
-      subgraph auth_data["Auth Provider用データストア"]
+      subgraph auth_data["Provider 用データストア"]
         auth_mysql[(MySQL)]
         auth_redis[(Redis)]
       end
@@ -90,7 +90,7 @@ flowchart LR
 
 ### Production
 
-自宅のKubernetesクラスタ（Master Node × 1、Worker Node × 3）で稼働する。アプリは同じnamespaceで管理し、BFF / BatchとAuth ProviderのMySQL・Redisは分ける。
+自宅のKubernetesクラスタ（Master Node × 1、Worker Node × 3）で稼働する。アプリは同じnamespaceで管理し、BFF / batch と Provider の MySQL・Redis は分ける。
 
 Integrationも同じ構成で、アプリのnamespaceは`price-monitoring-integration`を使用する。
 
@@ -102,29 +102,29 @@ flowchart LR
     end
 
     subgraph application["price-monitoring-production namespace"]
-      subgraph frontend["Frontend"]
+      subgraph frontend["frontend"]
         nextjs["Next.js"]
       end
 
-      subgraph backend["Backend（BFF）"]
+      subgraph backend["BFF"]
         rails["Rails（OIDC Client）"]
       end
 
-      subgraph batch["Backend（Batch）"]
+      subgraph batch["batch"]
         sidekiq["Sidekiq"]
         playwright["Playwright"]
       end
 
-      subgraph backend_data["BFF / Batch用データストア"]
+      subgraph backend_data["BFF / batch 用データストア"]
         mysql[(MySQL)]
         redis[(Redis)]
       end
 
-      subgraph auth["Auth Provider"]
+      subgraph auth["Provider"]
         auth_rails["Rails（OIDC Provider）"]
       end
 
-      subgraph auth_data["Auth Provider用データストア"]
+      subgraph auth_data["Provider 用データストア"]
         auth_mysql[(MySQL)]
         auth_redis[(Redis)]
       end
@@ -152,8 +152,9 @@ flowchart LR
 | --- | --- |
 | 開発環境を初めて準備する手順 | [初回セットアップ](docs/development/setup.md) |
 | 開発・設計・運用の文書の一覧 | [文書の索引](docs/README.md) |
+| プロジェクトの用語 | [GLOSSARY.md](GLOSSARY.md) |
 | AI エージェントの実行制約と作業判断 | [AGENTS.md](AGENTS.md) |
 | Rails BFF / batch のディレクトリの入口 | [backend](volumes/backend/README.md) |
 | Next.js の画面のディレクトリの入口 | [frontend](volumes/frontend/README.md) |
-| OIDC Provider のディレクトリの入口 | [auth-provider](volumes/auth-provider/README.md) |
+| Provider のディレクトリの入口 | [auth-provider](volumes/auth-provider/README.md) |
 | API スキーマ（TypeSpec）のディレクトリの入口 | [api-schema](volumes/api-schema/README.md) |

@@ -1,6 +1,6 @@
 # 初回セットアップ
 
-新しいチェックアウトで開発環境を準備する開発者向けの手順。以下はホストのリポジトリルートで、上から順に実行する。Orca の worktree では、証明書・環境変数・署名鍵を setup がメインからコピーするので、[新規 worktree の初期化](worktree.md#新規-worktree-の初期化) に従う。
+新しいチェックアウトで開発環境を準備する開発者向けの手順。以下はホストのリポジトリルートで、上から順に実行する。Orca の worktree では、証明書・環境変数・署名鍵を setup がメインからコピーするので、[新規 worktree の初期化](orca/worktree.md#新規-worktree-の初期化) に従う。
 
 ## ホストの準備
 
@@ -52,6 +52,14 @@ mkcert \
 cp .env.example .env
 ```
 
+## Provider の署名鍵
+
+Provider の署名鍵が無い新規環境でだけ、ホストで鍵を生成する。既存の鍵は生成し直さない。
+
+```bash
+openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
+```
+
 ## イメージの準備
 
 Compose の開発用イメージをビルドする。
@@ -62,7 +70,7 @@ docker compose build
 
 ## アプリの初期化と起動
 
-Provider の署名鍵が無い場合は、先に [認証の初回準備](auth-provider/setup.md#初回準備) で生成する。状態を確認し、開発環境を準備する。
+状態を確認し、開発環境を準備する。
 
 ```bash
 just ps
@@ -72,4 +80,4 @@ just ps
 
 `just prepare` は BFF の `db:prepare`、Provider の `db:prepare db:seed`、全サービスの起動の順に実行する。既存 DB は削除しない。Provider の登録内容と、設定変更時の再作成は [OIDC クライアント登録](auth-provider/setup.md#oidc-クライアント登録) を参照する。
 
-起動したら [接続先](environment.md#接続先) の URL を開く。以降の起動・停止は [日常操作](operations/README.md) を使う。
+起動したら [接続先](environment.md#接続先) の URL を開く。以降の起動・停止は [ローカル環境の起動と状態確認](operations/local-environment.md) を使う。

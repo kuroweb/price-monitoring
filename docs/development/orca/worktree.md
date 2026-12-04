@@ -4,7 +4,7 @@ Orca の worktree で、メインと並行して別の開発環境を動かす�
 
 ## setup の動作
 
-[orca.yaml](../../orca.yaml) の setup は、Orca が worktree を作るときに実行され、次を行う。
+[orca.yaml](../../../orca.yaml) の setup は、Orca が worktree を作るときに実行され、次を行う。
 
 - gitignore された環境変数・署名鍵・証明書と frontend の `node_modules` をメインからコピーする。worktree にすでにあるものは上書きしない。
 - コピーした `.env` から `COMPOSE_PROJECT_NAME` と `COMPOSE_FILE` を消し、`COMPOSE_FILE=docker-compose.yml:docker-compose.worktree.yml` を書き込む。`COMPOSE_PROJECT_NAME` が残っていると、worktree の `just` がメインのコンテナを操作する。
@@ -12,15 +12,7 @@ Orca の worktree で、メインと並行して別の開発環境を動かす�
 
 setup が使うのは、作った worktree にある `orca.yaml`、つまり作成元のブランチにコミットされた内容になる。`orca.yaml` の変更は、作成元のブランチにコミットするまで新しい worktree に反映されない。`orca.yaml` を初めて使うときと変更した後は、Orca の確認画面で setup の実行を許可する。
 
-公開 URL と確認方法は [接続先](environment.md#接続先) を参照する。
-
-## worktree 削除時の後片付け
-
-Orca の削除時には `orca.yaml` の `archive` が対象 worktree で `just archive` を実行し、その Compose project のコンテナ・ネットワーク・ボリューム（DB・bundle・Redis）を削除する。`just archive` は `.env` に `docker-compose.worktree.yml` が無いと何も削除せずに失敗するので、メインでは動かない。シェルの `COMPOSE_PROJECT_NAME` / `COMPOSE_FILE` は外して実行する。削除時の確認画面で archive の実行を許可する。フックを実行しなかった場合、Orca 以外で worktree を削除した場合や、Compose 設定から削除済みのサービスのコンテナが残った場合は、[ポートの衝突](#ポートの衝突) の手順で確認する。
-
-## 対象環境の確認
-
-シェルで `export` した `COMPOSE_FILE` / `COMPOSE_PROJECT_NAME` / `WORKTREE_HTTPS_PORT` は `.env` より優先される。残っていると別の環境を操作するので、worktree で Docker Compose / just を実行する前に `unset` する。`docker compose -p` も付けない。認証設定の詳細は [OIDC クライアント登録](auth-provider/setup.md#oidc-クライアント登録) を参照する。
+公開 URL と確認方法は [接続先](../environment.md#接続先) を参照する。
 
 ## 新規 worktree の初期化
 
@@ -35,9 +27,13 @@ just ps
 
 `docker compose config --quiet` は `WORKTREE_HTTPS_PORT` が未設定なら失敗する。`just ps` では、project 名が worktree のディレクトリ名になっていることを確認する。
 
-DB はコピーされないので、[アプリの初期化と起動](setup.md#アプリの初期化と起動) の `just prepare` を実行する。コピーされた署名鍵は生成し直さない。既存 DB の認証設定を変えるときは [Provider DB の再作成](auth-provider/setup.md#ローカル-provider-db-の再作成) を使う。
+DB はコピーされないので、[アプリの初期化と起動](../setup.md#アプリの初期化と起動) の `just prepare` を実行する。コピーされた署名鍵は生成し直さない。既存 DB の認証設定を変えるときは [Provider DB の再作成](../auth-provider/setup.md#ローカル-provider-db-の再作成) を使う。
 
-frontend はソースを `/app` にマウントしてイメージ内の `node_modules` を隠すので、setup がメインの `node_modules` をコピーする。ブランチの `package-lock.json` がメインと異なるときは、起動前に [依存関係の更新・調査](operations/dependencies.md) の `npm ci` を実行する。
+frontend はソースを `/app` にマウントしてイメージ内の `node_modules` を隠すので、setup がメインの `node_modules` をコピーする。ブランチの `package-lock.json` がメインと異なるときは、起動前に [依存関係の更新・調査](../operations/dependencies.md) の `npm ci` を実行する。
+
+## 対象環境の確認
+
+シェルで `export` した `COMPOSE_FILE` / `COMPOSE_PROJECT_NAME` / `WORKTREE_HTTPS_PORT` は `.env` より優先される。残っていると別の環境を操作するので、worktree で Docker Compose / just を実行する前に `unset` する。`docker compose -p` も付けない。認証設定の詳細は [OIDC クライアント登録](../auth-provider/setup.md#oidc-クライアント登録) を参照する。
 
 ## ポートの衝突
 
@@ -51,4 +47,10 @@ docker ps -a --format '{{.Label "com.docker.compose.project"}} | {{.Label "com.d
 
 一覧で作業ディレクトリが存在することも確認する。worktree の削除・再作成と並行して実行しない。停止後は `just ps` で対象環境を確認し、起動をやり直す。
 
-複数の worktree を同時に作ると、setup が同じ `WORKTREE_HTTPS_PORT` を割り当てることがある。`just up` でポートが衝突したら、`.env` の `WORKTREE_HTTPS_PORT` を空き番号に変える。DB への反映は [ポート変更](auth-provider/setup.md#worktreeのポート変更) に従う。
+複数の worktree を同時に作ると、setup が同じ `WORKTREE_HTTPS_PORT` を割り当てることがある。`just up` でポートが衝突したら、`.env` の `WORKTREE_HTTPS_PORT` を空き番号に変え、[Provider DB の再作成](../auth-provider/setup.md#ローカル-provider-db-の再作成) と起動を行う。OIDC 用の値を `.env` に追加する必要はない。
+
+ポート変更で Cookie 名も変わるため、再ログインが必要になる。新しい URL で [認証の検証](../auth-provider/verification.md) を行う。frontend の API 接続先の設定は変えなくてよい。
+
+## worktree 削除時の後片付け
+
+Orca の削除時には `orca.yaml` の `archive` が対象 worktree で `just archive` を実行し、その Compose project のコンテナ・ネットワーク・ボリューム（DB・bundle・Redis）を削除する。`just archive` は `.env` に `docker-compose.worktree.yml` が無いと何も削除せずに失敗するので、メインでは動かない。シェルの `COMPOSE_PROJECT_NAME` / `COMPOSE_FILE` は外して実行する。削除時の確認画面で archive の実行を許可する。フックを実行しなかった場合、Orca 以外で worktree を削除した場合や、Compose 設定から削除済みのサービスのコンテナが残った場合は、[ポートの衝突](#ポートの衝突) の手順で確認する。
