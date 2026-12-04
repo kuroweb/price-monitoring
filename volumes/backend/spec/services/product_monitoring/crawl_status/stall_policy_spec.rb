@@ -2,7 +2,9 @@ require "rails_helper"
 
 RSpec.describe ProductMonitoring::CrawlStatus::StallPolicy do
   let(:now) { Time.zone.parse("2026-12-03 12:00") }
-  let(:crawl_setting) { create(:product_monitoring_crawl_setting, crawl_interval_minutes: 10) }
+  let(:crawl_setting) do
+    create(:product_monitoring_crawl_setting, crawl_interval_minutes: 10, updated_at: now - 2.days)
+  end
 
   def status(**attributes)
     build(:product_monitoring_crawl_status, crawl_setting:, created_at: now - 1.day, **attributes)
@@ -35,6 +37,16 @@ RSpec.describe ProductMonitoring::CrawlStatus::StallPolicy do
     it "成功していなければ行を作った時刻から数えること" do
       expect(described_class.stalled?(status(last_failed_at: now), now:)).to be(true)
       expect(described_class.stalled?(status(last_failed_at: now, created_at: now - 30.minutes), now:)).to be(false)
+    end
+
+    it "収集設定を保存した後は、保存した後の失敗だけを見て、保存した時刻から数え直すこと" do
+      crawl_setting.update!(enabled: false, updated_at: now - 1.day)
+      crawl_setting.update!(enabled: true, updated_at: now - 10.minutes)
+      old_failure = status(last_succeeded_at: now - 2.days, last_failed_at: now - 1.day)
+      new_failure = status(last_succeeded_at: now - 2.days, last_failed_at: now - 1.minute)
+      expect(described_class.stalled?(old_failure, now:)).to be(false)
+      expect(described_class.stalled?(new_failure, now:)).to be(false)
+      expect(described_class.stalled?(new_failure, now: now + 50.minutes)).to be(true)
     end
 
     it "失敗中でない、または無効な設定は止まっているとしないこと" do
