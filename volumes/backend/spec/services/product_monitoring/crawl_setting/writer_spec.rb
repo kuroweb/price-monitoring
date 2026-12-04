@@ -47,4 +47,13 @@ RSpec.describe ProductMonitoring::CrawlSetting::Writer do
     write(search_urls: [url])
     expect(setting.reload.crawl_interval_minutes).to eq(10)
   end
+
+  it "設定から外したサイトの取得の状況を消すこと" do
+    write(search_urls: ["https://iosys.co.jp/items?q=x", "https://jp.mercari.com/search?keyword=x"])
+    %w[iosys mercari].each { |platform| create(:product_monitoring_crawl_status, crawl_setting: setting, platform:) }
+
+    write(search_urls: ["https://jp.mercari.com/search?keyword=x"])
+
+    expect(setting.crawl_statuses.pluck(:platform)).to eq(["mercari"])
+  end
 end

@@ -18,6 +18,8 @@ RSpec.describe ProductMonitoring::Crawling::EnqueueSyncJob do
     expect(mercari).to have_received(:perform_async).with(enabled.id)
     expect(iosys).to have_received(:perform_async).with(enabled.id)
     expect(iosys).not_to have_received(:perform_async).with(disabled.id)
+    expect(enabled.crawl_statuses.pluck(:platform)).to contain_exactly("mercari", "iosys")
+    expect(disabled.crawl_statuses).to be_empty
   end
 
   it "URL が不正な設定があっても、ほかの設定の一覧ジョブを積むこと" do

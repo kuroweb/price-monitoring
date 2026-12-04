@@ -36,6 +36,7 @@ module ProductMonitoring
             true
           rescue StandardError => e
             Rails.logger.warn("Crawl failed for #{url.split('?', 2).first}: #{e.class}: #{e.message}")
+            CrawlStatus::Recorder.failed(crawl_setting:, platform: SearchUrl::PLATFORM)
             false
           end
 

@@ -28,13 +28,14 @@ module ProductMonitoring
           if crawl_setting.saved_changes.keys.intersect?(CONDITION_COLUMNS)
             Crawling::CrawlResultCleaner.call(crawl_setting:)
           end
+          CrawlStatus::Recorder.prune(crawl_setting:, platforms: routed_platforms)
         end
         crawl_setting
       end
 
       private
 
-      attr_reader :crawl_setting, :values
+      attr_reader :crawl_setting, :values, :routed_platforms
 
       def assign
         normalize
@@ -42,7 +43,7 @@ module ProductMonitoring
           values.slice(:name, :enabled, :crawl_interval_minutes, :search_keyword, :platforms, :search_urls,
                        *CONDITION_COLUMNS.map(&:to_sym))
         )
-        Crawling::UrlRouter.call(crawl_setting:)
+        @routed_platforms = Crawling::UrlRouter.call(crawl_setting:).keys
       end
 
       def normalize

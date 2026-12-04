@@ -91,6 +91,25 @@ RSpec.describe "商品クロール設定", type: :request do
     post "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}/sync"
     assert_schema_conform(202)
     expect(sync_job).to have_received(:perform_async).with(crawl_setting.id, true)
+    expect(crawl_setting.crawl_statuses.pluck(:platform)).to eq(["iosys"])
+  end
+
+  it "サイトごとの取得の状況を、失敗中と止まっているかを添えて返すこと" do
+    crawl_setting = create(:product_monitoring_crawl_setting, search_urls: ["https://iosys.co.jp/items?q=x"],
+                                                              updated_at: 1.day.ago)
+    create(:product_monitoring_crawl_status, crawl_setting:, platform: "mercari", created_at: 1.day.ago,
+                                             last_succeeded_at: 2.hours.ago, last_failed_at: 1.minute.ago)
+    create(:product_monitoring_crawl_status, crawl_setting:, platform: "iosys", last_succeeded_at: 1.minute.ago)
+
+    get "/api/v1/product_monitoring/crawl_settings"
+    assert_schema_conform(200)
+    statuses = response.parsed_body.dig("crawl_settings", 0, "crawl_statuses")
+    expect(statuses.pluck("platform", "failing", "stalled")).to eq([["iosys", false, false], ["mercari", true, true]])
+    expect(statuses.last.keys).to contain_exactly("platform", "last_succeeded_at", "last_failed_at", "failing", "stalled")
+
+    get "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}"
+    assert_schema_conform(200)
+    expect(response.parsed_body.fetch("crawl_statuses").size).to eq(2)
   end
 end
 

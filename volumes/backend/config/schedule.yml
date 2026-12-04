@@ -8,6 +8,9 @@ product_monitoring_enqueue_aggregation_job:
 product_monitoring_enqueue_notification_job:
   cron: "* * * * *"
   class: "ProductMonitoring::Notification::EnqueueNotificationJob"
+product_monitoring_crawl_failure_notification_job:
+  cron: "*/10 * * * *"
+  class: "ProductMonitoring::Notification::CrawlFailureNotificationJob"
 backmarket_monitoring_enqueue_sync_job:
   cron: "*/10 * * * *"
   class: "BackmarketMonitoring::Crawling::EnqueueSyncJob"

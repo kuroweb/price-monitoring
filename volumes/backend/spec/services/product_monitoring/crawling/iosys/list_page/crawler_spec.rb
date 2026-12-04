@@ -60,6 +60,14 @@ RSpec.describe ProductMonitoring::Crawling::Iosys::ListPage::Crawler do
       .with("Crawl failed for https://iosys.co.jp/items: RuntimeError: Search page has no extractable listings")
   end
 
+  it "検索URLの失敗を取得の状況に記録すること" do
+    ProductMonitoring::CrawlStatus::Recorder.prepare(crawl_setting: setting, platforms: [ProductMonitoring::Crawling::Iosys])
+    pages["1"] = "<html>challenge</html>"
+    allow(Rails.logger).to receive(:warn)
+    expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
+    expect(setting.crawl_statuses.sole.last_failed_at).to be_present
+  end
+
   it "次ページをたどり、他のクエリパラメータを保つこと" do
     pages["1"] = item("one") + next_link
     pages["2"] = item("two")

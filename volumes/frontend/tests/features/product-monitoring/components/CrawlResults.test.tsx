@@ -45,6 +45,7 @@ const setting: CrawlSetting = {
   createdAt: '2026-11-20T09:00:00.000+09:00',
   updatedAt: '2026-11-20T09:00:00.000+09:00',
   crawlEnqueuedAt: null,
+  crawlStatuses: [],
 }
 const result: CrawlResult = {
   id: 10,
@@ -281,4 +282,22 @@ it('詳細に無効状態とサイト数、追加 URL 数、結果件数を表�
     />,
   )
   expect(screen.getByText('無効・サイト0件・検索結果URL1件・0件')).toBeInTheDocument()
+})
+
+it('取得が止まったサイトがある収集設定は、一覧で目立たせること', () => {
+  const crawlStatuses = [
+    {
+      platform: 'mercari',
+      lastSucceededAt: null,
+      lastFailedAt: '2026-12-03T11:50:00.000+09:00',
+      failing: true,
+      stalled: true,
+    },
+  ]
+  const { rerender } = render(<CrawlSettingSection crawlSetting={setting} crawlResults={[]} />)
+  expect(screen.queryByText('取得が止まっています')).not.toBeInTheDocument()
+
+  rerender(<CrawlSettingSection crawlSetting={{ ...setting, crawlStatuses }} crawlResults={[]} />)
+  expect(screen.getByText('取得が止まっています')).toHaveClass('badge-error')
+  expect(screen.getByRole('list', { name: '取得の状況' })).toHaveTextContent('最後の失敗 12/3 11:50')
 })

@@ -15,7 +15,9 @@ module ProductMonitoring
             return unless crawl_setting
             return if !manual && !crawl_setting.enabled?
 
-            Timeout.timeout(JOB_TIMEOUT) { Syncer.call(crawl_setting:) }
+            CrawlStatus::Recorder.track(crawl_setting:, platform: SearchUrl::PLATFORM) do
+              Timeout.timeout(JOB_TIMEOUT) { Syncer.call(crawl_setting:) }
+            end
           end
         end
       end
