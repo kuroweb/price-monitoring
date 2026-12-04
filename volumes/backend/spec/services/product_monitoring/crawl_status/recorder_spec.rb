@@ -73,10 +73,24 @@ RSpec.describe ProductMonitoring::CrawlStatus::Recorder do
       )
     end
 
-    it "URL の外にある検索ワードも大文字小文字を問わず伏せること" do
-      error = RuntimeError.new("Timeout waiting for text=\"Secret Phone\"")
-      expect(described_class.summary(error, search_keyword: "secret phone"))
-        .to eq("RuntimeError: Timeout waiting for text=\"[FILTERED]\"")
+    it "URL の外にある検索ワードと保存条件の語を、大文字小文字を問わず伏せること" do
+      error = RuntimeError.new('Timeout waiting for text="Secret Phone 256GB" without "junk"')
+      expect(described_class.summary(error, terms: ["secret phone", "256gb", "JUNK"]))
+        .to eq('RuntimeError: Timeout waiting for text="[FILTERED] [FILTERED]" without "[FILTERED]"')
+    end
+
+    it "3文字未満の語は伏せず、重なる語は長い方で伏せること" do
+      error = RuntimeError.new("Error at Pro Max page")
+      expect(described_class.summary(error, terms: ["ro", "Pro", "Pro Max", nil]))
+        .to eq("RuntimeError: Error at [FILTERED] page")
+    end
+
+    it "失敗の記録では、収集設定の検索ワード・必須語・除外語を伏せること" do
+      crawl_setting.update!(search_keyword: "secret phone", platforms: ["iosys"], search_urls: [],
+                            required_keywords: ["256gb"], negative_keywords: ["junk"])
+      error = RuntimeError.new("no listings for Secret Phone 256GB junk")
+      described_class.failed(crawl_setting:, platform: "iosys", error:)
+      expect(status.last_error).to eq("RuntimeError: no listings for [FILTERED] [FILTERED] [FILTERED]")
     end
 
     it "255文字に切り詰めること" do

@@ -3,6 +3,7 @@ module ProductMonitoring
     # 一覧ジョブの取得の成否を、収集設定とサイトの組の行に記録する。行は一覧ジョブを積むときに作り、ここでは更新だけする
     class Recorder
       ERROR_MAX_LENGTH = 255
+      MIN_MASKED_TERM_LENGTH = 3
       URL = %r{[a-z][a-z0-9+.-]*://[^\s"'<>]+}i
       # プロキシの認証情報・接続先とメールアドレスを残さない
       USERINFO = /\S*@\S*/
@@ -41,10 +42,11 @@ module ProductMonitoring
           record_failure(CrawlStatus.where(crawl_setting_id: crawl_setting.id, platform:), crawl_setting, error)
         end
 
-        # 検索ワードは URL の外（ページの文言やセレクター）に入ることもあるので、語として伏せる
-        def summary(error, search_keyword: nil)
+        # 検索ワードと保存条件の語は URL の外（ページの文言やセレクター）に入ることもあるので、語として伏せる
+        def summary(error, terms: [])
           message = "#{error.class}: #{error.message}"
-          message = message.gsub(/#{Regexp.escape(search_keyword)}/i, "[FILTERED]") if search_keyword.present?
+          masked = maskable(terms)
+          message = message.gsub(/#{Regexp.union(masked).source}/i, "[FILTERED]") if masked.any?
           message.gsub(URL) { |url| site_origin(url) || "[FILTERED]" }
                  .gsub(USERINFO, "[FILTERED]").gsub(HOST_PORT, "[FILTERED]").gsub(IPV4, "[FILTERED]")
                  .squish.truncate(ERROR_MAX_LENGTH)
@@ -63,8 +65,15 @@ module ProductMonitoring
 
         def record_failure(statuses, crawl_setting, error)
           now = Time.current
-          last_error = summary(error, search_keyword: crawl_setting.search_keyword)
+          terms = [crawl_setting.search_keyword, *crawl_setting.required_keywords, *crawl_setting.negative_keywords]
+          last_error = summary(error, terms:)
           statuses.update_all(last_failed_at: now, last_error:, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+        end
+
+        # 短い語は例外の種類やメッセージの一部にも一致し、要約が伏せ字だらけになるので伏せない。長い語を先に並べ、重なる語では長い方を伏せる
+        def maskable(terms)
+          terms.compact.map(&:strip).select { |term| term.length >= MIN_MASKED_TERM_LENGTH }
+               .uniq.sort_by { |term| -term.length }
         end
 
         # 取得先のサイトのホストだけ残し、パスとクエリの検索条件は残さない
