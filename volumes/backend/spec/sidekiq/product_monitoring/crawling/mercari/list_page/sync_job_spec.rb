@@ -19,7 +19,7 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::SyncJob do
 
     allow(syncer).to receive(:call).and_raise("All search URLs failed")
     expect { described_class.new.perform(setting.id) }.to raise_error("All search URLs failed")
-    expect(status.reload.last_error).to eq("RuntimeError: All search URLs failed")
+    expect(status.reload.last_failed_at).to be > status.last_succeeded_at
   end
 
   it "無効な設定は手動のときだけ同期すること" do

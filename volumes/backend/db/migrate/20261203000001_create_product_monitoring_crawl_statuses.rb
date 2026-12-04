@@ -7,10 +7,10 @@ class CreateProductMonitoringCrawlStatuses < ActiveRecord::Migration[8.1]
       t.string :platform, null: false
       t.datetime :last_succeeded_at
       t.datetime :last_failed_at
-      t.string :last_error
       t.datetime :failure_notified_at
       t.timestamps
+      # 外部キーの索引を兼ねるので、ロールバックではテーブルごと消す
+      t.index %i[crawl_setting_id platform], unique: true
     end
-    add_index :product_monitoring_crawl_statuses, %i[crawl_setting_id platform], unique: true
   end
 end

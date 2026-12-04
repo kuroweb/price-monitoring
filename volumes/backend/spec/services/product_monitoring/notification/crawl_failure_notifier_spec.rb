@@ -6,8 +6,7 @@ RSpec.describe ProductMonitoring::Notification::CrawlFailureNotifier do
   let(:crawl_setting) { create(:product_monitoring_crawl_setting, name: "iPhone", updated_at: now - 1.day) }
   let!(:status) do
     create(:product_monitoring_crawl_status, crawl_setting:, platform: "mercari", created_at: now - 1.day,
-                                             last_succeeded_at: now - 2.hours, last_failed_at: now - 1.minute,
-                                             last_error: "RuntimeError: Search page has no extractable listings")
+                                             last_succeeded_at: now - 2.hours, last_failed_at: now - 1.minute)
   end
 
   before do
@@ -19,7 +18,7 @@ RSpec.describe ProductMonitoring::Notification::CrawlFailureNotifier do
     expect(webhook).to have_received(:post).once.with(<<~TEXT.chomp)
       【商品モニタリング】取得に失敗し続けています: iPhone（メルカリ）
       最終成功: 2026-12-03 10:00
-      直近のエラー: 2026-12-03 11:59 RuntimeError: Search page has no extractable listings
+      最後の失敗: 2026-12-03 11:59
     TEXT
     expect(status.reload.failure_notified_at).to eq(now)
   end

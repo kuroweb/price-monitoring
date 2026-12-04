@@ -88,7 +88,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.string "platform", null: false
     t.datetime "last_succeeded_at"
     t.datetime "last_failed_at"
-    t.string "last_error"
     t.datetime "failure_notified_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

@@ -40,7 +40,7 @@ module ProductMonitoring
         [
           "【商品モニタリング】取得に失敗し続けています: #{title(status)}",
           "最終成功: #{format_time(status.last_succeeded_at)}",
-          "直近のエラー: #{format_time(status.last_failed_at)} #{status.last_error}"
+          "最後の失敗: #{format_time(status.last_failed_at)}"
         ].join("\n")
       end
 

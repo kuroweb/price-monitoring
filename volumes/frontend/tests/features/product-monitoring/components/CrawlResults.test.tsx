@@ -290,7 +290,6 @@ it('取得が止まったサイトがある収集設定は、一覧で目立た�
       platform: 'mercari',
       lastSucceededAt: null,
       lastFailedAt: '2026-12-03T11:50:00.000+09:00',
-      lastError: 'RuntimeError: All search URLs failed',
       failing: true,
       stalled: true,
     },
@@ -300,5 +299,5 @@ it('取得が止まったサイトがある収集設定は、一覧で目立た�
 
   rerender(<CrawlSettingSection crawlSetting={{ ...setting, crawlStatuses }} crawlResults={[]} />)
   expect(screen.getByText('取得が止まっています')).toHaveClass('badge-error')
-  expect(screen.getByRole('list', { name: '取得の状況' })).toHaveTextContent('RuntimeError: All search URLs failed')
+  expect(screen.getByRole('list', { name: '取得の状況' })).toHaveTextContent('最後の失敗 12/3 11:50')
 })

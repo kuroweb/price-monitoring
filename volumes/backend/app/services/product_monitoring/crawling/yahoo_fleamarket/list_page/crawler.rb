@@ -39,7 +39,7 @@ module ProductMonitoring
           rescue StandardError => e
             # 検索ワードがパスに入るので、ログには検索ワードを伏せた URL を出す
             Rails.logger.warn("Crawl failed for https://#{SearchUrl::HOST}/search/[FILTERED]: #{e.class}: #{e.message}")
-            CrawlStatus::Recorder.failed(crawl_setting:, platform: SearchUrl::PLATFORM, error: e)
+            CrawlStatus::Recorder.failed(crawl_setting:, platform: SearchUrl::PLATFORM)
             false
           end
 

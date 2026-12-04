@@ -20,11 +20,11 @@ const statusBadge = (status: CrawlStatus) => {
 
 interface Props {
   crawlStatuses: CrawlStatus[]
-  // 一覧では失敗中のエラーだけを出し、詳細では成功したあとも前回のエラーを出す
-  showPastErrors?: boolean
+  // 一覧では失敗中のときだけ最後の失敗の日時を出し、詳細では成功したあとも出す
+  showPastFailures?: boolean
 }
 
-export default function CrawlStatusList({ crawlStatuses, showPastErrors = false }: Props) {
+export default function CrawlStatusList({ crawlStatuses, showPastFailures = false }: Props) {
   if (crawlStatuses.length === 0)
     return <p className='text-sm opacity-70'>まだ取得していません。</p>
 
@@ -32,7 +32,7 @@ export default function CrawlStatusList({ crawlStatuses, showPastErrors = false 
     <ul className='space-y-1 text-sm' aria-label='取得の状況'>
       {crawlStatuses.map((status) => {
         const [badgeClass, label] = statusBadge(status)
-        const failedAt = status.failing || showPastErrors ? status.lastFailedAt : null
+        const failedAt = status.failing || showPastFailures ? status.lastFailedAt : null
         return (
           <li key={status.platform} className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
             <span className={`badge badge-sm ${badgeClass}`}>{label}</span>
@@ -41,9 +41,8 @@ export default function CrawlStatusList({ crawlStatuses, showPastErrors = false 
               最終成功 {status.lastSucceededAt ? formatDateTime(status.lastSucceededAt) : 'なし'}
             </span>
             {failedAt && (
-              <span className={`w-full min-w-0 wrap-break-word ${status.failing ? 'text-error' : 'opacity-70'}`}>
-                {status.failing ? '直近のエラー' : '前回のエラー'} {formatDateTime(failedAt)}{' '}
-                {status.lastError}
+              <span className={status.failing ? 'text-error' : 'opacity-70'}>
+                {status.failing ? '最後の失敗' : '前回の失敗'} {formatDateTime(failedAt)}
               </span>
             )}
           </li>

@@ -55,7 +55,7 @@ module Api
         def crawl_setting_json(crawl_setting)
           policy = ::ProductMonitoring::CrawlStatus::StallPolicy
           statuses = crawl_setting.crawl_statuses.sort_by(&:platform).map do |status|
-            status.as_json(only: %i[platform last_succeeded_at last_failed_at last_error])
+            status.as_json(only: %i[platform last_succeeded_at last_failed_at])
                   .merge("failing" => policy.failing?(status), "stalled" => policy.stalled?(status))
           end
           crawl_setting.as_json.merge("crawl_statuses" => statuses)

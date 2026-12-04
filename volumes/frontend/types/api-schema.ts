@@ -767,11 +767,9 @@ export interface components {
        * @description 最後に取得に失敗した日時。成功しても消さない。まだ無いときは null
        */
       last_failed_at: string | null
-      /** @description 最後の失敗の要約（例外の種類とメッセージ、255文字まで）。URL は取得先サイトのホストだけを残し、プロキシの接続先・認証情報は伏せる。まだ無いときは null */
-      last_error: string | null
       /** @description 最後の成功より後に失敗しているか */
       failing: boolean
-      /** @description 有効な設定で失敗中のまま、最後の成功（一度も成功していなければ初めて一覧ジョブを積んだ時刻）から取得間隔の3倍（最低1時間）が経ったか */
+      /** @description 有効な設定で失敗中のまま、最後の成功（一度も成功していなければ初めて一覧ジョブを積んだ時刻）から取得間隔の3倍（最低1時間）が経ったか。収集設定を保存した後は、保存した後に失敗するまで false で、保存した時刻からも数え直す */
       stalled: boolean
     }
     /** @description 日次相場 */
