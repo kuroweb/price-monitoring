@@ -134,7 +134,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | platform | string | NOT NULL |  | サイト |
 | last_succeeded_at | datetime |  |  | そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない |
 | last_failed_at | datetime |  |  | 最後に取得に失敗した日時。成功しても消さない |
-| last_error | string |  |  | 最後の失敗の要約。検索ワード・検索条件・プロキシの接続先・認証情報は伏せる |
+| last_error | string |  |  | 最後の失敗の要約。検索ワード・必須語・除外語・検索条件・プロキシの接続先・認証情報は伏せる |
 | failure_notified_at | datetime |  |  | 取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す |
 | created_at | datetime | NOT NULL |  | 初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える |
 | updated_at | datetime | NOT NULL |  | 更新日時 |
