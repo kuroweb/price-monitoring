@@ -1,6 +1,6 @@
 # Backmarket モニタリングの操作
 
-オペレーション。Backmarket モニタリングを操作・運用する人向けの手順だけを書く。開発環境はホストのリポジトリルートから[ローカル開発](../../development/README.md)に沿って起動し、DB を準備する。画面と通知の振る舞いは[外部仕様](external-spec.md)、エンドポイントは[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)を参照する。
+Backmarket モニタリングを操作・運用する人向けの手順。開発環境はホストのリポジトリルートから[開発の文書](../../development/README.md)に沿って起動し、DB を準備する。画面と通知の振る舞いは[外部仕様](external-spec.md)、エンドポイントは[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)を参照する。
 
 ## 全体の流れ
 
@@ -42,7 +42,7 @@ sequenceDiagram
 
 ## 通知先を設定する
 
-通知先は環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。ローカルではリポジトリルートの `.env` に書き、[`just up`](../../development/operations/local-environment.md) で backend の各コンテナを作り直す。未設定なら通知しない。
+通知先は環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。ローカルではリポジトリルートの `.env` に書き、`just up`（[ローカル環境の起動と状態確認](../../development/operations/local-environment.md)）で backend の各コンテナを作り直す。未設定なら通知しない。
 
 ## 検索 API が壊れたときに気づく
 

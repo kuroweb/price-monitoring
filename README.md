@@ -6,7 +6,7 @@ Web上の商品の最安値と相場を調べるツールで、自宅のホー�
 
 要件定義、設計、開発、デプロイ、運用監視まで、このリポジトリで一通り検証できる。
 
-AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC での開発](docs/development/ai-dlc.md) にある。
+AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-workflows）を試している。手順は [AI-DLC](docs/development/ai-dlc.md) にある。
 
 ## 技術スタック
 
@@ -152,6 +152,7 @@ flowchart LR
 | --- | --- |
 | 開発環境を初めて準備する手順 | [初回セットアップ](docs/development/setup.md) |
 | 開発・設計・運用の文書の一覧 | [文書の索引](docs/README.md) |
+| プロジェクトの用語 | [GLOSSARY.md](GLOSSARY.md) |
 | AI エージェントの実行制約と作業判断 | [AGENTS.md](AGENTS.md) |
 | Rails BFF / batch のディレクトリの入口 | [backend](volumes/backend/README.md) |
 | Next.js の画面のディレクトリの入口 | [frontend](volumes/frontend/README.md) |

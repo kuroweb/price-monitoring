@@ -1,6 +1,6 @@
-# 別の Mac から開発する
+# Orca の SSH target で別の Mac から開発する
 
-開発ホストで動かしている環境を、別の Mac の Orca から操作・表示する開発者向けの手順。開発ホストでの環境の準備は [初回セットアップ](setup.md) と [Orca の worktree](worktree.md) に従う。
+開発ホストで動かしている環境を、別の Mac の Orca から操作・表示する開発者向けの手順。開発ホストでの環境の準備は [初回セットアップ](../setup.md) と [Orca の worktree](worktree.md) に従う。
 
 nginx は開発ホストの `127.0.0.1` でしか待ち受けず、hosts も開発ホストにしか設定していない。そのため、別の Mac のブラウザからはそのままでは開けない。
 
@@ -29,4 +29,4 @@ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keyc
 
 ## 開発ホストの再起動
 
-再起動後、開発ホストの画面にログインするまでは、SSH から Docker Desktop を起動できない（`open -a Docker` が `Launch failed.` で失敗する）。開発ホストの画面にログインしてから Docker Desktop を起動し、[ローカル環境の起動と状態確認](operations/local-environment.md) の `just up` を実行する。画面にログインした後なら、SSH から `open -a Docker` でも起動できる。
+再起動後、開発ホストの画面にログインするまでは、SSH から Docker Desktop を起動できない（`open -a Docker` が `Launch failed.` で失敗する）。開発ホストの画面にログインしてから Docker Desktop を起動し、[ローカル環境の起動と状態確認](../operations/local-environment.md) の `just up` を実行する。画面にログインした後なら、SSH から `open -a Docker` でも起動できる。

@@ -8,7 +8,7 @@
 | 参照方法 | 接続先・手順 |
 | --- | --- |
 | ブラウザ | [VictoriaLogs](https://victoria-logs.kuroweb.net/select/vmui/)（内部ネットワークからのみ到達可能） |
-| Claude Code・Codex・Cursor の MCP | [MCP のセットアップと確認](mcp-setup.md)。接続先は `https://victoria-logs.kuroweb.net`、読み取り用ツールだけが提供されることを確認する |
+| Claude Code・Codex・Cursor の MCP | [本番ログ調査用 MCP のセットアップ](mcp-setup.md)。接続先は `https://victoria-logs.kuroweb.net`、読み取り用ツールだけが提供されることを確認する |
 
 ## MCP で接続する前の確認
 

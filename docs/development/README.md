@@ -11,8 +11,7 @@
 | [ローカル開発環境の構成](environment.md) | 用語・接続先・API の接続経路 |
 | [初回セットアップ](setup.md) | 新しいチェックアウトで環境を準備する |
 | [テスト](testing.md) | RSpec・静的検証・frontend のテスト |
-| [Orca の worktree](worktree.md) | Orca の worktree でメインと並行して動かす |
-| [別の Mac から開発する](remote.md) | 開発ホストの環境を別の Mac から使う |
+| [Orca](orca/README.md) | worktree での並行開発と、別の Mac から SSH target で使う手順 |
 | [AI-DLC](ai-dlc.md) | AI-DLC で機能の検討・実装を進める |
 | [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる |
 | [コーディング規約](coding-conventions.md) | レイヤーに共通するコードの書き方（コメント、テストの説明文など） |
