@@ -74,3 +74,40 @@ Backmarket の出品者が出している出品のうち、指定したモデル
 | グレード | grade | Backmarket が商品の外観の状態を表す等級（A・B・C など） |
 | 変化通知 | change notification | 値下がりと入荷を、通知先に知らせること |
 | 入荷 | arrival | 前回の取得に無かった出品、または在庫0から戻った出品が現れること |
+
+## 開発
+
+アプリの呼び名と、ローカル開発・文書の語。`docs/`・`README.md`・`AGENTS.md` ではこの語を使う。
+
+### アプリ
+
+| 用語 | 英語 | 定義 |
+| --- | --- | --- |
+| backend | backend | `volumes/backend` の Rails アプリ。BFF と batch からなる |
+| BFF | BFF | backend のうち、frontend からの API と OIDC のログインを受けるプロセス。Compose service は `backend` |
+| batch | batch | backend のうち、Sidekiq で job を実行するプロセス。Compose service は `backend-batch-1`〜`backend-batch-3` で、コードは BFF と共通 |
+| frontend | frontend | `volumes/frontend` の Next.js のアプリ |
+| Provider | provider | `volumes/auth-provider` の Rails アプリ。OIDC Provider として会員登録とログインを受け持つ |
+| Client | client | Provider にログインを任せるアプリ。このリポジトリでは BFF |
+| 認証基盤 | authentication platform | Provider と Client の組 |
+| レイヤー | layer | backend・frontend・Provider のように、アプリごとに分けた開発の領域 |
+| 層 | tier | アプリの中で責務ごとに分けたコードの区分。backend の controller・model・service・job、frontend の page・component・api など |
+
+### ローカル開発
+
+| 用語 | 英語 | 定義 |
+| --- | --- | --- |
+| ホスト | host | Docker を動かしているマシン。コンテナの外側 |
+| メイン | main | リポジトリの元のチェックアウト。worktree の setup のコピー元 |
+| worktree | worktree | Orca が作る、メインとは別のチェックアウト。Compose project もメインと分かれる |
+| 開発ホスト | development host | 別の Mac から使うときの、環境を動かしているマシン |
+| 実行場所 | execution location | コマンドを実行するマシンとコンテナ。アプリのコマンドの実行場所は [AGENTS.md](AGENTS.md#コマンドの実行場所) の表で決める |
+
+### 文書
+
+| 用語 | 英語 | 定義 |
+| --- | --- | --- |
+| 正本 | canonical document | ある話題の詳細を書く、ただ一つの文書。ほかの文書は正本へリンクする |
+| 一次情報 | primary source | 実際の動作・定義そのものであるコード・スキーマ・設定。文書はその写しを持たない |
+| オペレーション | operations | 機能文書の区分の一つ。その機能を画面と設定から使い、失敗に気づく手順 |
+| 運用手順 | operations | 開発・本番の環境を動かし保つ手順。`docs/development/` の `operations/` に置く |

@@ -21,7 +21,7 @@ docker compose run --rm api-schema npm i
 just api-schema
 ```
 
-Ruby の依存関係は対象アプリのコンテナで扱う。BFF / batch は `backend`、Provider は `auth-provider` を使う。読み取り目的の調査も同じ実行先を使う。
+Ruby の依存関係は対象アプリのコンテナで扱う。BFF / batch は `backend`、Provider は `auth-provider` を使う。読み取り目的の調査も同じ実行場所を使う。
 
 ```bash
 docker compose run --rm backend bundle install

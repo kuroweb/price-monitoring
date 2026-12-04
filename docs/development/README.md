@@ -2,17 +2,17 @@
 
 | 文書 | 内容 |
 | --- | --- |
-| [Backend](backend/README.md) | BFF / batch の責務分離・運用手順 |
-| [Frontend](frontend/README.md) | frontend の責務分離・Lint・テスト方針 |
+| [backend](backend/README.md) | BFF / batch の層の責務・運用手順 |
+| [frontend](frontend/README.md) | frontend の層の責務・Lint の構成 |
 | [認証基盤](auth-provider/README.md) | Provider / Client の構成、認証固有の初回準備・検証・Kubernetes 運用 |
-| [Database](database/README.md) | BFF / batch のテーブル定義とカラムの意味 |
+| [DB](database/README.md) | BFF / batch のテーブル定義とカラムの意味 |
 | [CI/CD と自動レビュー](cicd/README.md) | CI/CD、Dependabot、PR 自動レビュー、全イメージの手動デプロイ |
-| [日常操作](operations/README.md) | 起動・停止、依存関係の更新、本番ログ調査、MCP の初回導入 |
-| [ローカル開発環境の構成](environment.md) | 用語・接続先・API の接続経路 |
+| [運用手順](operations/README.md) | ローカル環境の起動・停止、依存関係の更新、本番ログの調査、調査用 MCP の導入 |
+| [ローカル開発環境の接続先](environment.md) | メインと worktree の接続先、API の接続経路 |
 | [初回セットアップ](setup.md) | 新しいチェックアウトで環境を準備する |
 | [テスト](testing.md) | RSpec・静的検証・frontend のテスト |
 | [Orca](orca/README.md) | worktree での並行開発と、別の Mac から SSH target で使う手順 |
 | [AI-DLC](ai-dlc.md) | AI-DLC で機能の検討・実装を進める |
 | [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる |
-| [コーディング規約](coding-conventions.md) | レイヤーに共通するコードの書き方（コメント、テストの説明文など） |
+| [コーディング規約](coding-conventions.md) | コードの書き方（命名・配置・コメント・テスト・エラー処理） |
 | [文書規約](documentation-conventions.md) | 文書の配置・役割・正本、機能文書の設計、更新規約・記述規約 |

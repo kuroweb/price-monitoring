@@ -2,7 +2,7 @@
 
 開発・運用担当者向けに、このリポジトリの GitHub Actions の実行条件とデプロイ経路をまとめる。
 
-実行条件の正本はリンク先の workflow。ローカル操作は [開発の文書](../README.md) を参照する。
+実行条件の一次情報はリンク先の workflow。ローカル操作は [開発の文書](../README.md) を参照する。
 
 ## 環境と実行契機
 
@@ -23,13 +23,13 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop を実行し、テスト DB と Tailwind アセットを準備して RSpec を実行 |
 | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、OpenAPI から型を作り直し、lint・型検査・Vitest を実行。作り直した `types/api-schema.ts` がコミットと違えば落とす |
 | `volumes/api-schema/**` / `containers/api-schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI を出力し直し、`volumes/api-schema/generated/` がコミットと違えば落とす |
-| `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、バックエンドと Frontend の検証も実行 |
+| `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、backend と frontend の検証も実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
 | `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 
-Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証アプリの起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
+frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
-バックエンドと認証アプリ の RuboCop と RSpec はそれぞれ別のジョブで並列実行する。RuboCop のジョブは依存サービスを起動しない。
+backend と Provider の RuboCop と RSpec はそれぞれ別のジョブで並列実行する。RuboCop のジョブは依存サービスを起動しない。
 
 この workflow はリポジトリのシークレットを必要とせず、デプロイ処理を含まない。マージ後は「環境と実行契機」の push による CI/CD が実行される。
 
@@ -37,13 +37,13 @@ Frontend CI は `--no-deps` で実行し、バックエンド・DB・認証ア�
 
 | 対象 | 変更検出するパス | CI | CD |
 | --- | --- | --- | --- |
-| バックエンド | `volumes/backend/**` / `containers/backend/**` | `backend` コンテナで RuboCop・DB 作成・migration・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
-| 認証アプリ | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop・テスト DB・Tailwind アセット準備・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
-| Frontend | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci`・lint・型検査・Vitest | CI 成功後、変更検出時 |
+| backend | `volumes/backend/**` / `containers/backend/**` | `backend` コンテナで RuboCop・DB 作成・migration・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
+| Provider | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop・テスト DB・Tailwind アセット準備・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
+| frontend | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci`・lint・型検査・Vitest | CI 成功後、変更検出時 |
 | Playwright | `containers/backend_playwright/**` | 独立した CI ジョブなし | 変更検出時 |
 
-CI/CD の手動実行では変更の有無にかかわらず各ジョブを実行する。バックエンドと認証アプリ の CD はそれぞれ RuboCop と RSpec の両ジョブの成功が前提。Frontend の CD は Frontend CI の成功が前提。
-Frontend CI は `docker-compose.yml` と各環境自身の CI/CD workflow の変更時にも実行する。これらだけの変更では Frontend CD は実行しない。
+CI/CD の手動実行では変更の有無にかかわらず各ジョブを実行する。backend と Provider の CD はそれぞれ RuboCop と RSpec の両ジョブの成功が前提。frontend の CD は frontend CI の成功が前提。
+frontend CI は `docker-compose.yml` と各環境自身の CI/CD workflow の変更時にも実行する。これらだけの変更では frontend CD は実行しない。
 spec 以外の判定など正確な glob は workflow の `check_changes` を参照する。
 
 CD の共通処理は [reusable-cd.yml](../../../.github/workflows/reusable-cd.yml) に定義している。
@@ -73,8 +73,8 @@ sequenceDiagram
 ## 全イメージの手動デプロイ
 
 各環境の `deploy-*.yml` は CI の実行を含まない。デプロイ対象の検証を済ませてから実行する。
-GitHub Actions runner を Tailscale に接続し、runner 上の make / Docker Buildx で バックエンド、Playwright、Frontend、認証アプリ の全イメージをビルドする。
+GitHub Actions runner を Tailscale に接続し、runner 上の make / Docker Buildx で backend、Playwright、frontend、Provider の全イメージをビルドする。
 この経路は再利用 CD と異なり、ビルド後に個別の push タスクを実行する。その後、対象環境の全イメージタグをまとめて更新し、k8s リポジトリへ commit / push する。
 
-ビルド・push タスクは [Makefile](../../../Makefile) を参照する。認証アプリのイメージ名は `auth-provider-backend-<environment>`、マニフェスト更新時の `IMAGE` は `auth-provider-backend`。
+ビルド・push タスクは [Makefile](../../../Makefile) を参照する。Provider のイメージ名は `auth-provider-backend-<environment>`、マニフェスト更新時の `IMAGE` は `auth-provider-backend`。
 Kubernetes の全体構成は [ルート README](../../../README.md#production)、認証基盤の Kubernetes 上の構成と手動作業は [認証基盤の Kubernetes 運用](../auth-provider/kubernetes.md) を参照する。

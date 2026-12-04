@@ -1,10 +1,10 @@
 # Backmarket モニタリングの内部仕様
 
-Backmarket モニタリングを変更する開発者向けに、取得・保存・通知・ジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、テーブル定義は[テーブル定義](../../development/database/tables.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)を参照する。
+Backmarket モニタリングを変更する開発者向けに、取得・保存・通知とジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、テーブル定義は[テーブル定義](../../development/database/tables.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
 
 ## 設計方針
 
-- コードは `BackmarketMonitoring::` の名前空間、テーブルは `backmarket_monitoring_` で始める。商品モニタリング（`ProductMonitoring::`）のコードを参照せず、プロキシの取得と Discord への送信も自前で持つ。
+- 商品モニタリングのコードを参照しない（[コーディング規約](../../development/coding-conventions.md#機能の名前)）ので、プロキシの取得と Discord への送信も自前で持つ。
 - 取得間隔は収集設定ごとに持ち、商品モニタリングの収集設定と同じ選択肢・既定値・判定にそろえる（コードは共有しない）。
 - 監視の単位は、出品者とモデルの組にする。商品ページを1件ずつ登録する方式は、構成やグレードの数だけ登録が要るので採らない。
 - 取得は、出品者ページの一覧が使っている Backmarket の検索 API（`search.backmarket.co.jp`、Algolia 互換）に、出品者とモデルで1回問い合わせる。出品者ページの HTML はモデルで絞れず、全件（数百件・十数ページ）を取る必要がある。
@@ -31,17 +31,15 @@ sequenceDiagram
     Sync->>Discord: 値下がり・入荷の出品を通知
 ```
 
-`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が、10分ごとに `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積む。EnqueueSyncJob は、有効な収集設定のうち、最後に同期ジョブを積んだ時刻（`crawl_enqueued_at`）から取得間隔（`crawl_interval_minutes`）が経ったものだけに `BackmarketMonitoring::Crawling::SyncJob` を積み、時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。EnqueueSyncJob は同期ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。取得間隔の選択肢は [外部仕様](external-spec.md#収集設定の取得間隔) のとおりで、cron が10分ごとに起動するので、10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ収集設定の SyncJob は重ねて実行しない。削除された収集設定はスキップする。
+取得は、有効な収集設定を収集設定ごとの取得間隔で Sidekiq が定期実行する。画面から手動で取得する操作は無い。取得間隔の選択肢は [外部仕様](external-spec.md#収集設定の取得間隔) のとおりで、定期取得は `config/schedule.yml` の cron で10分ごとに起動するので、取得間隔は10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。
 
 ## 取得
 
-| クラス | 役割 |
-| --- | --- |
-| `Crawling::Proxy` | `DYNAMIC_PROXY_LIST_URL` の一覧から1件を選ぶ。一覧は1日キャッシュする。一覧が空なら失敗する |
-| `Crawling::Client` | curl_cffi の Python（`CURL_CFFI_PYTHON_COMMAND`）を子プロセスで動かし、1回取得する。トップページは開かない。タイムアウトは5秒。2xx 以外、別ホストへの転送、チャレンジのページ（`/testchallengepage`）は止められたとみなし、プロキシを替えて最大10回取得する。プロキシの認証情報は URL エンコードし、環境変数で渡す |
-| `Crawling::MerchantIdFetcher` | 出品者ページの HTML の埋め込みデータ（`"merchant_id:<数値>"`）から merchant_id を読む。収集設定の merchant_id が空のときだけ呼ぶ。出品者ページの URL を変えると空に戻る |
-| `Crawling::Crawler` | 検索 API に1回問い合わせる。条件は `merchant_id:<数値> AND (model_clean:"<モデル>" OR ...)`、`hitsPerPage=1000`。同じ商品の別グレードも個別に見るため、`distinct` は付けない |
-| `Crawling::Parser` | 応答の出品（hit）を収集結果の値に変える。件数（`nbHits`）より少ない応答、必須の項目が欠けた出品があれば失敗する |
+- 収集設定の merchant_id が空のときだけ、出品者ページの HTML の埋め込みデータ（`"merchant_id:<数値>"`）から merchant_id を読んで保存する。出品者ページの URL を変えると空に戻る。
+- 検索 API には1回だけ問い合わせる。条件は `merchant_id:<数値> AND (model_clean:"<モデル>" OR ...)`、`hitsPerPage=1000`。同じ商品の別グレードも個別に見るため、`distinct` は付けない。
+- 接続は curl_cffi の Python（`CURL_CFFI_PYTHON_COMMAND`）を子プロセスで動かして行い、トップページは開かない。タイムアウトは5秒。2xx 以外、別ホストへの転送、チャレンジのページ（`/testchallengepage`）は止められたとみなし、プロキシを替えて最大10回取得する。プロキシの認証情報は URL エンコードし、環境変数で渡す。
+- プロキシは `DYNAMIC_PROXY_LIST_URL` の一覧から1件を選ぶ。一覧は1日キャッシュする。一覧が空なら失敗する。
+- 応答の出品（hit）を収集結果の値に変える。件数（`nbHits`）より少ない応答、必須の項目が欠けた出品があれば失敗する。
 
 検索 API には、ブラウザと同じく、ダミーのアプリ ID とキー（`dummy_app_id` / `dummy_key`）と `BM-Search-Domain: search` を送る。本物のキーは Backmarket 側で付く。モデル名は小文字で保存し（`model_clean` が小文字のため）、引用符と `\` を受け付けない（条件式を壊さないため）。
 
@@ -66,3 +64,22 @@ Parser は次のように読む。
 ## 通知
 
 `Notification::ChangeNotifier` が、保存した収集結果と、その出品の前回の収集結果から理由を決め、`Notification::DiscordWebhook` で送る。収集設定に収集結果が1件も無い初回の同期では呼ばない。送信先は `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL`。`https://discord.com/api/webhooks/` で始まらない値や未設定なら送らない。本文は2000文字までに切り詰め、メンションを無効にする。送信の失敗はログに残し、収集結果の保存は取り消さない。
+
+## コードとジョブの構成
+
+コードは `BackmarketMonitoring::Crawling`（取得と保存）と `BackmarketMonitoring::Notification`（通知）に置く。
+
+| クラス | 役割 |
+| --- | --- |
+| `Crawling::EnqueueSyncJob` | 定期取得の起点。取得間隔が経った収集設定に `SyncJob` を積む |
+| `Crawling::SyncJob` | 1つの収集設定の取得と保存を `Syncer` に任せる |
+| `Crawling::Syncer` | merchant_id の取得、問い合わせ、保存、通知の呼び出しを順に行う |
+| `Crawling::MerchantIdFetcher` | 出品者ページから merchant_id を読む |
+| `Crawling::Crawler` | 検索 API に問い合わせる |
+| `Crawling::Parser` | 応答を収集結果の値に変える |
+| `Crawling::Client` | curl_cffi で1回取得する |
+| `Crawling::Proxy` | プロキシを1件選ぶ |
+| `Notification::ChangeNotifier` | 通知の理由を決めて送る |
+| `Notification::DiscordWebhook` | Discord に送る |
+
+`config/schedule.yml` の `backmarket_monitoring_enqueue_sync_job` が、10分ごとに `BackmarketMonitoring::Crawling::EnqueueSyncJob` を積む。EnqueueSyncJob は、有効な収集設定のうち、最後に同期ジョブを積んだ時刻（`crawl_enqueued_at`）から取得間隔（`crawl_interval_minutes`）が経ったものだけに `BackmarketMonitoring::Crawling::SyncJob` を積み、時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。EnqueueSyncJob は同期ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。どちらも `config/sidekiq/crawl_process.yml` のプロセスが処理する。SyncJob は `Crawling::Syncer` を呼び、30分を上限とし、失敗すると3回まで再試行する。同じ収集設定の SyncJob は重ねて実行しない。削除された収集設定はスキップする。

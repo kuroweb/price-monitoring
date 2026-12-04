@@ -1,6 +1,6 @@
-# 認証の初回セットアップ
+# Provider の環境準備
 
-認証環境を準備する開発者向けの手順。Provider / Client の配置は [認証基盤の構成](architecture.md) を参照する。以下は対象チェックアウトのリポジトリルートで実行する。
+Provider のローカル環境を準備・作り直す開発者向けの手順。Provider / Client の配置は [認証基盤の構成](architecture.md) を参照する。以下は対象チェックアウトのリポジトリルートで実行する。
 
 ## 初回準備
 
@@ -12,7 +12,7 @@ Provider 固有の環境変数は任意の `volumes/auth-provider/.env` に置�
 
 ## OIDC クライアント登録
 
-ローカルのクライアント ID・secret・redirect URI・issuer は [Compose](../../../docker-compose.yml) が正本で、`.env` には置かない。Compose の固定値は同名のシェル環境変数でも変わらない。batch には Web 用の OIDC 設定を渡さない。
+ローカルのクライアント ID・secret・redirect URI・issuer は [Compose](../../../docker-compose.yml) が一次情報で、`.env` には置かない。Compose の固定値は同名のシェル環境変数でも変わらない。batch には Web 用の OIDC 設定を渡さない。
 
 development の [seed](../../../volumes/auth-provider/db/seeds.rb) は管理ユーザー `admin@example.com` / `password` と、コンテナの環境変数にある OIDC クライアントを登録する。未設定・空・空白のときは、ユーザーやクライアントを作る前に項目名付きで失敗する。`db:prepare` は既存 DB では seed を実行しないので、[アプリの初期化と起動](../setup.md#アプリの初期化と起動) の `just prepare` は Provider で `db:seed` も実行して必須値を確認する。
 
