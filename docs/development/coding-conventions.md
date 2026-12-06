@@ -90,6 +90,11 @@ backend・frontend・Provider のコードを書く開発者と AI エージェ�
 - page で API の取得に失敗したら例外を投げ、`app/error.tsx` の画面で再試行を案内する。
 - 取得できて対象が0件のときは、取得の失敗と区別して、0件であることを表示する。
 
+### 読み込み中とモーダル
+
+- 画面の読み込み中は、機能ごとの `app/<機能>/loading.tsx` で、Layout・タブと `components/ui/PageLoading.tsx` を出す。
+- モーダルは `components/ui/ScrollableModalBox.tsx` の `ScrollableModal` で開く。`<dialog>` の `showModal` で開くので、フォーカスがモーダルの中に留まり、Esc で閉じる。失敗はトーストでなく、モーダルの中に `role='alert'` で出す。
+
 ### テスト
 
 - Vitest・React Testing Library・jsdom を使い、関数と同期 component、Client Component の振る舞いを検証する。
