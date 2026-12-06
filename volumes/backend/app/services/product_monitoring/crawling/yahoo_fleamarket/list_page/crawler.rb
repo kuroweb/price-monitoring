@@ -3,7 +3,7 @@ module ProductMonitoring
     module YahooFleamarket
       module ListPage
         # 一覧の取得・解析・検証を1か所にまとめるため、行数の上限を外す
-        class Crawler # rubocop:disable Metrics/ClassLength
+        class Crawler
           MAX_PAGES = 5
           # 実際の1ページの件数（Yahoo!フリマは100件）より大きくする。超えた分は取得しないので、一覧を最後まで取得できなかったとする
           MAX_RESULTS_PER_PAGE = 200
@@ -61,13 +61,12 @@ module ProductMonitoring
             results
           end
 
-          # 該当する出品がない検索は 404 を返すので、空の検索結果と判定できれば nil を返す
+          # 一覧はサーバーで描画されるのでスクリプトを止める。該当する出品がない検索は 404 を返すので、空の検索結果と判定できれば nil を返す
           def fetch_page(uri)
-            Client.execute(allow_script_host: "paypayfleamarket.c.yimg.jp") do |page|
+            Client.execute(block_scripts: true) do |page|
               status = page.goto(uri.to_s)&.status
               raise "Non-success HTTP response" unless status&.between?(200, 299) || status == 404
 
-              Kernel.sleep(2)
               html = checked_content(page)
               next html unless status == 404
               raise "Non-success HTTP response" unless empty_search?(html, uri)
