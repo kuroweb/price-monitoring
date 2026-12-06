@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000002) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "watch_target_id", null: false
     t.bigint "listing_id", null: false
@@ -66,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
     t.index ["recency_at", "id"], name: "index_product_monitoring_crawl_results_on_recency_at_and_id", order: :desc
     t.index ["recency_at"], name: "index_product_monitoring_crawl_results_on_recency_at"
     t.index ["sold", "price", "id"], name: "idx_monitoring_crawl_results_lowest_price"
+    t.index ["sold_at"], name: "index_product_monitoring_crawl_results_on_sold_at"
   end
 
   create_table "product_monitoring_crawl_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

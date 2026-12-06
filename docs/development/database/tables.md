@@ -94,6 +94,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | index_product_monitoring_crawl_results_on_recency_at_and_id | recency_at, id | 降順 |
 | index_product_monitoring_crawl_results_on_recency_at | recency_at |  |
 | idx_monitoring_crawl_results_lowest_price | sold, price, id |  |
+| index_product_monitoring_crawl_results_on_sold_at | sold_at |  |
 
 ## product_monitoring_crawl_settings
 
