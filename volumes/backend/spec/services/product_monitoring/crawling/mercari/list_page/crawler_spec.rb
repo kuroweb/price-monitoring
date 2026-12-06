@@ -129,6 +129,16 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
     expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
   end
 
+  it "メルカリShopsの商品だけが並ぶページは取り込む出品のないページとして成功し、未描画のセルが混じれば失敗にすること" do
+    shops = '<li data-testid="item-cell"><a href="/shops/product/abc123"></a></li>'
+    allow(page).to receive(:content).and_return("#{item('one')}#{next_button}", shops * 2)
+    expect(described_class.call(crawl_setting: setting))
+      .to include(complete: true, listings: [include(external_id: "one")])
+
+    allow(page).to receive_messages(evaluate: nil, content: "#{shops}<li data-testid=\"item-cell\"></li>")
+    expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
+  end
+
   it "別ホストへの遷移はクエリを伏せたURLで失敗として記録すること" do
     allow(page).to receive(:url).and_return("https://example.com/")
     expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")

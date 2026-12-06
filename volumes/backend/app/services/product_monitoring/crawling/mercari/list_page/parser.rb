@@ -15,12 +15,12 @@ module ProductMonitoring
           end
 
           def call
-            results = page.css("li[data-testid='item-cell']").filter_map do |dom|
+            cells = page.css("li[data-testid='item-cell']")
+            results = cells.filter_map do |dom|
               id = listing_id(dom)
               listing(dom, id) if id
             end
-            empty_state = page.at_css("[data-testid='item-grid-empty-state']")
-            raise "Search page has no extractable listings" if results.empty? && empty_state&.text.blank?
+            raise "Search page has no extractable listings" if results.empty? && !empty_page?(cells)
 
             [results, next_url]
           end
@@ -30,8 +30,18 @@ module ProductMonitoring
           attr_reader :uri, :page, :seller_ids
 
           def listing_id(dom)
-            href = dom.at_css("a")&.[]("href")
-            href&.match(%r{/item/([^/?]+)})&.[](1)
+            href(dom)&.match(%r{/item/([^/?]+)})&.[](1)
+          end
+
+          def href(dom)
+            dom.at_css("a")&.[]("href")
+          end
+
+          # 取り込まない Shops の商品だけが並ぶページは、件数が1ページの上限をわずかに超える検索の最後のページで起きるので正常とする
+          def empty_page?(cells)
+            return true if page.at_css("[data-testid='item-grid-empty-state']")&.text.present?
+
+            cells.any? && cells.all? { |dom| href(dom)&.match?(%r{\A/shops/product/[^/?]+}) }
           end
 
           def listing(dom, id)
