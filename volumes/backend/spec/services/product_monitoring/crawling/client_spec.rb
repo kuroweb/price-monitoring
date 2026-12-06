@@ -63,12 +63,11 @@ RSpec.describe ProductMonitoring::Crawling::Client do
       expect(Rails.logger).to have_received(:warn).with("Crawl retried: try=2 IOError: closed stream")
     end
 
-    it "ブラウザサーバーの再起動・クラッシュとプロキシの失敗・停滞を取り直し、ログに URL を出さないこと" do
+    it "ブラウザサーバーの再起動・クラッシュとプロキシの失敗を取り直し、ログに URL を出さないこと" do
       errors = [
         Playwright::TargetClosedError.new,
         Playwright::Error.new(message: "Target crashed "),
         Playwright::Error.new(message: "net::ERR_TUNNEL_CONNECTION_FAILED at https://example.com/search?q=secret"),
-        Playwright::TimeoutError.new(message: "Timeout 30000ms exceeded."),
         Playwright::WebSocketClient::TransportError.new("Connection refused - connect(2) for \"playwright\" port 8888")
       ]
       errors.each { |error| expect(execute_failing(error)).to eq([:fetched, 2]) }
@@ -83,13 +82,14 @@ RSpec.describe ProductMonitoring::Crawling::Client do
       expect(Playwright).to have_received(:connect_to_browser_server).exactly(described_class::EXECUTE_TRIES).times
     end
 
-    it "サイトの応答やページの内容による失敗は取り直さないこと" do
+    it "サイトの応答やページの内容による失敗とタイムアウトは取り直さないこと" do
       errors = [RuntimeError.new("Non-success HTTP response: 403"), IOError.new("other"),
-                Playwright::Error.new(message: "Execution context was destroyed")]
+                Playwright::Error.new(message: "Execution context was destroyed"),
+                Playwright::TimeoutError.new(message: "Timeout 30000ms exceeded.")]
       errors.each do |error|
         expect { execute_failing(error) }.to raise_error(error)
       end
-      expect(Playwright).to have_received(:connect_to_browser_server).exactly(3).times
+      expect(Playwright).to have_received(:connect_to_browser_server).exactly(errors.size).times
     end
   end
 

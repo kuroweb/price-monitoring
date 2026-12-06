@@ -6,10 +6,11 @@ module ProductMonitoring
     class Client
       USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) " \
                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36".freeze
-      # ブラウザサーバーの再起動・クラッシュで接続が切れたときと、プロキシの通信が失敗・停滞したときの例外
+      # ブラウザサーバーの再起動・クラッシュで接続が切れたときと、プロキシの通信が失敗したときの例外。
+      # タイムアウトはサイト側の描画待ちでも起き、取り直すと1回30秒ずつ長引くので含めない
       INTERRUPTED_ERRORS = [IOError, Playwright::Error, Playwright::WebSocketClient::TransportError].freeze
       INTERRUPTED_MESSAGES = ["closed stream", "Target page, context or browser has been closed", "Target crashed",
-                              "net::ERR_", "Timeout", "Connection refused"].freeze
+                              "net::ERR_", "Connection refused"].freeze
       EXECUTE_TRIES = 3
 
       # 一時的な失敗なら、別のプロキシと新しいブラウザ接続でブロックを始めからやり直す
