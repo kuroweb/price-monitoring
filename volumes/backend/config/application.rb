@@ -26,5 +26,8 @@ module PriceMonitoring
 
     # 例外発生時にBugSnag通知する
     config.middleware.use Bugsnag::Rack
+
+    # Active Storage の画像変換は使わないため無効にし、image_processing gem が無いという起動時の警告を止める
+    config.active_storage.variant_processor = :disabled
   end
 end
