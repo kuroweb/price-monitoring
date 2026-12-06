@@ -68,8 +68,8 @@ module ProductMonitoring
           def fetch_page(uri)
             closed = uri.path.start_with?("/closedsearch")
             Client.execute(block_scripts: closed, allow_images: !closed) do |page|
-              response = page.goto(uri.to_s)
-              raise "Non-success HTTP response" unless response&.status&.between?(200, 299)
+              status = page.goto(uri.to_s)&.status
+              raise "Non-success HTTP response: #{status}" unless status&.between?(200, 299)
 
               checked_content(page)
               page.wait_for_function(LIST_READY)

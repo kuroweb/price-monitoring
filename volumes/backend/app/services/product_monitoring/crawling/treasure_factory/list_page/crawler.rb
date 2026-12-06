@@ -58,8 +58,8 @@ module ProductMonitoring
           def fetch_page(uri)
             Retryable.retryable(tries: FETCH_TRIES, on: NonSuccessResponse) do
               Client.execute(block_scripts: true) do |page|
-                response = page.goto(uri.to_s)
-                raise NonSuccessResponse, "Non-success HTTP response" unless response&.status&.between?(200, 299)
+                status = page.goto(uri.to_s)&.status
+                raise NonSuccessResponse, "Non-success HTTP response: #{status}" unless status&.between?(200, 299)
 
                 checked_content(page)
               end

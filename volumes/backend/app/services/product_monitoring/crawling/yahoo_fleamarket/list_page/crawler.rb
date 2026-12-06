@@ -65,11 +65,11 @@ module ProductMonitoring
           def fetch_page(uri)
             Client.execute(block_scripts: true) do |page|
               status = page.goto(uri.to_s)&.status
-              raise "Non-success HTTP response" unless status&.between?(200, 299) || status == 404
+              raise "Non-success HTTP response: #{status}" unless status&.between?(200, 299) || status == 404
 
               html = checked_content(page)
               next html unless status == 404
-              raise "Non-success HTTP response" unless empty_search?(html, uri)
+              raise "Non-success HTTP response: #{status}" unless empty_search?(html, uri)
             end
           end
 

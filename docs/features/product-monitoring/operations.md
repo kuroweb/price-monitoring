@@ -167,6 +167,7 @@ flowchart TD
 | --- | --- | --- |
 | 一部の検索結果URLを取得できない | `Crawl failed for` | サイトの拒否、画面の構成の変更、プロキシの枯渇 |
 | サイトの検索結果URLをすべて取得できない | `ListPage::SyncJob` の失敗 | 上と同じ。ジョブは再試行される |
+| 接続切れやプロキシの失敗で取り直した | `Crawl retried` | ブラウザサーバーの再起動・クラッシュ、プロキシの不調。続けば取得の失敗になる |
 | メルカリの一覧が途中までしか取れない | `Mercari search page not fully rendered` | 描画に要る通信の遮断、画面の構成の変更 |
 | 収集設定が定期取得されない | `has an invalid URL` | 対応しなくなった検索結果URL |
 | 通知が届かない | `Discord notification failed` | Webhook の削除、Discord の障害 |

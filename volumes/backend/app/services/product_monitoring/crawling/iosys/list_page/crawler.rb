@@ -10,8 +10,8 @@ module ProductMonitoring
           MAX_RESULTS_PER_PAGE = 200
           TIMEOUT_SECONDS = 180
           MAX_RESPONSE_BYTES = 10 * 1024 * 1024
-          # プロキシの約3割が 403 を返す
-          FETCH_TRIES = 5
+          # プロキシの約3割は AWS の WAF に毎回 403 で拒否されるので、全回拒否が1ページあたり0.02%未満になる回数にする
+          FETCH_TRIES = 8
 
           def self.call(...)
             new(...).call
@@ -63,8 +63,8 @@ module ProductMonitoring
           def fetch_page(uri)
             Retryable.retryable(tries: FETCH_TRIES, on: NonSuccessResponse) do
               Client.execute(block_scripts: true) do |page|
-                response = page.goto(uri.to_s)
-                raise NonSuccessResponse, "Non-success HTTP response" unless response&.status&.between?(200, 299)
+                status = page.goto(uri.to_s)&.status
+                raise NonSuccessResponse, "Non-success HTTP response: #{status}" unless status&.between?(200, 299)
 
                 checked_content(page)
               end
