@@ -1,12 +1,31 @@
+# 接続の例外 Playwright::WebSocketClient::TransportError を参照するため、gem が初回接続時に読み込むファイルを先に読む
+require "playwright/web_socket_client"
+
 module ProductMonitoring
   module Crawling
     class Client
       USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_1) " \
                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/73.0.3683.75 Safari/537.36".freeze
+      # ブラウザサーバーの再起動・クラッシュで接続が切れたときと、プロキシの通信が失敗・停滞したときの例外
+      INTERRUPTED_ERRORS = [IOError, Playwright::Error, Playwright::WebSocketClient::TransportError].freeze
+      INTERRUPTED_MESSAGES = ["closed stream", "Target page, context or browser has been closed", "Target crashed",
+                              "net::ERR_", "Timeout", "Connection refused"].freeze
+      EXECUTE_TRIES = 3
 
+      # 一時的な失敗なら、別のプロキシと新しいブラウザ接続でブロックを始めからやり直す
       def self.execute(**, &)
-        new(**).execute(&)
+        Retryable.retryable(tries: EXECUTE_TRIES, on: INTERRUPTED_ERRORS, matching: INTERRUPTED_MESSAGES,
+                            log_method: method(:log_retry)) do
+          new(**).execute(&)
+        end
       end
+
+      # 取り直した回数と原因をログで数えられるようにする。メッセージの URL には検索ワードが入るので出さない
+      def self.log_retry(retries, exception)
+        reason = exception.message.lines.first.to_s.split(" at ", 2).first.strip
+        Rails.logger.warn("Crawl retried: try=#{retries + 1} #{exception.class}: #{reason}")
+      end
+      private_class_method :log_retry
 
       def initialize(block_scripts: false, user_agent: USER_AGENT, allow_script_host: nil, allow_style_host: nil,
                      allow_images: false)
