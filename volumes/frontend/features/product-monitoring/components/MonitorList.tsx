@@ -51,11 +51,11 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
     <section className='min-w-0 space-y-3' aria-label={monitor.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div className='min-w-0'>
-          <h3 className='break-words text-lg font-semibold leading-tight'>
+          <h2 className='break-words text-lg font-semibold leading-tight'>
             <Link className='link-hover' href={`/product-monitoring/monitors/${monitor.id}`}>
               {monitor.name}
             </Link>
-          </h3>
+          </h2>
         </div>
         <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => setModal({ monitor })}
           onDuplicate={() => setModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
@@ -103,7 +103,7 @@ export default function MonitorList({ sections }: Props) {
   return (
     <>
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h2 className='card-title'>モニター</h2>
+        <h1 className='card-title'>モニター</h1>
         <button type='button' className='btn' onClick={() => setAdding(true)}>モニターを追加</button>
       </div>
       {sections.length === 0 ? (

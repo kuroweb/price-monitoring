@@ -43,7 +43,7 @@ sequenceDiagram
 | 収集設定の詳細 | `/product-monitoring/crawl-settings/<id>` | 有効状態・サイト数・検索結果URL 数・件数、サイト別の取得の状況（前回の失敗の日時を含む）、収集結果（販売状態の絞り込みと並び替え） | 設定の編集、取得して保存、収集結果の除外・削除 |
 | 収集結果を検索 | `/product-monitoring/crawl-results/search` | 全収集設定の収集結果 | 抽出条件による検索、販売状態の切り替え、並び替え、ページ切り替え、収集結果の除外・削除、検索条件を引き継いだモニターの登録 |
 | モニターの一覧 | `/product-monitoring/monitors` | 販売中の最安値、直近の平均取引価格、新着順の収集結果 | 追加・編集・複製・削除、収集結果の除外・削除 |
-| モニターの詳細 | `/product-monitoring/monitors/<id>` | 抽出条件、通知の評価状態、収集結果、日次相場 | 条件の編集、販売状態の切り替え、並び替え、ページ切り替え、直近30日の集計、収集結果の除外・削除 |
+| モニターの詳細 | `/product-monitoring/monitors/<id>` | 抽出条件、通知の評価状態、収集結果、日次相場 | 設定の編集、販売状態の切り替え、並び替え、ページ切り替え、直近30日の集計、収集結果の除外・削除 |
 | 除外する出品者 | `/product-monitoring/excluded-sellers` | 登録済みのサイトと出品者ID | 出品者の登録・解除 |
 | 除外した出品 | `/product-monitoring/excluded-listings` | 除外した出品の名前・サイト | 除外の取り消し |
 
