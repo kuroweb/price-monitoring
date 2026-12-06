@@ -54,7 +54,7 @@ export default function ExcludedListingList({ excludedListings }: Props) {
         <ul className='space-y-2'>
           {excludedListings.map((listing) => (
             <li key={listing.id} className='flex items-center gap-3'>
-              <span className='relative size-10 shrink-0 overflow-hidden rounded bg-white'>
+              <span className={`relative size-10 shrink-0 overflow-hidden rounded ${listing.thumbnailUrl ? 'bg-white' : 'bg-base-200'}`}>
                 {listing.thumbnailUrl && (
                   <NextImage src={listing.thumbnailUrl} alt='' fill sizes='40px' className='object-contain' />
                 )}
