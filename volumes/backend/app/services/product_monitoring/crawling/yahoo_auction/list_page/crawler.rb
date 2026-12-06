@@ -63,9 +63,11 @@ module ProductMonitoring
             uri.dup.tap { |result| result.query = URI.encode_www_form(query) }
           end
 
-          # 画像を遮断するとサムネイルがエラー画像に置き換わるので、画像の読み込みを許可する
+          # 出品中の一覧は JavaScript で描画し、画像を遮断するとサムネイルがエラー画像に置き換わるので、画像の読み込みを許可する。
+          # 落札相場の一覧はサーバーで描画されるので、スクリプトと画像を止める
           def fetch_page(uri)
-            Client.execute(allow_images: true) do |page|
+            closed = uri.path.start_with?("/closedsearch")
+            Client.execute(block_scripts: closed, allow_images: !closed) do |page|
               response = page.goto(uri.to_s)
               raise "Non-success HTTP response" unless response&.status&.between?(200, 299)
 

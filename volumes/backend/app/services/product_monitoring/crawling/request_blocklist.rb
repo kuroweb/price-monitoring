@@ -32,6 +32,9 @@ module ProductMonitoring
         api.mercari.jp/services/master/v1/reactions
         api.mercari.jp/master/v2/datasets/item_brands_for_content_page
         api.mercari.jp/master/v2/datasets/item_brands
+        api.mercari.jp/master/v2/datasets/item_categories
+        api.mercari.jp/master/v2/datasets/item_category_groups
+        api.mercari.jp/services/exp/parameters:assign
         api.mercari.jp/services/item_watch/v1/ValidateText
         api.mercari.jp/v2/tag:suggest
         api.mercari.jp/services/seolp/v2/seoPages:search
@@ -54,6 +57,7 @@ module ProductMonitoring
         s.yjtag.jp
         paypayfleamarket.c.yimg.jp
         dsb.yahoo.co.jp
+        https://auctions.c.yimg.jp/
         www.janpara.co.jp/javascripts
         www.janpara.co.jp/common
         www.janpara.co.jp/poplink
@@ -65,6 +69,7 @@ module ProductMonitoring
         code.jquery.com
         maxcdn.bootstrapcdn.com
         cdnjs.cloudflare.com
+        fonts.googleapis.com
         www.promisejs.org
         platform.twitter.com
         cd.ladsp.com

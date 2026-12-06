@@ -20,8 +20,7 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Crawler d
   before do
     allow(page).to receive(:goto) { instance_double(Playwright::Response, status:) }
     allow(page).to receive(:content).and_return(html)
-    allow(ProductMonitoring::Crawling::Client).to receive(:execute).and_yield(page)
-    allow(Kernel).to receive(:sleep)
+    allow(ProductMonitoring::Crawling::Client).to receive(:execute).with(block_scripts: true).and_yield(page)
     allow(Rails.logger).to receive(:warn)
   end
 

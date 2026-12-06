@@ -15,7 +15,14 @@ RSpec.describe ProductMonitoring::Crawling::YahooAuction::ListPage::Crawler do
   before do
     allow(page).to receive_messages(goto: instance_double(Playwright::Response, status: 200), wait_for_function: nil)
     allow(page).to receive(:content).and_return(listing_html)
-    allow(ProductMonitoring::Crawling::Client).to receive(:execute).with(allow_images: true).and_yield(page)
+    allow(ProductMonitoring::Crawling::Client).to receive(:execute).and_yield(page)
+  end
+
+  it "出品中は画像の読み込みを許可し、サーバーで描画される落札相場はスクリプトと画像を止めること" do
+    described_class.call(crawl_setting: setting)
+    client = ProductMonitoring::Crawling::Client
+    expect(client).to have_received(:execute).with(block_scripts: false, allow_images: true)
+    expect(client).to have_received(:execute).with(block_scripts: true, allow_images: false)
   end
 
   it "出品中と落札相場の両方を、一覧表示・100件単位で取得すること" do
