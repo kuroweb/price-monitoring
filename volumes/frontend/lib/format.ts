@@ -22,6 +22,6 @@ export const platformColors: Record<string, string> = {
   yahoo_auction: 'bg-yellow-600',
   yahoo_fleamarket: 'bg-green-600',
   janpara: 'bg-blue-500',
-  iosys: 'bg-blue-600',
+  iosys: 'bg-sky-400',
   treasure_factory: 'bg-orange-500',
 }
