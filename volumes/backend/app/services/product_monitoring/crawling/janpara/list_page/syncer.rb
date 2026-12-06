@@ -46,7 +46,7 @@ module ProductMonitoring
                   AND ends_at <=> VALUES(ends_at) AND buyout_price <=> COALESCE(VALUES(buyout_price), buyout_price),
                   product_monitoring_crawl_results.updated_at, VALUES(updated_at)),
                 name = VALUES(name), product_url = VALUES(product_url), thumbnail_url = VALUES(thumbnail_url),
-                price = VALUES(price), ends_at = VALUES(ends_at),
+                price = VALUES(price), ends_at = VALUES(ends_at), normalized_name = VALUES(normalized_name),
                 buyout_price = COALESCE(VALUES(buyout_price), product_monitoring_crawl_results.buyout_price),
                 sold_at = COALESCE(product_monitoring_crawl_results.sold_at, IF(VALUES(sold), VALUES(sold_at), NULL)),
                 recency_at = IF(IFNULL(VALUES(sold), 0),
@@ -60,7 +60,8 @@ module ProductMonitoring
               ends_at: nil, sold_at: nil }.merge(
                 listing.slice(:platform, :external_id, :name, :product_url, :thumbnail_url, :price, :sold,
                               :buyout_price, :ends_at, :sold_at)
-              ).merge(recency_at: inserted_recency(listing))
+              ).merge(recency_at: inserted_recency(listing),
+                      normalized_name: ProductMonitoring::CrawlResult.normalize_for_match(listing[:name]))
           end
 
           def inserted_recency(listing)

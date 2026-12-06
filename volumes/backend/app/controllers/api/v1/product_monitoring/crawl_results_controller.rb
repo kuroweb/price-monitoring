@@ -4,6 +4,8 @@ module Api
       # 除外していない収集結果。crawl_setting_id でその収集設定の収集結果に絞る
       class CrawlResultsController < Api::ApplicationController
         PREVIEW_COUNT = 8
+        # 語句の照合に使う列で、画面には出さない
+        HIDDEN_COLUMNS = %i[normalized_name].freeze
         ExtractionCriteria = ::ProductMonitoring::Monitor::ExtractionCriteria
         MatchingCrawlResults = ::ProductMonitoring::Search::MatchingCrawlResults
 
@@ -11,7 +13,7 @@ module Api
           crawl_results = filtered_results
           if params[:crawl_setting_id].present?
             results = crawl_results.where(crawl_setting_id: params[:crawl_setting_id])
-            render json: { crawl_results: results.order(id: :desc).as_json }, status: :ok
+            render json: { crawl_results: results.order(id: :desc).as_json(except: HIDDEN_COLUMNS) }, status: :ok
           else
             render json: preview_results(crawl_results), status: :ok
           end
@@ -20,8 +22,8 @@ module Api
         def search
           monitor = ::ProductMonitoring::Monitor.new(search_criteria)
           result = MatchingCrawlResults.call(monitor:, **search_query)
-          render json: { crawl_results: result.listings.as_json, page: result.page, per_page: result.per_page,
-                         has_more: result.has_more }, status: :ok
+          render json: { crawl_results: result.listings.as_json(except: HIDDEN_COLUMNS), page: result.page,
+                         per_page: result.per_page, has_more: result.has_more }, status: :ok
         rescue ExtractionCriteria::Invalid, MatchingCrawlResults::InvalidQuery => e
           render json: build_error_json(400, e.message, []), status: :bad_request
         end
@@ -60,7 +62,7 @@ module Api
           preview = ::ProductMonitoring::CrawlResult.from(ranked,
                                                           :product_monitoring_crawl_results).where(rank_position: ..PREVIEW_COUNT)
           preview = preview.order(crawl_setting_id: :desc, id: :desc)
-          { crawl_results: preview.as_json(except: :rank_position), counts: counts }
+          { crawl_results: preview.as_json(except: [:rank_position, *HIDDEN_COLUMNS]), counts: counts }
         end
       end
     end

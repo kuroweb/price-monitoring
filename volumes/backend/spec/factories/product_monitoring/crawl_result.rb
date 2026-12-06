@@ -11,6 +11,8 @@ FactoryBot.define do
     price       { 10_000 }
     sold        { nil }
     sold_at { nil }
+    # 保存処理と同じく、出品名を正規化して持つ
+    normalized_name { ProductMonitoring::CrawlResult.normalize_for_match(name) }
 
     # 除外は収集設定に属さないので、同じ出品（platform と external_id の組）を除外する
     trait :excluded do

@@ -22,4 +22,12 @@ RSpec.describe ProductMonitoring::Crawling::CrawlResultCleaner do
     described_class.call(crawl_setting:)
     expect(ProductMonitoring::CrawlResult.exists?(other.id)).to be(true)
   end
+
+  it "正規化した出品名が空の行も、出品名で条件を判定すること" do
+    kept = create(:product_monitoring_crawl_result, crawl_setting:, name: "ＰＨＯＮＥ blue", price: 500,
+                                                    normalized_name: nil)
+    create(:product_monitoring_crawl_result, crawl_setting:, name: "Phone case", price: 500, normalized_name: nil)
+    described_class.call(crawl_setting:)
+    expect(crawl_setting.crawl_results.pluck(:id)).to eq([kept.id])
+  end
 end

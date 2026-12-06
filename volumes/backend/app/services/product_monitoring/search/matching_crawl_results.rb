@@ -98,9 +98,11 @@ module ProductMonitoring
         Page.new(listings: @listings, page:, per_page: PAGE_SIZE, has_more: @has_more)
       end
 
-      # 価格帯は SQL で先に絞る。語句は Monitor::Matcher で判定する
+      # 価格帯と語句の候補は SQL で先に絞り、語句は Monitor::Matcher で判定する
       def candidates
-        apply_sale_status(apply_price(ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller))
+        results = ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller
+                                                .name_may_match(monitor.required_keywords, monitor.negative_keywords)
+        apply_sale_status(apply_price(results))
       end
 
       def apply_price(results)

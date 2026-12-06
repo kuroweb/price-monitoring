@@ -29,9 +29,10 @@ module ProductMonitoring
 
       attr_reader :monitor
 
-      # 価格帯は SQL で先に絞る。語句は Monitor::Matcher で判定する
+      # 価格帯と語句の候補は SQL で先に絞り、語句は Monitor::Matcher で判定する
       def candidates
         results = ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller.where(sold: false)
+                                                .name_may_match(monitor.required_keywords, monitor.negative_keywords)
         min_price = monitor.min_price
         max_price = monitor.max_price
         return results unless min_price || max_price

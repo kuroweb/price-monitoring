@@ -51,15 +51,15 @@ module ProductMonitoring
           # 出品者IDの補完で個別確認の間隔が変わらないよう、更新日時を進める比較に seller_id を含めない
           # 一覧の全件を1文で書き込むので、モデルの検証は通さない
           def upsert_rows(priced)
-            rows = priced.map { |listing| row(listing) }
             ProductMonitoring::CrawlResult.upsert_all( # rubocop:disable Rails/SkipsModelValidations
-              rows, record_timestamps: true, on_duplicate: Arel.sql(<<~SQL.squish))
+              priced.map { |listing| row(listing) }, record_timestamps: true, on_duplicate: Arel.sql(<<~SQL.squish))
                 updated_at = IF(name <=> VALUES(name) AND product_url <=> VALUES(product_url)
                   AND thumbnail_url <=> VALUES(thumbnail_url) AND price <=> VALUES(price)
                   AND ends_at <=> VALUES(ends_at) AND buyout_price <=> COALESCE(VALUES(buyout_price), buyout_price),
                   product_monitoring_crawl_results.updated_at, VALUES(updated_at)),
-                name = VALUES(name), product_url = VALUES(product_url), thumbnail_url = VALUES(thumbnail_url),
-                price = VALUES(price), ends_at = VALUES(ends_at), seller_id = COALESCE(VALUES(seller_id), seller_id),
+                name = VALUES(name), normalized_name = VALUES(normalized_name), product_url = VALUES(product_url),
+                thumbnail_url = VALUES(thumbnail_url), price = VALUES(price), ends_at = VALUES(ends_at),
+                seller_id = COALESCE(VALUES(seller_id), seller_id),
                 buyout_price = COALESCE(VALUES(buyout_price), product_monitoring_crawl_results.buyout_price),
                 sold_at = COALESCE(product_monitoring_crawl_results.sold_at, IF(VALUES(sold), VALUES(sold_at), NULL)),
                 recency_at = IF(IFNULL(VALUES(sold), 0),
@@ -73,7 +73,8 @@ module ProductMonitoring
               ends_at: nil, sold_at: nil, seller_id: nil }.merge(
                 listing.slice(:platform, :external_id, :name, :product_url, :thumbnail_url, :price, :sold,
                               :buyout_price, :ends_at, :sold_at, :seller_id)
-              ).merge(recency_at: inserted_recency(listing))
+              ).merge(recency_at: inserted_recency(listing),
+                      normalized_name: ProductMonitoring::CrawlResult.normalize_for_match(listing[:name]))
           end
 
           # 販売中と販売状態不明は初回保存時刻。売り切れは売れた日、売れた日が無ければ空

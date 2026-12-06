@@ -4,6 +4,8 @@ module Api
       class MonitorsController < Api::ApplicationController
         PURCHASES_MAX_DAYS = 90
         HIDDEN_COLUMNS = %i[last_lowest_signature newest_notified_until].freeze
+        # 語句の照合に使う収集結果の列で、画面には出さない
+        CRAWL_RESULT_HIDDEN_COLUMNS = %i[normalized_name].freeze
 
         rescue_from ArgumentError, with: :invalid_settings
         before_action :set_monitor,
@@ -62,7 +64,8 @@ module Api
           results = ::ProductMonitoring::Aggregation::Transactions.call(
             monitor: @monitor, start_date:, end_date:
           )
-          render json: { transactions: results.sort_by(&:sold_at).reverse.as_json }, status: :ok
+          transactions = results.sort_by(&:sold_at).reverse.as_json(except: CRAWL_RESULT_HIDDEN_COLUMNS)
+          render json: { transactions: }, status: :ok
         end
 
         private
@@ -78,12 +81,13 @@ module Api
             sort: params[:sort].presence || "newest",
             page: params.fetch(:page, 1)
           )
-          { crawl_results: result.listings.as_json, page: result.page, per_page: result.per_page,
-            has_more: result.has_more }
+          { crawl_results: result.listings.as_json(except: CRAWL_RESULT_HIDDEN_COLUMNS), page: result.page,
+            per_page: result.per_page, has_more: result.has_more }
         end
 
         def list_crawl_results
-          { crawl_results: ::ProductMonitoring::Search::NewestCrawlResults.call(monitor: @monitor).as_json }
+          results = ::ProductMonitoring::Search::NewestCrawlResults.call(monitor: @monitor)
+          { crawl_results: results.as_json(except: CRAWL_RESULT_HIDDEN_COLUMNS) }
         end
 
         def upsert_params

@@ -37,6 +37,27 @@ module ProductMonitoring
       SQL
     }
 
+    # Matcher で判定する前に、語句を含みうる行へ SQL で絞る。照合順序 utf8mb4_bin の LIKE は String#include? と同じ部分一致になる。
+    # migrate と Pod の入れ替えが並行し、列を埋めない Pod が保存した行は normalized_name が空なので候補に残す
+    scope :name_may_match, lambda { |required_keywords, negative_keywords|
+      required = normalize_keywords(required_keywords)
+      negative = normalize_keywords(negative_keywords)
+      next all if required.empty? && negative.empty?
+
+      column = "product_monitoring_crawl_results.normalized_name"
+      conditions = required.map { "#{column} LIKE ?" } + negative.map { "#{column} NOT LIKE ?" }
+      patterns = (required + negative).map { |word| "%#{sanitize_sql_like(word)}%" }
+      where("#{column} IS NULL OR (#{conditions.join(' AND ')})", *patterns)
+    }
+
     ## methods ##
+    # 出品名と語句を比べる前の形。収集設定とモニターの Matcher と、normalized_name で同じ正規化を使う
+    def self.normalize_for_match(value)
+      value.to_s.unicode_normalize(:nfkc).downcase.gsub(/[[:space:]]+/, "")
+    end
+
+    def self.normalize_keywords(words)
+      Array(words).map { |word| normalize_for_match(word) }.reject(&:empty?)
+    end
   end
 end

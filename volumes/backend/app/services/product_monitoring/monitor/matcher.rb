@@ -30,18 +30,12 @@ module ProductMonitoring
       end
 
       def keywords_match?
-        name = normalize_keyword(listing[:name])
-        required = normalize_keywords(monitor.required_keywords)
-        excluded = normalize_keywords(monitor.negative_keywords)
+        required = ProductMonitoring::CrawlResult.normalize_keywords(monitor.required_keywords)
+        excluded = ProductMonitoring::CrawlResult.normalize_keywords(monitor.negative_keywords)
+        return true if required.empty? && excluded.empty?
+
+        name = ProductMonitoring::CrawlResult.normalize_for_match(listing[:name])
         required.all? { |word| name.include?(word) } && excluded.none? { |word| name.include?(word) }
-      end
-
-      def normalize_keywords(words)
-        Array(words).map { |word| normalize_keyword(word) }.reject(&:empty?)
-      end
-
-      def normalize_keyword(value)
-        value.to_s.unicode_normalize(:nfkc).downcase.gsub(/[[:space:]]+/, "")
       end
     end
   end

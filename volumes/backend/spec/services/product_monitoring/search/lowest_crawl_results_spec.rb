@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe ProductMonitoring::Search::LowestCrawlResults do
-  it "価格順の複数バッチから条件に合う最安の全商品を返し、より高い商品は判定しない" do
+  it "価格順の複数バッチから条件に合う最安の全商品を返し、より高い商品と語句を含まない商品は判定しない" do
     stub_const("ProductMonitoring::Search::LowestCrawlResults::BATCH_SIZE", 2)
     setting = ProductMonitoring::Monitor.create!(name: "phone", required_keywords: ["phone"])
-    create(:product_monitoring_crawl_result, name: "case", price: 100, sold: false)
+    other = create(:product_monitoring_crawl_result, name: "case", price: 100, sold: false)
     first = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: false, external_id: "one")
     duplicate = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: false, external_id: "one")
     second = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: false, external_id: "two")
@@ -13,8 +13,9 @@ RSpec.describe ProductMonitoring::Search::LowestCrawlResults do
     matcher = ProductMonitoring::Monitor::Matcher
     allow(matcher).to receive(:call).and_call_original
     expect(described_class.call(monitor: setting)).to eq([first, second])
-    expect(matcher).to have_received(:call).exactly(4).times
+    expect(matcher).to have_received(:call).exactly(3).times
     expect(matcher).not_to have_received(:call).with(monitor: setting, listing: expensive)
+    expect(matcher).not_to have_received(:call).with(monitor: setting, listing: other)
     expect(duplicate.id).not_to eq(first.id)
   end
 

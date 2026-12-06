@@ -53,4 +53,47 @@ RSpec.describe ProductMonitoring::CrawlResult do
       expect(described_class.where(id: [excluded.id, same_listing.id]).count).to eq(2)
     end
   end
+
+  describe ".name_may_match" do
+    def result(name, normalized_name: :default)
+      attributes = normalized_name == :default ? {} : { normalized_name: }
+      create(:product_monitoring_crawl_result, name:, **attributes)
+    end
+
+    def monitor(required = [], negative = [])
+      ProductMonitoring::Monitor.new(name: "m", required_keywords: required, negative_keywords: negative)
+    end
+
+    it "Monitor::Matcher が一致とする行をすべて残し、一致しない行を除くこと" do
+      names = ["ｉＰｈｏｎｅ　15 Pro", "iPhone 15 Pro ケース", "iphone15pro", "Pixel 8", "ｱｲﾌｫﾝ 15", "100% 純正",
+               "a_b\\c", "ab", "İstanbul", "㍿ロゴ"]
+      rows = names.map { |name| result(name) }
+      conditions = [[["iPhone 15"], []], [["iphone"], ["ケース"]], [["アイフォン"], []], [["%"], []], [["_"], []],
+                    [["\\"], []], [["a_b"], []], [[], %w[pro 8]], [["株式会社"], []], [["i̇stanbul"], []],
+                    [["　"], []], [[], []]]
+      conditions.each do |required, negative|
+        expected = rows.select { |row| ProductMonitoring::Monitor::Matcher.call(monitor: monitor(required, negative), listing: row) }
+        expect(described_class.name_may_match(required, negative)).to match_array(expected),
+                                                                      "required=#{required} negative=#{negative}"
+      end
+    end
+
+    it "LIKE の記号を語句の文字として扱うこと" do
+      percent = result("100% 純正")
+      underscore = result("a_b")
+      result("100 純正")
+      result("axb")
+
+      expect(described_class.name_may_match(["%純正"], [])).to contain_exactly(percent)
+      expect(described_class.name_may_match(["a_b"], [])).to contain_exactly(underscore)
+    end
+
+    it "正規化した出品名が空の行は Matcher で判定するために残すこと" do
+      unknown = result("Pixel 8", normalized_name: nil)
+      result("Pixel 8")
+
+      expect(described_class.name_may_match(["iphone"], [])).to contain_exactly(unknown)
+      expect(described_class.name_may_match([], ["pixel"])).to contain_exactly(unknown)
+    end
+  end
 end

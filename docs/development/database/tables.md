@@ -78,6 +78,7 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | recency_at | datetime |  | NULL を許す | 新着順に並べる時刻 |
 | seller_id | string |  | NULL を許す。照合順序 `utf8mb4_bin` | サイト上の出品者ID。分からないときは NULL |
+| normalized_name | text |  | NULL を許す。照合順序 `utf8mb4_bin` | 出品名を必須語・除外語と比べる形に正規化したもの（[正規化の規則](../../features/product-monitoring/internal-spec.md#抽出と並び)）。語句の候補を SQL で絞るのに使う。NULL は正規化した出品名を保存していない行 |
 
 ### インデックス
 

@@ -24,16 +24,20 @@ module ProductMonitoring
 
       attr_reader :monitor, :after, :up_to
 
-      # 価格帯は SQL で先に絞る。語句は Monitor::Matcher で判定する
+      # 価格帯と語句の候補は SQL で先に絞り、語句は Monitor::Matcher で判定する
       def candidates
-        table = ProductMonitoring::CrawlResult.arel_table
-        results = ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller.where(sold: false)
-                                                .where(table[:created_at].gt(after)).where(created_at: ..up_to)
+        results = saved_in_range.name_may_match(monitor.required_keywords, monitor.negative_keywords)
         min_price = monitor.min_price
         max_price = monitor.max_price
         return results unless min_price || max_price
 
         results.where(price: min_price..max_price)
+      end
+
+      def saved_in_range
+        table = ProductMonitoring::CrawlResult.arel_table
+        ProductMonitoring::CrawlResult.not_excluded_listing.not_excluded_seller.where(sold: false)
+                                      .where(table[:created_at].gt(after)).where(created_at: ..up_to)
       end
 
       # 候補ごとに問い合わせず、external_id でまとめて引く
