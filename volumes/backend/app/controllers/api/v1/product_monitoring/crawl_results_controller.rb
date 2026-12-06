@@ -56,13 +56,19 @@ module Api
           counts = results.group(:crawl_setting_id, :sold).count.map do |(id, sold), count|
             { crawl_setting_id: id, sold: sold, count: count }
           end
-          ranked = results.select("product_monitoring_crawl_results.*, " \
-                                  "ROW_NUMBER() OVER (PARTITION BY crawl_setting_id " \
-                                  "ORDER BY id DESC) AS rank_position")
-          preview = ::ProductMonitoring::CrawlResult.from(ranked,
-                                                          :product_monitoring_crawl_results).where(rank_position: ..PREVIEW_COUNT)
-          preview = preview.order(crawl_setting_id: :desc, id: :desc)
-          { crawl_results: preview.as_json(except: [:rank_position, *HIDDEN_COLUMNS]), counts: counts }
+          preview = latest_results(results, counts.pluck(:crawl_setting_id).uniq)
+          { crawl_results: preview.as_json(except: HIDDEN_COLUMNS), counts: counts }
+        end
+
+        # 全件に順位を付けて並べ替えないよう、収集設定ごとに id の新しい順で8件ずつ読む
+        def latest_results(results, crawl_setting_ids)
+          return [] if crawl_setting_ids.empty?
+
+          latest = crawl_setting_ids.map do |id|
+            "(#{results.where(crawl_setting_id: id).order(id: :desc).limit(PREVIEW_COUNT).to_sql})"
+          end
+          ::ProductMonitoring::CrawlResult.from("(#{latest.join(' UNION ALL ')}) product_monitoring_crawl_results")
+                                          .order(crawl_setting_id: :desc, id: :desc)
         end
       end
     end

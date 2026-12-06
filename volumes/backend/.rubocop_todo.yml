@@ -20,7 +20,6 @@ Layout/EmptyLinesAroundBlockBody:
 # URISchemes: http, https
 Layout/LineLength:
   Exclude:
-    - 'app/controllers/api/v1/product_monitoring/crawl_results_controller.rb'
     - 'spec/requests/product_monitoring/daily_market_prices_spec.rb'
     - 'spec/requests/product_monitoring/crawl_settings_spec.rb'
 
