@@ -9,7 +9,14 @@ interface Props {
 const formatPrice = (price: number) => `¥${price.toLocaleString('ja-JP')}`
 
 const formatCrawledAt = (crawledAt: string) =>
-  new Date(crawledAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
+  new Date(crawledAt).toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 
 const ProductLink = ({ result }: { result: WatchResult }) => (
   <Link href={result.productUrl} target='_blank' rel='noopener noreferrer' className='link-hover link'>
@@ -28,11 +35,11 @@ const WatchResultsTable = ({ watchResults }: Props) => {
               <p className='text-sm font-semibold wrap-break-word'>
                 <ProductLink result={result} />
               </p>
-              <p className='text-xs wrap-break-word opacity-70'>{result.description ?? '-'}</p>
+              <p className='text-xs wrap-break-word opacity-70'>{result.description ?? '—'}</p>
               <div className='flex items-baseline justify-between gap-3'>
                 <p className='text-lg font-bold tabular-nums'>{formatPrice(result.price)}</p>
                 <p className='flex gap-3 text-sm'>
-                  <span>{result.grade ?? '-'}</span>
+                  <span>{result.grade ?? '—'}</span>
                   {/* 数字だけでは何の値か分からないので、表の見出しと同じ語を前に付ける */}
                   <span>在庫 {result.stock}</span>
                 </p>
@@ -60,8 +67,8 @@ const WatchResultsTable = ({ watchResults }: Props) => {
                 <td className='whitespace-normal wrap-break-word'>
                   <ProductLink result={result} />
                 </td>
-                <td className='whitespace-normal wrap-break-word'>{result.description ?? '-'}</td>
-                <td>{result.grade ?? '-'}</td>
+                <td className='whitespace-normal wrap-break-word'>{result.description ?? '—'}</td>
+                <td>{result.grade ?? '—'}</td>
                 <td className='whitespace-nowrap'>{formatPrice(result.price)}</td>
                 <td>{result.stock}</td>
                 <td className='whitespace-nowrap'>{formatCrawledAt(result.crawledAt)}</td>

@@ -92,7 +92,7 @@ export default function DailyMarketPriceSection({
       aria-label={`${monitor.name}の日次相場`}
     >
       <div className='flex flex-wrap items-start justify-between gap-3'>
-        <h4 className='font-semibold'>日次相場</h4>
+        <h2 className='text-lg font-semibold'>日次相場</h2>
         <div className='flex gap-2'>
           <button
             type='button'
@@ -113,7 +113,7 @@ export default function DailyMarketPriceSection({
             <div className='rounded-box bg-base-100 p-4'>
               <p className='text-xs opacity-70'>直近の平均取引価格</p>
               <p className='text-2xl font-semibold'>
-                {summary.latest ? formatYen(summary.latest.averageTransactionPrice!) : '-'}
+                {summary.latest ? formatYen(summary.latest.averageTransactionPrice!) : '—'}
               </p>
               <p className='text-xs opacity-70'>
                 {summary.latest ? `${formatDate(summary.latest.date)}の取引` : '期間内の取引なし'}
@@ -122,7 +122,7 @@ export default function DailyMarketPriceSection({
             <div className='rounded-box bg-base-100 p-4'>
               <p className='text-xs opacity-70'>期間の平均取引価格</p>
               <p className='text-2xl font-semibold'>
-                {summary.average != null ? formatYen(summary.average) : '-'}
+                {summary.average != null ? formatYen(summary.average) : '—'}
               </p>
               <p className='text-xs opacity-70'>直近{period}日・取引件数で加重</p>
             </div>
@@ -173,10 +173,16 @@ export default function DailyMarketPriceSection({
 
           {view === 'chart' ? (
             <div className='rounded-box bg-base-100 p-4'>
-              <DailyMarketPriceChart
-                syncId={`aggregation-${monitor.id}`}
-                results={results}
-              />
+              {summary.count === 0 ? (
+                <p className='py-8 text-center text-sm text-base-content/70'>
+                  期間内に取引がないため、グラフはありません。
+                </p>
+              ) : (
+                <DailyMarketPriceChart
+                  syncId={`aggregation-${monitor.id}`}
+                  results={results}
+                />
+              )}
             </div>
           ) : (
             <div className='overflow-x-auto rounded-box bg-base-100'>
@@ -194,7 +200,7 @@ export default function DailyMarketPriceSection({
                       <td>{item.date}</td>
                       <td className='text-right tabular-nums'>
                         {item.averageTransactionPrice == null
-                          ? '-'
+                          ? '—'
                           : formatYen(item.averageTransactionPrice)}
                       </td>
                       <td className='text-right tabular-nums'>{item.transactionCount}件</td>
@@ -206,14 +212,14 @@ export default function DailyMarketPriceSection({
           )}
 
           <div className='space-y-2'>
-            <h4 className='font-semibold'>
+            <h3 className='font-semibold'>
               取引
               {purchases && (
                 <span className='ml-2 text-xs font-normal opacity-70'>
                   直近{period}日・{purchases.length}件
                 </span>
               )}
-            </h4>
+            </h3>
             {!purchases ? (
               <p className='text-sm opacity-70'>
                 取引を取得できませんでした。再読み込みしてください。

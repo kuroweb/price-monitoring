@@ -25,7 +25,7 @@ describe('WatchResultsTable', () => {
     expect(card.getByText('¥64,800')).toBeInTheDocument()
     expect(card.getByText('良好')).toBeInTheDocument()
     expect(card.getByText('在庫 3')).toBeInTheDocument()
-    expect(card.getByText('2026/12/1 12:00:00')).toBeInTheDocument()
+    expect(card.getByText('2026/12/1 12:00')).toBeInTheDocument()
   })
 
   it('PC幅向けの表に同じ収集結果を1行で出すこと', () => {
@@ -34,13 +34,13 @@ describe('WatchResultsTable', () => {
 
     expect(row.getByRole('link', { name: result.name })).toBeInTheDocument()
     expect(row.getByText('¥64,800')).toBeInTheDocument()
-    expect(row.getByText('2026/12/1 12:00:00')).toBeInTheDocument()
+    expect(row.getByText('2026/12/1 12:00')).toBeInTheDocument()
   })
 
-  it('構成とグレードが無い場合は - を出すこと', () => {
+  it('構成とグレードが無い場合は — を出すこと', () => {
     render(<WatchResultsTable watchResults={[{ ...result, description: null, grade: null }]} />)
     const card = within(screen.getByRole('listitem'))
 
-    expect(card.getAllByText('-')).toHaveLength(2)
+    expect(card.getAllByText('—')).toHaveLength(2)
   })
 })

@@ -24,11 +24,13 @@ export default function ResultPagination({ label, page, hasMore, disabled, onCha
         <button
           key={number}
           type='button'
-          className={`btn join-item btn-sm ${number === page ? 'btn-active' : ''}`}
+          className={`btn join-item btn-sm ${number === page ? 'btn-primary' : ''}`}
           aria-label={`${number}ページ`}
           aria-current={number === page ? 'page' : undefined}
-          disabled={disabled || number === page}
-          onClick={() => onChange(number)}
+          disabled={disabled}
+          onClick={() => {
+            if (number !== page) onChange(number)
+          }}
         >
           {number}
         </button>

@@ -20,11 +20,7 @@ const Layout = ({ children }: Props) => {
           <Header open={open} setOpen={setOpen} />
           <Sidebar open={open} setOpen={setOpen} />
           <div className='size-full overflow-y-auto md:pl-64'>
-            <main>
-              <div className='p-4 pt-20'>
-                <main>{children}</main>
-              </div>
-            </main>
+            <main className='p-4 pt-20'>{children}</main>
           </div>
         </div>
       </div>

@@ -7,8 +7,10 @@ export default function Page() {
   return (
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
-      <div className='mx-auto w-full max-w-7xl space-y-6'>
-        <CrawlResultSearch />
+      <div className='card w-full bg-base-300'>
+        <div className='card-body'>
+          <CrawlResultSearch />
+        </div>
       </div>
     </Layout>
   )

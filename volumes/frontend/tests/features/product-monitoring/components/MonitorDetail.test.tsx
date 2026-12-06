@@ -54,7 +54,7 @@ describe('商品モニタリング詳細', () => {
     expect(screen.getByText('条件に一致する収集結果はありません。')).toBeInTheDocument()
     expect(screen.getByText('ケース')).toBeInTheDocument()
     expect(screen.getByText('相場グラフ')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '条件を編集' }))
+    await userEvent.click(screen.getByRole('button', { name: '設定を編集' }))
     expect(screen.getByRole('button', { name: '編集を閉じる' })).toBeInTheDocument()
   })
 

@@ -14,7 +14,7 @@ const Page = async () => {
       <Tabs label='除外' items={exclusionTabs} variant='box' />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
-          <h2 className='card-title'>除外する出品者</h2>
+          <h1 className='card-title'>除外する出品者</h1>
           <ExcludedSellerList excludedSellers={response.data.excludedSellers} />
         </div>
       </div>

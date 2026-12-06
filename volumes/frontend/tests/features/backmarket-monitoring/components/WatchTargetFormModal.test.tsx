@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -51,9 +51,23 @@ describe('WatchTargetFormModal', () => {
 
     await user.click(screen.getByRole('button', { name: '登録' }))
 
+    expect(await screen.findByRole('alert')).toHaveTextContent('名前を入力してください')
     expect(createWatchTarget).not.toHaveBeenCalled()
     expect(refresh).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('モデルが区切り文字だけなら、モデルの入力を求めて送信しないこと', async () => {
+    const user = userEvent.setup()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={vi.fn()} />)
+
+    await user.type(screen.getByRole('textbox', { name: '名前' }), 'MacBook')
+    await user.type(screen.getByRole('textbox', { name: '出品者ページの URL' }), target.sellerUrl)
+    await user.type(screen.getByRole('textbox', { name: 'モデル' }), ' , ')
+    await user.click(screen.getByRole('button', { name: '登録' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('モデルを入力してください')
+    expect(createWatchTarget).not.toHaveBeenCalled()
   })
 
   it('入力した収集設定を登録し、成功通知・モーダル終了・画面更新を行うこと', async () => {
@@ -62,15 +76,15 @@ describe('WatchTargetFormModal', () => {
     render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
 
     await user.type(
-      within(screen.getByRole('group', { name: '名前' })).getByRole('textbox'),
+      screen.getByRole('textbox', { name: '名前' }),
       'MacBook',
     )
     await user.type(
-      within(screen.getByRole('group', { name: '出品者ページの URL' })).getByRole('textbox'),
+      screen.getByRole('textbox', { name: '出品者ページの URL' }),
       target.sellerUrl,
     )
     await user.type(
-      within(screen.getByRole('group', { name: 'モデル' })).getByRole('textbox'),
+      screen.getByRole('textbox', { name: 'モデル' }),
       'Mac Studio, Mac mini',
     )
     expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('10')
@@ -94,7 +108,7 @@ describe('WatchTargetFormModal', () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     render(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={onClose} />)
-    const name = within(screen.getByRole('group', { name: '名前' })).getByRole('textbox')
+    const name = screen.getByRole('textbox', { name: '名前' })
     expect(name).toHaveValue('MacBook')
     expect(screen.getByRole('checkbox', { name: '有効' })).not.toBeChecked()
 
@@ -116,7 +130,7 @@ describe('WatchTargetFormModal', () => {
     expect(refresh).toHaveBeenCalledOnce()
   })
 
-  it('保存失敗では入力を保持し、モーダルを閉じずにエラーを通知すること', async () => {
+  it('保存失敗では入力を保持し、モーダルを閉じずにモーダル内でエラーを示すこと', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     vi.mocked(updateWatchTarget).mockResolvedValue({
@@ -128,7 +142,8 @@ describe('WatchTargetFormModal', () => {
 
     await user.click(screen.getByRole('button', { name: '更新' }))
 
-    await waitFor(() => expect(errorToast).toHaveBeenCalledWith('収集設定の更新に失敗しました'))
+    expect(await screen.findByRole('alert')).toHaveTextContent('収集設定の更新に失敗しました')
+    expect(errorToast).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
     expect(successToast).not.toHaveBeenCalled()
     expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()

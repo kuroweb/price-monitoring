@@ -137,7 +137,7 @@ export default function MonitorDetail({
           <h1 className='card-title break-words'>{monitor.name}</h1>
         </div>
         <button type='button' className='btn btn-ghost btn-sm' onClick={() => setEditing(true)}>
-          条件を編集
+          設定を編集
         </button>
       </header>
 
@@ -145,10 +145,10 @@ export default function MonitorDetail({
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <h2 id='watch-conditions' className='font-semibold'>抽出条件</h2>
           <div className='flex flex-wrap gap-2'>
-            <span className={`badge badge-sm ${monitor.enabled ? 'badge-success' : 'badge-ghost'}`}>
+            <span className={`badge badge-sm ${monitor.enabled ? 'badge-success' : 'badge-outline'}`}>
               {monitor.enabled ? '最安値の通知評価：有効' : '最安値の通知評価：停止中'}
             </span>
-            <span className={`badge badge-sm ${monitor.newestNotificationEnabled ? 'badge-success' : 'badge-ghost'}`}>
+            <span className={`badge badge-sm ${monitor.newestNotificationEnabled ? 'badge-success' : 'badge-outline'}`}>
               {monitor.newestNotificationEnabled ? '新着の通知評価：有効' : '新着の通知評価：停止中'}
             </span>
           </div>

@@ -90,7 +90,7 @@ export default function CrawlSettingDetail({
         </div>
       </div>
       <div className='space-y-2'>
-        <h3 className='font-semibold'>取得の状況</h3>
+        <h2 className='font-semibold'>取得の状況</h2>
         <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} showPastFailures />
       </div>
       {crawlResults.length === 0 ? (
@@ -112,7 +112,7 @@ export default function CrawlSettingDetail({
                   }}
                 >
                   {label}
-                  <span className='tabular-nums opacity-60'>{counts[value]}</span>
+                  <span className='font-normal tabular-nums'>{counts[value]}</span>
                 </button>
               ))}
             </div>
@@ -135,18 +135,19 @@ export default function CrawlSettingDetail({
           {visibleResults.length === 0 ? (
             <p className='text-sm'>該当する収集結果はありません。</p>
           ) : (
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8'>
+            <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'>
               {visibleResults.map((item) => (
-                <CrawlResultCard
-                  key={item.id}
-                  crawlResult={item}
-                  disabled={busy}
-                  onExclude={exclude}
-                  onExcludeSeller={excludeSeller}
-                  onDelete={remove}
-                />
+                <li key={item.id} className='min-w-0'>
+                  <CrawlResultCard
+                    crawlResult={item}
+                    disabled={busy}
+                    onExclude={exclude}
+                    onExcludeSeller={excludeSeller}
+                    onDelete={remove}
+                  />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
           <ResultPagination label='収集結果のページ' page={page} hasMore={page < lastPage} onChange={setSelectedPage} />
         </>

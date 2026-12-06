@@ -9,9 +9,15 @@ const MyPage = async () => {
       <div className='card-body'>
         <h1 className='card-title'>マイページ</h1>
         {data?.currentUser ? (
-          <dl>
-            <dt>名前</dt><dd>{data.currentUser.name}</dd>
-            <dt>メールアドレス</dt><dd>{data.currentUser.email}</dd>
+          <dl className='grid gap-4 pt-2 sm:grid-cols-2'>
+            <div>
+              <dt className='text-sm text-base-content/60'>名前</dt>
+              <dd className='mt-1 break-words'>{data.currentUser.name}</dd>
+            </div>
+            <div>
+              <dt className='text-sm text-base-content/60'>メールアドレス</dt>
+              <dd className='mt-1 break-all'>{data.currentUser.email}</dd>
+            </div>
           </dl>
         ) : <a href='/auth/auth_provider' className='link'>ログイン・新規登録</a>}
       </div>

@@ -1,6 +1,7 @@
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
 import { getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
+import WatchTargetAddButton from '@/features/backmarket-monitoring/components/WatchTargetAddButton'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
 import { backmarketMonitoringTabs } from '@/features/backmarket-monitoring/lib/tabs'
 
@@ -16,10 +17,13 @@ const Page = async () => {
   return (
     <Layout>
       <Tabs label='Backmarket モニタリング' items={backmarketMonitoringTabs} />
-      <div className='grid grid-cols-1 gap-4'>
-        <div className='card w-full bg-base-300'>
-          <div className='card-body'>
-            <h2 className='card-title'>Backmarket 収集設定の管理</h2>
+      <div className='card w-full bg-base-300'>
+        <div className='card-body'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <h1 className='card-title'>収集設定</h1>
+            <WatchTargetAddButton />
+          </div>
+          <div className='pt-4'>
             <WatchTargetsTable watchTargets={watchTargetsResponse.data.watchTargets ?? []} />
           </div>
         </div>

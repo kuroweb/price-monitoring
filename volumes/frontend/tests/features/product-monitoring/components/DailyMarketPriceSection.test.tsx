@@ -55,6 +55,33 @@ const purchase = (id: number, soldAt: string): CrawlResult => ({
 beforeEach(() => vi.clearAllMocks())
 
 describe('日次相場', () => {
+  it('表示期間に取引が無ければ、空のグラフの代わりに取引が無いことを示すこと', async () => {
+    const user = userEvent.setup()
+    render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        dailyMarketPrices={[
+          { id: 1, monitorId: 1, date: '2026-11-01', averageTransactionPrice: 300, transactionCount: 1, ...timestamps },
+          ...Array.from({ length: 7 }, (_, index) => ({
+            id: index + 2,
+            monitorId: 1,
+            date: `2026-11-${String(index + 2).padStart(2, '0')}`,
+            averageTransactionPrice: null,
+            transactionCount: 0,
+            ...timestamps,
+          })),
+        ]}
+        transactions={[]}
+      />,
+    )
+    expect(screen.queryByText('期間内に取引がないため、グラフはありません。')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: '7日' }))
+
+    expect(screen.getByText('期間内に取引がないため、グラフはありません。')).toBeInTheDocument()
+    expect(screen.getByText('直近の平均取引価格').parentElement).toHaveTextContent('—')
+  })
+
   it('日ごとの結果を計算し、新しい日付から一覧表示すること', async () => {
     vi.mocked(aggregateDailyMarketPrices).mockResolvedValue({
       data: {},
@@ -93,7 +120,7 @@ describe('日次相場', () => {
     await user.click(screen.getByRole('button', { name: '表' }))
     const rows = screen.getAllByRole('row')
     expect(rows[1]).toHaveTextContent('2026-11-02¥3002件')
-    expect(rows[2]).toHaveTextContent('2026-11-01-0件')
+    expect(rows[2]).toHaveTextContent('2026-11-01—0件')
     await user.click(screen.getByRole('button', { name: '直近30日を集計' }))
     await waitFor(() => expect(aggregateDailyMarketPrices).toHaveBeenCalledWith(1))
     expect(refresh).toHaveBeenCalled()

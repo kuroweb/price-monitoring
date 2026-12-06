@@ -73,11 +73,11 @@ export default function CrawlSettingSection({
     <section className='space-y-3' aria-label={crawlSetting.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div className='flex flex-wrap items-center gap-2'>
-          <h3 className='text-lg font-semibold leading-tight'>
+          <h2 className='text-lg font-semibold leading-tight'>
             <Link className='link-hover' href={href}>
               {crawlSetting.name}
             </Link>
-          </h3>
+          </h2>
           {stalled && <span className='badge badge-error'>取得が止まっています</span>}
         </div>
         <div className='flex gap-1'>

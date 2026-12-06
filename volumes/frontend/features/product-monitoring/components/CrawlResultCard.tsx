@@ -1,3 +1,5 @@
+import type { KeyboardEvent } from 'react'
+
 import NextImage from 'next/image'
 
 import MoreIcon from '@/components/ui/MoreIcon'
@@ -12,6 +14,11 @@ interface Props {
   onExclude?: (item: CrawlResult) => void
   onExcludeSeller?: (item: CrawlResult) => void
   onDelete?: (item: CrawlResult) => void
+}
+
+// メニューはフォーカスがある間だけ開くので、Esc ではフォーカスを外して閉じる
+const closeOnEscape = (event: KeyboardEvent<HTMLButtonElement>) => {
+  if (event.key === 'Escape') event.currentTarget.blur()
 }
 
 const dateLabel = (item: CrawlResult) => {
@@ -75,30 +82,21 @@ export default function CrawlResultCard({
               type='button'
               aria-label={`${item.name}の操作`}
               className='btn btn-square btn-ghost btn-sm bg-base-100/80'
+              onKeyDown={closeOnEscape}
             >
               <MoreIcon />
             </button>
             <ul className='menu dropdown-content invisible pointer-events-none [.dropdown:focus-within_&]:visible [.dropdown:focus-within_&]:pointer-events-auto z-1 w-max rounded-box border border-base-300 bg-base-100 p-2 shadow-lg'>
               {onExclude && (
                 <li>
-                  <button
-                    type='button'
-                    className='btn btn-ghost btn-sm'
-                    disabled={disabled}
-                    onClick={() => onExclude(item)}
-                  >
+                  <button type='button' disabled={disabled} onKeyDown={closeOnEscape} onClick={() => onExclude(item)}>
                     除外
                   </button>
                 </li>
               )}
               {excludeSeller && (
                 <li>
-                  <button
-                    type='button'
-                    className='btn btn-ghost btn-sm'
-                    disabled={disabled}
-                    onClick={() => excludeSeller(item)}
-                  >
+                  <button type='button' disabled={disabled} onKeyDown={closeOnEscape} onClick={() => excludeSeller(item)}>
                     出品者を除外
                   </button>
                 </li>
@@ -107,8 +105,9 @@ export default function CrawlResultCard({
                 <li>
                   <button
                     type='button'
-                    className='btn btn-error btn-sm'
+                    className='text-error'
                     disabled={disabled}
+                    onKeyDown={closeOnEscape}
                     onClick={() => onDelete(item)}
                   >
                     削除

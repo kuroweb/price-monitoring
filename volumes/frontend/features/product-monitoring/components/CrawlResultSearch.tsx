@@ -66,7 +66,7 @@ function CriteriaSummary({ label, values }: { label: string; values: string[] })
       <span className='text-base-content/65'>{label}</span>
       <ul className='flex min-w-0 flex-wrap gap-1.5'>
         {values.map((value) => (
-          <li key={value} className='max-w-full rounded-box bg-base-300 px-2 py-1 text-xs wrap-anywhere'>
+          <li key={value} className='max-w-full rounded-box bg-base-200 px-2 py-1 text-xs wrap-anywhere'>
             {value}
           </li>
         ))}
@@ -174,7 +174,7 @@ export default function CrawlResultSearch() {
   return (
     <>
       <div className='max-w-3xl space-y-3'>
-        <h1 className='text-2xl font-semibold tracking-tight'>収集結果を検索</h1>
+        <h1 className='card-title'>収集結果を検索</h1>
         <form
           aria-label='検索条件'
           onSubmit={(event) => {
@@ -303,7 +303,7 @@ export default function CrawlResultSearch() {
           {displayed && (
             <>
               {displayed.results.crawlResults.length === 0 ? (
-                <p className='rounded-box bg-base-300 px-3 py-6 text-center text-sm text-base-content/70'>
+                <p className='rounded-box bg-base-200 px-3 py-6 text-center text-sm text-base-content/70'>
                   該当する収集結果はありません。
                 </p>
               ) : (

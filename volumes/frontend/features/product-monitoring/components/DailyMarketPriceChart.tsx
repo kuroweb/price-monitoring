@@ -40,7 +40,7 @@ const ChartTooltip = ({ active, payload }: TooltipProps) => {
       <p className='font-semibold'>{formatDate(item.date)}</p>
       <p>
         平均取引価格{' '}
-        {item.averageTransactionPrice == null ? '-' : formatYen(item.averageTransactionPrice)}
+        {item.averageTransactionPrice == null ? '—' : formatYen(item.averageTransactionPrice)}
       </p>
       <p>取引件数 {item.transactionCount}件</p>
     </div>

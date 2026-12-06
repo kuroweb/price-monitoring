@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { useRouter } from 'next/navigation'
@@ -23,6 +23,7 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
   const [sellerId, setSellerId] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
+  const platformId = useId()
 
   const perform = async (action: () => Promise<boolean>) => {
     if (inFlightRef.current) return
@@ -69,11 +70,12 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
       <p className='text-sm opacity-80'>
         サイトの出品者IDと完全に一致する出品を、表示・通知・集計から外します。出品者IDが分からない出品は外れません。
       </p>
-      <form className='flex flex-wrap items-end gap-2' onSubmit={submit}>
-        <label className='form-control'>
-          <span className='label-text pb-1'>サイト</span>
+      <form className='grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end' onSubmit={submit}>
+        <div>
+          <label className='block' htmlFor={platformId}>サイト</label>
           <select
-            className='select select-bordered'
+            id={platformId}
+            className='select w-full'
             value={platform}
             disabled={busy}
             onChange={(event) => setPlatform(event.target.value)}
@@ -84,11 +86,11 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
               </option>
             ))}
           </select>
-        </label>
-        <label className='form-control min-w-0 flex-1'>
-          <span className='label-text pb-1'>出品者ID</span>
+        </div>
+        <label className='block min-w-0'>
+          出品者ID
           <input
-            className='input input-bordered w-full'
+            className='input w-full'
             value={sellerId}
             disabled={busy}
             maxLength={255}

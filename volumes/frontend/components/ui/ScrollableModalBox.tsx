@@ -1,29 +1,62 @@
 'use client'
 
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { FormHTMLAttributes, ReactNode } from 'react'
 
-type ScrollableModalBoxProps = {
+type ScrollableModalProps = {
   title: string
   onClose: () => void
   children: ReactNode
+  open?: boolean
 }
 
-export const ScrollableModalBox = ({ title, onClose, children }: ScrollableModalBoxProps) => {
+// showModal で開くと、フォーカスがモーダル内に閉じ込められ、背面は操作できなくなり、Esc で cancel が届く
+export const ScrollableModal = ({ title, onClose, children, open = true }: ScrollableModalProps) => {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!open || !dialog) return
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      if (opener?.isConnected) opener.focus()
+    }
+  }, [open])
+
   return (
-    <div className='modal-box flex max-h-[calc(100dvh-2rem)] flex-col p-0'>
-      <div className='flex shrink-0 items-start justify-between gap-2 px-6 pt-6 pb-2'>
-        <h3 className='text-lg font-bold'>{title}</h3>
-        <button
-          type='button'
-          onClick={onClose}
-          aria-label='閉じる'
-          className='btn btn-circle btn-ghost btn-sm shrink-0'
-        >
-          ✕
-        </button>
+    <dialog
+      ref={dialogRef}
+      className='modal'
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <div className='modal-box flex max-h-[calc(100dvh-2rem)] flex-col p-0'>
+        <div className='flex shrink-0 items-start justify-between gap-2 px-6 pt-6 pb-2'>
+          <h2 id={titleId} className='text-lg font-bold'>{title}</h2>
+          <button
+            type='button'
+            onClick={onClose}
+            aria-label='閉じる'
+            className='btn btn-circle btn-ghost btn-sm shrink-0'
+          >
+            ✕
+          </button>
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
+      <button
+        type='button'
+        onClick={onClose}
+        className='modal-backdrop'
+        aria-label='背景から閉じる'
+      />
+    </dialog>
   )
 }
 
