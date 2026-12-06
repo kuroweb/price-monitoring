@@ -118,6 +118,9 @@ RSpec.describe ProductMonitoring::Crawling::Iosys::ListPage::Crawler do
     stub_browser(status: 403) { item("one") }
     expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
     expect(ProductMonitoring::Crawling::Client).to have_received(:execute).exactly(described_class::FETCH_TRIES).times
+    expect(Rails.logger).to have_received(:warn)
+      .with("Crawl failed for https://iosys.co.jp/items: #{described_class}::NonSuccessResponse: " \
+            "Non-success HTTP response: 403")
   end
 
   it "別のホストへ移ったページと上限を超える HTML は、接続し直さずに失敗にすること" do

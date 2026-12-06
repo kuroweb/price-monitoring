@@ -149,9 +149,10 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
   context "サイトが成功以外の応答を返したとき" do
     let(:status) { 403 }
 
-    it "失敗として記録すること" do
+    it "ステータスを付けて失敗として記録すること" do
       expect { described_class.call(crawl_setting: setting) }.to raise_error("All search URLs failed")
-      expect(Rails.logger).to have_received(:warn).with(/Non-success HTTP response/)
+      expect(Rails.logger).to have_received(:warn)
+        .with("Crawl failed for https://jp.mercari.com/search: RuntimeError: Non-success HTTP response: 403")
     end
   end
 

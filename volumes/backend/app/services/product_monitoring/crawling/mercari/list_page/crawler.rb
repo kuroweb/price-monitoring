@@ -75,8 +75,8 @@ module ProductMonitoring
             Client.execute(allow_style_host: SearchUrl::STYLE_HOST) do |page|
               seller_ids = SellerIds.observe(page)
               failures = observe_failures(page)
-              response = page.goto(uri.to_s)
-              raise "Non-success HTTP response" unless response&.status&.between?(200, 299)
+              status = page.goto(uri.to_s)&.status
+              raise "Non-success HTTP response: #{status}" unless status&.between?(200, 299)
 
               validate_url(page)
               Kernel.sleep(2)
