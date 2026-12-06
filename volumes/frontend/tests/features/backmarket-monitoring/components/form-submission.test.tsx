@@ -31,7 +31,7 @@ const cases = [
     name: 'Backmarket作成',
     save: createWatchTarget,
     label: '登録',
-    pending: '登録中…',
+    pending: '保存中…',
     mount: () => <WatchTargetFormModal isOpen mode='create' target={target} onClose={vi.fn()} />,
   },
   {

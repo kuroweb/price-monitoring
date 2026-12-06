@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 
 import {
+  ScrollableModal,
   ScrollableModalBody,
-  ScrollableModalBox,
   ScrollableModalFooter,
   ScrollableModalForm,
 } from '@/components/ui/ScrollableModalBox'
@@ -121,146 +121,135 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
     })
 
   return (
-    <>
-      <input type='checkbox' className='modal-toggle' checked onChange={() => onClose()} />
-      <div className='modal' role='dialog'>
-        <ScrollableModalBox
-          title={setting ? '収集設定を更新' : '収集設定を追加'}
-          onClose={onClose}
-        >
-          <ScrollableModalForm
-            onSubmit={(event) => {
-              event.preventDefault()
-              submit()
-            }}
-          >
-            <ScrollableModalBody>
-              <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
-                <label className='block'>
-                  名前
+    <ScrollableModal
+      title={setting ? '収集設定を更新' : '収集設定を追加'}
+      onClose={onClose}
+    >
+      <ScrollableModalForm
+        onSubmit={(event) => {
+          event.preventDefault()
+          submit()
+        }}
+      >
+        <ScrollableModalBody>
+          <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
+            <label className='block'>
+              名前
+              <input
+                className='input w-full'
+                maxLength={255}
+                value={input.name}
+                onChange={(event) => change({ name: event.target.value })}
+              />
+            </label>
+            <label className='flex items-center gap-2'>
+              <input
+                type='checkbox'
+                className='checkbox checkbox-sm'
+                checked={input.enabled}
+                onChange={(event) => change({ enabled: event.target.checked })}
+              />
+              収集を有効にする
+            </label>
+            <label className='block'>
+              取得間隔
+              <select
+                className='select w-full'
+                value={input.crawlIntervalMinutes}
+                onChange={(event) => change({ crawlIntervalMinutes: Number(event.target.value) })}
+              >
+                {CRAWL_INTERVALS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className='block'>
+              検索ワード
+              <input className='input w-full' maxLength={255} value={input.searchKeyword ?? ''}
+                onChange={(event) => change({ searchKeyword: event.target.value })} />
+            </label>
+            <fieldset>
+              <legend className='font-semibold'>サイト</legend>
+              <div className='flex flex-wrap gap-3'>
+                {['mercari', 'yahoo_auction', 'yahoo_fleamarket', 'iosys', 'janpara', 'treasure_factory'].map((platform) => (
+                  <label key={platform} className='flex items-center gap-1'>
+                    <input type='checkbox' className='checkbox checkbox-sm' checked={input.platforms.includes(platform)}
+                      onChange={(event) => change({ platforms: event.target.checked ? [...input.platforms, platform] : input.platforms.filter((value) => value !== platform) })} />
+                    {platformName(platform)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <h3 className='font-semibold'>検索結果URL</h3>
+            {input.searchUrls.map((url, index) => (
+              <div key={rowKeys[index]} className='flex flex-wrap items-end gap-2'>
+                <label className='min-w-0 flex-1'>
+                  検索結果URL {index + 1}
                   <input
                     className='input w-full'
-                    maxLength={255}
-                    value={input.name}
-                    onChange={(event) => change({ name: event.target.value })}
+                    value={url}
+                    placeholder='https://…'
+                    onChange={(event) =>
+                      change({
+                        searchUrls: input.searchUrls.map((value, i) =>
+                          i === index ? event.target.value : value,
+                        ),
+                      })
+                    }
                   />
                 </label>
-                <label className='flex items-center gap-2'>
-                  <input
-                    type='checkbox'
-                    className='checkbox checkbox-sm'
-                    checked={input.enabled}
-                    onChange={(event) => change({ enabled: event.target.checked })}
-                  />
-                  収集を有効にする
-                </label>
-                <label className='block'>
-                  取得間隔
-                  <select
-                    className='select w-full'
-                    value={input.crawlIntervalMinutes}
-                    onChange={(event) => change({ crawlIntervalMinutes: Number(event.target.value) })}
-                  >
-                    {CRAWL_INTERVALS.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className='block'>
-                  検索ワード
-                  <input className='input w-full' maxLength={255} value={input.searchKeyword ?? ''}
-                    onChange={(event) => change({ searchKeyword: event.target.value })} />
-                </label>
-                <fieldset>
-                  <legend className='font-semibold'>サイト</legend>
-                  <div className='flex flex-wrap gap-3'>
-                    {['mercari', 'yahoo_auction', 'yahoo_fleamarket', 'iosys', 'janpara', 'treasure_factory'].map((platform) => (
-                      <label key={platform} className='flex items-center gap-1'>
-                        <input type='checkbox' className='checkbox checkbox-sm' checked={input.platforms.includes(platform)}
-                          onChange={(event) => change({ platforms: event.target.checked ? [...input.platforms, platform] : input.platforms.filter((value) => value !== platform) })} />
-                        {platformName(platform)}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <h4 className='font-semibold'>検索結果URL</h4>
-                {input.searchUrls.map((url, index) => (
-                  <div key={rowKeys[index]} className='flex flex-wrap items-end gap-2'>
-                    <label className='min-w-0 flex-1'>
-                      検索結果URL {index + 1}
-                      <input
-                        className='input w-full'
-                        value={url}
-                        placeholder='https://…'
-                        onChange={(event) =>
-                          change({
-                            searchUrls: input.searchUrls.map((value, i) =>
-                              i === index ? event.target.value : value,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <span className='badge badge-outline mb-2'>
-                      {url.trim() ? platformName(searchUrlPlatform(url)) : 'サイト'}
-                    </span>
-                    <button
-                      type='button'
-                      className='btn btn-sm mb-1'
-                      aria-label={`検索結果URL ${index + 1}を削除`}
-                      onClick={() => {
-                        change({ searchUrls: input.searchUrls.filter((_, i) => i !== index) })
-                        setRowKeys((keys) => keys.filter((_, i) => i !== index))
-                      }}
-                    >
-                      削除
-                    </button>
-                  </div>
-                ))}
+                {url.trim() && (
+                  <span className='badge badge-outline mb-2'>{platformName(searchUrlPlatform(url))}</span>
+                )}
                 <button
                   type='button'
-                  className='btn btn-sm'
-                  disabled={input.searchUrls.length >= MAX_SEARCH_URLS}
+                  className='btn btn-sm mb-1'
+                  aria-label={`検索結果URL ${index + 1}を削除`}
                   onClick={() => {
-                    change({ searchUrls: [...input.searchUrls, ''] })
-                    setRowKeys((keys) => [...keys, nextKeyRef.current++])
+                    change({ searchUrls: input.searchUrls.filter((_, i) => i !== index) })
+                    setRowKeys((keys) => keys.filter((_, i) => i !== index))
                   }}
                 >
-                  URLを追加
+                  削除
                 </button>
-                <h4 className='font-semibold'>保存条件（各項目は任意）</h4>
-                <RetentionCriteriaFields
-                  required={required}
-                  excluded={excluded}
-                  minPrice={input.minPrice}
-                  maxPrice={input.maxPrice}
-                  onRequiredChange={setRequired}
-                  onExcludedChange={setExcluded}
-                  onPriceChange={change}
-                />
-              </fieldset>
-              {error && (
-                <p role='alert' className='pt-3 text-error'>
-                  {error}
-                </p>
-              )}
-            </ScrollableModalBody>
-            <ScrollableModalFooter>
-              <button disabled={busy} type='submit' className='btn btn-primary w-full'>
-                {busy ? '処理中…' : setting ? '更新' : '登録'}
-              </button>
-            </ScrollableModalFooter>
-          </ScrollableModalForm>
-        </ScrollableModalBox>
-        <button
-          type='button'
-          onClick={onClose}
-          className='modal-backdrop'
-          aria-label='背景から閉じる'
-        />
-      </div>
-    </>
+              </div>
+            ))}
+            <button
+              type='button'
+              className='btn btn-sm'
+              disabled={input.searchUrls.length >= MAX_SEARCH_URLS}
+              onClick={() => {
+                change({ searchUrls: [...input.searchUrls, ''] })
+                setRowKeys((keys) => [...keys, nextKeyRef.current++])
+              }}
+            >
+              URLを追加
+            </button>
+            <h3 className='font-semibold'>保存条件（各項目は任意）</h3>
+            <RetentionCriteriaFields
+              required={required}
+              excluded={excluded}
+              minPrice={input.minPrice}
+              maxPrice={input.maxPrice}
+              onRequiredChange={setRequired}
+              onExcludedChange={setExcluded}
+              onPriceChange={change}
+            />
+          </fieldset>
+          {error && (
+            <p role='alert' className='pt-3 text-error'>
+              {error}
+            </p>
+          )}
+        </ScrollableModalBody>
+        <ScrollableModalFooter>
+          <button disabled={busy} type='submit' className='btn btn-primary w-full'>
+            {busy ? '保存中…' : setting ? '更新' : '登録'}
+          </button>
+        </ScrollableModalFooter>
+      </ScrollableModalForm>
+    </ScrollableModal>
   )
 }

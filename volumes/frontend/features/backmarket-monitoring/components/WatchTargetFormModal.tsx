@@ -1,14 +1,14 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
 import {
+  ScrollableModal,
   ScrollableModalBody,
-  ScrollableModalBox,
   ScrollableModalFooter,
   ScrollableModalForm,
 } from '@/components/ui/ScrollableModalBox'
@@ -19,6 +19,8 @@ import {
   DEFAULT_CRAWL_INTERVAL_MINUTES,
 } from '@/features/backmarket-monitoring/lib/crawlIntervals'
 import { formatModels, parseModels } from '@/features/backmarket-monitoring/lib/models'
+
+import type { FieldErrors } from 'react-hook-form'
 
 type FormValues = Omit<CreateWatchTargetData, 'models'> & { models: string }
 
@@ -31,6 +33,7 @@ type Props = {
 
 const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   const router = useRouter()
+  const modelsHelpId = useId()
   const {
     register,
     handleSubmit,
@@ -56,7 +59,15 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     })
   }, [reset, target])
 
+  const [error, setError] = useState('')
+
+  const close = () => {
+    setError('')
+    onClose()
+  }
+
   const onSubmit = async (values: FormValues) => {
+    setError('')
     const data: CreateWatchTargetData = {
       ...values,
       models: parseModels(values.models),
@@ -69,101 +80,95 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
 
       if (res.status === 200) {
         toast.success(mode === 'create' ? '収集設定を追加しました' : '収集設定を更新しました')
-        onClose()
+        close()
       } else {
-        toast.error(
+        setError(
           mode === 'create' ? '収集設定の追加に失敗しました' : '収集設定の更新に失敗しました',
         )
       }
       router.refresh()
     } catch {
-      toast.error('収集設定の保存に失敗しました')
+      setError('通信に失敗しました。時間をおいて再試行してください。')
     }
   }
 
+  const onInvalid = (errors: FieldErrors<FormValues>) => {
+    setError(
+      (errors.name && '名前を入力してください') ||
+        (errors.sellerUrl && '出品者ページの URL を入力してください') ||
+        'モデルを入力してください',
+    )
+  }
+
   return (
-    <>
-      <input type='checkbox' className='modal-toggle' checked={isOpen} onChange={() => onClose()} />
-      <div className='modal' role='dialog'>
-        <ScrollableModalBox
-          title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
-          onClose={onClose}
-        >
-          <ScrollableModalForm onSubmit={handleSubmit(onSubmit)}>
-            <ScrollableModalBody>
-              <div className='space-y-3 pt-4 max-sm:pt-0'>
-                <fieldset disabled={isSubmitting} className='fieldset w-full'>
-                  <legend className='fieldset-legend'>名前</legend>
-                  <input {...register('name', { required: true })} className='input w-full' />
-                </fieldset>
-                <fieldset disabled={isSubmitting} className='fieldset w-full'>
-                  <legend className='fieldset-legend'>出品者ページの URL</legend>
-                  <input
-                    {...register('sellerUrl', { required: true })}
-                    placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
-                    className='input w-full'
-                  />
-                </fieldset>
-                <fieldset disabled={isSubmitting} className='fieldset w-full'>
-                  <legend className='fieldset-legend'>モデル</legend>
-                  <textarea
-                    {...register('models', {
-                      validate: (value) => parseModels(value).length > 0,
-                    })}
-                    placeholder='Mac Studio, Mac mini'
-                    rows={2}
-                    className='textarea w-full'
-                  />
-                  <p className='label'>
-                    出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる
-                  </p>
-                </fieldset>
-                <label className='block'>
-                  取得間隔
-                  <select
-                    disabled={isSubmitting}
-                    {...register('crawlIntervalMinutes', { valueAsNumber: true })}
-                    className='select w-full'
-                  >
-                    {CRAWL_INTERVALS.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className='label cursor-pointer justify-start gap-3'>
-                  <input
-                    type='checkbox'
-                    disabled={isSubmitting}
-                    {...register('enabled')}
-                    className='checkbox checkbox-sm'
-                  />
-                  <span>有効</span>
-                </label>
-              </div>
-            </ScrollableModalBody>
-            <ScrollableModalFooter>
-              <button disabled={isSubmitting} type='submit' className='btn btn-primary w-full'>
-                {isSubmitting
-                  ? mode === 'create'
-                    ? '登録中…'
-                    : '保存中…'
-                  : mode === 'create'
-                    ? '登録'
-                    : '更新'}
-              </button>
-            </ScrollableModalFooter>
-          </ScrollableModalForm>
-        </ScrollableModalBox>
-        <button
-          type='button'
-          onClick={onClose}
-          className='modal-backdrop'
-          aria-label='背景から閉じる'
-        />
-      </div>
-    </>
+    <ScrollableModal
+      open={isOpen}
+      title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
+      onClose={close}
+    >
+      <ScrollableModalForm onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+        <ScrollableModalBody>
+          <fieldset disabled={isSubmitting} className='space-y-4 pt-4 max-sm:pt-0'>
+            <label className='block'>
+              名前
+              <input {...register('name', { required: true })} className='input w-full' />
+            </label>
+            <label className='block'>
+              出品者ページの URL
+              <input
+                {...register('sellerUrl', { required: true })}
+                placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
+                className='input w-full'
+              />
+            </label>
+            <div>
+              <label className='block'>
+                モデル
+                <textarea
+                  {...register('models', {
+                    validate: (value) => parseModels(value).length > 0,
+                  })}
+                  placeholder='Mac Studio, Mac mini'
+                  rows={2}
+                  aria-describedby={modelsHelpId}
+                  className='textarea w-full'
+                />
+              </label>
+              <p id={modelsHelpId} className='mt-1 text-sm text-base-content/70'>
+                出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる
+              </p>
+            </div>
+            <label className='block'>
+              取得間隔
+              <select
+                {...register('crawlIntervalMinutes', { valueAsNumber: true })}
+                className='select w-full'
+              >
+                {CRAWL_INTERVALS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className='flex items-center gap-2'>
+              <input type='checkbox' {...register('enabled')} className='checkbox checkbox-sm' />
+              有効
+            </label>
+          </fieldset>
+          {error && (
+            <p role='alert' className='pt-3 text-error'>
+              {error}
+            </p>
+          )}
+        </ScrollableModalBody>
+        <ScrollableModalFooter>
+          <button disabled={isSubmitting} type='submit' className='btn btn-primary w-full'>
+            {isSubmitting ? '保存中…' : mode === 'create' ? '登録' : '更新'}
+          </button>
+        </ScrollableModalFooter>
+      </ScrollableModalForm>
+    </ScrollableModal>
   )
 }
 

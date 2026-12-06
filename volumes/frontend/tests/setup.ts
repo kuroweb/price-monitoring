@@ -12,6 +12,13 @@ if (typeof document !== 'undefined') {
     const popover = invoker && document.getElementById(invoker.getAttribute('popovertarget') ?? '')
     if (popover) popover.style.display = popover.style.display === 'block' ? '' : 'block'
   })
+  // jsdom の dialog には showModal と close が無いため、open 属性の付け外しで開閉を再現する
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+  }
 }
 
 afterEach(() => {

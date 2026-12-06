@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -38,20 +38,17 @@ describe('EditWatchTargetButton', () => {
       error: null,
       status: 200,
     })
-    const { container } = render(<EditWatchTargetButton target={target} />)
-    const toggle = container.querySelector<HTMLInputElement>('.modal-toggle')
-    expect(toggle).not.toBeChecked()
+    render(<EditWatchTargetButton target={target} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: '編集' }))
 
-    expect(toggle).toBeChecked()
-    expect(within(screen.getByRole('group', { name: '名前' })).getByRole('textbox')).toHaveValue(
-      'MacBook',
-    )
+    expect(screen.getByRole('dialog', { name: '収集設定を更新' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('MacBook')
 
     await user.click(screen.getByRole('button', { name: '更新' }))
 
-    await waitFor(() => expect(toggle).not.toBeChecked())
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(updateWatchTarget).toHaveBeenCalledExactlyOnceWith(3, {
       name: 'MacBook',
       sellerUrl: target.sellerUrl,
