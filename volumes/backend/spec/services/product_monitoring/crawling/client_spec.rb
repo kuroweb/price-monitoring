@@ -76,10 +76,13 @@ RSpec.describe ProductMonitoring::Crawling::Client do
       expect(Rails.logger).not_to have_received(:warn).with(/secret/)
     end
 
-    it "最大回数まで失敗したら最後の例外を投げること" do
+    it "待ちを延ばしながら最大回数まで試し、すべて失敗したら最後の例外を投げること" do
+      sleeps = []
+      allow(Kernel).to receive(:sleep) { |seconds| sleeps << seconds }
       errors = Array.new(described_class::EXECUTE_TRIES) { |n| IOError.new("closed stream #{n}") }
       expect { execute_failing(*errors) }.to raise_error(IOError, "closed stream #{described_class::EXECUTE_TRIES - 1}")
       expect(Playwright).to have_received(:connect_to_browser_server).exactly(described_class::EXECUTE_TRIES).times
+      expect(sleeps).to eq([1, 2, 4])
     end
 
     it "サイトの応答やページの内容による失敗とタイムアウトは取り直さないこと" do

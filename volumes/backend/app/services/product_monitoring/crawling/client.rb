@@ -11,12 +11,14 @@ module ProductMonitoring
       INTERRUPTED_ERRORS = [IOError, Playwright::Error, Playwright::WebSocketClient::TransportError].freeze
       INTERRUPTED_MESSAGES = ["closed stream", "Target page, context or browser has been closed", "Target crashed",
                               "net::ERR_", "Connection refused"].freeze
-      EXECUTE_TRIES = 3
+      EXECUTE_TRIES = 4
+      # ブラウザサーバーのコンテナは再起動から接続を受け付けるまで数秒かかるので、待ちを1・2・4秒と延ばす
+      RETRY_SLEEP = ->(retries) { 2**retries }
 
       # 一時的な失敗なら、別のプロキシと新しいブラウザ接続でブロックを始めからやり直す
       def self.execute(**, &)
         Retryable.retryable(tries: EXECUTE_TRIES, on: INTERRUPTED_ERRORS, matching: INTERRUPTED_MESSAGES,
-                            log_method: method(:log_retry)) do
+                            sleep: RETRY_SLEEP, log_method: method(:log_retry)) do
           new(**).execute(&)
         end
       end
