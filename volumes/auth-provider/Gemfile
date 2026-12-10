@@ -42,4 +42,3 @@ group :test do
   gem "selenium-webdriver"
   gem "shoulda-matchers"
 end
-# CI のキャッシュが外れたときの計測用（次のコミットで消す）

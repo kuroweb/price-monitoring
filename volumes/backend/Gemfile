@@ -54,4 +54,3 @@ group :test do
   gem "shoulda-matchers"
   gem "webmock"
 end
-# CI のキャッシュが外れたときの計測用（次のコミットで消す）
