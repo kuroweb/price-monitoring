@@ -91,9 +91,17 @@ jobs:
     needs: check_changes
     if: needs.check_changes.outputs.backend_ci == 'true'
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      # GHA キャッシュを書き出せる docker-container ドライバを使う
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
+      - name: Expose GitHub Runtime
+        uses: crazy-max/ghaction-github-runtime@v4
       - name: Execute RuboCop
         run: |
           touch .env
@@ -109,6 +117,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      # GHA キャッシュを書き出せる docker-container ドライバを使う
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
+      - name: Expose GitHub Runtime
+        uses: crazy-max/ghaction-github-runtime@v4
       - name: Execute RSpec
         run: |
           touch .env
@@ -120,14 +134,28 @@ jobs:
           docker compose ps -a
           for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
           docker compose logs --no-log-prefix -t backend-db | grep -E "Initializing|init process done|ready for connections" || true
+          for mode in disk tmpfs disk tmpfs; do
+            if [ $mode = tmpfs ]; then opt="--tmpfs /var/lib/mysql"; args="--skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=OFF"; else opt=""; args=""; fi
+            s=$(date +%s.%N); c=$(docker run -d -e MYSQL_ALLOW_EMPTY_PASSWORD=yes $opt mysql/mysql-server:8.0 $args)
+            until docker logs $c 2>&1 | grep -q "port: 3306"; do sleep 0.1; done
+            echo "BENCH $mode init=$(echo "$(date +%s.%N) - $s" | bc)"; docker rm -f $c > /dev/null
+          done
 
   auth_provider_rubocop:
     needs: check_changes
     if: needs.check_changes.outputs.auth_provider_ci == 'true'
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      # GHA キャッシュを書き出せる docker-container ドライバを使う
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
+      - name: Expose GitHub Runtime
+        uses: crazy-max/ghaction-github-runtime@v4
       - name: Execute RuboCop
         run: |
           touch .env
@@ -143,6 +171,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      # GHA キャッシュを書き出せる docker-container ドライバを使う
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
+      - name: Expose GitHub Runtime
+        uses: crazy-max/ghaction-github-runtime@v4
       - name: Execute RSpec
         run: |
           touch .env
@@ -155,3 +189,9 @@ jobs:
           docker compose ps -a
           for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
           docker compose logs --no-log-prefix -t auth-provider-db | grep -E "Initializing|init process done|ready for connections" || true
+          for mode in disk tmpfs disk tmpfs; do
+            if [ $mode = tmpfs ]; then opt="--tmpfs /var/lib/mysql"; args="--skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=OFF"; else opt=""; args=""; fi
+            s=$(date +%s.%N); c=$(docker run -d -e MYSQL_ALLOW_EMPTY_PASSWORD=yes $opt mysql/mysql-server:8.0 $args)
+            until docker logs $c 2>&1 | grep -q "port: 3306"; do sleep 0.1; done
+            echo "BENCH $mode init=$(echo "$(date +%s.%N) - $s" | bc)"; docker rm -f $c > /dev/null
+          done
