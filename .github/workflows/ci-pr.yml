@@ -114,6 +114,12 @@ jobs:
           touch .env
           docker compose build backend
           docker compose run --rm -e RAILS_ENV=test backend sh -c 'bundle exec rails db:prepare && bundle exec rspec'
+      - name: Diag MySQL timings
+        if: always()
+        run: |
+          docker compose ps -a
+          for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
+          docker compose logs --no-log-prefix -t backend-db | grep -E "Initializing|init process done|ready for connections" || true
 
   auth_provider_rubocop:
     needs: check_changes
@@ -143,3 +149,9 @@ jobs:
           openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
           docker compose build auth-provider
           docker compose run --rm -e RAILS_ENV=test auth-provider sh -c 'bundle exec rails db:prepare && bundle exec rails tailwindcss:build && bundle exec rspec'
+      - name: Diag MySQL timings
+        if: always()
+        run: |
+          docker compose ps -a
+          for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
+          docker compose logs --no-log-prefix -t auth-provider-db | grep -E "Initializing|init process done|ready for connections" || true
