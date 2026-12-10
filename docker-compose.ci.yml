@@ -1,0 +1,16 @@
+# CI 専用。テストごとに作り直す DB なので、データをメモリに置き、耐久性のための書き込みを省く
+x-mysql-ci: &mysql-ci
+  volumes: !reset []
+  tmpfs:
+    - /var/lib/mysql
+  command:
+    - --skip-log-bin
+    - --innodb-flush-log-at-trx-commit=0
+    - --innodb-doublewrite=OFF
+
+services:
+  backend-db:
+    <<: *mysql-ci
+
+  auth-provider-db:
+    <<: *mysql-ci

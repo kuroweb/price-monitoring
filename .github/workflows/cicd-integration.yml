@@ -65,6 +65,8 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.backend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     outputs:
       cd: ${{ needs.check_changes.outputs.backend_cd }}
     steps:
@@ -155,6 +157,8 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.auth_provider_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     outputs:
       cd: ${{ needs.check_changes.outputs.auth_provider_cd }}
     steps:

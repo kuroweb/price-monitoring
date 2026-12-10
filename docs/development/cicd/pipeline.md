@@ -31,6 +31,8 @@ frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を�
 
 backend と Provider の RuboCop と RSpec はそれぞれ別のジョブで並列実行する。RuboCop のジョブは依存サービスを起動しない。
 
+RSpec のジョブ（PR と CI/CD の両方）は `COMPOSE_FILE` で [docker-compose.ci.yml](../../../docker-compose.ci.yml) を重ね、MySQL のデータディレクトリを tmpfs に置き、binlog・doublewrite・commit ごとの flush を止める。ジョブごとに作り直す DB なので耐久性は要らない。ローカルの `just up` はこのファイルを読まない。
+
 この workflow はリポジトリのシークレットを必要とせず、デプロイ処理を含まない。マージ後は「環境と実行契機」の push による CI/CD が実行される。
 
 ## 変更検出と CI/CD

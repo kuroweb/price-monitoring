@@ -40,6 +40,7 @@ jobs:
               - 'containers/backend/**'
               - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
+              - 'docker-compose.ci.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
@@ -52,6 +53,7 @@ jobs:
               - 'volumes/auth-provider/**'
               - 'containers/auth-provider/**'
               - 'docker-compose.yml'
+              - 'docker-compose.ci.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
@@ -102,6 +104,8 @@ jobs:
     needs: check_changes
     if: needs.check_changes.outputs.backend_ci == 'true'
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -128,6 +132,8 @@ jobs:
     needs: check_changes
     if: needs.check_changes.outputs.auth_provider_ci == 'true'
     runs-on: ubuntu-24.04
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
