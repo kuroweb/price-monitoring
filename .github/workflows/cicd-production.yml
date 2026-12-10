@@ -52,21 +52,11 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.backend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      # 標準の docker ドライバのまま GHA キャッシュを読み書きできるよう、containerd のイメージストアを使う
-      # docker-container ドライバだとビルド後にイメージを Docker へ読み込む時間がかかる
-      - name: Enable containerd Image Store
-        run: |
-          config=$(sudo cat /etc/docker/daemon.json 2> /dev/null || echo '{}')
-          echo "$config" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -77,23 +67,13 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.backend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     outputs:
       cd: ${{ needs.check_changes.outputs.backend_cd }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      # 標準の docker ドライバのまま GHA キャッシュを読み書きできるよう、containerd のイメージストアを使う
-      # docker-container ドライバだとビルド後にイメージを Docker へ読み込む時間がかかる
-      - name: Enable containerd Image Store
-        run: |
-          config=$(sudo cat /etc/docker/daemon.json 2> /dev/null || echo '{}')
-          echo "$config" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env
@@ -166,21 +146,11 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.auth_provider_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      # 標準の docker ドライバのまま GHA キャッシュを読み書きできるよう、containerd のイメージストアを使う
-      # docker-container ドライバだとビルド後にイメージを Docker へ読み込む時間がかかる
-      - name: Enable containerd Image Store
-        run: |
-          config=$(sudo cat /etc/docker/daemon.json 2> /dev/null || echo '{}')
-          echo "$config" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -191,23 +161,13 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.auth_provider_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:docker-compose.ci.yml
     outputs:
       cd: ${{ needs.check_changes.outputs.auth_provider_cd }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      # 標準の docker ドライバのまま GHA キャッシュを読み書きできるよう、containerd のイメージストアを使う
-      # docker-container ドライバだとビルド後にイメージを Docker へ読み込む時間がかかる
-      - name: Enable containerd Image Store
-        run: |
-          config=$(sudo cat /etc/docker/daemon.json 2> /dev/null || echo '{}')
-          echo "$config" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      # docker compose build が GHA キャッシュへアクセスできるようにランタイムのトークンを公開する
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env
