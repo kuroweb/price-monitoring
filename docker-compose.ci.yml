@@ -1,4 +1,4 @@
-# CI 専用。GitHub Actions のキャッシュでイメージのビルドを省き、テスト用 DB の起動を待つ時間を縮める
+# CI 専用。GitHub Actions のキャッシュでテスト用イメージのビルドを省く
 services:
   backend:
     build:
@@ -13,13 +13,3 @@ services:
         - type=gha,scope=ci-auth-provider
       cache_to:
         - type=gha,scope=ci-auth-provider,mode=max
-
-  # 初期化中の一時サーバーはソケットだけで応答するので、TCP で本起動を確かめる。起動直後は 1 秒ごとに確かめる
-  backend-db:
-    healthcheck: &mysql-ci-healthcheck
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
-      start_period: 30s
-      start_interval: 1s
-
-  auth-provider-db:
-    healthcheck: *mysql-ci-healthcheck
