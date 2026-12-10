@@ -40,6 +40,8 @@ jobs:
               - 'containers/backend/**'
               - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
+              - 'docker-compose.ci.yml'
+              - '.github/actions/setup-ci-docker/**'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
@@ -52,6 +54,8 @@ jobs:
               - 'volumes/auth-provider/**'
               - 'containers/auth-provider/**'
               - 'docker-compose.yml'
+              - 'docker-compose.ci.yml'
+              - '.github/actions/setup-ci-docker/**'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
@@ -92,6 +96,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -105,6 +111,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env
@@ -118,6 +126,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -131,6 +141,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env

@@ -55,6 +55,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -70,6 +72,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env
@@ -145,6 +149,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RuboCop
         run: |
           touch .env
@@ -160,6 +166,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup CI Docker
+        uses: ./.github/actions/setup-ci-docker
       - name: Execute RSpec
         run: |
           touch .env

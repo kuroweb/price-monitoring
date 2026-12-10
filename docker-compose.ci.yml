@@ -1,0 +1,16 @@
+# CI 専用。GitHub Actions のキャッシュでテスト用イメージのビルドを省く
+# キャッシュを書き出せない実行でもビルドを失敗させない
+services:
+  backend:
+    build:
+      cache_from:
+        - type=gha,scope=ci-backend
+      cache_to:
+        - type=gha,scope=ci-backend,mode=max,ignore-error=true
+
+  auth-provider:
+    build:
+      cache_from:
+        - type=gha,scope=ci-auth-provider
+      cache_to:
+        - type=gha,scope=ci-auth-provider,mode=max,ignore-error=true
