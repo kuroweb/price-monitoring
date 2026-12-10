@@ -128,18 +128,6 @@ jobs:
           touch .env
           docker compose build backend
           docker compose run --rm -e RAILS_ENV=test backend sh -c 'bundle exec rails db:prepare && bundle exec rspec'
-      - name: Diag MySQL timings
-        if: always()
-        run: |
-          docker compose ps -a
-          for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
-          docker compose logs --no-log-prefix -t backend-db | grep -E "Initializing|init process done|ready for connections" || true
-          for mode in disk tmpfs disk tmpfs; do
-            if [ $mode = tmpfs ]; then opt="--tmpfs /var/lib/mysql"; args="--skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=OFF"; else opt=""; args=""; fi
-            s=$(date +%s.%N); c=$(docker run -d -e MYSQL_ALLOW_EMPTY_PASSWORD=yes $opt mysql/mysql-server:8.0 $args)
-            until docker logs $c 2>&1 | grep -q "port: 3306"; do sleep 0.1; done
-            echo "BENCH $mode init=$(echo "$(date +%s.%N) - $s" | bc)"; docker rm -f $c > /dev/null
-          done
 
   auth_provider_rubocop:
     needs: check_changes
@@ -183,15 +171,3 @@ jobs:
           openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
           docker compose build auth-provider
           docker compose run --rm -e RAILS_ENV=test auth-provider sh -c 'bundle exec rails db:prepare && bundle exec rails tailwindcss:build && bundle exec rspec'
-      - name: Diag MySQL timings
-        if: always()
-        run: |
-          docker compose ps -a
-          for c in $(docker compose ps -aq); do docker inspect -f '{{.Name}} started={{.State.StartedAt}} health={{range .State.Health.Log}}{{.Start}}:{{.ExitCode}} {{end}}' $c; done
-          docker compose logs --no-log-prefix -t auth-provider-db | grep -E "Initializing|init process done|ready for connections" || true
-          for mode in disk tmpfs disk tmpfs; do
-            if [ $mode = tmpfs ]; then opt="--tmpfs /var/lib/mysql"; args="--skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=OFF"; else opt=""; args=""; fi
-            s=$(date +%s.%N); c=$(docker run -d -e MYSQL_ALLOW_EMPTY_PASSWORD=yes $opt mysql/mysql-server:8.0 $args)
-            until docker logs $c 2>&1 | grep -q "port: 3306"; do sleep 0.1; done
-            echo "BENCH $mode init=$(echo "$(date +%s.%N) - $s" | bc)"; docker rm -f $c > /dev/null
-          done
