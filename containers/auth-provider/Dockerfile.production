@@ -3,16 +3,13 @@ FROM ruby:3.2.2
 #===================
 # packageセットアップ
 #===================
-RUN apt-get update && apt-get install -y \
-  nodejs \
-  npm \
+RUN apt-get update && apt-get install -y --no-install-recommends \
   default-mysql-client \
   less \
   vim \
   curl \
-  sudo
-
-RUN npm i -g n && n 24.0.0
+  sudo \
+  && rm -rf /var/lib/apt/lists/*
 
 #======================
 # プロジェクトセットアップ
@@ -23,11 +20,14 @@ WORKDIR /app
 COPY . .
 
 # gem
-RUN bundle install
+ENV BUNDLE_WITHOUT=development:test
+RUN bundle install \
+  && rm -rf /usr/local/bundle/cache /root/.bundle
 
 # アセットプリコンパイル
 RUN RAILS_ENV=production SECRET_KEY_BASE=dummy bin/rails tailwindcss:build && \
-    RAILS_ENV=production SECRET_KEY_BASE=dummy bundle exec rails assets:precompile
+    RAILS_ENV=production SECRET_KEY_BASE=dummy bundle exec rails assets:precompile && \
+    rm -rf tmp/cache
 
 EXPOSE 3000
 CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000", "-e", "production"]

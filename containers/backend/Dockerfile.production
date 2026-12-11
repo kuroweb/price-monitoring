@@ -3,18 +3,15 @@ FROM ruby:4.0.4
 #===================
 # packageセットアップ
 #===================
-RUN apt-get update && apt-get install -y \
-  nodejs \
-  npm \
+RUN apt-get update && apt-get install -y --no-install-recommends \
   python3-venv \
   default-mysql-client \
   libreadline-dev \
   less \
   vim \
   curl \
-  sudo
-
-RUN npm i -g n && n 20.0.0
+  sudo \
+  && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/curlcffi-venv \
   && /opt/curlcffi-venv/bin/pip install --no-cache-dir curl_cffi
@@ -30,9 +27,12 @@ WORKDIR /app
 COPY . .
 
 # gem
-RUN bundle install
+ENV BUNDLE_WITHOUT=development:test
+RUN bundle install \
+  && rm -rf /usr/local/bundle/cache /root/.bundle
 
-RUN RAILS_ENV=production SECRET_KEY_BASE=dummy bundle exec rails assets:precompile
+RUN RAILS_ENV=production SECRET_KEY_BASE=dummy bundle exec rails assets:precompile \
+  && rm -rf tmp/cache
 
 EXPOSE 3000
 CMD ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000", "-e", "production"]
