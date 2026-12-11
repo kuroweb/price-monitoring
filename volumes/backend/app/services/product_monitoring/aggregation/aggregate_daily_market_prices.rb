@@ -1,11 +1,13 @@
 module ProductMonitoring
   module Aggregation
     class AggregateDailyMarketPrices
+      PERIOD_DAYS = 365
+
       def self.call(...)
         new(...).call
       end
 
-      def initialize(monitor:, start_date:, end_date:)
+      def initialize(monitor:, end_date: Time.zone.today, start_date: end_date.to_date - (PERIOD_DAYS - 1))
         @monitor = monitor
         @start_date = start_date.to_date
         @end_date = end_date.to_date

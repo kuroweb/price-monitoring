@@ -73,17 +73,16 @@ describe('商品モニタリング詳細ページ', () => {
     await expect(Page({ params: Promise.resolve({ id: '1' }) })).rejects.toThrow('モニターを取得できませんでした')
   })
 
-  it('古い日次相場が残っていても直近30日だけの商品を取得する', async () => {
+  it('古い日次相場が残っていても直近1年だけの商品を取得する', async () => {
     vi.mocked(getDailyMarketPrices).mockResolvedValueOnce({
       data: { dailyMarketPrices: [
-        { id: 1, monitorId: 1, date: '2026-01-01', averageTransactionPrice: 100, transactionCount: 1, ...timestamps },
-        { id: 2, monitorId: 1, date: '2026-10-11', averageTransactionPrice: 200, transactionCount: 1, ...timestamps },
+        { id: 1, monitorId: 1, date: '2025-11-09', averageTransactionPrice: 100, transactionCount: 1, ...timestamps },
+        { id: 2, monitorId: 1, date: '2025-11-10', averageTransactionPrice: 200, transactionCount: 1, ...timestamps },
         { id: 3, monitorId: 1, date: '2026-11-09', averageTransactionPrice: 300, transactionCount: 1, ...timestamps },
       ] }, status: 200, error: null,
     })
     vi.mocked(getMonitorTransactions).mockResolvedValueOnce({ data: { transactions: [] }, status: 200, error: null })
     render(await Page({ params: Promise.resolve({ id: '1' }) }))
-    expect(getMonitorTransactions).toHaveBeenCalledWith(1, { startDate: '2026-10-11', endDate: '2026-11-09' })
-    expect(screen.getByText(/2026-10-11/)).not.toHaveTextContent('2026-01-01')
+    expect(getMonitorTransactions).toHaveBeenCalledWith(1, { startDate: '2025-11-10', endDate: '2026-11-09' })
   })
 })

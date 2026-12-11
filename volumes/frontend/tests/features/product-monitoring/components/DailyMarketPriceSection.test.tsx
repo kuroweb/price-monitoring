@@ -121,7 +121,7 @@ describe('日次相場', () => {
     const rows = screen.getAllByRole('row')
     expect(rows[1]).toHaveTextContent('2026-11-02¥3002件')
     expect(rows[2]).toHaveTextContent('2026-11-01—0件')
-    await user.click(screen.getByRole('button', { name: '直近30日を集計' }))
+    await user.click(screen.getByRole('button', { name: '直近1年を集計' }))
     await waitFor(() => expect(aggregateDailyMarketPrices).toHaveBeenCalledWith(1))
     expect(refresh).toHaveBeenCalled()
   })
@@ -151,6 +151,33 @@ describe('日次相場', () => {
     await user.click(screen.getByRole('button', { name: '7日' }))
     expect(heading).toHaveTextContent('直近7日・1件')
     expect(screen.getByRole('article')).toHaveTextContent('phone 2')
+  })
+
+  it('1年を選ぶと30日より前の日次相場と取引も表示すること', async () => {
+    const user = userEvent.setup()
+    const dates = Array.from({ length: 31 }, (_, i) =>
+      new Date(Date.UTC(2026, 9, 10 + i)).toISOString().slice(0, 10),
+    )
+    render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        dailyMarketPrices={dates.map((date, index) => ({
+          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
+        }))}
+        transactions={[
+          purchase(2, `${dates[30]}T12:00:00.000+09:00`),
+          purchase(1, `${dates[0]}T12:00:00.000+09:00`),
+        ]}
+      />,
+    )
+    const heading = screen.getByRole('heading', { name: /取引/ })
+    expect(heading).toHaveTextContent('直近30日・1件')
+
+    await user.click(screen.getByRole('button', { name: '1年' }))
+
+    expect(heading).toHaveTextContent('直近1年・2件')
+    expect(screen.getByText('直近1年・取引件数で加重')).toBeInTheDocument()
+    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent('31件')
   })
 
   it('取引を新しい順に12件ずつ切り替え、表示期間を変えると1ページ目に戻る', async () => {

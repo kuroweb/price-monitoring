@@ -5,14 +5,10 @@ RSpec.describe ProductMonitoring::Aggregation::AggregationJob do
 
   before { allow(ProductMonitoring::Aggregation::AggregateDailyMarketPrices).to receive(:call) }
 
-  it "今日を含む直近 30 日を集計すること" do
+  it "モニターの日次相場を既定の期間で集計すること" do
     described_class.new.perform(setting.id)
 
-    expect(ProductMonitoring::Aggregation::AggregateDailyMarketPrices).to have_received(:call).with(
-      monitor: setting,
-      start_date: Time.zone.today - 29,
-      end_date: Time.zone.today
-    )
+    expect(ProductMonitoring::Aggregation::AggregateDailyMarketPrices).to have_received(:call).with(monitor: setting)
   end
 
   it "削除された設定をスキップすること" do

@@ -607,14 +607,14 @@ interface Monitors {
     | MonitorSummary
     | Common.NotFoundResponse;
 
-  @doc("今日を含む直近30日の日次相場を集計して保存する")
+  @doc("今日を含む直近365日の日次相場を集計して保存する")
   @post
   @route("{id}/aggregate_daily_market_prices")
   aggregateDailyMarketPrices(@doc("モニターの id") @path id: int64):
     | EmptyOk
     | Common.NotFoundResponse;
 
-  @doc("抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が90以上なら 400 を返す")
+  @doc("抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が365以上なら 400 を返す")
   @get
   @route("{id}/transactions")
   transactions(

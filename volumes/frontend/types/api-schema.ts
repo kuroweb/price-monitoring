@@ -294,7 +294,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** @description 今日を含む直近30日の日次相場を集計して保存する */
+    /** @description 今日を含む直近365日の日次相場を集計して保存する */
     post: operations['Monitors_aggregateDailyMarketPrices']
     delete?: never
     options?: never
@@ -343,7 +343,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** @description 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が90以上なら 400 を返す */
+    /** @description 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が365以上なら 400 を返す */
     get: operations['Monitors_transactions']
     put?: never
     post?: never

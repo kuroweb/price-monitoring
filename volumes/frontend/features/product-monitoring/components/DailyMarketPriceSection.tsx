@@ -13,6 +13,7 @@ import type {
   Monitor,
   CrawlResult,
 } from '@/features/product-monitoring/api/types'
+import { AGGREGATION_DAYS } from '@/features/product-monitoring/lib/aggregation'
 import { formatDate, formatYen } from '@/lib/format'
 
 import CrawlResultCard from './CrawlResultCard'
@@ -20,8 +21,13 @@ import DailyMarketPriceChart from './DailyMarketPriceChart'
 import ResultPagination from './ResultPagination'
 
 const TRANSACTIONS_PER_PAGE = 12
-const PERIODS = [7, 14, 30] as const
-type Period = (typeof PERIODS)[number]
+const PERIODS = [
+  { days: 7, label: '7日' },
+  { days: 14, label: '14日' },
+  { days: 30, label: '30日' },
+  { days: AGGREGATION_DAYS, label: '1年' },
+] as const
+type Period = (typeof PERIODS)[number]['days']
 type View = 'chart' | 'table'
 
 interface Props {
@@ -55,6 +61,7 @@ export default function DailyMarketPriceSection({
   const [transactionPage, setTransactionPage] = useState(1)
   const [view, setView] = useState<View>('chart')
   const inFlightRef = useRef(false)
+  const periodLabel = PERIODS.find((item) => item.days === period)!.label
   const results = dailyMarketPrices.slice(-period)
   const summary = summarize(results)
   // sold_at は日本時間の ISO 文字列なので、先頭の日付で表示期間と比べる
@@ -76,7 +83,7 @@ export default function DailyMarketPriceSection({
         toast.error('集計に失敗しました')
         return
       }
-      toast.success('直近30日を集計しました')
+      toast.success('直近1年を集計しました')
       router.refresh()
     } catch {
       toast.error('通信に失敗しました')
@@ -100,7 +107,7 @@ export default function DailyMarketPriceSection({
             disabled={busy}
             onClick={calculate}
           >
-            {busy ? '集計中…' : '直近30日を集計'}
+            {busy ? '集計中…' : '直近1年を集計'}
           </button>
         </div>
       </div>
@@ -124,30 +131,30 @@ export default function DailyMarketPriceSection({
               <p className='text-2xl font-semibold'>
                 {summary.average != null ? formatYen(summary.average) : '—'}
               </p>
-              <p className='text-xs opacity-70'>直近{period}日・取引件数で加重</p>
+              <p className='text-xs opacity-70'>直近{periodLabel}・取引件数で加重</p>
             </div>
             <div className='rounded-box bg-base-100 p-4'>
               <p className='text-xs opacity-70'>取引件数</p>
               <p className='text-2xl font-semibold'>{summary.count}件</p>
-              <p className='text-xs opacity-70'>直近{period}日の合計</p>
+              <p className='text-xs opacity-70'>直近{periodLabel}の合計</p>
             </div>
           </div>
 
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <div className='join' role='group' aria-label='表示期間'>
-              {PERIODS.map((value) => (
+              {PERIODS.map(({ days, label }) => (
                 <button
-                  key={value}
+                  key={days}
                   type='button'
-                  className={`btn join-item btn-sm ${period === value ? 'btn-primary' : 'btn-ghost'}`}
-                  aria-pressed={period === value}
+                  className={`btn join-item btn-sm ${period === days ? 'btn-primary' : 'btn-ghost'}`}
+                  aria-pressed={period === days}
                   onClick={() => {
-                    if (value === period) return
-                    setPeriod(value)
+                    if (days === period) return
+                    setPeriod(days)
                     setTransactionPage(1)
                   }}
                 >
-                  {value}日
+                  {label}
                 </button>
               ))}
             </div>
@@ -216,7 +223,7 @@ export default function DailyMarketPriceSection({
               取引
               {purchases && (
                 <span className='ml-2 text-xs font-normal opacity-70'>
-                  直近{period}日・{purchases.length}件
+                  直近{periodLabel}・{purchases.length}件
                 </span>
               )}
             </h3>
