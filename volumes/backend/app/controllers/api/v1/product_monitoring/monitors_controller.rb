@@ -2,7 +2,7 @@ module Api
   module V1
     module ProductMonitoring
       class MonitorsController < Api::ApplicationController
-        PURCHASES_MAX_DAYS = 90
+        PURCHASES_MAX_DAYS = ::ProductMonitoring::Aggregation::AggregateDailyMarketPrices::PERIOD_DAYS
         HIDDEN_COLUMNS = %i[last_lowest_signature newest_notified_until].freeze
 
         rescue_from ArgumentError, with: :invalid_settings
@@ -45,10 +45,7 @@ module Api
         end
 
         def aggregate_daily_market_prices
-          end_date = Time.zone.today
-          ::ProductMonitoring::Aggregation::AggregateDailyMarketPrices.call(
-            monitor: @monitor, start_date: end_date - 29, end_date:
-          )
+          ::ProductMonitoring::Aggregation::AggregateDailyMarketPrices.call(monitor: @monitor)
           render json: {}, status: :ok
         end
 

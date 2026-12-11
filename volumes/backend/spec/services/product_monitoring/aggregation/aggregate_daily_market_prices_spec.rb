@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:monitor) do
     create(:product_monitoring_monitor, required_keywords: ["phone"], max_price: 1_000)
   end
@@ -27,6 +29,16 @@ RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
                                                                                                    [date - 1, nil, 0],
                                                                                                    [date, 300, 2]
                                                                                                  ])
+  end
+
+  it "期間を指定しないときは今日を含む直近365日を集計すること" do
+    travel_to(date.in_time_zone.change(hour: 12)) do
+      described_class.call(monitor:)
+    end
+
+    dates = monitor.daily_market_prices.order(:date).pluck(:date)
+    expect(dates.size).to eq(365)
+    expect([dates.first, dates.last]).to eq([date - 364, date])
   end
 
   it "全角半角や空白の有無だけが必須語と異なる出品も取引件数に数えること" do

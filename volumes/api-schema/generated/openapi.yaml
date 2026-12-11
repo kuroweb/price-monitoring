@@ -634,7 +634,7 @@ paths:
   /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices:
     post:
       operationId: Monitors_aggregateDailyMarketPrices
-      description: 今日を含む直近30日の日次相場を集計して保存する
+      description: 今日を含む直近365日の日次相場を集計して保存する
       parameters:
         - name: id
           in: path
@@ -744,7 +744,7 @@ paths:
   /api/v1/product_monitoring/monitors/{id}/transactions:
     get:
       operationId: Monitors_transactions
-      description: 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が90以上なら 400 を返す
+      description: 抽出条件に合い、売れた日が期間内の収集結果を、売れた日の新しい順に返す。終了日が開始日より前、または開始日からの日数が365以上なら 400 を返す
       parameters:
         - name: id
           in: path

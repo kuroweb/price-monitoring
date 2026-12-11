@@ -197,7 +197,7 @@ RSpec.describe "モニター", type: :request do
   end
 
   describe "日次相場の集計" do
-    it "直近 30 日を集計し日ごとの結果を返すこと" do
+    it "直近365日を集計し日ごとの結果を返すこと" do
       monitor = create(:product_monitoring_monitor, required_keywords: ["phone"])
       create(:product_monitoring_crawl_result, name: "phone", price: 500, sold: true, sold_at: Time.zone.now)
 
@@ -207,7 +207,7 @@ RSpec.describe "モニター", type: :request do
       get "/api/v1/product_monitoring/daily_market_prices"
       assert_schema_conform(200)
       results = response.parsed_body.fetch("daily_market_prices")
-      expect(results.size).to eq(30)
+      expect(results.size).to eq(365)
       expect(results.last).to include("date" => Time.zone.today.to_s, "average_transaction_price" => 500,
                                       "transaction_count" => 1)
     end
@@ -237,12 +237,12 @@ RSpec.describe "モニター", type: :request do
       assert_response_schema_confirm(400)
     end
 
-    it "取引の期間は90日以内で開始日以前に終了しないこと" do
+    it "取引の期間は365日以内で開始日以前に終了しないこと" do
       setting = create(:product_monitoring_monitor)
       url = "/api/v1/product_monitoring/monitors/#{setting.id}/transactions"
-      get url, params: { start_date: "2026-01-01", end_date: "2026-03-31" }
+      get url, params: { start_date: "2026-01-01", end_date: "2026-12-31" }
       assert_schema_conform(200)
-      get url, params: { start_date: "2026-01-01", end_date: "2026-04-01" }
+      get url, params: { start_date: "2026-01-01", end_date: "2027-01-01" }
       assert_schema_conform(400)
       get url, params: { start_date: "2026-01-02", end_date: "2026-01-01" }
       assert_schema_conform(400)

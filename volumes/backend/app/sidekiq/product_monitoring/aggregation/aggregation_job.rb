@@ -9,12 +9,7 @@ module ProductMonitoring
         monitor = ProductMonitoring::Monitor.find_by(id: monitor_id)
         return unless monitor
 
-        end_date = Time.zone.today
-        AggregateDailyMarketPrices.call(
-          monitor:,
-          start_date: end_date - 29,
-          end_date:
-        )
+        AggregateDailyMarketPrices.call(monitor:)
       end
     end
   end
