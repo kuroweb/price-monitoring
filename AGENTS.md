@@ -29,6 +29,7 @@
 - Provider と BFF の境界・配置は [認証基盤の構成](docs/development/auth-provider/architecture.md) を参照する。OIDC endpoint / issuer / token / scope / session / 署名鍵に影響する変更では Provider と Client の両方を確認する。
 - API を変えるときは、TypeSpec（`volumes/api-schema/`）を先に直してから backend と frontend を合わせる。手順は [API スキーマ](docs/development/api-schema.md) に従う。
 - 監視・運用に影響する変更では Datadog / BugSnag への影響を確認する。
+- front matter に `sources` を持つ文書の一次情報を変えたら、[文書の品質ゲート](docs/development/documentation-quality-gates.md#落ちたときの手順) に従って文書を確かめ、ハッシュを更新する。
 - 操作や構成を変えたら [文書の索引](docs/README.md) で正本を特定し、[文書規約](docs/development/documentation-conventions.md) に従って更新し、`justfile` / `Makefile` / workflow との整合を保つ。
 - デプロイ用の make タスクは、ローカル開発修正だけなら原則触らない。
 - コードは [コーディング規約](docs/development/coding-conventions.md)（命名・配置・コメント・テスト・エラー処理）に従って書き、層の責務は各レイヤーの architecture（[backend](docs/development/backend/architecture.md)・[frontend](docs/development/frontend/architecture.md)）に従う。

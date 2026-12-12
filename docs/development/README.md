@@ -16,3 +16,4 @@
 | [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる |
 | [コーディング規約](coding-conventions.md) | コードの書き方（命名・配置・コメント・テスト・エラー処理） |
 | [文書規約](documentation-conventions.md) | 文書の配置・役割・正本、機能文書の設計、更新規約・記述規約 |
+| [文書の品質ゲート](documentation-quality-gates.md) | CI で文書と一次情報を照合する検査と落ちたときの手順、まだ入れていないゲート |
