@@ -1,9 +1,11 @@
-FROM ruby:3.2.2
+FROM ruby:3.2.2-slim
 
 #===================
 # packageセットアップ
 #===================
 RUN apt-get update && apt-get install -y --no-install-recommends \
+  build-essential \
+  default-libmysqlclient-dev \
   default-mysql-client \
   less \
   vim \
