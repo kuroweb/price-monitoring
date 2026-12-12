@@ -1,3 +1,8 @@
+---
+sources:
+  .github/workflows/claude-code-review.yml: fcd2d21a2c80b794
+  .github/workflows/claude.yml: 3bace0d10f88f98c
+---
 # PR の自動レビュー
 
 開発・運用担当者向けに、Claude Code による PR の自動レビューの起動条件と準備を解説する。

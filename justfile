@@ -84,3 +84,9 @@ test-frontend-watch *args:
 
 test-frontend-coverage *args:
 	docker compose exec frontend npm run test:coverage -- {{args}}
+
+check-docs-sources:
+	scripts/docs-sources.sh check
+
+update-docs-sources *docs:
+	scripts/docs-sources.sh update {{docs}}

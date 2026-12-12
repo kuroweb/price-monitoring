@@ -11,6 +11,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 数秒で終わるので paths-filter で絞らず、すべての PR で照合する。
+  docs_sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Check Docs Sources
+        run: scripts/docs-sources.sh check
+
   check_changes:
     runs-on: ubuntu-latest
     permissions:

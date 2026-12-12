@@ -1,3 +1,7 @@
+---
+sources:
+  volumes/backend/db/schema.rb: 5b4c4a18140e4579
+---
 # テーブル定義
 
 BFF / batch のテーブルのカラム・インデックス・外部キーと、各カラムの意味を確認する開発者向けのリファレンス。Provider の DB は対象外。
