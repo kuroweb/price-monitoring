@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# docs/ の文書の front matter の sources に書いた一次情報のハッシュを、ファイルの今の内容と照合する。
-# 目的と落ちたときの手順は docs/development/documentation-quality-gates.md を参照する。
-#
-#   scripts/docs-sources.sh check            ずれたら非 0 で終わる
-#   scripts/docs-sources.sh update [<doc>…]   文書のハッシュを今の内容に書き換える。省略時は sources を持つ全文書
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -14,7 +9,6 @@ hash_of() {
   printf '%s' "${h:0:16}"
 }
 
-# 文書の sources を「パス<TAB>ハッシュ」の行で出す。front matter が無ければ何も出さない。
 sources_of() {
   local doc=$1 line n=0 in_sources=0
   while IFS= read -r line || [[ -n $line ]]; do
@@ -96,7 +90,6 @@ update_doc() {
       return 1
     fi
   done <<<"$entries"
-  # front matter の中の「  <パス>: <ハッシュ>」の行だけを書き換え、ほかの行はそのまま残す。
   while IFS= read -r line || [[ -n $line ]]; do
     n=$((n + 1))
     if ((n > 1 && in_front_matter)) && [[ $line == '---' ]]; then
