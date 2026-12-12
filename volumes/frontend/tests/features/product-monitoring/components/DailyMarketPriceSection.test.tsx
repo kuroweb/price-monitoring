@@ -180,6 +180,37 @@ describe('日次相場', () => {
     expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent('31件')
   })
 
+  it('半年を選ぶと直近182日の日次相場と取引を表示すること', async () => {
+    const user = userEvent.setup()
+    const dates = Array.from({ length: 183 }, (_, i) =>
+      new Date(Date.UTC(2026, 5, 1 + i)).toISOString().slice(0, 10),
+    )
+    render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        dailyMarketPrices={dates.map((date, index) => ({
+          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
+        }))}
+        transactions={[
+          purchase(3, `${dates[182]}T12:00:00.000+09:00`),
+          purchase(2, `${dates[1]}T12:00:00.000+09:00`),
+          purchase(1, `${dates[0]}T12:00:00.000+09:00`),
+        ]}
+      />,
+    )
+    expect(
+      within(screen.getByRole('group', { name: '表示期間' }))
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['7日', '14日', '30日', '半年', '1年'])
+
+    await user.click(screen.getByRole('button', { name: '半年' }))
+
+    expect(screen.getByRole('heading', { name: /取引/ })).toHaveTextContent('直近半年・2件')
+    expect(screen.getByText('直近半年・取引件数で加重')).toBeInTheDocument()
+    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent('182件')
+  })
+
   it('取引を新しい順に12件ずつ切り替え、表示期間を変えると1ページ目に戻る', async () => {
     const user = userEvent.setup()
     const dates = Array.from({ length: 14 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`)
