@@ -1,9 +1,11 @@
-FROM ruby:4.0.4
+FROM ruby:4.0.4-slim
 
 #===================
 # packageセットアップ
 #===================
 RUN apt-get update && apt-get install -y --no-install-recommends \
+  build-essential \
+  default-libmysqlclient-dev \
   python3-venv \
   default-mysql-client \
   libreadline-dev \
