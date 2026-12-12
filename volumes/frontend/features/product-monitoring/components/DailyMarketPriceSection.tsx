@@ -25,6 +25,8 @@ const PERIODS = [
   { days: 7, label: '7日' },
   { days: 14, label: '14日' },
   { days: 30, label: '30日' },
+  // 1年（365日）の半分を切り捨てた26週
+  { days: 182, label: '半年' },
   { days: AGGREGATION_DAYS, label: '1年' },
 ] as const
 type Period = (typeof PERIODS)[number]['days']
