@@ -40,6 +40,8 @@ const setting: CrawlSetting = {
   searchUrls: ['https://jp.mercari.com/search?searchKeyword=phone'],
   requiredKeywords: [],
   negativeKeywords: [],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: null,
   maxPrice: null,
   createdAt: '2026-11-20T09:00:00.000+09:00',

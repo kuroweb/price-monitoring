@@ -6,7 +6,11 @@ module ProductMonitoring
       MAX_KEYWORDS = 50
       # min_price・max_price は int 列
       MAX_PRICE = 2_147_483_647
+      # 入力欄の表記（KEYWORDS_TEXT_COLUMNS）は照合に使わないので含めない
       CONDITION_COLUMNS = %w[required_keywords negative_keywords min_price max_price].freeze
+      KEYWORDS_TEXT_COLUMNS = %i[required_keywords_text negative_keywords_text].freeze
+      # text 列の上限
+      MAX_KEYWORDS_TEXT_BYTES = 65_535
       # 定期取得が10分ごとに起動するので、取得間隔は10分の倍数にする。画面の選択肢と揃える
       CRAWL_INTERVAL_MINUTES = [10, 20, 30, 40, 50, 60, 120, 180, 240, 360, 480, 720, 1440].freeze
 
@@ -41,7 +45,7 @@ module ProductMonitoring
         normalize
         crawl_setting.assign_attributes(
           values.slice(:name, :enabled, :crawl_interval_minutes, :search_keyword, :platforms, :search_urls,
-                       *CONDITION_COLUMNS.map(&:to_sym))
+                       *CONDITION_COLUMNS.map(&:to_sym), *KEYWORDS_TEXT_COLUMNS)
         )
         @routed_platforms = Crawling::UrlRouter.call(crawl_setting:).keys
       end
@@ -49,7 +53,7 @@ module ProductMonitoring
       def normalize
         validate_name
         normalize_prices
-        %i[required_keywords negative_keywords].each { |key| values[key] = keywords(values.fetch(key, [])) }
+        normalize_keywords
         normalize_urls
         normalize_search
         values[:enabled] = boolean(values.fetch(:enabled, false))
@@ -80,6 +84,11 @@ module ProductMonitoring
         value.to_i
       end
 
+      def normalize_keywords
+        %i[required_keywords negative_keywords].each { |key| values[key] = keywords(values.fetch(key, [])) }
+        KEYWORDS_TEXT_COLUMNS.each { |key| values[key] = keywords_text(values[key]) }
+      end
+
       def keywords(words)
         raise ArgumentError, "語句は各255文字以内、50件まで指定できます" unless valid_keywords?(words)
 
@@ -89,6 +98,12 @@ module ProductMonitoring
       def valid_keywords?(words)
         words.is_a?(Array) && words.size <= MAX_KEYWORDS &&
           words.all? { |word| word.is_a?(String) && word.length <= 255 }
+      end
+
+      def keywords_text(text)
+        return text if text.nil? || (text.is_a?(String) && text.bytesize <= MAX_KEYWORDS_TEXT_BYTES)
+
+        raise ArgumentError, "必須語・除外語の表記は#{MAX_KEYWORDS_TEXT_BYTES}バイト以内で指定してください"
       end
 
       def normalize_urls

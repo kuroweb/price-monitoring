@@ -60,11 +60,22 @@ RSpec.describe "商品クロール設定", type: :request do
     it "条件以外だけを変えると結果を削除しないこと" do
       allow(ProductMonitoring::Crawling::CrawlResultCleaner).to receive(:call)
       put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}",
-          params: params.merge(name: "changed", enabled: false), as: :json
+          params: params.merge(name: "changed", enabled: false, required_keywords_text: '"phone"'), as: :json
       assert_schema_conform(200)
       expect(ProductMonitoring::Crawling::CrawlResultCleaner).not_to have_received(:call)
       expect(crawl_setting.crawl_results.pluck(:id)).to contain_exactly(kept.id, unmatched.id)
     end
+  end
+
+  it "必須語・除外語の入力欄の表記をそのまま保存して返し、省略したら null にすること" do
+    post "/api/v1/product_monitoring/crawl_settings",
+         params: params.merge(required_keywords_text: '"phone"', negative_keywords_text: '"ジャンク 品"'), as: :json
+    assert_schema_conform(200)
+    expect(response.parsed_body).to include("required_keywords_text" => '"phone"', "negative_keywords_text" => '"ジャンク 品"')
+
+    put "/api/v1/product_monitoring/crawl_settings/#{response.parsed_body.fetch('id')}", params:, as: :json
+    assert_schema_conform(200)
+    expect(response.parsed_body).to include("required_keywords_text" => nil, "negative_keywords_text" => nil)
   end
 
   it "未対応の URL を拒否し保存済みの設定を変更しないこと" do

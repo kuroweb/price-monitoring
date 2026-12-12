@@ -18,4 +18,15 @@ RSpec.describe ProductMonitoring::Monitor::Writer do
     write(name: "renamed", newest_notification_enabled: true)
     expect(monitor.reload).to have_attributes(name: "renamed", last_lowest_signature: "signature")
   end
+
+  it "入力欄の表記だけの変更では基準を保つこと" do
+    write(required_keywords_text: '"phone"', negative_keywords_text: "")
+    expect(monitor.reload).to have_attributes(required_keywords_text: '"phone"', negative_keywords_text: "",
+                                              last_lowest_signature: "signature")
+  end
+
+  it "文字列でない表記や text 列に入らない表記を拒否すること" do
+    expect { write(required_keywords_text: ["phone"]) }.to raise_error(ArgumentError, /表記/)
+    expect { write(negative_keywords_text: "あ" * 21_846) }.to raise_error(ArgumentError, /表記/)
+  end
 end

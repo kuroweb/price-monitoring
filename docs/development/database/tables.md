@@ -116,6 +116,8 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | crawl_interval_minutes | integer | NOT NULL | default `10` | 取得間隔（分） |
 | crawl_enqueued_at | datetime |  |  | 定期取得で最後に一覧ジョブを積んだ日時 |
+| required_keywords_text | text |  |  | 必須語の入力欄の表記。入力したダブルクォートを画面に戻すためのもので、照合には使わない。NULL は表記の保存前 |
+| negative_keywords_text | text |  |  | 除外語の入力欄の表記。required_keywords_text と同じ扱い |
 
 ### インデックス
 
@@ -227,6 +229,8 @@ Backmarket モニタリングの収集設定を持つ。出品者ページの UR
 | updated_at | datetime | NOT NULL |  | 更新日時 |
 | newest_notification_enabled | boolean | NOT NULL | default `false` | 新着の通知評価を行うか |
 | newest_notified_until | datetime |  |  | 新着通知で評価済みの範囲の終わり |
+| required_keywords_text | text |  |  | 必須語の入力欄の表記。入力したダブルクォートを画面に戻すためのもので、照合には使わない。NULL は表記の保存前 |
+| negative_keywords_text | text |  |  | 除外語の入力欄の表記。required_keywords_text と同じ扱い |
 
 ### インデックス
 

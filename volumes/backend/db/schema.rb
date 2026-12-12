@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "watch_target_id", null: false
     t.bigint "listing_id", null: false
@@ -81,6 +81,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.datetime "updated_at", null: false
     t.integer "crawl_interval_minutes", default: 10, null: false
     t.datetime "crawl_enqueued_at"
+    t.text "required_keywords_text"
+    t.text "negative_keywords_text"
   end
 
   create_table "product_monitoring_crawl_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -133,6 +135,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
     t.datetime "updated_at", null: false
     t.boolean "newest_notification_enabled", default: false, null: false
     t.datetime "newest_notified_until"
+    t.text "required_keywords_text"
+    t.text "negative_keywords_text"
   end
 
   create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

@@ -27,6 +27,8 @@ const setting: Monitor = {
   name: 'phone',
   requiredKeywords: ['phone'],
   negativeKeywords: ['case'],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: null,
   maxPrice: 1000,
   createdAt: '2026-11-20T09:00:00.000+09:00',

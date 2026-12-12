@@ -22,6 +22,8 @@ RSpec.describe ProductMonitoring::CrawlSetting::Writer do
       { search_urls: [url] * 2 },
       { search_urls: [url], enabled: "maybe" },
       { search_urls: [url], required_keywords: ["x"] * 51 },
+      { search_urls: [url], required_keywords_text: ["x"] },
+      { search_urls: [url], negative_keywords_text: "あ" * 21_846 },
       { search_urls: [url], min_price: 1.5 },
       { search_urls: [url], crawl_interval_minutes: 0 },
       { search_urls: [url], crawl_interval_minutes: 15 },

@@ -1,7 +1,10 @@
 module ProductMonitoring
   class Monitor
     class Writer
+      # 入力欄の表記（*_keywords_text）は照合に使わないので含めない
       CONDITION_COLUMNS = ExtractionCriteria::FIELDS.map(&:to_s).freeze
+      # text 列の上限
+      MAX_KEYWORDS_TEXT_BYTES = 65_535
 
       def self.call(...)
         new(...).call
@@ -34,7 +37,11 @@ module ProductMonitoring
           name: values[:name],
           enabled: boolean(values.fetch(:enabled, false)),
           newest_notification_enabled: boolean(values.fetch(:newest_notification_enabled, false))
-        )
+        ).merge(keywords_texts)
+      end
+
+      def keywords_texts
+        %i[required_keywords_text negative_keywords_text].index_with { |key| keywords_text(values[key]) }
       end
 
       def write(attributes)
@@ -53,6 +60,12 @@ module ProductMonitoring
         return if name.is_a?(String) && !name.strip.empty? && name.length <= 255
 
         raise ArgumentError, "名前は1〜255文字で入力してください"
+      end
+
+      def keywords_text(text)
+        return text if text.nil? || (text.is_a?(String) && text.bytesize <= MAX_KEYWORDS_TEXT_BYTES)
+
+        raise ArgumentError, "必須語・除外語の表記は#{MAX_KEYWORDS_TEXT_BYTES}バイト以内で指定してください"
       end
 
       def boolean(value)

@@ -672,6 +672,10 @@ export interface components {
       required_keywords: string[]
       /** @description 除外語 */
       negative_keywords: string[]
+      /** @description 必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null */
+      required_keywords_text: string | null
+      /** @description 除外語の入力欄の表記。必須語の表記と同じ扱い */
+      negative_keywords_text: string | null
       /**
        * Format: int32
        * @description 価格の下限。下限なしは null
@@ -742,6 +746,10 @@ export interface components {
        * @default []
        */
       negative_keywords?: string[]
+      /** @description 必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし */
+      required_keywords_text?: string | null
+      /** @description 除外語の入力欄の表記。必須語の表記と同じ扱い */
+      negative_keywords_text?: string | null
       /**
        * Format: int32
        * @description 価格の下限。null は下限なし
@@ -928,6 +936,10 @@ export interface components {
       required_keywords: string[]
       /** @description 除外語 */
       negative_keywords: string[]
+      /** @description 必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null */
+      required_keywords_text: string | null
+      /** @description 除外語の入力欄の表記。必須語の表記と同じ扱い */
+      negative_keywords_text: string | null
       /**
        * Format: int32
        * @description 価格の下限。下限なしは null
@@ -997,6 +1009,10 @@ export interface components {
        * @default []
        */
       negative_keywords?: string[]
+      /** @description 必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし */
+      required_keywords_text?: string | null
+      /** @description 除外語の入力欄の表記。必須語の表記と同じ扱い */
+      negative_keywords_text?: string | null
       /**
        * Format: int32
        * @description 価格の下限。null は下限なし

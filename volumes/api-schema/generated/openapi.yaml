@@ -1246,6 +1246,8 @@ components:
         - search_urls
         - required_keywords
         - negative_keywords
+        - required_keywords_text
+        - negative_keywords_text
         - min_price
         - max_price
         - created_at
@@ -1291,6 +1293,14 @@ components:
           items:
             type: string
           description: 除外語
+        required_keywords_text:
+          type: string
+          nullable: true
+          description: 必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null
+        negative_keywords_text:
+          type: string
+          nullable: true
+          description: 除外語の入力欄の表記。必須語の表記と同じ扱い
         min_price:
           type: integer
           format: int32
@@ -1383,6 +1393,14 @@ components:
           maxItems: 50
           description: 除外語。必須語と同じ制約
           default: []
+        required_keywords_text:
+          type: string
+          nullable: true
+          description: 必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし
+        negative_keywords_text:
+          type: string
+          nullable: true
+          description: 除外語の入力欄の表記。必須語の表記と同じ扱い
         min_price:
           type: integer
           format: int32
@@ -1644,6 +1662,8 @@ components:
         - newest_notification_enabled
         - required_keywords
         - negative_keywords
+        - required_keywords_text
+        - negative_keywords_text
         - min_price
         - max_price
         - created_at
@@ -1672,6 +1692,14 @@ components:
           items:
             type: string
           description: 除外語
+        required_keywords_text:
+          type: string
+          nullable: true
+          description: 必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null
+        negative_keywords_text:
+          type: string
+          nullable: true
+          description: 除外語の入力欄の表記。必須語の表記と同じ扱い
         min_price:
           type: integer
           format: int32
@@ -1763,6 +1791,14 @@ components:
           maxItems: 50
           description: 除外語。必須語と同じ制約
           default: []
+        required_keywords_text:
+          type: string
+          nullable: true
+          description: 必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし
+        negative_keywords_text:
+          type: string
+          nullable: true
+          description: 除外語の入力欄の表記。必須語の表記と同じ扱い
         min_price:
           type: integer
           format: int32

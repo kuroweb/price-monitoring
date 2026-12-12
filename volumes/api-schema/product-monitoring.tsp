@@ -37,6 +37,12 @@ model CrawlSetting {
   @doc("除外語")
   negative_keywords: string[];
 
+  @doc("必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null")
+  required_keywords_text: string | null;
+
+  @doc("除外語の入力欄の表記。必須語の表記と同じ扱い")
+  negative_keywords_text: string | null;
+
   @doc("価格の下限。下限なしは null")
   min_price: int32 | null;
 
@@ -113,6 +119,12 @@ model CrawlSettingRequest {
   @doc("除外語。必須語と同じ制約")
   @maxItems(50)
   negative_keywords?: string[] = #[];
+
+  @doc("必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし")
+  required_keywords_text?: string | null;
+
+  @doc("除外語の入力欄の表記。必須語の表記と同じ扱い")
+  negative_keywords_text?: string | null;
 
   @doc("価格の下限。null は下限なし")
   @minValue(0)
@@ -276,6 +288,12 @@ model Monitor {
   @doc("除外語")
   negative_keywords: string[];
 
+  @doc("必須語の入力欄の表記。入力したダブルクォートを残して画面に戻すためのもので、照合には使わない。表記を保存していないときは null")
+  required_keywords_text: string | null;
+
+  @doc("除外語の入力欄の表記。必須語の表記と同じ扱い")
+  negative_keywords_text: string | null;
+
   @doc("価格の下限。下限なしは null")
   min_price: int32 | null;
 
@@ -320,6 +338,12 @@ model MonitorRequest {
   @doc("除外語。必須語と同じ制約")
   @maxItems(50)
   negative_keywords?: string[] = #[];
+
+  @doc("必須語の入力欄の表記。照合には使わず、そのまま保存して返す。65535バイト以内。null は表記なし")
+  required_keywords_text?: string | null;
+
+  @doc("除外語の入力欄の表記。必須語の表記と同じ扱い")
+  negative_keywords_text?: string | null;
 
   @doc("価格の下限。null は下限なし")
   @minValue(0)

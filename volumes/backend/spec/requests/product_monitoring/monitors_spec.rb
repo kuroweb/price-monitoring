@@ -26,6 +26,18 @@ RSpec.describe "モニター", type: :request do
     assert_schema_conform(404)
   end
 
+  it "必須語・除外語の入力欄の表記をそのまま保存して返し、省略したら null にすること" do
+    post "/api/v1/product_monitoring/monitors",
+         params: settings.merge(required_keywords_text: '"phone"', negative_keywords_text: '"ジャンク 品"'), as: :json
+    assert_schema_conform(200)
+    expect(response.parsed_body).to include("required_keywords_text" => '"phone"',
+                                            "negative_keywords_text" => '"ジャンク 品"')
+
+    put "/api/v1/product_monitoring/monitors/#{response.parsed_body.fetch('id')}", params: settings, as: :json
+    assert_schema_conform(200)
+    expect(response.parsed_body).to include("required_keywords_text" => nil, "negative_keywords_text" => nil)
+  end
+
   it "全計測から条件に一致する商品を売り切れも含めて新着順に重複なく返す" do
     setting = ProductMonitoring::Monitor.create!(settings)
     create(:product_monitoring_crawl_result, name: "phone", price: 500, sold: false, platform: "iosys",
@@ -46,7 +58,8 @@ RSpec.describe "モニター", type: :request do
   it "条件の変更時だけ古い相場を消し、設定削除時にも相場を削除する" do
     setting = ProductMonitoring::Monitor.create!(settings)
     setting.daily_market_prices.create!(date: Date.current, transaction_count: 1)
-    put "/api/v1/product_monitoring/monitors/#{setting.id}", params: settings.merge(name: "updated"), as: :json
+    put "/api/v1/product_monitoring/monitors/#{setting.id}",
+        params: settings.merge(name: "updated", required_keywords_text: '"phone"'), as: :json
     expect(setting.daily_market_prices.count).to eq(1)
     put "/api/v1/product_monitoring/monitors/#{setting.id}", params: settings.merge(max_price: 500), as: :json
     expect(setting.daily_market_prices.count).to eq(0)
