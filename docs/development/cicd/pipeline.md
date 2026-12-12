@@ -15,7 +15,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 ## Pull Request の自動テスト
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、Pull Request の作成・更新・再オープン時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、Pull Request の作成・更新・再オープン時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。変更対象にかかわらず、すべての Pull Request で [一次情報の照合](../documentation-quality-gates.md#一次情報の照合) も実行する。
 
 | 変更対象 | 実行するテスト |
 | --- | --- |
