@@ -1,11 +1,11 @@
 'use client'
 
 import {
-  Area,
   Bar,
   BarChart,
   CartesianGrid,
-  ComposedChart,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -15,7 +15,7 @@ import {
 import type { DailyMarketPrice } from '@/features/product-monitoring/api/types'
 import { formatDate, formatYen } from '@/lib/format'
 
-// 価格と件数は単位が違うので別のグラフに分け、取引がない日は実データを超える山を作らない monotone でつなぐ
+// 価格と件数は単位が違うので別のグラフに分ける
 const SERIES_COLOR = 'var(--color-primary)'
 const GRID_COLOR = 'color-mix(in oklab, var(--color-base-content) 12%, transparent)'
 const AXIS_TICK = {
@@ -54,11 +54,14 @@ export default function DailyMarketPriceChart({
   syncId: string
   results: DailyMarketPrice[]
 }) {
+  // 1年表示では1日の幅が3px ほどしかないので、点を小さくして隣の日と重なって潰れないようにする
+  const dotRadius = results.length > 60 ? 2 : 3.5
+
   return (
     <div className='space-y-2'>
       <p className='text-sm font-semibold'>平均取引価格</p>
       <ResponsiveContainer width='100%' height={220}>
-        <ComposedChart
+        <LineChart
           data={results}
           syncId={syncId}
           margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
@@ -81,20 +84,17 @@ export default function DailyMarketPriceChart({
             width={48}
             domain={['auto', 'auto']}
           />
-          <Tooltip content={<ChartTooltip />} cursor={{ stroke: GRID_COLOR }} />
-          <Area
-            type='monotone'
+          {/* 取引のない日も、値がないことをツールチップで示す */}
+          <Tooltip content={<ChartTooltip />} cursor={{ stroke: GRID_COLOR }} filterNull={false} />
+          {/* 線で結ぶと取引のない日にも相場があるように見えるので、取引のあった日の点だけを描く */}
+          <Line
             dataKey='averageTransactionPrice'
-            stroke={SERIES_COLOR}
-            strokeWidth={2}
-            fill={SERIES_COLOR}
-            fillOpacity={0.1}
-            connectNulls
-            dot={false}
+            stroke='none'
+            dot={{ r: dotRadius, fill: SERIES_COLOR, strokeWidth: 0 }}
             activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-base-100)' }}
             isAnimationActive={false}
           />
-        </ComposedChart>
+        </LineChart>
       </ResponsiveContainer>
       <p className='text-sm font-semibold'>取引件数</p>
       <ResponsiveContainer width='100%' height={120}>
