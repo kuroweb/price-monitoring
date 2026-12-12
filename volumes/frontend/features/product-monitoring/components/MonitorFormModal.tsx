@@ -40,12 +40,15 @@ export default function MonitorFormModal({
     enabled: values?.enabled ?? true,
     requiredKeywords: values?.requiredKeywords ?? [],
     negativeKeywords: values?.negativeKeywords ?? [],
+    requiredKeywordsText: values?.requiredKeywordsText ?? null,
+    negativeKeywordsText: values?.negativeKeywordsText ?? null,
     minPrice: values?.minPrice ?? null,
     maxPrice: values?.maxPrice ?? null,
     newestNotificationEnabled: values?.newestNotificationEnabled ?? false,
   }))
-  const [required, setRequired] = useState(() => formatWords(input.requiredKeywords))
-  const [excluded, setExcluded] = useState(() => formatWords(input.negativeKeywords))
+  // 表記を保存する前の条件は、語句の配列から入力欄の形に戻す
+  const [required, setRequired] = useState(() => input.requiredKeywordsText ?? formatWords(input.requiredKeywords))
+  const [excluded, setExcluded] = useState(() => input.negativeKeywordsText ?? formatWords(input.negativeKeywords))
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
@@ -70,6 +73,8 @@ export default function MonitorFormModal({
         ...input,
         requiredKeywords: words(required),
         negativeKeywords: words(excluded),
+        requiredKeywordsText: required,
+        negativeKeywordsText: excluded,
       }
       const result = monitor
         ? await updateMonitor(monitor.id, payload)

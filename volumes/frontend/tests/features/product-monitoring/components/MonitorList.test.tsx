@@ -32,6 +32,8 @@ const monitor: Monitor = {
   newestNotificationEnabled: false,
   requiredKeywords: ['phone'],
   negativeKeywords: ['case'],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: null,
   maxPrice: 1000,
   createdAt: '2026-11-20T09:00:00.000+09:00',
@@ -71,7 +73,7 @@ describe('商品モニタリング', () => {
     render(<MonitorList sections={[]} />)
     await user.click(screen.getByRole('button', { name: 'モニターを追加' }))
     await user.type(screen.getByRole('textbox', { name: '名前' }), 'phone')
-    await user.type(screen.getByRole('textbox', { name: /必須語/ }), 'phone')
+    await user.type(screen.getByRole('textbox', { name: /必須語/ }), '"phone"')
     await user.type(screen.getByRole('textbox', { name: /除外語/ }), 'case')
     await user.type(screen.getByRole('spinbutton', { name: '最高価格（円）' }), '1000')
     await user.click(screen.getByRole('checkbox', { name: '新着を通知する' }))
@@ -83,6 +85,8 @@ describe('商品モニタリング', () => {
         newestNotificationEnabled: true,
         requiredKeywords: ['phone'],
         negativeKeywords: ['case'],
+        requiredKeywordsText: '"phone"',
+        negativeKeywordsText: 'case',
         minPrice: null,
         maxPrice: 1000,
       }),
@@ -184,6 +188,22 @@ describe('商品モニタリング', () => {
     expect(screen.getByRole('checkbox', { name: '新着を通知する' })).toBeChecked()
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() => expect(createMonitor).toHaveBeenCalledWith(expect.objectContaining({ newestNotificationEnabled: true })))
+  })
+
+  it('保存した入力欄の表記で編集を開き、ダブルクォートを残す', async () => {
+    const quoted = { ...monitor, requiredKeywordsText: '"phone"', negativeKeywordsText: '"case"' }
+    vi.mocked(updateMonitor).mockResolvedValue({ data: quoted, error: null, status: 200 })
+    const user = userEvent.setup()
+    render(<MonitorList sections={[{ monitor: quoted, crawlResults: [], summary }]} />)
+    await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+    await user.click(screen.getByRole('button', { name: '編集' }))
+    expect(screen.getByRole('textbox', { name: '必須語' })).toHaveValue('"phone"')
+    expect(screen.getByRole('textbox', { name: '除外語' })).toHaveValue('"case"')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+    await waitFor(() => expect(updateMonitor).toHaveBeenCalledWith(1, expect.objectContaining({
+      requiredKeywords: ['phone'], negativeKeywords: ['case'],
+      requiredKeywordsText: '"phone"', negativeKeywordsText: '"case"',
+    })))
   })
 
    it('既存の条件を引き継いで新しい設定を複製する', async () => {

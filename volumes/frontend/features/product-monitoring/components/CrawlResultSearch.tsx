@@ -17,7 +17,7 @@ import {
   isInitialCrawlResultSearchQuery,
   useCrawlResultSearchQuery,
 } from '@/features/product-monitoring/hooks/useCrawlResultSearchQuery'
-import { formatWords, words } from '@/features/product-monitoring/lib/words'
+import { words } from '@/features/product-monitoring/lib/words'
 import { formatYen } from '@/lib/format'
 
 const STATUS_FILTERS = [
@@ -51,9 +51,13 @@ function extractionCriteria({ required, excluded, minPrice, maxPrice }: SearchIn
   return { requiredKeywords: words(required), negativeKeywords: words(excluded), minPrice, maxPrice }
 }
 
-function filterLabels({ negativeKeywords, minPrice, maxPrice }: ExtractionCriteria) {
-  const labels = []
-  if (negativeKeywords.length) labels.push(`除外：${formatWords(negativeKeywords)}`)
+// 語句は整形し直すと入力したダブルクォートが消えるので、入力どおりに出す
+function keywordsLabel(label: string, value: string) {
+  return words(value).length ? [`${label}：${value.trim()}`] : []
+}
+
+function filterLabels({ excluded, minPrice, maxPrice }: SearchInput) {
+  const labels = keywordsLabel('除外', excluded)
   if (minPrice != null || maxPrice != null) {
     labels.push(`価格：${minPrice == null ? '下限なし' : formatYen(minPrice)}〜${maxPrice == null ? '上限なし' : formatYen(maxPrice)}`)
   }
@@ -87,11 +91,9 @@ export default function CrawlResultSearch() {
   const [error, setError] = useState('')
   const inFlightRef = useRef(false)
   const filterToggleRef = useRef<HTMLButtonElement>(null)
-  const draftFilters = filterLabels(extractionCriteria(input))
-  const appliedCriteria = displayed && extractionCriteria(displayed.input)
-  const appliedLabels = appliedCriteria
-    ? [...(appliedCriteria.requiredKeywords.length ? [`必須：${formatWords(appliedCriteria.requiredKeywords)}`] : []),
-      ...filterLabels(appliedCriteria)]
+  const draftFilters = filterLabels(input)
+  const appliedLabels = displayed
+    ? [...keywordsLabel('必須', displayed.input.required), ...filterLabels(displayed.input)]
     : []
   const showDraftFilters = !filtersOpen && draftFilters.length > 0 &&
     (!displayed || input.excluded !== displayed.input.excluded ||
@@ -333,6 +335,8 @@ export default function CrawlResultSearch() {
                 <MonitorFormModal
                   initial={{
                     ...extractionCriteria(displayed.input),
+                    requiredKeywordsText: displayed.input.required,
+                    negativeKeywordsText: displayed.input.excluded,
                     name: '',
                     enabled: false,
                     newestNotificationEnabled: false,

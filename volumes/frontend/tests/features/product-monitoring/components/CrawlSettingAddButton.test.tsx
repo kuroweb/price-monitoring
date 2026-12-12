@@ -29,6 +29,8 @@ const setting: CrawlSetting = {
   searchUrls: [mercariUrl],
   requiredKeywords: [],
   negativeKeywords: [],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: null,
   maxPrice: null,
   createdAt: '2026-11-20T09:00:00.000+09:00',
@@ -98,6 +100,8 @@ describe('収集設定', () => {
           searchUrls: [mercariUrl, iosysUrl, yahooUrl],
           requiredKeywords: ['phone', 'blue'],
           negativeKeywords: ['junk', 'case'],
+          requiredKeywordsText: '　phone  blue ',
+          negativeKeywordsText: 'junk　case',
         }),
       ),
     )
@@ -160,6 +164,25 @@ describe('収集設定', () => {
     await user.click(screen.getByRole('button', { name: '更新' }))
     expect(updateCrawlSetting).toHaveBeenCalledWith(1, expect.objectContaining({
       requiredKeywords, negativeKeywords: source.negativeKeywords,
+    }))
+  })
+
+  it('保存した入力欄の表記で編集を開き、ダブルクォートを残すこと', async () => {
+    const source = {
+      ...setting, requiredKeywords: ['phone'], negativeKeywords: ['junk'],
+      requiredKeywordsText: '"phone"', negativeKeywordsText: '"junk"',
+    }
+    vi.mocked(updateCrawlSetting).mockResolvedValue({ data: source, error: null, status: 200 })
+    const user = userEvent.setup()
+    render(<CrawlSettingSection crawlSetting={source} crawlResults={[]} />)
+    await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+    await user.click(screen.getByRole('button', { name: '編集' }))
+    expect(screen.getByRole('textbox', { name: /必須語/ })).toHaveValue('"phone"')
+    expect(screen.getByRole('textbox', { name: /除外語/ })).toHaveValue('"junk"')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+    expect(updateCrawlSetting).toHaveBeenCalledWith(1, expect.objectContaining({
+      requiredKeywords: ['phone'], negativeKeywords: ['junk'],
+      requiredKeywordsText: '"phone"', negativeKeywordsText: '"junk"',
     }))
   })
 

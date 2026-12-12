@@ -42,6 +42,12 @@ type Props = {
   discordConfigured: boolean
 }
 
+// 入力欄の表記を保存する前の条件は、語句を読点で並べる
+function keywordsText(keywords: string[], text: string | null) {
+  if (!keywords.length) return '指定なし'
+  return text?.trim() || keywords.join('、')
+}
+
 export default function MonitorDetail({
   monitor,
   crawlResults,
@@ -154,8 +160,8 @@ export default function MonitorDetail({
           </div>
         </div>
         <dl className='mt-4 grid gap-4 text-sm sm:grid-cols-3'>
-          <div><dt className='text-base-content/60'>必須語</dt><dd className='mt-1 break-words'>{monitor.requiredKeywords.join('、') || '指定なし'}</dd></div>
-          <div><dt className='text-base-content/60'>除外語</dt><dd className='mt-1 break-words'>{monitor.negativeKeywords.join('、') || '指定なし'}</dd></div>
+          <div><dt className='text-base-content/60'>必須語</dt><dd className='mt-1 break-words'>{keywordsText(monitor.requiredKeywords, monitor.requiredKeywordsText)}</dd></div>
+          <div><dt className='text-base-content/60'>除外語</dt><dd className='mt-1 break-words'>{keywordsText(monitor.negativeKeywords, monitor.negativeKeywordsText)}</dd></div>
           <div><dt className='text-base-content/60'>価格帯</dt><dd className='mt-1 tabular-nums'>{priceRange}</dd></div>
         </dl>
         {(monitor.enabled || monitor.newestNotificationEnabled) && !discordConfigured && (

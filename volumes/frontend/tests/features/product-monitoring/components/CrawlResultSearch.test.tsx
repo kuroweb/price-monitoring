@@ -108,8 +108,8 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
   await user.click(screen.getByRole('button', { name: 'この条件でモニターを作成' }))
 
   const modal = within(screen.getByRole('dialog'))
-  expect(modal.getByLabelText(/必須語/)).toHaveValue('"iPad Pro" 64GB Wi-Fi')
-  expect(modal.getByLabelText(/除外語/)).toHaveValue('傷,割れ 箱、説明書')
+  expect(modal.getByLabelText(/必須語/)).toHaveValue('  "iPad Pro"　64GB Wi-Fi  ')
+  expect(modal.getByLabelText(/除外語/)).toHaveValue('傷,割れ　箱、説明書')
   expect(modal.getByLabelText(/最安値の変化を通知/)).not.toBeChecked()
   expect(modal.getByLabelText(/新着を通知/)).not.toBeChecked()
   expect(createMonitor).not.toHaveBeenCalled()
@@ -117,6 +117,7 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
   await user.click(modal.getByRole('button', { name: '登録' }))
   expect(createMonitor).toHaveBeenCalledWith({
     ...criteria, name: 'iPad 用', enabled: false, newestNotificationEnabled: false,
+    requiredKeywordsText: '  "iPad Pro"　64GB Wi-Fi  ', negativeKeywordsText: '傷,割れ　箱、説明書',
   })
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
@@ -158,10 +159,11 @@ it('必須語が空でも、閉じた絞り込みを検索に使える', async (
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(screen.getByLabelText('除外語')).not.toBeVisible()
   await user.click(toggle)
-  await user.type(screen.getByLabelText('除外語'), 'ジャンク')
+  await user.type(screen.getByLabelText('除外語'), '"ジャンク"')
   await user.type(screen.getByLabelText(/最低価格/), '1000')
   await user.click(toggle)
   expect(screen.getByText('未送信の絞り込み')).toBeInTheDocument()
+  expect(screen.getByText('除外："ジャンク"')).toBeInTheDocument()
   expect(searchCrawlResults).not.toHaveBeenCalled()
 
   await user.click(screen.getByRole('button', { name: '検索' }))
@@ -170,7 +172,7 @@ it('必須語が空でも、閉じた絞り込みを検索に使える', async (
   expect(applied.compareDocumentPosition(results.getByRole('group', { name: '販売状態' }))).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   )
-  expect(results.getByText('除外：ジャンク')).toBeInTheDocument()
+  expect(results.getByText('除外："ジャンク"')).toBeInTheDocument()
   expect(searchCrawlResults).toHaveBeenCalledWith({
     requiredKeywords: [], negativeKeywords: ['ジャンク'], minPrice: 1000, maxPrice: null,
     saleStatus: 'all', sort: 'newest', page: 1,

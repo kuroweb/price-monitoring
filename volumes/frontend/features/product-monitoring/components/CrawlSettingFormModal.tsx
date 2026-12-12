@@ -34,6 +34,8 @@ const empty = (): CrawlSettingInput => ({
   searchUrls: [''],
   requiredKeywords: [],
   negativeKeywords: [],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: null,
   maxPrice: null,
 })
@@ -52,8 +54,9 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
       ? { ...source, searchUrls: source.searchUrls.length ? source.searchUrls : [''] }
       : empty(),
   )
-  const [required, setRequired] = useState(() => formatWords(input.requiredKeywords))
-  const [excluded, setExcluded] = useState(() => formatWords(input.negativeKeywords))
+  // 表記を保存する前の条件は、語句の配列から入力欄の形に戻す
+  const [required, setRequired] = useState(() => input.requiredKeywordsText ?? formatWords(input.requiredKeywords))
+  const [excluded, setExcluded] = useState(() => input.negativeKeywordsText ?? formatWords(input.negativeKeywords))
   const nextKeyRef = useRef(input.searchUrls.length)
   const [rowKeys, setRowKeys] = useState(() => input.searchUrls.map((_, i) => i))
   const [error, setError] = useState('')
@@ -68,6 +71,8 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
     searchUrls: input.searchUrls.map((url) => url.trim()).filter(Boolean),
     requiredKeywords: words(required),
     negativeKeywords: words(excluded),
+    requiredKeywordsText: required,
+    negativeKeywordsText: excluded,
   })
   const perform = async (action: () => Promise<void>) => {
     if (inFlightRef.current) return

@@ -27,6 +27,8 @@ const monitor: Monitor = {
   newestNotificationEnabled: false,
   requiredKeywords: ['iPad'],
   negativeKeywords: ['ケース'],
+  requiredKeywordsText: null,
+  negativeKeywordsText: null,
   minPrice: 10000,
   maxPrice: null,
   createdAt: '2026-11-20T09:00:00.000+09:00',
@@ -56,6 +58,16 @@ describe('商品モニタリング詳細', () => {
     expect(screen.getByText('相場グラフ')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '設定を編集' }))
     expect(screen.getByRole('button', { name: '編集を閉じる' })).toBeInTheDocument()
+  })
+
+  it('条件の語句を保存した入力欄の表記で表示し、表記が無ければ読点で並べる', () => {
+    render(
+      <MonitorDetail monitor={{ ...monitor, negativeKeywords: ['ケース', 'ジャンク 品'], negativeKeywordsText: ' "ケース" "ジャンク 品" ' }}
+        crawlResults={[]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />,
+    )
+
+    expect(screen.getByText('iPad', { selector: 'dd' })).toBeInTheDocument()
+    expect(screen.getByText('"ケース" "ジャンク 品"')).toBeInTheDocument()
   })
 
   it('商品と相場の取得失敗を空データと区別する', () => {
