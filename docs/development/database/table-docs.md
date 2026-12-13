@@ -56,4 +56,4 @@ migration・schema.rb・生成した文書を同じ PR にコミットする。�
 just check-table-docs
 ```
 
-tbls は `tbls` service（[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。バージョンは Dockerfile の `FROM` で固定し、[Dependabot](../cicd/dependabot.md) が更新する。
+tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、[Dependabot](../cicd/dependabot.md) が更新する。

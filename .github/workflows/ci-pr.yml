@@ -172,13 +172,13 @@ jobs:
       - name: Load Schema into Empty DB
         run: |
           touch .env
-          docker compose build backend tbls
+          docker compose build backend tbls-backend-db
           docker compose run --rm backend bin/rails db:test:prepare
       - name: Lint Table Comments
-        run: docker compose run --rm tbls lint -c containers/tbls/backend-db.yml
+        run: docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml
       - name: Check Table Docs Output
         if: ${{ !cancelled() }}
-        run: docker compose run --rm tbls diff -c containers/tbls/backend-db.yml
+        run: docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml
 
   auth_provider_db_table_docs:
     needs: check_changes
@@ -190,10 +190,10 @@ jobs:
       - name: Load Schema into Empty DB
         run: |
           touch .env
-          docker compose build auth-provider tbls
+          docker compose build auth-provider tbls-auth-provider-db
           docker compose run --rm auth-provider bin/rails db:test:prepare
       - name: Lint Table Comments
-        run: docker compose run --rm tbls lint -c containers/tbls/auth-provider-db.yml
+        run: docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml
       - name: Check Table Docs Output
         if: ${{ !cancelled() }}
-        run: docker compose run --rm tbls diff -c containers/tbls/auth-provider-db.yml
+        run: docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml

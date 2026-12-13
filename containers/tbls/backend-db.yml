@@ -1,5 +1,5 @@
 name: backend-db
-dsn: my://root@backend-db:3306/backend_test
+dsn: my://${DB_USER_NAME}:${DB_PASSWORD}@${DB_HOST_NAME}:3306/backend_test
 docPath: docs/development/database/backend-db
 disableOutputSchema: true
 

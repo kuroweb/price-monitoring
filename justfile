@@ -88,16 +88,16 @@ test-frontend-coverage *args:
 table-docs:
 	docker compose run --rm backend bin/rails db:test:prepare
 	docker compose run --rm auth-provider bin/rails db:test:prepare
-	docker compose run --rm tbls doc --rm-dist -c containers/tbls/backend-db.yml
-	docker compose run --rm tbls doc --rm-dist -c containers/tbls/auth-provider-db.yml
+	docker compose run --rm tbls-backend-db doc --rm-dist -c containers/tbls/backend-db.yml
+	docker compose run --rm tbls-auth-provider-db doc --rm-dist -c containers/tbls/auth-provider-db.yml
 
 check-table-docs:
 	docker compose run --rm backend bin/rails db:test:prepare
 	docker compose run --rm auth-provider bin/rails db:test:prepare
-	docker compose run --rm tbls lint -c containers/tbls/backend-db.yml
-	docker compose run --rm tbls lint -c containers/tbls/auth-provider-db.yml
-	docker compose run --rm tbls diff -c containers/tbls/backend-db.yml
-	docker compose run --rm tbls diff -c containers/tbls/auth-provider-db.yml
+	docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml
+	docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml
+	docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml
+	docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml
 
 check-docs-sources:
 	scripts/docs-sources.sh check
