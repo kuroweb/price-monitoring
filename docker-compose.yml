@@ -38,6 +38,7 @@ x-mysql: &mysql
     interval: 5s
     timeout: 5s
     retries: 5
+    start_period: 60s
   environment:
     MYSQL_ROOT_HOST: "%"
     MYSQL_ROOT_PASSWORD: "password"
