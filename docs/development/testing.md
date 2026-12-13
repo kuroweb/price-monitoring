@@ -62,4 +62,4 @@ just test-frontend 'tests/features/product-monitoring/components/CrawlResultSear
 just test-frontend -t '最初のページ'
 ```
 
-テストの書き方と対象範囲は [frontend のコーディング規約](frontend/coding-conventions.md#テスト) を参照する。PR では [Pull Request の自動テスト](cicd/pipeline.md#pull-request-の自動テスト) が lint・型検査・テストを実行する。
+テストの書き方と対象範囲は [frontend のコーディング規約](frontend/coding-conventions.md#テスト)、テストの説明文は [コーディング規約](coding-conventions.md#テストの説明文) を参照する。PR では [Pull Request の自動テスト](cicd/pipeline.md#pull-request-の自動テスト) が lint・型検査・テストを実行する。

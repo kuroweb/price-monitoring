@@ -130,7 +130,7 @@ jq '.mcpServers.victorialogs' "$HOME/.cursor/mcp.json"
 codex mcp get victorialogs --json
 ```
 
-ここまでの設定確認は本番への接続成功を意味しない。実際の接続、クライアントでの承認・公開ツールの確認、ログの扱いと調査方法は 本番ログの調査の手順に従う。
+ここまでの設定確認は本番への接続成功を意味しない。実際の接続、クライアントでの承認・公開ツールの確認、ログの扱いと調査方法は、本番ログの調査の手順に従う。
 
 不要になった場合、Claude Code は `claude mcp remove --scope user victorialogs`、Codex は `codex mcp remove victorialogs` を使う。Cursor はユーザーの JSON から `victorialogs` だけを取り除く。バイナリの削除は全クライアントの参照がなくなってから行う。
 
