@@ -22,14 +22,21 @@
 
 ## コーディング規約
 
-コーディング規約は [docs/development/coding-conventions/](docs/development/coding-conventions/README.md) にまとめてある。必ず守る。
+コーディング規約は必ず守る。規約はコンポーネントごとのファイルと、コンポーネントをまたぐ決まりの [docs/development/coding-conventions.md](docs/development/coding-conventions.md) に分けてある。
 
-- コードを書く・直す前に、変更する対象の規約ファイルを必ず読む。[共通の規約](docs/development/coding-conventions/common.md) はどの変更でも読む。
+| 触るコード | 読む規約 |
+| --- | --- |
+| `volumes/backend/` | [docs/development/backend/coding-conventions.md](docs/development/backend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
+| `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
+| `volumes/auth-provider/` | [docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
+| `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
+| migration（テーブル・カラムの comment） | [docs/development/database/coding-conventions.md](docs/development/database/coding-conventions.md) |
+
+- コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。
 - 規約は必須とし、既存コードや自分の好みより優先する。
 - 規約に合わない既存コードを真似しない。
 - 規約で決まっていないことや、規約と食い違う依頼は、自分で判断せずに依頼した人に確認する。
 - PR を出す前に、変更が規約に沿っているかを規約ファイルと突き合わせて自分で確かめる。
-- 層の責務は各レイヤーの architecture（[backend](docs/development/backend/architecture.md)・[frontend](docs/development/frontend/architecture.md)）に従う。
 
 ## 起動と不具合調査
 

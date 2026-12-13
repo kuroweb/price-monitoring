@@ -42,7 +42,7 @@
 ## Code Style
 
 - コードは [AGENTS.md のコーディング規約](../../../../AGENTS.md#コーディング規約) に従って書く。
-- 実装前に対象レイヤーの既存実装を読み、[Backend](../../../../docs/development/backend/architecture.md) / [Frontend](../../../../docs/development/frontend/architecture.md) の責務境界を守る。変更は最小スコープにし、可読性を優先する。
+- 実装前に対象レイヤーの既存実装を読み、[backend](../../../../docs/development/backend/coding-conventions.md#層) / [frontend](../../../../docs/development/frontend/coding-conventions.md#層) の責務境界を守る。変更は最小スコープにし、可読性を優先する。
 
 ## Tech Stack
 

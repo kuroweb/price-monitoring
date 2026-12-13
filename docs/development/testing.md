@@ -1,6 +1,10 @@
 # テスト
 
-ローカルで RSpec・静的検証・frontend のテストを実行する開発者向けの手順。以下はホストのリポジトリルートで実行し、just / Docker Compose が起動中のコンテナ内でテストを実行する。先に [ローカル環境の起動と状態確認](operations/local-environment.md) で対象 service が起動していることを確認する。
+ローカルで RSpec・静的検証・frontend のテストを実行する開発者向けの手順。
+
+## 前提
+
+以下はホストのリポジトリルートで実行し、just / Docker Compose が起動中のコンテナ内でテストを実行する。先に [ローカル環境の起動と状態確認](operations/local-environment.md) で対象 service が起動していることを確認する。
 
 ## backend / Provider の RSpec
 
@@ -58,4 +62,4 @@ just test-frontend 'tests/features/product-monitoring/components/CrawlResultSear
 just test-frontend -t '最初のページ'
 ```
 
-テストの書き方と対象範囲は [frontend のテストの規約](coding-conventions/frontend-testing.md) を参照する。PR では [Pull Request の自動テスト](cicd/pipeline.md#pull-request-の自動テスト) が lint・型検査・テストを実行する。
+テストの書き方と対象範囲は [frontend のコーディング規約](frontend/coding-conventions.md#テスト) を参照する。PR では [Pull Request の自動テスト](cicd/pipeline.md#pull-request-の自動テスト) が lint・型検査・テストを実行する。

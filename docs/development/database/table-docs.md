@@ -1,6 +1,6 @@
 # テーブル文書
 
-テーブルやカラムを足す・変える開発者と AI エージェント向けに、テーブル文書を生成する仕組みと手順を示す。コマンドはホストのリポジトリルートで実行する。CI での照合と落ちたときの手順は [文書の品質ゲート](../documentation-quality-gates.md#テーブル文書の照合) を参照する。
+テーブルやカラムを足す・変える開発者と AI エージェント向けに、テーブル文書を生成する仕組みと手順を示す。
 
 ## 仕組み
 
@@ -29,9 +29,11 @@ tbls の設定には機械的な設定だけを書き、文章や手で保つ一
 
 ## 説明の書き方
 
-migration で書く comment の書き方は [テーブルとカラムの説明の規約](../coding-conventions/database-comments.md) に従う。
+migration で書く comment の書き方は [DB のコーディング規約](coding-conventions.md) に従う。
 
 ## 生成
+
+コマンドはホストのリポジトリルートで実行する。
 
 migration を流したあと、次で両アプリの文書を生成する。test 用 DB を空にして schema.rb を流し込み直すので、test 用 DB のデータは消える。
 
@@ -48,4 +50,4 @@ migration・schema.rb・生成した文書を同じ PR にコミットする。�
 just check-table-docs
 ```
 
-tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、[Dependabot](../cicd/dependabot.md) が更新する。
+tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、Dependabot が更新する。
