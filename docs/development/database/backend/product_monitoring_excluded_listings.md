@@ -23,19 +23,13 @@ CREATE TABLE `product_monitoring_excluded_listings` (
 
 ## カラム
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
-| id | bigint |  | false | auto_increment |  |  |
-| platform | varchar(255) |  | false |  | [product_monitoring_crawl_results](product_monitoring_crawl_results.md) | サイト |
-| external_id | varchar(255) |  | false |  | [product_monitoring_crawl_results](product_monitoring_crawl_results.md) | サイト上の出品ID |
-| created_at | datetime(6) |  | false |  |  |  |
-| updated_at | datetime(6) |  | false |  |  |  |
-
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
+| 名前 | 型 | 既定値 | NULL を許す | 補足 | 説明 |
+| ---- | -- | ------ | ----------- | ---- | ---- |
+| id | bigint |  | false | auto_increment |  |
+| platform | varchar(255) |  | false |  | サイト |
+| external_id | varchar(255) |  | false |  | サイト上の出品ID |
+| created_at | datetime(6) |  | false |  |  |
+| updated_at | datetime(6) |  | false |  |  |
 
 ## 制約
 
@@ -56,19 +50,9 @@ CREATE TABLE `product_monitoring_excluded_listings` (
 ```mermaid
 erDiagram
 
-"product_monitoring_crawl_results" }o--o| "product_monitoring_excluded_listings" : ""
 
 "product_monitoring_excluded_listings" {
   bigint id PK
-  varchar_255_ platform
-  varchar_255_ external_id
-}
-"product_monitoring_crawl_results" {
-  bigint id PK
-  bigint crawl_setting_id FK
-  varchar_255_ platform
-  varchar_255_ external_id
-  varchar_255_ seller_id
 }
 ```
 

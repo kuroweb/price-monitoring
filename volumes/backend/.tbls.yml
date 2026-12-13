@@ -26,7 +26,6 @@ dict:
   Constraints: 制約
   Triggers: トリガー
   Relations: ER 図
-  Viewpoints: 機能ごとのまとめ
   Referenced Tables: 参照するテーブル
   Table Definition: テーブルの定義（SQL）
   Name: 名前
@@ -39,55 +38,6 @@ dict:
   Definition: 定義
   Extra Definition: 補足
   Labels: ラベル
-  Groups: グループ
-
-viewpoints:
-  - id: product-monitoring
-    name: 商品モニタリング
-    desc: 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。
-    tables:
-      - product_monitoring_crawl_settings
-      - product_monitoring_crawl_statuses
-      - product_monitoring_crawl_results
-      - product_monitoring_excluded_listings
-      - product_monitoring_excluded_sellers
-      - product_monitoring_monitors
-      - product_monitoring_daily_market_prices
-  - id: backmarket-monitoring
-    name: Backmarket モニタリング
-    desc: 収集設定ごとに Backmarket の出品を取得し、値が変わったときだけ収集結果に履歴を足す。
-    tables:
-      - backmarket_monitoring_watch_targets
-      - backmarket_monitoring_watch_results
-  - id: users
-    name: 会員
-    desc: BFF にログインした会員。認証は Provider が行う。
-    tables:
-      - users
-
-relations:
-  - table: product_monitoring_crawl_results
-    columns:
-      - platform
-      - external_id
-    cardinality: zero or more
-    parentTable: product_monitoring_excluded_listings
-    parentColumns:
-      - platform
-      - external_id
-    parentCardinality: zero or one
-    def: 外部キーのない platform と external_id の照合
-  - table: product_monitoring_crawl_results
-    columns:
-      - platform
-      - seller_id
-    cardinality: zero or more
-    parentTable: product_monitoring_excluded_sellers
-    parentColumns:
-      - platform
-      - seller_id
-    parentCardinality: zero or one
-    def: 外部キーのない platform と seller_id の照合
 
 lint:
   requireTableComment:
@@ -98,5 +48,3 @@ lint:
       - id
       - created_at
       - updated_at
-  requireViewpoints:
-    enabled: true

@@ -48,8 +48,8 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | ---- | -- | ------ | ----------- | ---- | ------ | ---- |
 | id | bigint |  | false | auto_increment |  |  |
 | crawl_setting_id | bigint |  | false |  | [product_monitoring_crawl_settings](product_monitoring_crawl_settings.md) | 集めた収集設定 |
-| platform | varchar(255) |  | false |  | [product_monitoring_excluded_listings](product_monitoring_excluded_listings.md) [product_monitoring_excluded_sellers](product_monitoring_excluded_sellers.md) | サイト |
-| external_id | varchar(255) |  | false |  | [product_monitoring_excluded_listings](product_monitoring_excluded_listings.md) | サイト上の出品ID。`platform` との組で出品を表す |
+| platform | varchar(255) |  | false |  |  | サイト |
+| external_id | varchar(255) |  | false |  |  | サイト上の出品ID。`platform` との組で出品を表す |
 | name | varchar(255) |  | false |  |  | 出品名 |
 | product_url | text |  | false |  |  | 商品ページの URL |
 | thumbnail_url | text |  | true |  |  | サムネイルの URL |
@@ -61,13 +61,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | created_at | datetime(6) |  | false |  |  | 初めて保存した日時。新着通知の範囲はこの日時で区切る |
 | updated_at | datetime(6) |  | false |  |  |  |
 | recency_at | datetime(6) |  | true |  |  | 新着順に並べる時刻 |
-| seller_id | varchar(255) |  | true |  | [product_monitoring_excluded_sellers](product_monitoring_excluded_sellers.md) | サイト上の出品者ID。分からないときは NULL |
-
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
+| seller_id | varchar(255) |  | true |  |  | サイト上の出品者ID。分からないときは NULL |
 
 ## 制約
 
@@ -99,28 +93,13 @@ CREATE TABLE `product_monitoring_crawl_results` (
 erDiagram
 
 "product_monitoring_crawl_results" }o--|| "product_monitoring_crawl_settings" : ""
-"product_monitoring_crawl_results" }o--o| "product_monitoring_excluded_listings" : ""
-"product_monitoring_crawl_results" }o--o| "product_monitoring_excluded_sellers" : ""
 
 "product_monitoring_crawl_results" {
   bigint id PK
   bigint crawl_setting_id FK
-  varchar_255_ platform
-  varchar_255_ external_id
-  varchar_255_ seller_id
 }
 "product_monitoring_crawl_settings" {
   bigint id PK
-}
-"product_monitoring_excluded_listings" {
-  bigint id PK
-  varchar_255_ platform
-  varchar_255_ external_id
-}
-"product_monitoring_excluded_sellers" {
-  bigint id PK
-  varchar_255_ platform
-  varchar_255_ seller_id
 }
 ```
 

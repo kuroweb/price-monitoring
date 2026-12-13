@@ -26,7 +26,6 @@ dict:
   Constraints: 制約
   Triggers: トリガー
   Relations: ER 図
-  Viewpoints: 機能ごとのまとめ
   Referenced Tables: 参照するテーブル
   Table Definition: テーブルの定義（SQL）
   Name: 名前
@@ -39,41 +38,6 @@ dict:
   Definition: 定義
   Extra Definition: 補足
   Labels: ラベル
-  Groups: グループ
-
-viewpoints:
-  - id: users
-    name: 会員
-    desc: Provider に登録した会員。メールアドレスとパスワードでログインする。
-    tables:
-      - users
-  - id: oidc
-    name: OIDC の認可
-    desc: Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。
-    tables:
-      - oauth_applications
-      - oauth_access_grants
-      - oauth_access_tokens
-      - oauth_openid_requests
-      - users
-
-relations:
-  - table: oauth_access_grants
-    columns:
-      - resource_owner_id
-    parentTable: users
-    parentColumns:
-      - id
-    def: 外部キーのない resource_owner_id の照合
-  - table: oauth_access_tokens
-    columns:
-      - resource_owner_id
-    cardinality: zero or more
-    parentTable: users
-    parentColumns:
-      - id
-    parentCardinality: zero or one
-    def: 外部キーのない resource_owner_id の照合
 
 lint:
   requireTableComment:
@@ -84,8 +48,6 @@ lint:
       - id
       - created_at
       - updated_at
-  requireViewpoints:
-    enabled: true
 
 lintExclude:
   - oauth_*

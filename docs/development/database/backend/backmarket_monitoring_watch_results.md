@@ -47,12 +47,6 @@ CREATE TABLE `backmarket_monitoring_watch_results` (
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [Backmarket モニタリング](viewpoint-backmarket-monitoring.md) | 収集設定ごとに Backmarket の出品を取得し、値が変わったときだけ収集結果に履歴を足す。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |

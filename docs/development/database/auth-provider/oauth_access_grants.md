@@ -31,7 +31,7 @@ CREATE TABLE `oauth_access_grants` (
 | 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 参照先 |
 | ---- | -- | ------ | ----------- | ---- | ------ | ------ |
 | id | bigint |  | false | auto_increment | [oauth_openid_requests](oauth_openid_requests.md) |  |
-| resource_owner_id | bigint |  | false |  |  | [users](users.md) |
+| resource_owner_id | bigint |  | false |  |  |  |
 | application_id | bigint |  | false |  |  | [oauth_applications](oauth_applications.md) |
 | token | varchar(255) |  | false |  |  |  |
 | expires_in | int |  | false |  |  |  |
@@ -39,12 +39,6 @@ CREATE TABLE `oauth_access_grants` (
 | scopes | varchar(255) |  | false |  |  |  |
 | created_at | datetime(6) |  | false |  |  |  |
 | revoked_at | datetime(6) |  | true |  |  |  |
-
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [OIDC の認可](viewpoint-oidc.md) | Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。 |
 
 ## 制約
 
@@ -69,20 +63,15 @@ CREATE TABLE `oauth_access_grants` (
 erDiagram
 
 "oauth_openid_requests" }o--|| "oauth_access_grants" : ""
-"oauth_access_grants" }o--|| "users" : ""
 "oauth_access_grants" }o--|| "oauth_applications" : ""
 
 "oauth_access_grants" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
 }
 "oauth_openid_requests" {
   bigint id PK
   bigint access_grant_id FK
-}
-"users" {
-  bigint id PK
 }
 "oauth_applications" {
   bigint id PK

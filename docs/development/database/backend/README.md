@@ -1,13 +1,5 @@
 # backend
 
-## 機能ごとのまとめ
-
-| 名前 | 説明 |
-| ---- | ----------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
-| [Backmarket モニタリング](viewpoint-backmarket-monitoring.md) | 収集設定ごとに Backmarket の出品を取得し、値が変わったときだけ収集結果に履歴を足す。 |
-| [会員](viewpoint-users.md) | BFF にログインした会員。認証は Provider が行う。 |
-
 ## テーブル一覧
 
 | 名前 | カラム | 説明 | 型 |
@@ -32,8 +24,6 @@ erDiagram
 "product_monitoring_crawl_results" }o--|| "product_monitoring_crawl_settings" : ""
 "product_monitoring_crawl_statuses" }o--|| "product_monitoring_crawl_settings" : ""
 "product_monitoring_daily_market_prices" }o--|| "product_monitoring_monitors" : ""
-"product_monitoring_crawl_results" }o--o| "product_monitoring_excluded_listings" : ""
-"product_monitoring_crawl_results" }o--o| "product_monitoring_excluded_sellers" : ""
 
 "backmarket_monitoring_watch_results" {
   bigint id PK
@@ -45,9 +35,6 @@ erDiagram
 "product_monitoring_crawl_results" {
   bigint id PK
   bigint crawl_setting_id FK
-  varchar_255_ platform
-  varchar_255_ external_id
-  varchar_255_ seller_id
 }
 "product_monitoring_crawl_settings" {
   bigint id PK
@@ -62,13 +49,9 @@ erDiagram
 }
 "product_monitoring_excluded_listings" {
   bigint id PK
-  varchar_255_ platform
-  varchar_255_ external_id
 }
 "product_monitoring_excluded_sellers" {
   bigint id PK
-  varchar_255_ platform
-  varchar_255_ seller_id
 }
 "product_monitoring_monitors" {
   bigint id PK

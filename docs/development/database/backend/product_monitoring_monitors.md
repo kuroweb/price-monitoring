@@ -44,12 +44,6 @@ CREATE TABLE `product_monitoring_monitors` (
 | newest_notification_enabled | tinyint(1) | 0 | false |  |  | 新着の通知評価を行うか |
 | newest_notified_until | datetime(6) |  | true |  |  | 新着通知で評価済みの範囲の終わり |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |

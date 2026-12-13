@@ -37,12 +37,6 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
 | updated_at | datetime(6) |  | false |  |  |  |
 | monitor_id | bigint |  | false |  | [product_monitoring_monitors](product_monitoring_monitors.md) | 集計したモニター |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |

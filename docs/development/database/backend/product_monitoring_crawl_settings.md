@@ -48,12 +48,6 @@ CREATE TABLE `product_monitoring_crawl_settings` (
 | crawl_interval_minutes | int | 10 | false |  |  | 取得間隔（分） |
 | crawl_enqueued_at | datetime(6) |  | true |  |  | 定期取得で最後に一覧ジョブを積んだ日時 |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [商品モニタリング](viewpoint-product-monitoring.md) | 収集設定が集めた出品を収集結果に保存し、モニターの抽出条件で選んで表示・通知・日次相場の集計に使う。モニターと収集結果のあいだには外部キーも列の対応もなく、読むときに抽出条件で選ぶ。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |
@@ -80,9 +74,6 @@ erDiagram
 "product_monitoring_crawl_results" {
   bigint id PK
   bigint crawl_setting_id FK
-  varchar_255_ platform
-  varchar_255_ external_id
-  varchar_255_ seller_id
 }
 "product_monitoring_crawl_statuses" {
   bigint id PK

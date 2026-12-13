@@ -1,12 +1,5 @@
 # Provider
 
-## 機能ごとのまとめ
-
-| 名前 | 説明 |
-| ---- | ----------- |
-| [会員](viewpoint-users.md) | Provider に登録した会員。メールアドレスとパスワードでログインする。 |
-| [OIDC の認可](viewpoint-oidc.md) | Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。 |
-
 ## テーブル一覧
 
 | 名前 | カラム | 説明 | 型 |
@@ -25,17 +18,13 @@ erDiagram
 "oauth_access_grants" }o--|| "oauth_applications" : ""
 "oauth_access_tokens" }o--|| "oauth_applications" : ""
 "oauth_openid_requests" }o--|| "oauth_access_grants" : ""
-"oauth_access_grants" }o--|| "users" : ""
-"oauth_access_tokens" }o--o| "users" : ""
 
 "oauth_access_grants" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
 }
 "oauth_access_tokens" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
 }
 "oauth_applications" {

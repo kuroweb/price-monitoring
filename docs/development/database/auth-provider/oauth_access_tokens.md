@@ -33,7 +33,7 @@ CREATE TABLE `oauth_access_tokens` (
 | 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 |
 | ---- | -- | ------ | ----------- | ---- | ------ |
 | id | bigint |  | false | auto_increment |  |
-| resource_owner_id | bigint |  | true |  | [users](users.md) |
+| resource_owner_id | bigint |  | true |  |  |
 | application_id | bigint |  | false |  | [oauth_applications](oauth_applications.md) |
 | token | varchar(255) |  | false |  |  |
 | refresh_token | varchar(255) |  | true |  |  |
@@ -42,12 +42,6 @@ CREATE TABLE `oauth_access_tokens` (
 | created_at | datetime(6) |  | false |  |  |
 | revoked_at | datetime(6) |  | true |  |  |
 | previous_refresh_token | varchar(255) |  | false |  |  |
-
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [OIDC の認可](viewpoint-oidc.md) | Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。 |
 
 ## 制約
 
@@ -73,16 +67,11 @@ CREATE TABLE `oauth_access_tokens` (
 ```mermaid
 erDiagram
 
-"oauth_access_tokens" }o--o| "users" : ""
 "oauth_access_tokens" }o--|| "oauth_applications" : ""
 
 "oauth_access_tokens" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
-}
-"users" {
-  bigint id PK
 }
 "oauth_applications" {
   bigint id PK

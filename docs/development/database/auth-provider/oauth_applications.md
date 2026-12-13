@@ -37,12 +37,6 @@ CREATE TABLE `oauth_applications` (
 | created_at | datetime(6) |  | false |  |  |
 | updated_at | datetime(6) |  | false |  |  |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [OIDC の認可](viewpoint-oidc.md) | Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |
@@ -70,12 +64,10 @@ erDiagram
 }
 "oauth_access_grants" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
 }
 "oauth_access_tokens" {
   bigint id PK
-  bigint resource_owner_id
   bigint application_id FK
 }
 ```

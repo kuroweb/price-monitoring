@@ -34,30 +34,23 @@ CREATE TABLE `users` (
 
 ## カラム
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
-| id | bigint |  | false | auto_increment | [oauth_access_grants](oauth_access_grants.md) [oauth_access_tokens](oauth_access_tokens.md) |  |
-| email | varchar(255) |  | false |  |  | メールアドレス。ログインに使い、会員ごとに一意 |
-| encrypted_password | varchar(255) |  | false |  |  | パスワードのハッシュ（Devise） |
-| reset_password_token | varchar(255) |  | true |  |  | パスワードの再設定に使うトークン。再設定を申し込んだときだけ入る |
-| reset_password_sent_at | datetime(6) |  | true |  |  | パスワードの再設定のメールを送った日時 |
-| remember_created_at | datetime(6) |  | true |  |  | ログインしたままにする設定を始めた日時 |
-| created_at | datetime(6) |  | false |  |  |  |
-| updated_at | datetime(6) |  | false |  |  |  |
-| sign_in_count | int |  | true |  |  | ログインした回数 |
-| current_sign_in_at | datetime(6) |  | true |  |  | 今回ログインした日時 |
-| last_sign_in_at | datetime(6) |  | true |  |  | 前回ログインした日時 |
-| current_sign_in_ip | varchar(255) |  | true |  |  | 今回ログインした IP アドレス |
-| last_sign_in_ip | varchar(255) |  | true |  |  | 前回ログインした IP アドレス |
-| admin | tinyint(1) | 0 | false |  |  | 管理者か。管理者だけが Doorkeeper の管理画面で OIDC クライアントを管理できる |
-| name | varchar(255) |  | false |  |  | 名前 |
-
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [会員](viewpoint-users.md) | Provider に登録した会員。メールアドレスとパスワードでログインする。 |
-| [OIDC の認可](viewpoint-oidc.md) | Doorkeeper が作るテーブル。Client（BFF）の登録と、発行した認可コード・トークンを持つ。会員との関連は外部キーのない resource_owner_id で表す。 |
+| 名前 | 型 | 既定値 | NULL を許す | 補足 | 説明 |
+| ---- | -- | ------ | ----------- | ---- | ---- |
+| id | bigint |  | false | auto_increment |  |
+| email | varchar(255) |  | false |  | メールアドレス。ログインに使い、会員ごとに一意 |
+| encrypted_password | varchar(255) |  | false |  | パスワードのハッシュ（Devise） |
+| reset_password_token | varchar(255) |  | true |  | パスワードの再設定に使うトークン。再設定を申し込んだときだけ入る |
+| reset_password_sent_at | datetime(6) |  | true |  | パスワードの再設定のメールを送った日時 |
+| remember_created_at | datetime(6) |  | true |  | ログインしたままにする設定を始めた日時 |
+| created_at | datetime(6) |  | false |  |  |
+| updated_at | datetime(6) |  | false |  |  |
+| sign_in_count | int |  | true |  | ログインした回数 |
+| current_sign_in_at | datetime(6) |  | true |  | 今回ログインした日時 |
+| last_sign_in_at | datetime(6) |  | true |  | 前回ログインした日時 |
+| current_sign_in_ip | varchar(255) |  | true |  | 今回ログインした IP アドレス |
+| last_sign_in_ip | varchar(255) |  | true |  | 前回ログインした IP アドレス |
+| admin | tinyint(1) | 0 | false |  | 管理者か。管理者だけが Doorkeeper の管理画面で OIDC クライアントを管理できる |
+| name | varchar(255) |  | false |  | 名前 |
 
 ## 制約
 
@@ -80,21 +73,9 @@ CREATE TABLE `users` (
 ```mermaid
 erDiagram
 
-"oauth_access_grants" }o--|| "users" : ""
-"oauth_access_tokens" }o--o| "users" : ""
 
 "users" {
   bigint id PK
-}
-"oauth_access_grants" {
-  bigint id PK
-  bigint resource_owner_id
-  bigint application_id FK
-}
-"oauth_access_tokens" {
-  bigint id PK
-  bigint resource_owner_id
-  bigint application_id FK
 }
 ```
 

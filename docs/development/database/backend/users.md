@@ -36,12 +36,6 @@ CREATE TABLE `users` (
 | provider_name | varchar(255) |  | false |  | ログインに使った Provider の名前 |
 | provider_uid | varchar(255) |  | false |  | Provider での会員の識別子 |
 
-## 機能ごとのまとめ
-
-| 名前 | 定義 |
-| ---- | ---------- |
-| [会員](viewpoint-users.md) | BFF にログインした会員。認証は Provider が行う。 |
-
 ## 制約
 
 | 名前 | 型 | 定義 |
