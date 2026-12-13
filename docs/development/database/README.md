@@ -3,5 +3,5 @@
 | 文書 | 内容 |
 | --- | --- |
 | [テーブル文書](table-docs.md) | テーブルとカラムの説明の書き方と、テーブル文書の生成の手順 |
-| [backend のテーブル](backend/README.md) | BFF / batch のテーブル・カラム・インデックス・外部キーと説明。DB から生成する |
-| [Provider のテーブル](auth-provider/README.md) | Provider のテーブル・カラム・インデックス・外部キーと説明。DB から生成する |
+| [backend-db](backend-db/README.md) | BFF と batch が共有する DB のテーブル・カラム・インデックス・外部キーと説明。backend の schema.rb から生成する |
+| [auth-provider-db](auth-provider-db/README.md) | Provider の DB のテーブル・カラム・インデックス・外部キーと説明。auth-provider の schema.rb（primary）から生成し、本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable のテーブルは含めない |

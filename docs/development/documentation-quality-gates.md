@@ -97,7 +97,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../.github/workflows/ci-pr.yml) の `backend_table_docs` と `auth_provider_table_docs` ジョブが、各アプリの schema.rb・`.tbls.yml`・Gemfile.lock・生成した文書、tbls のイメージ、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
+[ci-pr.yml](../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
 
 | 検査 | コマンド | 落ちるとき |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ flowchart TD
 ```
 
 1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[説明の書き方](database/table-docs.md#説明の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
-2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か `.tbls.yml` に移す。
+2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か tbls の設定に移す。
 3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
 
 落ちたときのログは次の形になる。
@@ -131,8 +131,8 @@ users.provider_uid: column comment required.
 ```
 
 ```text
-diff 'docs/development/database/backend/users.md' 'my://root@backend-db:3306/backend_test users'
---- docs/development/database/backend/users.md
+diff 'docs/development/database/backend-db/users.md' 'my://root@backend-db:3306/backend_test users'
+--- docs/development/database/backend-db/users.md
 +++ my://root@backend-db:3306/backend_test users
 ```
 

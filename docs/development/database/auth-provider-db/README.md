@@ -1,4 +1,4 @@
-# Provider
+# auth-provider-db
 
 ## Tables
 

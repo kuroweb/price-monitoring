@@ -1,7 +1,7 @@
-# テーブルとカラムの説明は DB の comment に書く。ここには comments を書かない
-name: backend
+# backend-db の DB の文書。入力は backend の schema.rb を空の DB に流し込んだもの
+name: backend-db
 dsn: my://root@backend-db:3306/backend_test
-docPath: docs/development/database/backend
+docPath: docs/development/database/backend-db
 disableOutputSchema: true
 
 exclude:
