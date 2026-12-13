@@ -46,6 +46,7 @@ jobs:
             backend_ci:
               - 'volumes/backend/**'
               - 'containers/backend/**'
+              - 'containers/mysql/**'
               - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
@@ -59,6 +60,7 @@ jobs:
             auth_provider_ci:
               - 'volumes/auth-provider/**'
               - 'containers/auth-provider/**'
+              - 'containers/mysql/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
