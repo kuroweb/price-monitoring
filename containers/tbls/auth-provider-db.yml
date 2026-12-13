@@ -1,4 +1,3 @@
-# auth-provider-db の DB の文書。入力は auth-provider の schema.rb（primary）を空の DB に流し込んだもの
 name: auth-provider-db
 dsn: my://root@auth-provider-db:3306/backend_test
 docPath: docs/development/database/auth-provider-db
