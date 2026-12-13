@@ -1,0 +1,23 @@
+# 共通のコーディング規約
+
+backend・frontend・Provider のコードを書く開発者と AI エージェント向けに、すべてのアプリに当てはまる名前・コメント・テストの説明文の決まりを定める。
+
+## 機能の名前
+
+- 機能ごとに英語の名前を一つ決め、backend の名前空間とテーブル名、frontend のディレクトリ名に同じ名前を使う。商品モニタリングは `ProductMonitoring::`・`product_monitoring_`・`product-monitoring/`、Backmarket モニタリングは `BackmarketMonitoring::`・`backmarket_monitoring_`・`backmarket-monitoring/` である。
+- 機能どうしはコードを参照しない。同じ処理が要るときも、それぞれの機能に持つ。frontend で機能をまたいで使うものは、機能の外（`components/ui/`・`lib/`）に置く。
+
+## コメント
+
+- コメントには、コードを読んでも分からない理由（外部仕様の制約、回避策、一見おかしく見える判断の根拠）だけを1行で書く。
+- コードの言い換え、経緯・変更履歴、docs や PR 本文にある説明、セクションの区切り、使っていないコードのコメントアウトは書かない。
+
+| 書く | 書かない |
+| --- | --- |
+| `# WAF（SiteGuard）が古い User-Agent を HTTP 500 で拒否するため、新しい User-Agent で取得する` | `# 送信できたら true を返す`（戻り値の言い換え） |
+| `// 初期値には入力欄の maxLength が効かないため、name 列の上限 255 文字に収める` | `## associations ##`（セクションの区切り） |
+
+## テストの説明文
+
+- RSpec の `describe`・`context`・`it`・`shared_examples` と、Vitest の `describe`・`it`・`test` の説明文は日本語で書く。クラス・モジュール・メソッド・関数・コンポーネントを指す `describe` はそのまま使う。
+- `it`・`test` は振る舞いを「〜こと」で終え、RSpec の `context` は「〜とき」「〜場合」で条件を表す。コード上の識別子や HTTP ステータスはそのまま使ってよい。

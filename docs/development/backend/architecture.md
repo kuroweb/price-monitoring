@@ -2,7 +2,7 @@
 
 backend（BFF と batch）を変更する開発者向けに、controller・model・service・job の各層に書くものと書かないものを定める。
 
-置き場所・名前・エラー処理などの書き方は [コーディング規約](../coding-conventions.md#backend)、機能ごとの処理は各機能の内部仕様（[商品モニタリング](../../features/product-monitoring/internal-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/internal-spec.md)）を参照する。
+置き場所・名前・エラー処理などの書き方は [backend の規約](../coding-conventions/backend.md)、機能ごとの処理は各機能の内部仕様（[商品モニタリング](../../features/product-monitoring/internal-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/internal-spec.md)）を参照する。
 
 ## 層
 

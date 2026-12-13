@@ -2,7 +2,7 @@
 
 frontend を変更する開発者向けに、page・layout・component・api・共通部品の各層に書くものと書かないものを定める。
 
-置き場所・名前・エラー表示・テストなどの書き方は [コーディング規約](../coding-conventions.md#frontend)、画面ごとの振る舞いは各機能の外部仕様（[商品モニタリング](../../features/product-monitoring/external-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/external-spec.md)）を参照する。
+置き場所・名前・エラー表示などの書き方は [frontend の規約](../coding-conventions/frontend.md)、テストの書き方は [frontend のテストの規約](../coding-conventions/frontend-testing.md)、画面ごとの振る舞いは各機能の外部仕様（[商品モニタリング](../../features/product-monitoring/external-spec.md)・[Backmarket モニタリング](../../features/backmarket-monitoring/external-spec.md)）を参照する。
 
 ## 層
 

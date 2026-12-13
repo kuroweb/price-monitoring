@@ -22,10 +22,10 @@
 | 機能の目的・仕様・制約、処理やデータの意味 | 機能文書。横断的な流れや、データの生成・参照・更新・削除に必要な関係を書く |
 | プロジェクトの用語 | [GLOSSARY.md](../../GLOSSARY.md) |
 | 機能の操作手順 | 機能文書内、または同じ機能配下の目的別文書。仕様を複製せず、操作に必要な注意と仕様へのリンクを書く |
-| コードの書き方（命名・配置・コメント・テスト・エラー処理） | [コーディング規約](coding-conventions.md)。共通の決まりと backend・frontend ごとの決まりを節で分ける |
+| コードの書き方（命名・配置・コメント・テスト・エラー処理） | [コーディング規約](coding-conventions/README.md)。共通の決まりと、backend・frontend などの対象ごとの決まりをファイルで分ける。ほかの文書には規約の本文を書かず、該当するファイルへリンクする |
 | backend・frontend の層の責務 | 各レイヤーの architecture（[backend](backend/architecture.md)・[frontend](frontend/architecture.md)）。層ごとに書くもの・書かないものと呼び出しの向きだけを書き、書き方はコーディング規約へ、機能固有の振る舞いは機能文書へリンクする |
-| API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。API を変える手順と書き方は [API スキーマ](api-schema.md) |
-| DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。文書は schema.rb から作った DB を tbls が読んで生成する（[テーブル文書](database/table-docs.md)）。生成した文書は手で直さず、機能文書に複製しない |
+| API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。API を変える手順は [API スキーマ](api-schema.md)、TypeSpec の書き方は [API スキーマの規約](coding-conventions/api-schema.md) |
+| DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。comment の書き方は [テーブルとカラムの説明の規約](coding-conventions/database-comments.md)。文書は schema.rb から作った DB を tbls が読んで生成する（[テーブル文書](database/table-docs.md)）。生成した文書は手で直さず、機能文書に複製しない |
 | 機能ごとのテーブルのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../features/product-monitoring/database.md)）。手で書く。テーブル文書の生成の設定（tbls の設定）には、まとめや関連の文章を書かない。機能文書がまだ無い領域は、テーブル文書の外部キーだけで示す |
 | 個別の作業時点の要件・判断・検証記録 | AI-DLC の intent。実装後の現行仕様や手順は `docs/` に置く |
 

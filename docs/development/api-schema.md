@@ -1,10 +1,10 @@
 # API スキーマ
 
-BFF の API を追加・変更する開発者向けに、TypeSpec で書いた API スキーマから OpenAPI と frontend の型を出力し、backend と frontend を合わせる手順と書き方の注意をまとめる。コマンドはホストのリポジトリルートから実行する。
+BFF の API を追加・変更する開発者向けに、TypeSpec で書いた API スキーマから OpenAPI と frontend の型を出力し、backend と frontend を合わせる手順をまとめる。コマンドはホストのリポジトリルートから実行する。
 
 ## 構成
 
-API スキーマの正本は `volumes/api-schema/` の TypeSpec である。項目の意味、null の意味、制約は `@doc` に書く。出力した OpenAPI と frontend の型は生成物だが、レビューで差分を読めるようにコミットする。
+API スキーマの正本は `volumes/api-schema/` の TypeSpec である。項目の意味、null の意味、制約は `@doc` に書く。TypeSpec の書き方は [API スキーマの規約](coding-conventions/api-schema.md) に従う。出力した OpenAPI と frontend の型は生成物だが、レビューで差分を読めるようにコミットする。
 
 | ファイル | 役割 |
 | --- | --- |
@@ -34,19 +34,8 @@ TypeSpec を `api-schema` コンテナで出力し、`volumes/api-schema/generat
    just api-schema
    ```
 
-3. **backend を合わせる**: 実装と request spec を直す。request spec ではレスポンスの後に `assert_schema_conform(<ステータス>)` を呼び、リクエストとレスポンスを OpenAPI で検証する。不正な入力を送って 400 を確かめる spec は、リクエストの検証で先に落ちるので `assert_response_schema_confirm(<ステータス>)` でレスポンスだけ検証する。
-4. **frontend を合わせる**: `features/<機能>/api/types.ts` で、生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。クエリパラメータの型は `ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
+3. **backend を合わせる**: 実装と request spec を直す。request spec は [API スキーマの規約](coding-conventions/api-schema.md#request-spec) のとおりに OpenAPI で検証する。
+4. **frontend を合わせる**: `features/<機能>/api/types.ts` で、生成した型に [API スキーマの規約](coding-conventions/api-schema.md#frontend-の型) のとおりに名前を付ける。
 5. **確かめる**: [テスト](testing.md) の手順で RSpec・RuboCop と frontend の型検査・lint・テストを実行する。
 
 Pull Request では、TypeSpec を出力し直して `generated/` に差分が出るか、frontend の型を作り直して `types/api-schema.ts` に差分が出ると CI が落ちる。条件は [CI/CD のパイプライン](cicd/pipeline.md#pull-request-の自動テスト) を参照する。
-
-## 書き方の注意
-
-| 対象 | 書き方 | 理由 |
-| --- | --- | --- |
-| モデル | `@extension("additionalProperties", false)` を付ける | 実装がスキーマに無い項目を返すと committee が検出する。`...Record<never>` は `additionalProperties: { not: {} }` を出力するので使わない |
-| レスポンスの項目 | 省略可能（`?`）にせず、null を返す項目は `\| null` にする | `required` に入り、項目の欠落を committee が検出する |
-| モデルを参照する項目 | `@doc` を付けず、説明は参照先のモデルに書く | `@doc` を付けると `$ref` が `allOf` で包まれ、nullable と解釈されることがある。committee でも `allOf` で包んだ `$ref` には `nullable` が効かない |
-| クエリパラメータ | 配列・オブジェクトは `@query(#{ explode: true })` のように explode を明示し、Rails が受け取る形と合わせて確かめる | TypeSpec の `@query` は explode の既定値が false で、OpenAPI の既定値（true）と違う |
-| リクエストの既定値 | `enabled?: boolean = true` のように書く | OpenAPI の `default` になる。openapi-typescript は `--default-non-nullable false` で生成するので、既定値のある任意項目は型でも任意のまま |
-| 日時 | `offsetDateTime` | Rails がタイムゾーンのオフセット付きの ISO 8601 で返す |
