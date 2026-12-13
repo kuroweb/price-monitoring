@@ -85,6 +85,24 @@ test-frontend-watch *args:
 test-frontend-coverage *args:
 	docker compose exec frontend npm run test:coverage -- {{args}}
 
+table-docs:
+	docker compose run --rm backend bin/rails db:test:prepare
+	docker compose run --rm auth-provider bin/rails db:test:prepare
+	docker compose run --rm tbls-backend-db doc --rm-dist -c containers/tbls/backend-db.yml
+	docker compose run --rm tbls-auth-provider-db doc --rm-dist -c containers/tbls/auth-provider-db.yml
+
+check-table-docs:
+	#!/usr/bin/env sh
+	set -eu
+	docker compose run --rm backend bin/rails db:test:prepare
+	docker compose run --rm auth-provider bin/rails db:test:prepare
+	status=0
+	docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml || status=1
+	docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml || status=1
+	docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml || status=1
+	docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml || status=1
+	exit "$status"
+
 check-docs-sources:
 	scripts/docs-sources.sh check
 

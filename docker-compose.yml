@@ -3,16 +3,35 @@ x-oidc-client: &oidc-client
   OIDC_CLIENT_SECRET: "price-monitoring-development-secret"
   OIDC_REDIRECT_URI: "https://dev.price-monitoring.com/auth/auth_provider/callback"
 
+x-backend-db-connection: &backend-db-connection
+  DB_HOST_NAME: "backend-db"
+  DB_DATABASE_NAME: "rails"
+  DB_USER_NAME: "app"
+  DB_PASSWORD: "password"
+
+x-auth-provider-db-connection: &auth-provider-db-connection
+  DB_HOST_NAME: "auth-provider-db"
+  DB_DATABASE_NAME: "rails"
+  DB_USER_NAME: "app"
+  DB_PASSWORD: "password"
+
+x-tbls: &tbls
+  build:
+    context: .
+    dockerfile: containers/tbls/Dockerfile
+  # テーブルの文書を生成・照合するときだけ動かすので、just up では起動しない
+  profiles: ["tools"]
+  working_dir: /work
+  volumes:
+    - ./:/work
+
 x-backend: &backend
   build:
     context: .
     dockerfile: containers/backend/Dockerfile
   env_file: .env
   environment: &backend-environment
-    DB_HOST_NAME: "backend-db"
-    DB_DATABASE_NAME: "rails"
-    DB_USER_NAME: "app"
-    DB_PASSWORD: "password"
+    <<: *backend-db-connection
     REDIS_URL: "redis://backend-redis:6379"
     PLAYWRIGHT_URL: "ws://backend-playwright:8888/ws"
     ALLOWED_ORIGINS: "nginx,backend,dev.price-monitoring.com"
@@ -81,6 +100,14 @@ services:
       # ソースのマウントでイメージの node_modules を隠さない
       - /app/node_modules
 
+  tbls-backend-db:
+    <<: *tbls
+    environment: *backend-db-connection
+
+  tbls-auth-provider-db:
+    <<: *tbls
+    environment: *auth-provider-db-connection
+
   backend:
     <<: *backend
     environment:
@@ -124,11 +151,7 @@ services:
       - path: ./volumes/auth-provider/.env
         required: false
     environment:
-      <<: *oidc-client
-      DB_HOST_NAME: "auth-provider-db"
-      DB_DATABASE_NAME: "rails"
-      DB_USER_NAME: "app"
-      DB_PASSWORD: "password"
+      <<: [*oidc-client, *auth-provider-db-connection]
       REDIS_URL: "redis://auth-provider-redis:6379"
       ALLOWED_ORIGINS: "nginx,dev.auth-provider.com"
       DOMAIN_NAME: "dev.auth-provider.com"

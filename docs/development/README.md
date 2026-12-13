@@ -5,7 +5,7 @@
 | [backend](backend/README.md) | BFF / batch の層の責務・運用手順 |
 | [frontend](frontend/README.md) | frontend の層の責務・Lint の構成 |
 | [認証基盤](auth-provider/README.md) | Provider / Client の構成、認証固有の初回準備・検証・Kubernetes 運用 |
-| [DB](database/README.md) | BFF / batch のテーブル定義とカラムの意味 |
+| [DB](database/README.md) | BFF / batch と Provider のテーブル文書と、その生成の手順 |
 | [CI/CD と自動レビュー](cicd/README.md) | CI/CD、Dependabot、PR 自動レビュー、全イメージの手動デプロイ |
 | [運用手順](operations/README.md) | ローカル環境の起動・停止、依存関係の更新、本番ログの調査、調査用 MCP の導入 |
 | [ローカル開発環境の接続先](environment.md) | メインと worktree の接続先、API の接続経路 |
@@ -16,4 +16,4 @@
 | [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる |
 | [コーディング規約](coding-conventions.md) | コードの書き方（命名・配置・コメント・テスト・エラー処理） |
 | [文書規約](documentation-conventions.md) | 文書の配置・役割・正本、機能文書の設計、更新規約・記述規約 |
-| [文書の品質ゲート](documentation-quality-gates.md) | CI で文書と一次情報を照合する検査と落ちたときの手順、まだ入れていないゲート |
+| [文書の品質ゲート](documentation-quality-gates.md) | CI で文書を一次情報や DB と照合する検査と落ちたときの手順、まだ入れていないゲート |

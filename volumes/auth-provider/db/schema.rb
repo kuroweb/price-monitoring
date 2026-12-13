@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_17_230928) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
   create_table "oauth_access_grants", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "resource_owner_id", null: false
     t.bigint "application_id", null: false
@@ -59,21 +59,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_17_230928) do
     t.index ["access_grant_id"], name: "index_oauth_openid_requests_on_access_grant_id"
   end
 
-  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "email", default: "", null: false
-    t.string "encrypted_password", default: "", null: false
-    t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
-    t.datetime "remember_created_at"
+  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Provider に登録した会員を持つ。メールアドレスとパスワードでログインし、BFF には OIDC で会員を渡す。", force: :cascade do |t|
+    t.string "email", default: "", null: false, comment: "メールアドレス。ログインに使い、会員ごとに一意"
+    t.string "encrypted_password", default: "", null: false, comment: "パスワードのハッシュ（Devise）"
+    t.string "reset_password_token", comment: "パスワードの再設定に使うトークン。再設定を申し込んだときだけ入る"
+    t.datetime "reset_password_sent_at", comment: "パスワードの再設定のメールを送った日時"
+    t.datetime "remember_created_at", comment: "ログインしたままにする設定を始めた日時"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "sign_in_count"
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
-    t.string "current_sign_in_ip"
-    t.string "last_sign_in_ip"
-    t.boolean "admin", default: false, null: false
-    t.string "name", default: "", null: false
+    t.integer "sign_in_count", comment: "ログインした回数"
+    t.datetime "current_sign_in_at", comment: "今回ログインした日時"
+    t.datetime "last_sign_in_at", comment: "前回ログインした日時"
+    t.string "current_sign_in_ip", comment: "今回ログインした IP アドレス"
+    t.string "last_sign_in_ip", comment: "前回ログインした IP アドレス"
+    t.boolean "admin", default: false, null: false, comment: "管理者か。管理者だけが Doorkeeper の管理画面で OIDC クライアントを管理できる"
+    t.string "name", default: "", null: false, comment: "名前"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

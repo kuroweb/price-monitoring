@@ -1,6 +1,6 @@
 # 商品モニタリングの DB
 
-商品モニタリングのテーブル間の関連を確認する開発者向けに、ER 図で示す。カラム・インデックス・外部キーとカラムの意味は [テーブル定義](../../development/database/tables.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
+商品モニタリングのテーブル間の関連を確認する開発者向けに、ER図で示す。カラム・インデックス・外部キーとカラムの意味は [backend-db のテーブル文書](../../development/database/backend-db/README.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
 
 ## アソシエーション
 

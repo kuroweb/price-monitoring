@@ -1,0 +1,31 @@
+name: auth-provider-db
+dsn: my://${DB_USER_NAME}:${DB_PASSWORD}@${DB_HOST_NAME}:3306/backend_test
+docPath: docs/development/database/auth-provider-db
+disableOutputSchema: true
+
+exclude:
+  - schema_migrations
+  - ar_internal_metadata
+
+format:
+  hideColumnsWithoutValues: true
+
+er:
+  format: mermaid
+  hideDef: true
+  showColumnTypes:
+    related: true
+    primary: true
+
+lint:
+  requireTableComment:
+    enabled: true
+  requireColumnComment:
+    enabled: true
+    exclude:
+      - id
+      - created_at
+      - updated_at
+
+lintExclude:
+  - oauth_*
