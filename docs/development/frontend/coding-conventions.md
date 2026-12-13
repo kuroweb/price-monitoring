@@ -2,7 +2,9 @@
 
 frontend のコードとテストを書く開発者と AI エージェント向けに、層ごとに書くもの、置き場所と名前、API の呼び出し、エラー表示、読み込み中とモーダル、テストの決まりを定める。
 
-## 層
+## 規則
+
+### 層
 
 | 層 | 書くもの | 書かないもの（置く層） |
 | --- | --- | --- |
@@ -12,7 +14,7 @@ frontend のコードとテストを書く開発者と AI エージェント向�
 | api（`features/<機能>/api/`） | BFF との通信。request・response の型、HTTP の呼び出し、server action と再検証 | 画面の表示や状態の都合の処理（component） |
 | 共通部品（`components/ui/`・`lib/`） | 機能に依らない部品、HTTP クライアントと再検証の関数 | 機能ごとの条件分岐（component） |
 
-## 呼び出しの向き
+### 呼び出しの向き
 
 ```mermaid
 flowchart LR
@@ -28,7 +30,7 @@ flowchart LR
 
 page と component は、api のうち server action と型だけを使う。HTTP を呼ぶのは api だけである。共通部品からはほかの層を呼ばない。
 
-## 置き場所と名前
+### 置き場所と名前
 
 - 画面は `app/<機能>/` の `page.tsx` を入口にし、機能の中の画面はそのサブパスに置く。
 - 機能のコードは `features/<機能>/` に置き、中を種類で分ける。
@@ -43,32 +45,32 @@ page と component は、api のうち server action と型だけを使う。HTT
 - 機能に依らない部品は `components/ui/`、全画面に共通の枠（ヘッダー・サイドバー）は `components/layouts/`、機能に依らない関数は `lib/` に置く。
 - 画面の状態は component の state と hook に持たせ、React の Context は使わない。
 
-## API の呼び出し
+### API の呼び出し
 
 - HTTP は `lib/http-client.ts` の `http` で呼ぶ。request・response の型は、出力した OpenAPI の型から [API スキーマの規約](../api-schema.md#frontend-の型) のとおりに付ける。
 - server action は `api/actions.ts` に置き、更新の後に `lib/revalidate-paths.ts` の `revalidatePaths` で画面を再検証する。再検証する path は `actions.ts` に書く。
 - component・hook からは `api/actions.ts` の server action と `api/types.ts` の型だけを使い、リソースごとのファイルや `lib/http-client.ts` を直接呼ばない。
 
-## エラー表示
+### エラー表示
 
 - page で API の取得に失敗したら例外を投げ、`app/error.tsx` の画面で再試行を案内する。
 - 取得できて対象が0件のときは、取得の失敗と区別して、0件であることを表示する。
 
-## 読み込み中とモーダル
+### 読み込み中とモーダル
 
 - 画面の読み込み中は、機能ごとの `app/<機能>/loading.tsx` で、Layout・タブと `components/ui/PageLoading.tsx` を出す。
 - モーダルは `components/ui/ScrollableModalBox.tsx` の `ScrollableModal` で開く。`<dialog>` の `showModal` で開くので、フォーカスがモーダルの中に留まり、Esc で閉じる。失敗はトーストでなく、モーダルの中に `role='alert'` で出す。
 
-## テスト
+### テスト
 
-### 道具と置き場所
+#### 道具と置き場所
 
 - Vitest・React Testing Library・jsdom を使い、関数と同期 component、Client Component の振る舞いを検証する。
 - テストは `tests/` 配下に、対象の実装と同じディレクトリ構造で `*.test.ts` / `*.test.tsx` として置く。例: `features/backmarket-monitoring/components/WatchTargetsTable.tsx` に対して `tests/features/backmarket-monitoring/components/WatchTargetsTable.test.tsx`。
 - `describe` / `it` / `expect` / `vi` は `vitest` から明示的に import する。`@/` エイリアスはアプリと同じ `tsconfig.json` を参照する。
 - 共通の setup は `tests/setup.ts` に置き、DOM matcher の登録とテストごとの DOM の cleanup を行う。Next.js の API を一括でモックせず、必要な依存だけ各テストで制御する。
 
-### 書き方
+#### 書き方
 
 - UI は role・表示文言を使って検証し、操作には `@testing-library/user-event` を使う。
 - nuqs の URL state を操作する component は `NuqsTestingAdapter` で包み、クエリの更新を検証する。例は `tests/features/product-monitoring/components/CrawlResultSearch.test.tsx` である。
@@ -77,11 +79,15 @@ page と component は、api のうち server action と型だけを使う。HTT
 - server action は API の関数も実行し、HTTP の境界と `next/cache` をモックして、リクエストと画面の再検証を確かめる。
 - フォームは実際の入力・送信を通して、必須項目、送信データ、成功時の終了、失敗時の入力の保持を確かめる。
 
-### 対象外
+#### 対象外
 
 非同期 Server Component、実ブラウザ上の画面遷移、OIDC 認証は対象外である。これらを検証する E2E の基盤は無い。
 
-## 代表コード
+## 指針
+
+層の書き分けや置き場所に迷ったら、次のコードを見本にできる。
+
+### 代表コード
 
 | 何の例か | ファイル |
 | --- | --- |
