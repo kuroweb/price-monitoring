@@ -2,8 +2,6 @@
 
 開発参加者向けに、メインと worktree の接続先と、API の接続経路を示す。
 
-用語（ホスト・メイン・worktree・開発ホストなど）は [GLOSSARY.md](../../GLOSSARY.md#開発)、アプリのコマンドの実行場所は [AGENTS.md](../../AGENTS.md#コマンドの実行場所) の表を参照する。
-
 ## 接続先
 
 | 接続先 | メイン | worktree |
