@@ -1,11 +1,11 @@
 # product_monitoring_excluded_listings
 
-## 説明
+## Description
 
 利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。収集結果の表示・通知・日次相場の集計で、この組に一致する収集結果を外すのに使う。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_excluded_listings` (
@@ -21,31 +21,31 @@ CREATE TABLE `product_monitoring_excluded_listings` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- |
 | id | bigint |  | false | auto_increment |  |
 | platform | varchar(255) |  | false |  | サイト |
 | external_id | varchar(255) |  | false |  | サイト上の出品ID |
 | created_at | datetime(6) |  | false |  |  |
 | updated_at | datetime(6) |  | false |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | idx_on_platform_external_id_3209f903bd | UNIQUE | UNIQUE KEY idx_on_platform_external_id_3209f903bd (platform, external_id) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_platform_external_id_3209f903bd | UNIQUE KEY idx_on_platform_external_id_3209f903bd (platform, external_id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

@@ -1,11 +1,11 @@
 # users
 
-## 説明
+## Description
 
 Provider に登録した会員を持つ。メールアドレスとパスワードでログインし、BFF には OIDC で会員を渡す。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `users` (
@@ -32,10 +32,10 @@ CREATE TABLE `users` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- |
 | id | bigint |  | false | auto_increment |  |
 | email | varchar(255) |  | false |  | メールアドレス。ログインに使い、会員ごとに一意 |
 | encrypted_password | varchar(255) |  | false |  | パスワードのハッシュ（Devise） |
@@ -52,23 +52,23 @@ CREATE TABLE `users` (
 | admin | tinyint(1) | 0 | false |  | 管理者か。管理者だけが Doorkeeper の管理画面で OIDC クライアントを管理できる |
 | name | varchar(255) |  | false |  | 名前 |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | index_users_on_email | UNIQUE | UNIQUE KEY index_users_on_email (email) |
 | index_users_on_reset_password_token | UNIQUE | UNIQUE KEY index_users_on_reset_password_token (reset_password_token) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_users_on_email | UNIQUE KEY index_users_on_email (email) USING BTREE |
 | index_users_on_reset_password_token | UNIQUE KEY index_users_on_reset_password_token (reset_password_token) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

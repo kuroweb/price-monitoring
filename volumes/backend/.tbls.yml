@@ -18,27 +18,6 @@ er:
     related: true
     primary: true
 
-dict:
-  Tables: テーブル一覧
-  Description: 説明
-  Columns: カラム
-  Indexes: インデックス
-  Constraints: 制約
-  Triggers: トリガー
-  Relations: ER図
-  Referenced Tables: 参照するテーブル
-  Table Definition: テーブルの定義（SQL）
-  Name: 名前
-  Comment: 説明
-  Type: 型
-  Default: 既定値
-  Nullable: NULL を許す
-  Children: 参照元
-  Parents: 参照先
-  Definition: 定義
-  Extra Definition: 補足
-  Labels: ラベル
-
 lint:
   requireTableComment:
     enabled: true

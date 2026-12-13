@@ -1,11 +1,11 @@
 # product_monitoring_crawl_results
 
-## 説明
+## Description
 
 商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は商品モニタリングの内部仕様の「保存」を参照する。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_crawl_results` (
@@ -42,10 +42,10 @@ CREATE TABLE `product_monitoring_crawl_results` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Parents | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- | ------- |
 | id | bigint |  | false | auto_increment |  |  |
 | crawl_setting_id | bigint |  | false |  | [product_monitoring_crawl_settings](product_monitoring_crawl_settings.md) | 集めた収集設定 |
 | platform | varchar(255) |  | false |  |  | サイト |
@@ -63,17 +63,17 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | recency_at | datetime(6) |  | true |  |  | 新着順に並べる時刻 |
 | seller_id | varchar(255) |  | true |  |  | サイト上の出品者ID。分からないときは NULL |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_88eab5fb9c | FOREIGN KEY | FOREIGN KEY (crawl_setting_id) REFERENCES product_monitoring_crawl_settings (id) |
 | idx_on_crawl_setting_id_external_id_a6fd3476b8 | UNIQUE | UNIQUE KEY idx_on_crawl_setting_id_external_id_a6fd3476b8 (crawl_setting_id, external_id) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | idx_monitoring_crawl_results_lowest_price | KEY idx_monitoring_crawl_results_lowest_price (sold, price, id) USING BTREE |
 | idx_on_platform_seller_id_014862945a | KEY idx_on_platform_seller_id_014862945a (platform, seller_id) USING BTREE |
@@ -87,7 +87,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_crawl_setting_id_external_id_a6fd3476b8 | UNIQUE KEY idx_on_crawl_setting_id_external_id_a6fd3476b8 (crawl_setting_id, external_id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

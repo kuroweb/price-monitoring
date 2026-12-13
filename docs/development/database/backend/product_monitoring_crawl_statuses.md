@@ -1,11 +1,11 @@
 # product_monitoring_crawl_statuses
 
-## 説明
+## Description
 
 商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとのジョブなので、収集設定とサイトの組で一意。一覧ジョブを積むときに行を作り、ジョブが最終成功日時と最後に失敗した日時を更新する。失敗の原因はログで追うので持たない。収集設定の画面と、取得の失敗の Discord 通知が読む。記録の規則は商品モニタリングの内部仕様の「取得の状況」を参照する。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_crawl_statuses` (
@@ -25,10 +25,10 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Parents | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- | ------- |
 | id | bigint |  | false | auto_increment |  |  |
 | crawl_setting_id | bigint |  | false |  | [product_monitoring_crawl_settings](product_monitoring_crawl_settings.md) | 収集設定 |
 | platform | varchar(255) |  | false |  |  | サイト |
@@ -38,22 +38,22 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
 | created_at | datetime(6) |  | false |  |  | 初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える |
 | updated_at | datetime(6) |  | false |  |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_ff1de634a1 | FOREIGN KEY | FOREIGN KEY (crawl_setting_id) REFERENCES product_monitoring_crawl_settings (id) |
 | idx_on_crawl_setting_id_platform_04625c9807 | UNIQUE | UNIQUE KEY idx_on_crawl_setting_id_platform_04625c9807 (crawl_setting_id, platform) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_crawl_setting_id_platform_04625c9807 | UNIQUE KEY idx_on_crawl_setting_id_platform_04625c9807 (crawl_setting_id, platform) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

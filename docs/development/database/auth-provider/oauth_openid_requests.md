@@ -1,9 +1,9 @@
 # oauth_openid_requests
 
-## 説明
+## Description
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `oauth_openid_requests` (
@@ -18,29 +18,29 @@ CREATE TABLE `oauth_openid_requests` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 |
-| ---- | -- | ------ | ----------- | ---- | ------ |
+| Name | Type | Default | Nullable | Extra Definition | Parents |
+| ---- | ---- | ------- | -------- | ---------------- | ------- |
 | id | bigint |  | false | auto_increment |  |
 | access_grant_id | bigint |  | false |  | [oauth_access_grants](oauth_access_grants.md) |
 | nonce | varchar(255) |  | false |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_77114b3b09 | FOREIGN KEY | FOREIGN KEY (access_grant_id) REFERENCES oauth_access_grants (id) ON DELETE CASCADE |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | index_oauth_openid_requests_on_access_grant_id | KEY index_oauth_openid_requests_on_access_grant_id (access_grant_id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

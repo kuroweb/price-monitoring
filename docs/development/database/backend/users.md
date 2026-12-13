@@ -1,11 +1,11 @@
 # users
 
-## 説明
+## Description
 
 BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `users` (
@@ -24,10 +24,10 @@ CREATE TABLE `users` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- |
 | id | bigint |  | false | auto_increment |  |
 | name | text |  | true |  | 名前 |
 | created_at | datetime(6) |  | false |  |  |
@@ -36,22 +36,22 @@ CREATE TABLE `users` (
 | provider_name | varchar(255) |  | false |  | ログインに使った Provider の名前 |
 | provider_uid | varchar(255) |  | false |  | Provider での会員の識別子 |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | index_users_on_provider_name_and_provider_uid | UNIQUE | UNIQUE KEY index_users_on_provider_name_and_provider_uid (provider_name, provider_uid) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | index_users_on_email | KEY index_users_on_email (email) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_users_on_provider_name_and_provider_uid | UNIQUE KEY index_users_on_provider_name_and_provider_uid (provider_name, provider_uid) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

@@ -1,11 +1,11 @@
 # product_monitoring_monitors
 
-## 説明
+## Description
 
 モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_monitors` (
@@ -27,10 +27,10 @@ CREATE TABLE `product_monitoring_monitors` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Children | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | -------- | ------- |
 | id | bigint |  | false | auto_increment | [product_monitoring_daily_market_prices](product_monitoring_daily_market_prices.md) |  |
 | name | varchar(255) |  | false |  |  | 名前 |
 | enabled | tinyint(1) | 0 | false |  |  | 最安値の通知評価を行うか |
@@ -44,19 +44,19 @@ CREATE TABLE `product_monitoring_monitors` (
 | newest_notification_enabled | tinyint(1) | 0 | false |  |  | 新着の通知評価を行うか |
 | newest_notified_until | datetime(6) |  | true |  |  | 新着通知で評価済みの範囲の終わり |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

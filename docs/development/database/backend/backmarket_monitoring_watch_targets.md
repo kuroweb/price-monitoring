@@ -1,11 +1,11 @@
 # backmarket_monitoring_watch_targets
 
-## 説明
+## Description
 
 Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `backmarket_monitoring_watch_targets` (
@@ -25,10 +25,10 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Children | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | -------- | ------- |
 | id | bigint |  | false | auto_increment | [backmarket_monitoring_watch_results](backmarket_monitoring_watch_results.md) |  |
 | name | varchar(255) |  | false |  |  | 名前 |
 | seller_url | varchar(255) |  | false |  |  | 出品者ページの URL |
@@ -40,19 +40,19 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

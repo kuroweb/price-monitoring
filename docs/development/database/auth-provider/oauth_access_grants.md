@@ -1,9 +1,9 @@
 # oauth_access_grants
 
-## 説明
+## Description
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `oauth_access_grants` (
@@ -26,10 +26,10 @@ CREATE TABLE `oauth_access_grants` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 参照先 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ------ |
+| Name | Type | Default | Nullable | Extra Definition | Children | Parents |
+| ---- | ---- | ------- | -------- | ---------------- | -------- | ------- |
 | id | bigint |  | false | auto_increment | [oauth_openid_requests](oauth_openid_requests.md) |  |
 | resource_owner_id | bigint |  | false |  |  |  |
 | application_id | bigint |  | false |  |  | [oauth_applications](oauth_applications.md) |
@@ -40,24 +40,24 @@ CREATE TABLE `oauth_access_grants` (
 | created_at | datetime(6) |  | false |  |  |  |
 | revoked_at | datetime(6) |  | true |  |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_b4b53e07b8 | FOREIGN KEY | FOREIGN KEY (application_id) REFERENCES oauth_applications (id) |
 | index_oauth_access_grants_on_token | UNIQUE | UNIQUE KEY index_oauth_access_grants_on_token (token) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | index_oauth_access_grants_on_application_id | KEY index_oauth_access_grants_on_application_id (application_id) USING BTREE |
 | index_oauth_access_grants_on_resource_owner_id | KEY index_oauth_access_grants_on_resource_owner_id (resource_owner_id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_oauth_access_grants_on_token | UNIQUE KEY index_oauth_access_grants_on_token (token) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

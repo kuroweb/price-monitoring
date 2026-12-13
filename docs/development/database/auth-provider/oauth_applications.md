@@ -1,9 +1,9 @@
 # oauth_applications
 
-## 説明
+## Description
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `oauth_applications` (
@@ -23,10 +23,10 @@ CREATE TABLE `oauth_applications` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 |
-| ---- | -- | ------ | ----------- | ---- | ------ |
+| Name | Type | Default | Nullable | Extra Definition | Children |
+| ---- | ---- | ------- | -------- | ---------------- | -------- |
 | id | bigint |  | false | auto_increment | [oauth_access_grants](oauth_access_grants.md) [oauth_access_tokens](oauth_access_tokens.md) |
 | name | varchar(255) |  | false |  |  |
 | uid | varchar(255) |  | false |  |  |
@@ -37,21 +37,21 @@ CREATE TABLE `oauth_applications` (
 | created_at | datetime(6) |  | false |  |  |
 | updated_at | datetime(6) |  | false |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | index_oauth_applications_on_uid | UNIQUE | UNIQUE KEY index_oauth_applications_on_uid (uid) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_oauth_applications_on_uid | UNIQUE KEY index_oauth_applications_on_uid (uid) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

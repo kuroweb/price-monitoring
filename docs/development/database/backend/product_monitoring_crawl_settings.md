@@ -1,11 +1,11 @@
 # product_monitoring_crawl_settings
 
-## 説明
+## Description
 
 商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。定期取得は取得間隔と最後に一覧ジョブを積んだ日時から、取得する収集設定を選ぶ。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_crawl_settings` (
@@ -29,10 +29,10 @@ CREATE TABLE `product_monitoring_crawl_settings` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照元 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Children | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | -------- | ------- |
 | id | bigint |  | false | auto_increment | [product_monitoring_crawl_results](product_monitoring_crawl_results.md) [product_monitoring_crawl_statuses](product_monitoring_crawl_statuses.md) |  |
 | name | varchar(255) |  | false |  |  | 名前 |
 | enabled | tinyint(1) | 0 | false |  |  | 定期取得するか |
@@ -48,19 +48,19 @@ CREATE TABLE `product_monitoring_crawl_settings` (
 | crawl_interval_minutes | int | 10 | false |  |  | 取得間隔（分） |
 | crawl_enqueued_at | datetime(6) |  | true |  |  | 定期取得で最後に一覧ジョブを積んだ日時 |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

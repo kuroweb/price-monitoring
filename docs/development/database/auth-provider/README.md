@@ -1,8 +1,8 @@
 # Provider
 
-## テーブル一覧
+## Tables
 
-| 名前 | カラム | 説明 | 型 |
+| Name | Columns | Comment | Type |
 | ---- | ------- | ------- | ---- |
 | [oauth_access_grants](oauth_access_grants.md) | 9 |  | BASE TABLE |
 | [oauth_access_tokens](oauth_access_tokens.md) | 10 |  | BASE TABLE |
@@ -10,7 +10,7 @@
 | [oauth_openid_requests](oauth_openid_requests.md) | 3 |  | BASE TABLE |
 | [users](users.md) | 15 | Provider に登録した会員を持つ。メールアドレスとパスワードでログインし、BFF には OIDC で会員を渡す。 | BASE TABLE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

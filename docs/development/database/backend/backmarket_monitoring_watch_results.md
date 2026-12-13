@@ -1,11 +1,11 @@
 # backmarket_monitoring_watch_results
 
-## 説明
+## Description
 
 Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は Backmarket モニタリングの内部仕様の「保存」を参照する。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `backmarket_monitoring_watch_results` (
@@ -30,10 +30,10 @@ CREATE TABLE `backmarket_monitoring_watch_results` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Parents | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- | ------- |
 | id | bigint |  | false | auto_increment |  |  |
 | watch_target_id | bigint |  | false |  | [backmarket_monitoring_watch_targets](backmarket_monitoring_watch_targets.md) | 取得した収集設定 |
 | listing_id | bigint |  | false |  |  | Backmarket の出品ID |
@@ -47,22 +47,22 @@ CREATE TABLE `backmarket_monitoring_watch_results` (
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_3fea8ac383 | FOREIGN KEY | FOREIGN KEY (watch_target_id) REFERENCES backmarket_monitoring_watch_targets (id) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | idx_backmarket_monitoring_watch_results_on_listing | KEY idx_backmarket_monitoring_watch_results_on_listing (watch_target_id, listing_id, crawled_at) USING BTREE |
 | index_backmarket_monitoring_watch_results_on_watch_target_id | KEY index_backmarket_monitoring_watch_results_on_watch_target_id (watch_target_id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

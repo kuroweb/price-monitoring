@@ -1,8 +1,8 @@
 # backend
 
-## テーブル一覧
+## Tables
 
-| 名前 | カラム | 説明 | 型 |
+| Name | Columns | Comment | Type |
 | ---- | ------- | ------- | ---- |
 | [backmarket_monitoring_watch_results](backmarket_monitoring_watch_results.md) | 12 | Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は Backmarket モニタリングの内部仕様の「保存」を参照する。 | BASE TABLE |
 | [backmarket_monitoring_watch_targets](backmarket_monitoring_watch_targets.md) | 10 | Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。 | BASE TABLE |
@@ -15,7 +15,7 @@
 | [product_monitoring_monitors](product_monitoring_monitors.md) | 12 | モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。 | BASE TABLE |
 | [users](users.md) | 7 | BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。 | BASE TABLE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram

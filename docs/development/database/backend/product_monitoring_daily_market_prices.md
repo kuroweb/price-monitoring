@@ -1,11 +1,11 @@
 # product_monitoring_daily_market_prices
 
-## 説明
+## Description
 
 商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
 
 <details>
-<summary><strong>テーブルの定義（SQL）</strong></summary>
+<summary><strong>Table Definition</strong></summary>
 
 ```sql
 CREATE TABLE `product_monitoring_daily_market_prices` (
@@ -25,10 +25,10 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
 
 </details>
 
-## カラム
+## Columns
 
-| 名前 | 型 | 既定値 | NULL を許す | 補足 | 参照先 | 説明 |
-| ---- | -- | ------ | ----------- | ---- | ------ | ---- |
+| Name | Type | Default | Nullable | Extra Definition | Parents | Comment |
+| ---- | ---- | ------- | -------- | ---------------- | ------- | ------- |
 | id | bigint |  | false | auto_increment |  |  |
 | date | date |  | false |  |  | 日付 |
 | average_transaction_price | int |  | true |  |  | 平均取引価格。取引が無い日は NULL |
@@ -37,23 +37,23 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
 | updated_at | datetime(6) |  | false |  |  |  |
 | monitor_id | bigint |  | false |  | [product_monitoring_monitors](product_monitoring_monitors.md) | 集計したモニター |
 
-## 制約
+## Constraints
 
-| 名前 | 型 | 定義 |
+| Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_06e0aa351f | FOREIGN KEY | FOREIGN KEY (monitor_id) REFERENCES product_monitoring_monitors (id) |
 | idx_on_monitor_id_date_df939332ac | UNIQUE | UNIQUE KEY idx_on_monitor_id_date_df939332ac (monitor_id, date) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
-## インデックス
+## Indexes
 
-| 名前 | 定義 |
+| Name | Definition |
 | ---- | ---------- |
 | index_product_monitoring_daily_market_prices_on_monitor_id | KEY index_product_monitoring_daily_market_prices_on_monitor_id (monitor_id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_monitor_id_date_df939332ac | UNIQUE KEY idx_on_monitor_id_date_df939332ac (monitor_id, date) USING BTREE |
 
-## ER図
+## Relations
 
 ```mermaid
 erDiagram
