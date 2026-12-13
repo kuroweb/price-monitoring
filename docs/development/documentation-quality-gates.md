@@ -104,7 +104,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 | 説明の書き漏れ | `tbls lint` | 説明のないテーブル・カラムがある（`id`・`created_at`・`updated_at` と Provider の Doorkeeper のテーブルを除く） |
 | 生成し忘れ・手での直し | `tbls diff` | 生成し直した結果とコミットした文書が違う。ファイルの過不足も含む |
 
-`tbls diff` は `tbls lint` が落ちても動くので、一度の実行で両方の結果が出る。
+`tbls diff` は `tbls lint` が落ちても動くので、一度の実行で両方の結果が出る。`just check-table-docs` も、どれかが落ちても4つの検査を最後まで動かし、最後に非 0 で終わる。
 
 ### 落ちたときの手順
 
@@ -143,7 +143,7 @@ diff 'docs/development/database/backend-db/users.md' 'my://app:*****@backend-db:
 | 説明の中身の誤り | 検査は説明があるかしか見ない。PR の文書の差分で、説明を読んでレビューする |
 | コードの意味が変わったのに説明が古いこと | schema.rb が変わらないと検査は動かない。振る舞いを変えるときは、関係するカラムの説明も確かめる |
 | schema.rb に開発用 DB の余計な変更が混ざること | 文書は schema.rb どおりに生成されるので、照合は通る。PR の schema.rb の差分をレビューする |
-| CI が落ちたままのマージ | master にブランチ保護が無く、CI の結果はマージを止めない |
+| CI が落ちたままのマージ | 照合のジョブは必須チェックにしておらず、CI の結果はマージを止めない。マージする人が、マージの前に checks がすべて通っていることを見る |
 | インデックスの降順 | tbls のインデックスの表には降順が出ない。テーブルの定義（SQL）で確かめる |
 
 ## まだ入れていないゲート
