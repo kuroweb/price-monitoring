@@ -2,8 +2,8 @@
 
 | 文書 | 内容 |
 | --- | --- |
-| [backend](backend/README.md) | BFF / batch の層の責務・運用手順 |
-| [frontend](frontend/README.md) | frontend の層の責務・Lint の構成 |
+| [backend](backend/README.md) | BFF / batch のコーディング規約・運用手順 |
+| [frontend](frontend/README.md) | frontend のコーディング規約・Lint の構成 |
 | [認証基盤](auth-provider/README.md) | Provider / Client の構成、認証固有の初回準備・検証・Kubernetes 運用 |
 | [DB](database/README.md) | BFF / batch と Provider のテーブル文書と、その生成の手順 |
 | [CI/CD と自動レビュー](cicd/README.md) | CI/CD、Dependabot、PR 自動レビュー、全イメージの手動デプロイ |
