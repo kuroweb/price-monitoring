@@ -1,8 +1,8 @@
 # 認証基盤の Kubernetes 運用
 
-認証基盤を本番・integration で運用する人向けに、Kubernetes 上の構成と手動作業を解説する。手動作業は k8s ホストで実行する。
+認証基盤を本番・integration で運用する人向けに、Kubernetes 上の構成と手動作業を解説する。
 
-変更検出・CI・CD・全イメージの手動デプロイは [CI/CD のパイプライン](../cicd/pipeline.md) を参照する。
+手動作業は k8s ホストで実行する。
 
 Kubernetes マニフェストは k8s リポジトリの `manifests/price-monitoring` に統合する。環境ごとの namespace と全体構成は [ルート README](../../../README.md#production) を参照する。認証用の DB・Redis・Secret は `auth-provider-*` として分離する。
 

@@ -1,6 +1,10 @@
 # Provider の環境準備
 
-Provider のローカル環境を準備・作り直す開発者向けの手順。Provider / Client の配置は [認証基盤の構成](architecture.md) を参照する。以下は対象チェックアウトのリポジトリルートで実行する。
+Provider のローカル環境を準備・作り直す開発者向けの手順。
+
+## 前提
+
+以下は対象チェックアウトのリポジトリルートで実行する。
 
 ## 初回準備
 
@@ -22,7 +26,7 @@ development の [seed](../../../volumes/auth-provider/db/seeds.rb) は管理ユ�
 
 ローカルの認証設定を変えた場合は DB を作り直す。既存登録の移行コードや自動同期は用意しない。
 
-以下は **対象環境の Provider DB のデータを削除する操作**。管理ユーザー、クライアント、発行済みトークンを失う。Rails の開発用 `db:drop` は Provider の development / test DB が対象となり、BFF DB やメインの別 Compose project は対象にしない。test DB も消えるため、Provider の RSpec を実行する前に [テスト準備](verification.md#テスト準備) の `db:prepare` をやり直す。実行前に [対象環境の確認](../orca/worktree.md#対象環境の確認) を行う。
+以下は **対象環境の Provider DB のデータを削除する操作**。管理ユーザー、クライアント、発行済みトークンを失う。Rails の開発用 `db:drop` は Provider の development / test DB が対象となり、BFF DB やメインの別 Compose project は対象にしない。test DB も消えるため、Provider の RSpec を実行する前に、認証の検証の「テスト準備」の `db:prepare` をやり直す。実行前に [対象環境の確認](../orca/worktree.md#対象環境の確認) を行う。
 
 ```bash
 docker compose stop auth-provider

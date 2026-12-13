@@ -1,6 +1,6 @@
 # テーブル文書
 
-テーブルやカラムを足す・変える開発者と AI エージェント向けに、説明の書き方と、テーブル文書を生成する手順を示す。コマンドはホストのリポジトリルートで実行する。CI での照合と落ちたときの手順は [文書の品質ゲート](../documentation-quality-gates.md#テーブル文書の照合) を参照する。
+テーブルやカラムを足す・変える開発者と AI エージェント向けに、テーブル文書を生成する仕組みと手順を示す。
 
 ## 仕組み
 
@@ -29,17 +29,11 @@ tbls の設定には機械的な設定だけを書き、文章や手で保つ一
 
 ## 説明の書き方
 
-- 新しいテーブルとカラムは、`create_table` と各カラム、`add_column` に `comment:` を付ける。`change_table` の中で足すカラムにも付ける。
-- 説明を変えるときは `change_table_comment` と `change_column_comment` に `from:` と `to:` を渡す。`from:` が無いと rollback できない。
-- テーブルの説明は「〜を持つ。」で始め、何の行か、どの組で一意か、どこが読むかを書く。カラムの説明は、名前から分からない単位・NULL の意味・値の範囲を書く。
-- `id`・`created_at`・`updated_at` は説明がなくてよい。意味が特別なときだけ書く。Provider の Doorkeeper のテーブル（`oauth_*`）も説明がなくてよい。
-- 説明に Markdown のリンクを書かない。生成した文書の場所が変わるとリンクが切れるので、参照先は文書の名前と見出しで書く（「商品モニタリングの内部仕様の「保存」を参照する」）。
-- 長さの上限は、カラムが 1024 文字、テーブルが 2048 文字（MySQL 8.0）。
-- 機能ごとのまとめと、外部キーのない関連の意味は、tbls の設定ではなく各機能の DB 文書（[商品モニタリングの DB](../../features/product-monitoring/database.md) など）に書く。
-
-説明だけを変える migration も本番で ALTER TABLE を流す。MySQL 8.0 では comment の変更はテーブルを作り直さないが、実行中の長いトランザクションがあるとメタデータロックを待ち、その間に来た同じテーブルへのクエリも待たせる。
+migration で書く comment の書き方は [DB のコーディング規約](coding-conventions.md) に従う。
 
 ## 生成
+
+コマンドはホストのリポジトリルートで実行する。
 
 migration を流したあと、次で両アプリの文書を生成する。test 用 DB を空にして schema.rb を流し込み直すので、test 用 DB のデータは消える。
 
@@ -56,4 +50,4 @@ migration・schema.rb・生成した文書を同じ PR にコミットする。�
 just check-table-docs
 ```
 
-tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、[Dependabot](../cicd/dependabot.md) が更新する。
+tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、Dependabot が更新する。
