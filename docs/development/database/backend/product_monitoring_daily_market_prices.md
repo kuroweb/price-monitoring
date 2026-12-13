@@ -53,7 +53,7 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_monitor_id_date_df939332ac | UNIQUE KEY idx_on_monitor_id_date_df939332ac (monitor_id, date) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

@@ -87,7 +87,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_crawl_setting_id_external_id_a6fd3476b8 | UNIQUE KEY idx_on_crawl_setting_id_external_id_a6fd3476b8 (crawl_setting_id, external_id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

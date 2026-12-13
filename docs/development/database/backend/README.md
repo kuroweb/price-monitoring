@@ -15,7 +15,7 @@
 | [product_monitoring_monitors](product_monitoring_monitors.md) | 12 | モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。 | BASE TABLE |
 | [users](users.md) | 7 | BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。 | BASE TABLE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

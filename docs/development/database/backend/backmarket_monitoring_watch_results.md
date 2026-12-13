@@ -62,7 +62,7 @@ CREATE TABLE `backmarket_monitoring_watch_results` (
 | index_backmarket_monitoring_watch_results_on_watch_target_id | KEY index_backmarket_monitoring_watch_results_on_watch_target_id (watch_target_id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

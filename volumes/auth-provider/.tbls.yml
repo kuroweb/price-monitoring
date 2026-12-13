@@ -25,7 +25,7 @@ dict:
   Indexes: インデックス
   Constraints: 制約
   Triggers: トリガー
-  Relations: ER 図
+  Relations: ER図
   Referenced Tables: 参照するテーブル
   Table Definition: テーブルの定義（SQL）
   Name: 名前

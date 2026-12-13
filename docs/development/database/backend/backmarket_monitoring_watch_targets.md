@@ -52,7 +52,7 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

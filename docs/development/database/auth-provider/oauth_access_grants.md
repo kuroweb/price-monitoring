@@ -57,7 +57,7 @@ CREATE TABLE `oauth_access_grants` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_oauth_access_grants_on_token | UNIQUE KEY index_oauth_access_grants_on_token (token) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

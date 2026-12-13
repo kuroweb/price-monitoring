@@ -10,7 +10,7 @@
 | [oauth_openid_requests](oauth_openid_requests.md) | 3 |  | BASE TABLE |
 | [users](users.md) | 15 | Provider に登録した会員を持つ。メールアドレスとパスワードでログインし、BFF には OIDC で会員を渡す。 | BASE TABLE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

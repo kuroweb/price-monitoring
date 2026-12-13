@@ -68,7 +68,7 @@ CREATE TABLE `users` (
 | index_users_on_email | UNIQUE KEY index_users_on_email (email) USING BTREE |
 | index_users_on_reset_password_token | UNIQUE KEY index_users_on_reset_password_token (reset_password_token) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

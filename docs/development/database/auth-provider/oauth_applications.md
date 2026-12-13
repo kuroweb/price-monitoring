@@ -51,7 +51,7 @@ CREATE TABLE `oauth_applications` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_oauth_applications_on_uid | UNIQUE KEY index_oauth_applications_on_uid (uid) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

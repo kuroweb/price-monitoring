@@ -60,7 +60,7 @@ CREATE TABLE `product_monitoring_crawl_settings` (
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

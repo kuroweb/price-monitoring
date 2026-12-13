@@ -19,9 +19,9 @@ tbls が読むのは、schema.rb を空の test 用 DB に流し込んだもの�
 | 置くもの | 場所 |
 | --- | --- |
 | テーブル・カラムの説明 | migration の comment（DB） |
-| 接続先・出力先・見出しの日本語・ER 図の形式・検査の対象 | 各アプリの `.tbls.yml`（[backend](../../../volumes/backend/.tbls.yml)・[Provider](../../../volumes/auth-provider/.tbls.yml)） |
+| 接続先・出力先・見出しの日本語・ER図の形式・検査の対象 | 各アプリの `.tbls.yml`（[backend](../../../volumes/backend/.tbls.yml)・[Provider](../../../volumes/auth-provider/.tbls.yml)） |
 | 生成した文書 | [backend のテーブル](backend/README.md)・[Provider のテーブル](auth-provider/README.md) |
-| 機能ごとのまとめ、テーブル間の関連の意味と ER 図 | 各機能の DB 文書（手で書く） |
+| 機能ごとのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（手で書く） |
 
 `.tbls.yml` には機械的な設定だけを書き、文章や手で保つテーブルの一覧（`comments:`・`viewpoints:`・`relations:`）は書かない。`comments:` は DB の comment を上書きして説明の正本が二つになり、`viewpoints:` と `relations:` は各機能の DB 文書と重なる。
 

@@ -45,7 +45,7 @@ CREATE TABLE `product_monitoring_excluded_listings` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_platform_external_id_3209f903bd | UNIQUE KEY idx_on_platform_external_id_3209f903bd (platform, external_id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

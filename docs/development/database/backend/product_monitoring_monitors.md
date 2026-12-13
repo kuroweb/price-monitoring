@@ -56,7 +56,7 @@ CREATE TABLE `product_monitoring_monitors` (
 | ---- | ---------- |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

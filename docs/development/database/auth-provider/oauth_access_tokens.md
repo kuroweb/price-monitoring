@@ -62,7 +62,7 @@ CREATE TABLE `oauth_access_tokens` (
 | index_oauth_access_tokens_on_refresh_token | UNIQUE KEY index_oauth_access_tokens_on_refresh_token (refresh_token) USING BTREE |
 | index_oauth_access_tokens_on_token | UNIQUE KEY index_oauth_access_tokens_on_token (token) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

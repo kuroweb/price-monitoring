@@ -51,7 +51,7 @@ CREATE TABLE `users` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | index_users_on_provider_name_and_provider_uid | UNIQUE KEY index_users_on_provider_name_and_provider_uid (provider_name, provider_uid) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram

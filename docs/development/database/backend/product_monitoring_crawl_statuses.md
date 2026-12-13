@@ -53,7 +53,7 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
 | idx_on_crawl_setting_id_platform_04625c9807 | UNIQUE KEY idx_on_crawl_setting_id_platform_04625c9807 (crawl_setting_id, platform) USING BTREE |
 
-## ER 図
+## ER図
 
 ```mermaid
 erDiagram
