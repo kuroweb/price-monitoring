@@ -11,8 +11,8 @@ x-backend: &backend
   environment: &backend-environment
     DB_HOST_NAME: "backend-db"
     DB_DATABASE_NAME: "rails"
-    DB_USER_NAME: "root"
-    DB_PASSWORD: ""
+    DB_USER_NAME: "app"
+    DB_PASSWORD: "password"
     REDIS_URL: "redis://backend-redis:6379"
     PLAYWRIGHT_URL: "ws://backend-playwright:8888/ws"
     ALLOWED_ORIGINS: "nginx,backend,dev.price-monitoring.com"
@@ -33,13 +33,17 @@ x-backend: &backend
 x-mysql: &mysql
   image: mysql/mysql-server:8.0
   healthcheck:
-    test: ["CMD", "mysqladmin", "ping"]
+    # mysqladmin ping は認証に失敗しても成功を返すため
+    test: ["CMD", "/healthcheck.sh"]
     interval: 5s
     timeout: 5s
     retries: 5
+    start_period: 60s
   environment:
     MYSQL_ROOT_HOST: "%"
-    MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    MYSQL_ROOT_PASSWORD: "password"
+    MYSQL_USER: "app"
+    MYSQL_PASSWORD: "password"
   stdin_open: true
   tty: true
 
@@ -99,6 +103,7 @@ services:
     <<: *mysql
     volumes:
       - backend-db:/var/lib/mysql
+      - ./containers/mysql/initdb:/docker-entrypoint-initdb.d:ro
 
   backend-redis:
     <<: *redis
@@ -122,8 +127,8 @@ services:
       <<: *oidc-client
       DB_HOST_NAME: "auth-provider-db"
       DB_DATABASE_NAME: "rails"
-      DB_USER_NAME: "root"
-      DB_PASSWORD: ""
+      DB_USER_NAME: "app"
+      DB_PASSWORD: "password"
       REDIS_URL: "redis://auth-provider-redis:6379"
       ALLOWED_ORIGINS: "nginx,dev.auth-provider.com"
       DOMAIN_NAME: "dev.auth-provider.com"
@@ -142,6 +147,7 @@ services:
     <<: *mysql
     volumes:
       - auth-provider-db:/var/lib/mysql
+      - ./containers/mysql/initdb:/docker-entrypoint-initdb.d:ro
 
   auth-provider-redis:
     <<: *redis
