@@ -48,6 +48,7 @@ jobs:
             backend_ci:
               - 'volumes/backend/**'
               - 'containers/backend/**'
+              - 'containers/mysql/**'
               - 'volumes/api-schema/generated/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
@@ -61,6 +62,7 @@ jobs:
             auth_provider_ci:
               - 'volumes/auth-provider/**'
               - 'containers/auth-provider/**'
+              - 'containers/mysql/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
@@ -69,6 +71,7 @@ jobs:
               - 'volumes/backend/db/schema.rb'
               - 'volumes/backend/Gemfile.lock'
               - 'docs/development/database/backend-db/**'
+              - 'containers/mysql/**'
               - 'containers/tbls/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
@@ -76,6 +79,7 @@ jobs:
               - 'volumes/auth-provider/db/schema.rb'
               - 'volumes/auth-provider/Gemfile.lock'
               - 'docs/development/database/auth-provider-db/**'
+              - 'containers/mysql/**'
               - 'containers/tbls/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'

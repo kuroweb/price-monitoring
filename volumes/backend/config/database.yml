@@ -13,8 +13,6 @@ default: &default
   adapter: mysql2
   encoding: utf8mb4
   pool: 20 %>
-  username: root
-  password:
   host: localhost
 
 development:
