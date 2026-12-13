@@ -24,6 +24,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、OpenAPI から型を作り直し、lint・型検査・Vitest を実行。作り直した `types/api-schema.ts` がコミットと違えば落とす |
 | `volumes/api-schema/**` / `containers/api-schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI を出力し直し、`volumes/api-schema/generated/` がコミットと違えば落とす |
 | `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、backend と frontend の検証も実行 |
+| 各アプリの `db/schema.rb` / `.tbls.yml` / `Gemfile.lock`、`docs/development/database/` の生成した文書、`containers/tbls/**` | schema.rb を空の DB に流し込み、[テーブル文書の照合](../documentation-quality-gates.md#テーブル文書の照合)（`tbls lint` と `tbls diff`）を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
 | `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 

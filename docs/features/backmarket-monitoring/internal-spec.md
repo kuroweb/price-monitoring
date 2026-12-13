@@ -1,6 +1,6 @@
 # Backmarket モニタリングの内部仕様
 
-Backmarket モニタリングを変更する開発者向けに、取得・保存・通知とジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、テーブル定義は[テーブル定義](../../development/database/tables.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
+Backmarket モニタリングを変更する開発者向けに、取得・保存・通知とジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、カラムの意味は[Backmarket モニタリングのテーブル](../../development/database/backend/viewpoint-backmarket-monitoring.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
 
 ## 設計方針
 

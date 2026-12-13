@@ -1,49 +1,11 @@
 # 商品モニタリングの DB
 
-商品モニタリングのテーブル間の関連を確認する開発者向けに、ER 図で示す。カラム・インデックス・外部キーとカラムの意味は [テーブル定義](../../development/database/tables.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
+商品モニタリングのテーブル間の関連の意味を確認する開発者向けに、外部キーや列の対応で表せない関連を説明する。ER 図とカラム・インデックス・外部キー、各カラムの意味は、DB から生成した [商品モニタリングのテーブル](../../development/database/backend/viewpoint-product-monitoring.md)、保存の仕方は [内部仕様](internal-spec.md) を参照する。
 
 ## アソシエーション
 
-```mermaid
-erDiagram
-  product_monitoring_crawl_settings {
-    bigint id PK
-  }
-  product_monitoring_crawl_statuses {
-    bigint id PK
-    bigint crawl_setting_id FK
-    string platform
-  }
-  product_monitoring_crawl_results {
-    bigint id PK
-    bigint crawl_setting_id FK
-    string platform
-    string external_id
-    string seller_id
-  }
-  product_monitoring_excluded_listings {
-    bigint id PK
-    string platform
-    string external_id
-  }
-  product_monitoring_excluded_sellers {
-    bigint id PK
-    string platform
-    string seller_id
-  }
-  product_monitoring_monitors {
-    bigint id PK
-  }
-  product_monitoring_daily_market_prices {
-    bigint id PK
-    bigint monitor_id FK
-  }
-  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "1 対 0..多"
-  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_statuses : "1 対 0..多（サイトごと）"
-  product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "1 対 0..多"
-  product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
-  product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
-  product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"
-```
+収集結果は収集設定に、取得の状況は収集設定とサイトの組に、日次相場はモニターに属し、外部キーでつながる。収集設定やモニターを削除すると、属する行もアプリが一緒に消す。外部キーは参照されている行の削除を拒むだけで、一緒には消さない。
 
-収集結果は収集設定に、日次相場はモニターに属し、収集設定やモニターを削除すると一緒に消える。モニター・除外した出品・除外する出品者と収集結果のあいだには外部キーが無く、読むときに条件や値で照合する。
+モニターと収集結果のあいだには外部キーも列の対応もない。モニターは収集設定に紐付かず、全収集設定の収集結果から抽出条件で選んで読む。
+
+除外した出品と除外する出品者も、収集結果と外部キーでつながらない。読むときに、除外した出品は `platform` と `external_id` の組で、除外する出品者は `platform` と `seller_id` の組で収集結果と照合する。この2つの照合は、生成した ER 図にも外部キーのない関連として出る。

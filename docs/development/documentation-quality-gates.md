@@ -79,6 +79,8 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 一次情報を移したり改名したりしたら、`sources` のパスも直す。文書を直さずにハッシュだけを更新することが続く組は外す。`sources` が空になったら front matter ごと消す。
 
+生成する文書には組を付けない。[テーブル文書の照合](#テーブル文書の照合) のように、生成し直した結果とコミットした文書を比べるほうが、中身まで確かめられる。
+
 ### 防げないもの
 
 | 防げないもの | 理由と補い |
@@ -86,6 +88,63 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 | 書いた時点から誤っている値 | ハッシュは変化だけを見る。組を足すときとハッシュを更新するときに、文書を一次情報と照らす |
 | 対象外のファイル | `sources` に無いファイルの変更や、`sources` を持たない文書は検査しない。規約の更新規約に従い、変えた名前を `git grep` で `docs/` から探す |
 | 確かめずにハッシュだけ更新すること | 検査は更新した事実しか見ない。レビューでは、ハッシュの差分と、一次情報・文書の差分を見比べる |
+
+## テーブル文書の照合
+
+### 目的
+
+[テーブル文書](database/table-docs.md) の説明の書き漏れと、生成し忘れ・手での直しを止める。テーブル文書は schema.rb から作った DB を tbls が読んで生成するので、同じ手順で読み直した結果とコミットした文書を比べる。
+
+### いつ動き、何を検査するか
+
+[ci-pr.yml](../../.github/workflows/ci-pr.yml) の `backend_table_docs` と `auth_provider_table_docs` ジョブが、各アプリの schema.rb・`.tbls.yml`・Gemfile.lock・生成した文書、tbls のイメージ、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
+
+| 検査 | コマンド | 落ちるとき |
+| --- | --- | --- |
+| 説明の書き漏れ | `tbls lint` | 説明のないテーブル・カラムがある（`id`・`created_at`・`updated_at` と Provider の Doorkeeper のテーブルを除く）。どの `viewpoints:` にも入っていないテーブルがある |
+| 生成し忘れ・手での直し | `tbls diff` | 生成し直した結果とコミットした文書が違う。ファイルの過不足も含む |
+
+`tbls diff` は `tbls lint` が落ちても動くので、一度の実行で両方の結果が出る。
+
+### 落ちたときの手順
+
+```mermaid
+flowchart TD
+  fail["テーブル文書の照合が落ちる"] --> which{"どちらが落ちたか"}
+  which -- "tbls lint" --> comment["comment を付ける migration を書くか<br/>.tbls.yml の viewpoints に足す"]
+  which -- "tbls diff" --> regen["just table-docs で生成し直す"]
+  comment --> migrate["db:migrate で schema.rb を書き出す"]
+  migrate --> regen
+  regen --> commit["migration・schema.rb・文書を同じ PR にコミットする"]
+```
+
+1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[説明の書き方](database/table-docs.md#説明の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。テーブルがまとめに無いときは `.tbls.yml` の `viewpoints:` に足す。
+2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か `.tbls.yml` に移す。
+3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
+
+落ちたときのログは次の形になる。
+
+```text
+users.provider_uid: column comment required.
+
+1 detected
+```
+
+```text
+diff 'docs/development/database/backend/users.md' 'my://root@backend-db:3306/backend_test users'
+--- docs/development/database/backend/users.md
++++ my://root@backend-db:3306/backend_test users
+```
+
+### 防げないもの
+
+| 防げないもの | 理由と補い |
+| --- | --- |
+| 説明の中身の誤り | 検査は説明があるかしか見ない。PR の文書の差分で、説明を読んでレビューする |
+| コードの意味が変わったのに説明が古いこと | schema.rb が変わらないと検査は動かない。振る舞いを変えるときは、関係するカラムの説明も確かめる |
+| schema.rb に開発用 DB の余計な変更が混ざること | 文書は schema.rb どおりに生成されるので、照合は通る。PR の schema.rb の差分をレビューする |
+| CI が落ちたままのマージ | master にブランチ保護が無く、CI の結果はマージを止めない |
+| インデックスの降順 | tbls のインデックスの表には降順が出ない。テーブルの定義（SQL）で確かめる |
 
 ## まだ入れていないゲート
 
