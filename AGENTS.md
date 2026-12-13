@@ -32,7 +32,7 @@
 | `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
 | migration（テーブル・カラムの comment） | [docs/development/database/coding-conventions.md](docs/development/database/coding-conventions.md) |
 
-- コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。
+- コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。そのうえで、規則に合う既存実装を見本にする。
 - 「規則」は必ず守る。既存コードや自分の好みより優先する。
 - 「規則」に合わない既存コードを真似しない。
 - 「指針」は判断の材料にする。指針から外れるときは、PR 本文に理由を書く。

@@ -1,13 +1,13 @@
 # コーディング規約
 
-backend・frontend・Provider のコードを書く開発者と AI エージェント向けに、コンポーネントをまたいで当てはまる名前・コメント・テストの説明文の決まりを定める。
+backend・frontend・Provider のコードを書く開発者と AI エージェント向けに、コンポーネントをまたいで当てはまる名前・コメント・テストの説明文の決まりと、変更の範囲の指針を定める。
 
 ## 規則
 
 ### 機能の名前
 
 - 機能ごとに英語の名前を一つ決め、backend の名前空間とテーブル名、frontend のディレクトリ名に同じ名前を使う。商品モニタリングは `ProductMonitoring::`・`product_monitoring_`・`product-monitoring/`、Backmarket モニタリングは `BackmarketMonitoring::`・`backmarket_monitoring_`・`backmarket-monitoring/` である。
-- 機能どうしはコードを参照しない。同じ処理が要るときも、それぞれの機能に持つ。frontend で機能をまたいで使うものは、機能の外（`components/ui/`・`lib/`）に置く。
+- 機能どうしはコードを参照しない。同じ処理が要るときも、それぞれの機能に持つ。
 
 ### コメント
 
@@ -23,3 +23,9 @@ backend・frontend・Provider のコードを書く開発者と AI エージェ�
 
 - RSpec の `describe`・`context`・`it`・`shared_examples` と、Vitest の `describe`・`it`・`test` の説明文は日本語で書く。クラス・モジュール・メソッド・関数・コンポーネントを指す `describe` はそのまま使う。
 - `it`・`test` は振る舞いを「〜こと」で終え、RSpec の `context` は「〜とき」「〜場合」で条件を表す。コード上の識別子や HTTP ステータスはそのまま使ってよい。
+
+## 指針
+
+### 変更の範囲と可読性
+
+- 変更は最小スコープにし、可読性を優先するのを目安にする。

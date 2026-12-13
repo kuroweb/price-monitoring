@@ -14,6 +14,6 @@
 | [Orca](orca/README.md) | worktree での並行開発と、別の Mac から SSH target で使う手順 |
 | [AI-DLC](ai-dlc.md) | AI-DLC で機能の検討・実装を進める |
 | [API スキーマ](api-schema.md) | TypeSpec で API を変え、backend・frontend を合わせる手順と、TypeSpec・request spec・frontend の型の規約 |
-| [コーディング規約](coding-conventions.md) | コンポーネントをまたいで当てはまる名前・コメント・テストの説明文の決まり |
+| [コーディング規約](coding-conventions.md) | コンポーネントをまたいで当てはまる名前・コメント・テストの説明文の決まりと、変更の範囲の指針 |
 | [文書規約](documentation-conventions.md) | 文書の配置・種類とリンクの向き・正本、機能文書の設計、更新規約・記述規約の規則と指針 |
 | [文書の品質ゲート](documentation-quality-gates.md) | CI で文書を一次情報や DB と照合する検査と落ちたときの手順、まだ入れていないゲート |
