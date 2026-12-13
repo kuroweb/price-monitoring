@@ -77,6 +77,16 @@ services:
       # ソースのマウントでイメージの node_modules を隠さない
       - /app/node_modules
 
+  tbls:
+    build:
+      context: .
+      dockerfile: containers/tbls/Dockerfile
+    # テーブルの文書を生成・照合するときだけ動かすので、just up では起動しない
+    profiles: ["tools"]
+    working_dir: /work
+    volumes:
+      - ./:/work
+
   backend:
     <<: *backend
     environment:
