@@ -33,7 +33,7 @@ x-backend: &backend
 x-mysql: &mysql
   image: mysql/mysql-server:8.0
   healthcheck:
-    # mysqladmin ping は認証の失敗でも成功を返し、初期化中の一時サーバーにも応答するため、初期化の完了を確かめるイメージ同梱のスクリプトを使う
+    # mysqladmin ping は認証に失敗しても成功を返すため
     test: ["CMD", "/healthcheck.sh"]
     interval: 5s
     timeout: 5s
