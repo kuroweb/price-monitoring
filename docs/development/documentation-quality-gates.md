@@ -101,7 +101,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 | 検査 | コマンド | 落ちるとき |
 | --- | --- | --- |
-| 説明の書き漏れ | `tbls lint` | 説明のないテーブル・カラムがある（`id`・`created_at`・`updated_at` と Provider の Doorkeeper のテーブルを除く）。どの `viewpoints:` にも入っていないテーブルがある |
+| 説明の書き漏れ | `tbls lint` | 説明のないテーブル・カラムがある（`id`・`created_at`・`updated_at` と Provider の Doorkeeper のテーブルを除く） |
 | 生成し忘れ・手での直し | `tbls diff` | 生成し直した結果とコミットした文書が違う。ファイルの過不足も含む |
 
 `tbls diff` は `tbls lint` が落ちても動くので、一度の実行で両方の結果が出る。
@@ -111,14 +111,14 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 ```mermaid
 flowchart TD
   fail["テーブル文書の照合が落ちる"] --> which{"どちらが落ちたか"}
-  which -- "tbls lint" --> comment["comment を付ける migration を書くか<br/>.tbls.yml の viewpoints に足す"]
+  which -- "tbls lint" --> comment["comment を付ける migration を書く"]
   which -- "tbls diff" --> regen["just table-docs で生成し直す"]
   comment --> migrate["db:migrate で schema.rb を書き出す"]
   migrate --> regen
   regen --> commit["migration・schema.rb・文書を同じ PR にコミットする"]
 ```
 
-1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[説明の書き方](database/table-docs.md#説明の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。テーブルがまとめに無いときは `.tbls.yml` の `viewpoints:` に足す。
+1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[説明の書き方](database/table-docs.md#説明の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
 2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か `.tbls.yml` に移す。
 3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
 

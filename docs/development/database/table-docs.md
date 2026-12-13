@@ -19,10 +19,11 @@ tbls が読むのは、schema.rb を空の test 用 DB に流し込んだもの�
 | 置くもの | 場所 |
 | --- | --- |
 | テーブル・カラムの説明 | migration の comment（DB） |
-| 機能ごとのまとめ、外部キーのない関連、見出しの日本語、検査の対象 | 各アプリの `.tbls.yml`（[backend](../../../volumes/backend/.tbls.yml)・[Provider](../../../volumes/auth-provider/.tbls.yml)） |
+| 接続先・出力先・見出しの日本語・ER 図の形式・検査の対象 | 各アプリの `.tbls.yml`（[backend](../../../volumes/backend/.tbls.yml)・[Provider](../../../volumes/auth-provider/.tbls.yml)） |
 | 生成した文書 | [backend のテーブル](backend/README.md)・[Provider のテーブル](auth-provider/README.md) |
+| 機能ごとのまとめ、テーブル間の関連の意味と ER 図 | 各機能の DB 文書（手で書く） |
 
-`.tbls.yml` の `comments:` は使わない。DB の comment を上書きするので、説明の正本が二つになる。
+`.tbls.yml` には機械的な設定だけを書き、文章や手で保つテーブルの一覧（`comments:`・`viewpoints:`・`relations:`）は書かない。`comments:` は DB の comment を上書きして説明の正本が二つになり、`viewpoints:` と `relations:` は各機能の DB 文書と重なる。
 
 ## 説明の書き方
 
@@ -32,7 +33,7 @@ tbls が読むのは、schema.rb を空の test 用 DB に流し込んだもの�
 - `id`・`created_at`・`updated_at` は説明がなくてよい。意味が特別なときだけ書く。Provider の Doorkeeper のテーブル（`oauth_*`）も説明がなくてよい。
 - 説明に Markdown のリンクを書かない。生成した文書の場所が変わるとリンクが切れるので、参照先は文書の名前と見出しで書く（「商品モニタリングの内部仕様の「保存」を参照する」）。
 - 長さの上限は、カラムが 1024 文字、テーブルが 2048 文字（MySQL 8.0）。
-- 新しいテーブルは `.tbls.yml` の `viewpoints:` のどれかに足す。外部キーのない関連は `relations:` に書く。
+- 機能ごとのまとめと、外部キーのない関連の意味は、`.tbls.yml` ではなく各機能の DB 文書（[商品モニタリングの DB](../../features/product-monitoring/database.md) など）に書く。
 
 説明だけを変える migration も本番で ALTER TABLE を流す。MySQL 8.0 では comment の変更はテーブルを作り直さないが、実行中の長いトランザクションがあるとメタデータロックを待ち、その間に来た同じテーブルへのクエリも待たせる。
 
@@ -45,7 +46,7 @@ docker compose run --rm backend bin/rails db:migrate
 just table-docs
 ```
 
-migration・schema.rb・生成した文書を同じ PR にコミットする。生成した文書は手で直さない。直したいときは説明なら comment を、まとめや見出しなら `.tbls.yml` を変えて生成し直す。
+migration・schema.rb・生成した文書を同じ PR にコミットする。生成した文書は手で直さない。直したいときは説明なら comment を、見出しなら `.tbls.yml` を変えて生成し直す。
 
 コミットの前に、CI と同じ照合を次で行う。
 

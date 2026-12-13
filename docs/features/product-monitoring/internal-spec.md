@@ -1,6 +1,6 @@
 # 商品モニタリングの内部仕様
 
-商品モニタリングを変更する開発者向けに、取得・保存・抽出・通知・集計とジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、カラムの意味は[商品モニタリングのテーブル](../../development/database/backend/viewpoint-product-monitoring.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/product-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
+商品モニタリングを変更する開発者向けに、取得・保存・抽出・通知・集計とジョブの実装と設計方針を示す。画面と通知から見える規則は[外部仕様](external-spec.md)、テーブル間の関連は[DB](database.md)、カラムの意味は[backend のテーブル文書](../../development/database/backend/README.md)、エンドポイントの項目は[API スキーマ（TypeSpec）](../../../volumes/api-schema/product-monitoring.tsp)、操作の手順は[オペレーション](operations.md)を参照する。
 
 ## 設計方針
 
