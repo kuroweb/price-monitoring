@@ -6,10 +6,6 @@
 
 接頭辞は、機能の英語の名前を snake_case にして `_` を付けたもの（`product_monitoring_`・`backmarket_monitoring_`）にする。機能に属さないテーブル（`users`）には付けない。
 
-## 文字列の並びは JSON の配列で持つ
-
-子テーブルに分けない。NOT NULL にし、既定値を空の配列（`(json_array())`）にする。
-
 ## 外部キー制約を付け、ON DELETE は付けない
 
 親を消すときは、アプリが子を先に消す。

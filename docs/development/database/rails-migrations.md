@@ -24,18 +24,6 @@ t.references :crawl_setting, null: false, foreign_key: { to_table: :product_moni
 
 重複は `upsert_all`・`insert_all` で避けるか、`ActiveRecord::RecordNotUnique` を受けて扱う。
 
-## JSON の配列は、model にも既定値を書く
-
-DB の式の既定値は、保存前のオブジェクトに入らない。
-
-```ruby
-t.json :required_keywords, null: false, default: -> { "(json_array())" }
-```
-
-```ruby
-attribute :required_keywords, default: -> { [] }
-```
-
 ## `change` で書き、戻せるようにする
 
 `drop_table` にはブロックで列を、`remove_column` には型と制約を渡す。`up`/`down` は、SQL でデータを移すとき、旧テーブルをまとめて消すとき、gem が生成した migration だけに使う。
