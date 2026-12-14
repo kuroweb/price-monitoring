@@ -4,7 +4,7 @@ BFF の API を追加・変更する開発者と AI エージェント向けに�
 
 ## 機能ごとにファイルと namespace を分ける
 
-機能のモデルとエンドポイントは `volumes/api-schema/<機能>.tsp` に書き、namespace を機能ごとに分ける（`PriceMonitoring.BackmarketMonitoring` など）。新しい機能は `<機能>.tsp` を作り、`main.tsp` から import する。機能をまたぐエラーなどのモデルは `common.tsp`（`PriceMonitoring.Common`）に置く。
+機能のモデルとエンドポイントは `<機能>.tsp` に書き、namespace は `PriceMonitoring.<機能>` にする。機能をまたぐモデルは `common.tsp`（`PriceMonitoring.Common`）に置く。
 
 ## 項目の意味・null の意味・制約は `@doc` に書く
 
