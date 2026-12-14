@@ -87,7 +87,7 @@ RSpec.describe "モニター", type: :request do
     get "/api/v1/product_monitoring/monitors/#{setting.id}/crawl_results"
 
     assert_schema_conform(200)
-    expect(response.parsed_body.keys).to eq(["crawl_results"])
+    expect(response.parsed_body).to include("page" => nil, "per_page" => nil, "has_more" => nil)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected.reverse.map(&:id))
   end
 

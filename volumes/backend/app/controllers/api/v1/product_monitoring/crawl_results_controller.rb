@@ -11,7 +11,7 @@ module Api
           crawl_results = filtered_results
           if params[:crawl_setting_id].present?
             results = crawl_results.where(crawl_setting_id: params[:crawl_setting_id])
-            render json: { crawl_results: results.order(id: :desc).as_json }, status: :ok
+            render json: { crawl_results: results.order(id: :desc).as_json, counts: nil }, status: :ok
           else
             render json: preview_results(crawl_results), status: :ok
           end

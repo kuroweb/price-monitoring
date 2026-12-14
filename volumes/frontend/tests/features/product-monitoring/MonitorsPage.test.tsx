@@ -39,7 +39,9 @@ beforeEach(() => {
   vi.mocked(getMonitors).mockResolvedValue({
     data: { monitors: [monitor], discordConfigured: false }, status: 200, error: null,
   })
-  vi.mocked(getMonitorCrawlResults).mockResolvedValue({ data: { crawlResults: [] }, status: 200, error: null })
+  vi.mocked(getMonitorCrawlResults).mockResolvedValue({
+    data: { crawlResults: [], page: null, perPage: null, hasMore: null }, status: 200, error: null,
+  })
   vi.mocked(getMonitorSummary).mockResolvedValue({ data: summary, status: 200, error: null })
 })
 

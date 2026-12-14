@@ -607,7 +607,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | crawl_results | [ [ProductMonitoring.CrawlResult](#productmonitoringcrawlresult-schema) ] | 収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて | Yes |
-| counts | [ [ProductMonitoring.CrawlResultCount](#productmonitoringcrawlresultcount-schema) ] | 販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す | No |
+| counts | [ [ProductMonitoring.CrawlResultCount](#productmonitoringcrawlresultcount-schema) ] or null | 販売状態ごとの件数。`crawl_setting_id` があるときは null | Yes |
 
 #### ProductMonitoring.CrawlResultPage Schema
 
@@ -820,9 +820,9 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | crawl_results | [ [ProductMonitoring.CrawlResult](#productmonitoringcrawlresult-schema) ] | 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む | Yes |
-| page | integer | 詳細のページ。1から。一覧のときは無い | No |
-| per_page | integer | 詳細の1ページの件数。12。一覧のときは無い | No |
-| has_more | boolean | 詳細で、同じ条件の次のページがあるか。一覧のときは無い | No |
+| page | integer or null | 詳細のページ。1から。一覧のときは null | Yes |
+| per_page | integer or null | 詳細の1ページの件数。12。一覧のときは null | Yes |
+| has_more | boolean or null | 詳細で、同じ条件の次のページがあるか。一覧のときは null | Yes |
 
 #### ProductMonitoring.MonitorList Schema
 
