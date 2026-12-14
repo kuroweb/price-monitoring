@@ -4,7 +4,7 @@ backend・frontend・Provider のコードを書く開発者と AI エージェ�
 
 ## 機能の名前
 
-- 機能ごとに英語の名前を一つ決め、backend・frontend・DB のどの層でも同じ名前を使う。商品モニタリングは backend の名前空間が `ProductMonitoring::`、frontend のディレクトリが `product-monitoring/`、Backmarket モニタリングは `BackmarketMonitoring::`・`backmarket-monitoring/` である。テーブル名の書き方は [DB の定義ルール](database/coding-conventions.md) に従う。
+- 機能ごとに英語の名前を一つ決め、backend・frontend・DB のどのコンポーネントでも同じ名前を使う。商品モニタリングは backend の名前空間が `ProductMonitoring::`、frontend のディレクトリが `product-monitoring/`、Backmarket モニタリングは `BackmarketMonitoring::`・`backmarket-monitoring/` である。テーブル名の書き方は [DB の定義ルール](database/coding-conventions.md) に従う。
 - 機能どうしはコードを参照しない。同じ処理が要るときも、それぞれの機能に持つ。
 
 ## コメント

@@ -1,10 +1,10 @@
 # backend のコーディング規約
 
-backend（BFF と batch）のコードを書く開発者と AI エージェント向けに、層ごとに書くもの、置き場所と名前、controller・job の書き方、エラー処理の決まりを定める。
+backend（BFF と batch）のコードを書く開発者と AI エージェント向けに、レイヤーごとに書くもの、置き場所と名前、controller・job の書き方、エラー処理の決まりを定める。
 
-## 層
+## レイヤー
 
-| 層 | 書くもの | 書かないもの（置く層） |
+| レイヤー | 書くもの | 書かないもの（置くレイヤー） |
 | --- | --- | --- |
 | controller | パラメータの受け取り、対象の読み込み（`find`）、service の呼び出し、job の投入、1つの model への単純な読み取り（`order` など）、応答の組み立て。OIDC のログイン・ログアウトとトークンの更新 | 入力の検証と正規化（service の Writer）、複数の条件を組み合わせる読み取りと集計（service）、トランザクション（service） |
 | model | 関連、scope、属性の既定値、DB の制約に対応する `validates`（`presence` など） | 入力の形式・上限・選択肢の検証と正規化（service の Writer）、表示用の整形（controller）、業務の手順（service） |
@@ -25,7 +25,7 @@ flowchart LR
   service --> job
 ```
 
-controller・job が service を呼び、service が model を読み書きする。service は、取得の続きを非同期にするときだけ job を積む。model からほかの層は呼ばない。
+controller・job が service を呼び、service が model を読み書きする。service は、取得の続きを非同期にするときだけ job を積む。model からほかのレイヤーは呼ばない。
 
 ## 置き場所と名前
 
@@ -63,7 +63,7 @@ controller・job が service を呼び、service が model を読み書きする
 
 ## 代表コード
 
-層の書き分けや置き場所に迷ったら、次のコードを見本にできる。
+レイヤーの書き分けや置き場所に迷ったら、次のコードを見本にできる。
 
 | 何の例か | ファイル |
 | --- | --- |

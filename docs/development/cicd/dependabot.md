@@ -33,7 +33,7 @@ Dependabot alerts とセキュリティ更新 PR の自動作成は、GitHub の
 
 ## 更新 PR を取り込むときの確認
 
-更新 PR は、テストとレビューに加えて Socket Security の結果を確認してから取り込む。テストは既知の動作の破損を、Socket Security は新しい版に入ったマルウェア・インストールスクリプト・不審な通信などのサプライチェーン攻撃の兆候を検出する。
+更新 PR は、テストとレビューに加えて Socket Security の結果を確認してから取り込む。テストは既知の動作の破損を、Socket Security は新しいバージョンに入ったマルウェア・インストールスクリプト・不審な通信などのサプライチェーン攻撃の兆候を検出する。
 
 ```mermaid
 flowchart TD
@@ -52,11 +52,11 @@ flowchart TD
 ```
 
 1. PR のチェック「Socket Security: Pull Request Alerts」を確認する。Block の警告が一つでもあると Failure、Warn だけなら Success になり、警告は PR のコメントに一覧で出る。Neutral は依存関係ファイルの一部を読めなかったことを示す。
-2. 警告があれば、コメントに書かれたパッケージと警告の種類を確認する。誤検知と判断した場合だけ、PR の本体のコメントの先頭に `@SocketSecurity ignore <パッケージ>@<版>` と書く。インラインのレビューコメントでは効かない。除外を取り消すときは、そのコメントを編集または削除する。
-3. 誤検知でなければ PR をマージせずに閉じる。同じ版を再び提案させないため、必要なら [dependabot.yml](../../../.github/dependabot.yml) の `ignore` にその版を加える。
+2. 警告があれば、コメントに書かれたパッケージと警告の種類を確認する。誤検知と判断した場合だけ、PR の本体のコメントの先頭に `@SocketSecurity ignore <パッケージ>@<バージョン>` と書く。インラインのレビューコメントでは効かない。除外を取り消すときは、そのコメントを編集または削除する。
+3. 誤検知でなければ PR をマージせずに閉じる。同じバージョンを再び提案させないため、必要なら [dependabot.yml](../../../.github/dependabot.yml) の `ignore` にそのバージョンを加える。
 4. Socket Security・CI・自動レビューのいずれにも問題が無ければマージする。
 
-無料版の Socket Security は GitHub Actions のエコシステムを検査しない。GitHub Actions の更新 PR は、更新されたアクションのリリースノートと差分を手で確認する。
+無料プランの Socket Security は GitHub Actions のエコシステムを検査しない。GitHub Actions の更新 PR は、更新されたアクションのリリースノートと差分を手で確認する。
 
 チェックとコメントの意味は [Socket の公式資料](https://docs.socket.dev/docs/socket-for-github-pull-request-scanning)、警告の除外は [警告の除外](https://docs.socket.dev/docs/ignoring-pull-request-alerts) を参照する。
 
@@ -64,13 +64,13 @@ flowchart TD
 
 Socket Security の GitHub App をリポジトリにインストールすると、すべての PR を検査し、依存関係ファイルが変わった PR にチェックとコメントを付ける。GitHub App は API キーやシークレットを使わず、workflow も追加しない。設定ファイル `socket.yml` は置かず、既定の設定（全依存関係ファイルを検査し、全 PR でチェックを付ける）で動かす。
 
-| 対象 | 依存関係ファイル | 無料版での検査 |
+| 対象 | 依存関係ファイル | 無料プランでの検査 |
 | --- | --- | --- |
 | backend・Provider | `Gemfile.lock` | 対象 |
 | frontend・API スキーマ（TypeSpec） | `package-lock.json` | 対象 |
-| GitHub Actions | `.github/workflows/*.yml` | 対象外（有料版の機能） |
+| GitHub Actions | `.github/workflows/*.yml` | 対象外（有料プランの機能） |
 
-無料版は公開・非公開のリポジトリを問わず使え、スキャンは月 1,000 回、開発者の席は 1 人までである。席は直近 90 日に対象リポジトリへコミットした人で数える。上限は [Socket の料金表](https://socket.dev/pricing) を参照する。
+無料プランは公開・非公開のリポジトリを問わず使え、スキャンは月 1,000 回、開発者の席は 1 人までである。席は直近 90 日に対象リポジトリへコミットした人で数える。上限は [Socket の料金表](https://socket.dev/pricing) を参照する。
 
 リポジトリのオーナーが、ブラウザで次の順に設定する。
 

@@ -94,8 +94,8 @@ Backmarket の出品者が出している出品のうち、指定したモデル
 | Provider | provider | `volumes/auth-provider` の Rails アプリ。OIDC Provider として会員登録とログインを受け持つ |
 | Client | client | Provider にログインを任せるアプリ。このリポジトリでは BFF |
 | 認証基盤 | authentication platform | Provider と Client の組 |
-| レイヤー | layer | backend・frontend・Provider のように、アプリごとに分けた開発の領域 |
-| 層 | tier | アプリの中で責務ごとに分けたコードの区分。backend の controller・model・service・job、frontend の page・component・api など |
+| コンポーネント | component | backend・frontend・Provider のように、アプリごとに分けた開発の領域 |
+| レイヤー | layer | アプリの中で責務ごとに分けたコードの区分。backend の controller・model・service・job、frontend の page・component・api など |
 
 ### ローカル開発
 
