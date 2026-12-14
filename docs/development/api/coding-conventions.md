@@ -20,10 +20,6 @@ BFF の API を追加・変更する開発者と AI エージェント向けに�
 
 `required` に入り、項目の欠落を committee が検出する。
 
-## 配列・オブジェクトのクエリパラメータは explode を明示する
-
-`@query(#{ explode: true })` のように書き、Rails が受け取る形と合わせて確かめる。TypeSpec の `@query` は explode の既定値が false で、OpenAPI の既定値（true）と違う。
-
 ## リクエストの既定値は TypeSpec に書く
 
 `enabled?: boolean = true` のように書く。OpenAPI の `default` になる。openapi-typescript は `--default-non-nullable false` で生成するので、既定値のある任意項目は型でも任意のまま。
