@@ -113,7 +113,7 @@ Backmarket の出品者が出している出品のうち、指定したモデル
 | --- | --- | --- |
 | 正本 | canonical document | ある話題の詳細を書く、ただ一つの文書。ほかの文書は正本へリンクする |
 | 一次情報 | primary source | 実際の動作・定義そのものであるコード・スキーマ・設定。文書はその写しを持たない |
-| テーブル文書 | table docs | DB の comment を説明の正本として、schema.rb から作った DB を tbls が読んで生成する、テーブル・カラムの文書。DB ごとに1つ作り、`docs/development/database/` の `backend-db/`・`auth-provider-db/` に置く |
+| テーブル文書 | table docs | DB の comment を説明の正本として、schema.rb から作った DB を tbls が読んで生成する、テーブル・カラムの文書。DB ごとに1つ作り、`docs/development/database/schema/<db_name>/` に置く |
 | 一次情報の照合 | docs sources check | 文書の front matter の `sources` に書いた一次情報のハッシュを、CI でファイルの今の内容と比べる検査。食い違ったら文書を確かめてハッシュを更新する |
 | オペレーション | operations | 機能文書の区分の一つ。その機能を画面と設定から使い、失敗に気づく手順 |
 | 運用手順 | operations | 開発・本番の環境を動かし保つ手順。`docs/development/` の `operations/` に置く |

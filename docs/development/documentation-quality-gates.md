@@ -135,8 +135,8 @@ users.provider_uid: column comment required.
 ```
 
 ```text
-diff 'docs/development/database/backend-db/users.md' 'my://app:*****@backend-db:3306/backend_test users'
---- docs/development/database/backend-db/users.md
+diff 'docs/development/database/schema/backend-db/users.md' 'my://app:*****@backend-db:3306/backend_test users'
+--- docs/development/database/schema/backend-db/users.md
 +++ my://app:*****@backend-db:3306/backend_test users
 ```
 

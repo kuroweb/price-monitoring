@@ -1,6 +1,6 @@
 name: backend-db
 dsn: my://${DB_USER_NAME}:${DB_PASSWORD}@${DB_HOST_NAME}:3306/backend_test
-docPath: docs/development/database/backend-db
+docPath: docs/development/database/schema/backend-db
 disableOutputSchema: true
 
 exclude:

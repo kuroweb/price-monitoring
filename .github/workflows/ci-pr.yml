@@ -70,7 +70,7 @@ jobs:
             backend_db_table_docs:
               - 'volumes/backend/db/schema.rb'
               - 'volumes/backend/Gemfile.lock'
-              - 'docs/development/database/backend-db/**'
+              - 'docs/development/database/schema/backend-db/**'
               - 'containers/mysql/**'
               - 'containers/tbls/**'
               - 'docker-compose.yml'
@@ -78,7 +78,7 @@ jobs:
             auth_provider_db_table_docs:
               - 'volumes/auth-provider/db/schema.rb'
               - 'volumes/auth-provider/Gemfile.lock'
-              - 'docs/development/database/auth-provider-db/**'
+              - 'docs/development/database/schema/auth-provider-db/**'
               - 'containers/mysql/**'
               - 'containers/tbls/**'
               - 'docker-compose.yml'

@@ -9,7 +9,7 @@ flowchart LR
   mig["migration<br/>comment を書く"] --> devdb[("開発用 DB")]
   devdb -- "db:migrate が書き出す" --> schema["schema.rb"]
   schema -- "db:test:prepare で流し込む" --> testdb[("空の test 用 DB")]
-  testdb -- "tbls が読む" --> docs["生成した文書<br/>docs/development/database/"]
+  testdb -- "tbls が読む" --> docs["生成した文書<br/>docs/development/database/schema/"]
 ```
 
 テーブルとカラムの説明の正本は DB の comment で、migration で書く。schema.rb にも `comment:` として出る。文書は [tbls](https://github.com/k1LoW/tbls) が DB を読んで生成する。
@@ -22,7 +22,7 @@ tbls が読むのは、その DB に入る schema を空の test 用 DB に流�
 | --- | --- |
 | テーブル・カラムの説明 | migration の comment（DB） |
 | 接続先・出力先・ER図の形式・検査の対象 | DB ごとの tbls の設定（[backend-db](../../../containers/tbls/backend-db.yml)・[auth-provider-db](../../../containers/tbls/auth-provider-db.yml)） |
-| 生成した文書 | DB ごとに1つ（[backend-db](backend-db/README.md)・[auth-provider-db](auth-provider-db/README.md)） |
+| 生成した文書 | DB ごとに1つ（`docs/development/database/schema/<db_name>/`、[一覧](schema/README.md)） |
 | 機能ごとのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（手で書く） |
 
 tbls の設定には機械的な設定だけを書き、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）は書かない。`comments:` は DB の comment を上書きして説明の正本が二つになり、`viewpoints:` と `relations:` は各機能の DB 文書と重なる。`dict:` は見出しの訳の対応表で、tbls を上げるたびに新しい見出しが英語のまま混ざる。
