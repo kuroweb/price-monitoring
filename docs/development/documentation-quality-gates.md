@@ -122,7 +122,7 @@ flowchart TD
   regen --> commit["migration・schema.rb・文書を同じ PR にコミットする"]
 ```
 
-1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[DB のコーディング規約](database/coding-conventions.md) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
+1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[テーブル文書の「comment の書き方」](database/table-docs.md#comment-の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
 2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か tbls の設定に移す。
 3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
 

@@ -30,7 +30,7 @@
 | `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/auth-provider/` | [docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
-| migration（テーブル・カラムの comment） | [docs/development/database/coding-conventions.md](docs/development/database/coding-conventions.md) |
+| migration（`db/migrate`、`schema.rb`） | [docs/development/database/table-docs.md の comment の書き方](docs/development/database/table-docs.md#comment-の書き方) |
 
 - コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。そのうえで、規則に合う既存実装を見本にする。
 - 「規則」は必ず守る。既存コードや自分の好みより優先する。
