@@ -16,8 +16,4 @@
 | カラム | 値の意味、単位、NULL の意味、値の形式、外部のサイトの ID ならどのサイトの何の ID か | 型、NULL を許すか、既定値、選択肢の一覧 |
 | 両方 | | 使われ方（画面・通知・ジョブ）、経緯、文書への案内 |
 
-`id`・`created_at`・`updated_at` のように名前で意味が分かるカラムには、付けなくてよい。
-
-## gem が作るテーブルは、この規則に合わせて書き換えない
-
-Doorkeeper の `oauth_*`、Devise が作る `users` の列、Solid Queue・Solid Cache・Solid Cable のテーブルは、gem の雛形のままにする。
+`id`・`created_at`・`updated_at` のように名前で意味が分かるカラムと、Doorkeeper が作る `oauth_*` のテーブルには、付けなくてよい。
