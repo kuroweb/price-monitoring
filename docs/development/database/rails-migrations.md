@@ -24,8 +24,6 @@ t.references :crawl_setting, null: false, foreign_key: { to_table: :product_moni
 
 重複は `upsert_all`・`insert_all` で避けるか、`ActiveRecord::RecordNotUnique` を受けて扱う。
 
-## 選択肢に `enum` を使わない
-
 ## JSON の配列は、model にも既定値を書く
 
 DB の式の既定値は、保存前のオブジェクトに入らない。
