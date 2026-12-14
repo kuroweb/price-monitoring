@@ -5,7 +5,7 @@
 | [backend](backend/README.md) | BFF / batch のコーディング規約・運用手順 |
 | [frontend](frontend/README.md) | frontend のコーディング規約・Lint の構成 |
 | [認証基盤](auth-provider/README.md) | Provider / Client の構成、認証固有の初回準備・検証・Kubernetes 運用 |
-| [DB](database/README.md) | スキーマの生成の手順、tbls が生成したスキーマ |
+| [DB](database/README.md) | DB の定義ルール、Rails の migration の書き方、スキーマの生成の手順、tbls が生成したスキーマ |
 | [CI/CD と自動レビュー](cicd/README.md) | CI/CD、Dependabot、PR 自動レビュー、全イメージの手動デプロイ |
 | [運用手順](operations/README.md) | ローカル環境の起動・停止、依存関係の更新、本番ログの調査、調査用 MCP の導入 |
 | [ローカル開発環境の接続先](environment.md) | メインと worktree の接続先、API の接続経路 |
