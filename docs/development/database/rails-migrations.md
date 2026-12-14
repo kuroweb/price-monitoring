@@ -2,10 +2,6 @@
 
 Rails のアプリ（backend・auth-provider）で migration と model を書く開発者と AI エージェント向けに、DB の定義ルールを Rails で実現する書き方と、migration の決まりを定める。
 
-## データの移行は、スキーマの変更と同じ migration に `execute` で書く
-
-model を使わない。model を後で変えると、古い migration が流れなくなる。
-
 ## カラムを消すときは、model の `ignored_columns` に入れる
 
 migrate と Pod の入れ替えが並行して走るので、古い Pod が消えたカラムを読まないようにする。
