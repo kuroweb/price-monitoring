@@ -2,18 +2,6 @@
 
 Rails のアプリ（backend・auth-provider）で migration と model を書く開発者と AI エージェント向けに、DB の定義ルールを Rails で実現する書き方と、migration の決まりを定める。
 
-## 接頭辞は、名前空間の module の `table_name_prefix` で付ける
-
-model ごとに `table_name` を書かない。
-
-```ruby
-module ProductMonitoring
-  def self.table_name_prefix
-    "product_monitoring_"
-  end
-end
-```
-
 ## `change` で書き、戻せるようにする
 
 `drop_table` にはブロックで列を、`remove_column` には型と制約を渡す。`up`/`down` は、SQL でデータを移すとき、旧テーブルをまとめて消すとき、gem が生成した migration だけに使う。
