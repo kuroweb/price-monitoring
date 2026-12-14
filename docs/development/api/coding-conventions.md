@@ -23,7 +23,3 @@ BFF の API を追加・変更する開発者と AI エージェント向けに�
 ## リクエストの既定値は TypeSpec に書く
 
 `enabled?: boolean = true` のように書く。backend は OpenAPI の既定値を読まないので、実装が入れる既定値と同じ値にする。
-
-## 日時は `offsetDateTime` にする
-
-Rails がタイムゾーンのオフセット付きの ISO 8601 で返す。
