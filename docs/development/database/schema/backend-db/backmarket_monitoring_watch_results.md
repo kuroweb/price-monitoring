@@ -2,7 +2,7 @@
 
 ## Description
 
-Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は Backmarket モニタリングの内部仕様の「保存」を参照する。
+Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -25,7 +25,7 @@ CREATE TABLE `backmarket_monitoring_watch_results` (
   KEY `idx_backmarket_monitoring_watch_results_on_listing` (`watch_target_id`,`listing_id`,`crawled_at`),
   KEY `index_backmarket_monitoring_watch_results_on_watch_target_id` (`watch_target_id`),
   CONSTRAINT `fk_rails_3fea8ac383` FOREIGN KEY (`watch_target_id`) REFERENCES `backmarket_monitoring_watch_targets` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は Backmarket モニタリングの内部仕様の「保存」を参照する。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。'
 ```
 
 </details>

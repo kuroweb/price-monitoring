@@ -16,7 +16,7 @@ CREATE TABLE `product_monitoring_monitors` (
   `negative_keywords` json NOT NULL DEFAULT (json_array()) COMMENT '抽出条件の除外語の配列',
   `min_price` int DEFAULT NULL COMMENT '抽出条件の価格の下限。NULL は下限なし',
   `max_price` int DEFAULT NULL COMMENT '抽出条件の価格の上限。NULL は上限なし',
-  `last_lowest_signature` varchar(255) DEFAULT NULL COMMENT '最安値通知の基準。形式は商品モニタリングの内部仕様の「通知」を参照する',
+  `last_lowest_signature` varchar(255) DEFAULT NULL COMMENT '最安値通知の基準にした前回の最安値。`price:<価格>` の形で、NULL と `price:` で始まらない値は基準なし',
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   `newest_notification_enabled` tinyint(1) NOT NULL DEFAULT '0' COMMENT '新着の通知評価を行うか',
@@ -38,7 +38,7 @@ CREATE TABLE `product_monitoring_monitors` (
 | negative_keywords | json | json_array() | false | DEFAULT_GENERATED |  | 抽出条件の除外語の配列 |
 | min_price | int |  | true |  |  | 抽出条件の価格の下限。NULL は下限なし |
 | max_price | int |  | true |  |  | 抽出条件の価格の上限。NULL は上限なし |
-| last_lowest_signature | varchar(255) |  | true |  |  | 最安値通知の基準。形式は商品モニタリングの内部仕様の「通知」を参照する |
+| last_lowest_signature | varchar(255) |  | true |  |  | 最安値通知の基準にした前回の最安値。`price:\<価格\>` の形で、NULL と `price:` で始まらない値は基準なし |
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |
 | newest_notification_enabled | tinyint(1) | 0 | false |  |  | 新着の通知評価を行うか |

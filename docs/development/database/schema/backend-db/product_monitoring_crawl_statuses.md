@@ -2,7 +2,7 @@
 
 ## Description
 
-商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとのジョブなので、収集設定とサイトの組で一意。一覧ジョブを積むときに行を作り、ジョブが最終成功日時と最後に失敗した日時を更新する。失敗の原因はログで追うので持たない。収集設定の画面と、取得の失敗の Discord 通知が読む。記録の規則は商品モニタリングの内部仕様の「取得の状況」を参照する。
+商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとなので、収集設定とサイトの組で一意。失敗の原因は持たない。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -20,7 +20,7 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_on_crawl_setting_id_platform_04625c9807` (`crawl_setting_id`,`platform`),
   CONSTRAINT `fk_rails_ff1de634a1` FOREIGN KEY (`crawl_setting_id`) REFERENCES `product_monitoring_crawl_settings` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとのジョブなので、収集設定とサイトの組で一意。一覧ジョブを積むときに行を作り、ジョブが最終成功日時と最後に失敗した日時を更新する。失敗の原因はログで追うので持たない。収集設定の画面と、取得の失敗の Discord 通知が読む。記録の規則は商品モニタリングの内部仕様の「取得の状況」を参照する。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとなので、収集設定とサイトの組で一意。失敗の原因は持たない。'
 ```
 
 </details>

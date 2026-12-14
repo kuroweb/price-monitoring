@@ -2,7 +2,7 @@
 
 ## Description
 
-商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は商品モニタリングの内部仕様の「保存」を参照する。
+商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -37,7 +37,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
   KEY `index_product_monitoring_crawl_results_on_recency_at` (`recency_at`),
   KEY `idx_monitoring_crawl_results_lowest_price` (`sold`,`price`,`id`),
   CONSTRAINT `fk_rails_88eab5fb9c` FOREIGN KEY (`crawl_setting_id`) REFERENCES `product_monitoring_crawl_settings` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は商品モニタリングの内部仕様の「保存」を参照する。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。'
 ```
 
 </details>

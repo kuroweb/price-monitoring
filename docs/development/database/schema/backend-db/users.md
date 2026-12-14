@@ -2,7 +2,7 @@
 
 ## Description
 
-BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。
+BFF にログインした会員を持つ。Provider の名前と識別子（`provider_name` と `provider_uid`）の組で一意。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -19,7 +19,7 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `index_users_on_provider_name_and_provider_uid` (`provider_name`,`provider_uid`),
   KEY `index_users_on_email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='BFF にログインした会員を持つ。Provider の名前と識別子（`provider_name` と `provider_uid`）の組で一意。'
 ```
 
 </details>
