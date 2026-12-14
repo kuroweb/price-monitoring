@@ -83,7 +83,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 一次情報を移したり改名したりしたら、`sources` のパスも直す。文書を直さずにハッシュだけを更新することが続く組は外す。`sources` が空になったら front matter ごと消す。
 
-生成する文書には組を付けない。[テーブル文書の照合](#テーブル文書の照合) のように、生成し直した結果とコミットした文書を比べるほうが、中身まで確かめられる。
+生成する文書には組を付けない。[スキーマの照合](#スキーマの照合) のように、生成し直した結果とコミットした文書を比べるほうが、中身まで確かめられる。
 
 ### 防げないもの
 
@@ -93,11 +93,11 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 | 対象外のファイル | `sources` に無いファイルの変更や、`sources` を持たない文書は検査しない。規約の更新規約に従い、変えた名前を `git grep` で `docs/` から探す |
 | 確かめずにハッシュだけ更新すること | 検査は更新した事実しか見ない。レビューでは、ハッシュの差分と、一次情報・文書の差分を見比べる |
 
-## テーブル文書の照合
+## スキーマの照合
 
 ### 目的
 
-[テーブル文書](database/table-docs.md) の説明の書き漏れと、生成し忘れ・手での直しを止める。テーブル文書は schema.rb から作った DB を tbls が読んで生成するので、同じ手順で読み直した結果とコミットした文書を比べる。
+[スキーマ](database/schema/) の説明の書き漏れと、生成し忘れ・手での直しを止める。スキーマは schema.rb から作った DB を tbls が読んで生成するので、同じ手順で読み直した結果とコミットした文書を比べる。
 
 ### いつ動き、何を検査するか
 
@@ -114,7 +114,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 ```mermaid
 flowchart TD
-  fail["テーブル文書の照合が落ちる"] --> which{"どちらが落ちたか"}
+  fail["スキーマの照合が落ちる"] --> which{"どちらが落ちたか"}
   which -- "tbls lint" --> comment["comment を付ける migration を書く"]
   which -- "tbls diff" --> regen["just table-docs で生成し直す"]
   comment --> migrate["db:migrate で schema.rb を書き出す"]
@@ -122,7 +122,7 @@ flowchart TD
   regen --> commit["migration・schema.rb・文書を同じ PR にコミットする"]
 ```
 
-1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[テーブル文書の「comment の書き方」](database/table-docs.md#comment-の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
+1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[テーブル定義の変更の「comment の書き方」](database/schema-changes.md#comment-の書き方) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
 2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か tbls の設定に移す。
 3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
 

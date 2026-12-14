@@ -30,7 +30,7 @@
 | `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/auth-provider/` | [docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
-| migration（`db/migrate`、`schema.rb`） | [docs/development/database/table-docs.md の comment の書き方](docs/development/database/table-docs.md#comment-の書き方) |
+| migration（`db/migrate`、`schema.rb`） | [テーブル定義の変更の「comment の書き方」](docs/development/database/schema-changes.md#comment-の書き方) |
 
 - コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。そのうえで、規則に合う既存実装を見本にする。
 - 「規則」は必ず守る。既存コードや自分の好みより優先する。
@@ -50,7 +50,7 @@
 
 - Provider と BFF の境界・配置は [認証基盤の構成](docs/development/auth-provider/architecture.md) を参照する。OIDC endpoint / issuer / token / scope / session / 署名鍵に影響する変更では Provider と Client の両方を確認する。
 - API を変えるときは、TypeSpec（`volumes/api-schema/`）を先に直してから backend と frontend を合わせる。手順は [API スキーマ](docs/development/api-schema.md) に従う。
-- テーブル・カラムを足す・変えるときは、migration で comment に説明を書き、`just table-docs` でテーブル文書を生成して同じ PR に含める。手順は [テーブル文書](docs/development/database/table-docs.md) に従う。
+- テーブル・カラムを足す・変えるときは、migration で comment に説明を書き、`just table-docs` でスキーマを生成して同じ PR に含める。手順は [テーブル定義の変更](docs/development/database/schema-changes.md) に従う。
 - 監視・運用に影響する変更では Datadog / BugSnag への影響を確認する。
 - デプロイ用の make タスクは、ローカル開発修正だけなら原則触らない。
 

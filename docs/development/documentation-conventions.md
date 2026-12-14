@@ -18,7 +18,7 @@
 | ルートの `GLOSSARY.md` | 用語を確かめる開発者・AI | 機能ごとの用語、アプリの呼び名、ローカル開発と文書の語と、その定義 | 仕様・手順の本文（機能文書に置く） |
 | ルートの `AGENTS.md` | AI エージェント | 必ず守る実行制約、言語ツールの実行場所、作業・検証の判断基準、エージェント設定の正本 | 初回セットアップ全文、コマンド一覧、詳細な設計解説 |
 | `docs/` | 対象領域を開発・運用する人と、その作業を行う AI | 領域別の設計解説、目的別の操作手順、参照資料。[`README.md`](../README.md) を文書の索引とし、文書規約はこのファイルに置く | README の目的・全体構成の再掲、AI 固有の制約の複製 |
-| `aidlc/` | AI-DLC で機能を検討・実装する開発者と AI | AI-DLC のルール（`spaces/default/memory/`）、チーム知識（`spaces/default/knowledge/`）、作業（intent）ごとの要件・設計・判断の記録（`spaces/default/intents/`） | 実装後に定着した操作手順・テーブル文書の正本（各領域の文書に置き、AI-DLC の記録からリンクする） |
+| `aidlc/` | AI-DLC で機能を検討・実装する開発者と AI | AI-DLC のルール（`spaces/default/memory/`）、チーム知識（`spaces/default/knowledge/`）、作業（intent）ごとの要件・設計・判断の記録（`spaces/default/intents/`） | 実装後に定着した操作手順・スキーマの正本（各領域の文書に置き、AI-DLC の記録からリンクする） |
 | `volumes/*/README.md` | アプリのディレクトリから読み始める人・AI | そのアプリの識別と、ルート README・担当領域の正本文書へのリンク | 起動・テスト・デプロイ手順の複製、フレームワーク生成時の一般的な案内 |
 
 ## 文書の種類とリンクの向き
@@ -29,7 +29,7 @@
 
   | 種類 | 置き場所 | 書くもの |
   | --- | --- | --- |
-  | 規約 | `<コンポーネント>/coding-conventions.md`、コンポーネントをまたぐものは `docs/development/coding-conventions.md`。API スキーマの規約は `api-schema.md` の「規約」の節、DB の comment の規約は `database/table-docs.md` の「comment の書き方」の節 | コードが守る決まり（書く・書かない、置き場所、名前、層ごとに何を書くか）。「規則」と「指針」の節に分け、指針が無い規約は「規則」の節だけを置く |
+  | 規約 | `<コンポーネント>/coding-conventions.md`、コンポーネントをまたぐものは `docs/development/coding-conventions.md`。API スキーマの規約は `api-schema.md` の「規約」の節、DB の comment の規約は `database/schema-changes.md` の「comment の書き方」の節 | コードが守る決まり（書く・書かない、置き場所、名前、層ごとに何を書くか）。「規則」と「指針」の節に分け、指針が無い規約は「規則」の節だけを置く |
   | 説明 | `<コンポーネント>/architecture.md` など | システムの構成と動き（何があり、どうつながるか）。決まりは書かない |
   | 仕様 | `docs/features/<機能>/` | 機能ごとの振る舞い |
   | 手順 | 目的別の文書 | 操作の手順。仕様・規約の本文は書かない |
@@ -52,11 +52,11 @@
   | 機能の目的・仕様・制約、処理やデータの意味 | 機能文書。横断的な流れや、データの生成・参照・更新・削除に必要な関係を書く |
   | プロジェクトの用語 | [GLOSSARY.md](../../GLOSSARY.md) |
   | 機能の操作手順 | 機能文書内、または同じ機能配下の目的別文書。仕様を複製せず、操作に必要な注意と仕様へのリンクを書く |
-  | コードが守る決まり（層ごとに書くもの・書かないもの、置き場所、名前、コメント、テスト、エラー処理） | コンポーネントごとの規約（`<コンポーネント>/coding-conventions.md`。[backend](backend/coding-conventions.md)・[frontend](frontend/coding-conventions.md)）と、コンポーネントをまたぐ決まりの [コーディング規約](coding-conventions.md)。API スキーマの決まりは [API スキーマ](api-schema.md#規約)、DB の comment の決まりは [テーブル文書](database/table-docs.md#comment-の書き方) に置く。決まりは規約にだけ書き、ほかの文書は本文を書かずに規約へリンクする |
+  | コードが守る決まり（層ごとに書くもの・書かないもの、置き場所、名前、コメント、テスト、エラー処理） | コンポーネントごとの規約（`<コンポーネント>/coding-conventions.md`。[backend](backend/coding-conventions.md)・[frontend](frontend/coding-conventions.md)）と、コンポーネントをまたぐ決まりの [コーディング規約](coding-conventions.md)。API スキーマの決まりは [API スキーマ](api-schema.md#規約)、DB の comment の決まりは [テーブル定義の変更](database/schema-changes.md#comment-の書き方) に置く。決まりは規約にだけ書き、ほかの文書は本文を書かずに規約へリンクする |
   | システムの構成と動き（何があり、どうつながるか） | `<コンポーネント>/architecture.md` などの説明の文書（[認証基盤の構成](auth-provider/architecture.md) など）。決まりは書かない |
   | API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。API を変える手順と TypeSpec の書き方は [API スキーマ](api-schema.md) |
-  | DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。文書は schema.rb から作った DB を tbls が読んで生成する。comment の書き方と生成の手順は [テーブル文書](database/table-docs.md)。生成した文書は手で直さず、機能文書に複製しない |
-  | 機能ごとのテーブルのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../features/product-monitoring/database.md)）。手で書く。テーブル文書の生成の設定（tbls の設定）には、まとめや関連の文章を書かない。機能文書がまだ無い領域は、テーブル文書の外部キーだけで示す |
+  | DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。文書は schema.rb から作った DB を tbls が読んで生成する。comment の書き方と生成の手順は [テーブル定義の変更](database/schema-changes.md)。生成した文書は手で直さず、機能文書に複製しない |
+  | 機能ごとのテーブルのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../features/product-monitoring/database.md)）。手で書く。スキーマの生成の設定（tbls の設定）には、まとめや関連の文章を書かない。機能文書がまだ無い領域は、スキーマの外部キーだけで示す |
   | 個別の作業時点の要件・判断・検証記録 | AI-DLC の intent。実装後の現行仕様や手順は `docs/` に置く |
 
 - コードとスキーマは実際の動作・定義の一次情報とする。現行文書と食い違う場合は、実装を確認して関係する文書を更新する。
@@ -93,7 +93,7 @@
 - 一つの話題の詳細は一か所に書き、他の文書は正本の見出しへリンクする。同じ手順の全文は複製しない。入口の短い紹介やコマンド名の参照は複製に当たらない。
 - 手順には前提、作業ディレクトリ、実行場所を書く。アプリのコマンドは Compose service を明示した Docker Compose / just 経由にする。コンテナ内コンソールの例は、そのコンテナと開始方法を書く。
 - `just` の実体は [justfile](../../justfile)、Compose service とマウントは [docker-compose.yml](../../docker-compose.yml)、デプロイ用ビルドは [Makefile](../../Makefile)、CI/CD の条件は [workflow](../../.github/workflows/) を一次情報として確認する。
-- コード・スキーマ・設定は一次情報であり、文書はその写しを持たない。DB から生成するテーブル文書は写しではなく生成物として扱い、生成し直した結果と照合する。
+- コード・スキーマ・設定は一次情報であり、文書はその写しを持たない。DB から生成するスキーマは写しではなく生成物として扱い、生成し直した結果と照合する。
 - 特定の一次情報を写す・説明する文書は、front matter の `sources` にそのハッシュを書き、CI で照合する。照合の対象と落ちたときの手順は [文書の品質ゲート](documentation-quality-gates.md) を参照する。
 - 文書にはディレクトリやファイルの一覧を置かず、規則の説明に要る名前だけを本文に書く。
 - コードの名前・パスを変えたら、同じ変更で `git grep` によりその名前を `docs/` から探して記述を直す。
