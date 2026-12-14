@@ -1,8 +1,16 @@
 # スキーマの生成
 
-テーブル定義を変えた開発者と AI エージェント向けに、tbls でスキーマを生成・照合する手順と、その仕組みを示す。
+テーブル定義を変えた開発者と AI エージェント向けに、DB のスキーマから Markdown の文書（スキーマ）を自動生成する仕組みを示す。
 
-## 仕組み
+## 生成
+
+コマンドはホストのリポジトリルートで実行する。
+
+```bash
+just table-docs
+```
+
+schema.rb を空の test 用 DB に流し込み、それを [tbls](https://github.com/k1LoW/tbls) が読んで [`docs/development/database/schema/<db_name>/`](schema/) に出す。test 用 DB のデータは消える。schema.rb を読むので、migration を足したときは先に `db:migrate` で schema.rb を書き出しておく。
 
 ```mermaid
 flowchart LR
@@ -12,30 +20,14 @@ flowchart LR
   testdb -- "tbls が読む" --> docs["スキーマ<br/>docs/development/database/schema/"]
 ```
 
-テーブルとカラムの説明の正本は DB の comment である。[tbls](https://github.com/k1LoW/tbls) が読むのは、その DB に入る schema を空の test 用 DB に流し込んだものだけにする。開発用 DB には別のブランチの migration や手作業の変更が入りうるので読まない。手元と CI で同じ DB を読むので、スキーマは schema.rb だけで決まる。
+- 開発用 DB は読まない。別のブランチの migration や手作業の変更が入りうる。空の test 用 DB を読むので、手元でも CI でも、スキーマは schema.rb だけで決まる。
+- 設定とスキーマは DB ごとに1つにする。backend-db（[設定](../../../containers/tbls/backend-db.yml)）は BFF と batch が共有し、schema の持ち主は backend だけ。auth-provider-db（[設定](../../../containers/tbls/auth-provider-db.yml)）の持ち主は auth-provider で、本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable のテーブルは含めない。
+- テーブルとカラムの説明は、DB の comment からだけ取る。comment の書き方は [DB の定義ルール](coding-conventions.md) に従う。tbls の設定には、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）を書かない。`comments:` は説明の正本を二つにし、`viewpoints:` と `relations:` は各機能の DB 文書と重なり、`dict:` は tbls を上げるたびに訳し漏れが出る。
 
-設定とスキーマは DB ごとに1つにし、スキーマは [`docs/development/database/schema/<db_name>/`](schema/) に出す。backend-db（[設定](../../../containers/tbls/backend-db.yml)）は BFF と batch が共有し、schema の持ち主は backend だけ。auth-provider-db（[設定](../../../containers/tbls/auth-provider-db.yml)）の持ち主は auth-provider で、本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable のテーブルはスキーマに含めない。
+## 照合
 
-tbls の設定には、接続先・出力先・ER図の形式・検査の対象などの機械的な設定だけを書き、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）は書かない。`comments:` は DB の comment を上書きして説明の正本が二つになり、`viewpoints:` と `relations:` は各機能の DB 文書と重なる。`dict:` は見出しの訳の対応表で、tbls を上げるたびに新しい見出しが英語のまま混ざる。
+```bash
+just check-table-docs
+```
 
-## テーブルやカラムを変える
-
-コマンドはホストのリポジトリルートで実行する。
-
-1. migration を書き、テーブルとカラムに comment を付ける。書き方は [DB の定義ルール](coding-conventions.md) に従う。
-2. migration を流し、両アプリのスキーマを生成する。test 用 DB を空にして schema.rb を流し込み直すので、test 用 DB のデータは消える。
-
-   ```bash
-   docker compose run --rm backend bin/rails db:migrate
-   just table-docs
-   ```
-
-3. コミットの前に、CI と同じ照合を行う。説明の書き漏れと、生成し忘れ・手での直しを検出する。
-
-   ```bash
-   just check-table-docs
-   ```
-
-4. migration・schema.rb・生成したスキーマを同じ PR にコミットする。
-
-生成したスキーマは手で直さない。直したいときは comment を変えて生成し直す。
+comment の書き漏れ（`tbls lint`）と、生成し忘れ・手での直し（`tbls diff`）を検出する。Pull Request でも同じ照合が動く。生成したスキーマは手で直さず、migration・schema.rb と同じ PR にコミットする。

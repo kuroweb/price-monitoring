@@ -19,7 +19,7 @@ backend と Provider の更新では「[Pull Request の自動テスト](pipelin
 
 tbls 以外の Docker イメージと Dockerfile 内の `npm install` / `pip install` は、この設定の対象に含めない。Playwright のクライアントとサーバーはメジャー・マイナーバージョンをそろえる必要がある ([公式仕様](https://playwright.dev/docs/api/class-browsertype))。そのため `playwright-ruby-client` のメジャー・マイナー更新は Dependabot の対象から除外し、サーバーと合わせて手動で更新する。更新時は `containers/backend_playwright/**` の指定と `ProductMonitoring::Crawling::Client` の接続APIを合わせて確認する。このイメージには独立したCIジョブがないため、Dockerfileのビルドと接続確認を行う。
 
-tbls の更新で生成する文書の形が変わると、Pull Request の [スキーマの照合](../documentation-quality-gates.md#スキーマの照合) が落ちる。差分が更新による意図どおりのものなら、[スキーマの生成](../database/schema-generation.md#テーブルやカラムを変える) の手順で生成し直し、PR のブランチに push する。
+tbls の更新で生成する文書の形が変わると、Pull Request の [スキーマの照合](../documentation-quality-gates.md#スキーマの照合) が落ちる。差分が更新による意図どおりのものなら、[スキーマの生成](../database/schema-generation.md#生成) の手順で生成し直し、PR のブランチに push する。
 
 TypeSpec の更新では、Pull Request の CI が OpenAPI を出力し直し、出力が変わると落ちる。出力の差分が更新による意図どおりのものなら、[API スキーマ](../api-schema.md) の手順で出力し直してコミットする。
 
