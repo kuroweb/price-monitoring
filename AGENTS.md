@@ -29,7 +29,7 @@
 | `volumes/backend/` | [docs/development/backend/coding-conventions.md](docs/development/backend/coding-conventions.md)<br>[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)<br>[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/auth-provider/` | [docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
-| `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
+| `volumes/api-schema/` | [docs/development/api/coding-conventions.md](docs/development/api/coding-conventions.md) |
 | migration（`db/migrate`、`schema.rb`） | [docs/development/database/coding-conventions.md](docs/development/database/coding-conventions.md) |
 
 - コードを書く・直す前に、上の表で触るコードに当たる規約ファイルを必ず読む。そのうえで、規約に合う既存実装を見本にする。
@@ -48,7 +48,7 @@
 ## 変更するときの判断基準
 
 - Provider と BFF の境界・配置は [認証基盤の構成](docs/development/auth-provider/architecture.md) を参照する。OIDC endpoint / issuer / token / scope / session / 署名鍵に影響する変更では Provider と Client の両方を確認する。
-- API を変えるときは、TypeSpec（`volumes/api-schema/`）を先に直してから backend と frontend を合わせる。手順は [API スキーマ](docs/development/api-schema.md) に従う。
+- API を変えるときは、TypeSpec（`volumes/api-schema/`）を先に直してから backend と frontend を合わせる。仕組みは [API スキーマの生成](docs/development/api/schema-generation.md) に従う。
 - テーブル・カラムを足す・変えるときは、migration で comment に説明を書き、`just table-docs` でスキーマを生成して同じ PR に含める。手順は [スキーマの生成](docs/development/database/schema-generation.md) に従う。
 - 監視・運用に影響する変更では Datadog / BugSnag への影響を確認する。
 - デプロイ用の make タスクは、ローカル開発修正だけなら原則触らない。

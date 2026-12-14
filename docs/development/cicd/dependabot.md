@@ -21,7 +21,7 @@ tbls 以外の Docker イメージと Dockerfile 内の `npm install` / `pip ins
 
 tbls の更新で生成する文書の形が変わると、Pull Request の [スキーマの照合](../documentation-quality-gates.md#スキーマの照合) が落ちる。差分が更新による意図どおりのものなら、[スキーマの生成](../database/schema-generation.md#運用) の手順で生成し直し、PR のブランチに push する。
 
-TypeSpec の更新では、Pull Request の CI が OpenAPI を出力し直し、出力が変わると落ちる。出力の差分が更新による意図どおりのものなら、[API スキーマ](../api-schema.md) の手順で出力し直してコミットする。
+TypeSpec の更新では、Pull Request の CI が OpenAPI を出力し直し、出力が変わると落ちる。出力の差分が更新による意図どおりのものなら、[API スキーマの生成](../api/schema-generation.md#運用) の方法で出力し直してコミットする。
 
 GitHub Actions の更新が、文書の `sources` に書いた workflow を書き換えると、[一次情報の照合](../documentation-quality-gates.md#一次情報の照合) が落ちる。Dependabot はハッシュを更新しないので、[落ちたときの手順](../documentation-quality-gates.md#落ちたときの手順) で文書を確かめ、ハッシュの更新を PR のブランチに push する。
 

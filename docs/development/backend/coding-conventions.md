@@ -1,6 +1,6 @@
 # backend のコーディング規約
 
-backend（BFF と batch）のコードを書く開発者と AI エージェント向けに、レイヤーごとに書くもの、置き場所と名前、controller・job の書き方、エラー処理の決まりを定める。
+backend（BFF と batch）のコードを書く開発者と AI エージェント向けに、レイヤーごとに書くもの、置き場所と名前、controller・job の書き方、エラー処理、request spec の決まりを定める。
 
 ## レイヤー
 
@@ -60,6 +60,11 @@ controller・job が service を呼び、service が model を読み書きする
 
 - 入力が不正なとき、Writer は利用者に見せる日本語の文言を付けて `ArgumentError` を投げる。controller は `rescue_from ArgumentError` で、その文言を 400 の応答に入れる。
 - それ以外の例外は `Api::ApplicationController` の `rescue_from` に任せる。`ActiveRecord::RecordInvalid` は 400、`ActiveRecord::RecordNotUnique` は 409、`ActiveRecord::RecordNotFound` は 404、ほかの例外は BugSnag に送って 503 を返す。
+
+## request spec
+
+- レスポンスの後に `assert_schema_conform(<ステータス>)` を呼び、リクエストとレスポンスを OpenAPI で検証する。
+- 不正な入力を送って 400 を確かめる spec は、リクエストの検証で先に落ちるので、`assert_response_schema_confirm(<ステータス>)` でレスポンスだけ検証する。
 
 ## 代表コード
 

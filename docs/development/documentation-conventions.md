@@ -21,7 +21,7 @@
 
   | 種類 | 置き場所 | 書くもの |
   | --- | --- | --- |
-  | 規約 | `<コンポーネント>/coding-conventions.md`、コンポーネントをまたぐものは `docs/development/coding-conventions.md`。API スキーマの規約は `api-schema.md` の「規約」の節 | コードが守る決まり（書く・書かない、置き場所、名前、レイヤーごとに何を書くか） |
+  | 規約 | `<コンポーネント>/coding-conventions.md`、コンポーネントをまたぐものは `docs/development/coding-conventions.md` | コードが守る決まり（書く・書かない、置き場所、名前、レイヤーごとに何を書くか） |
   | 説明 | `<コンポーネント>/architecture.md` など | システムの構成と動き（何があり、どうつながるか）。決まりは書かない |
   | 仕様 | `docs/features/<機能>/` | 機能ごとの振る舞い |
   | 手順 | 目的別の文書 | 操作の手順。仕様・規約の本文は書かない |
@@ -39,9 +39,9 @@
   | 機能の目的・仕様・制約、処理やデータの意味 | 機能文書。横断的な流れや、データの生成・参照・更新・削除に必要な関係を書く |
   | プロジェクトの用語 | [GLOSSARY.md](../../GLOSSARY.md) |
   | 機能の操作手順 | 機能文書内、または同じ機能配下の目的別文書。仕様を複製せず、操作に必要な注意と仕様へのリンクを書く |
-  | コードが守る決まり（レイヤーごとに書くもの・書かないもの、置き場所、名前、コメント、テスト、エラー処理） | コンポーネントごとの規約（`<コンポーネント>/coding-conventions.md`。[backend](backend/coding-conventions.md)・[frontend](frontend/coding-conventions.md)・[DB](database/coding-conventions.md)）と、コンポーネントをまたぐ決まりの [コーディング規約](coding-conventions.md)。API スキーマの決まりは [API スキーマ](api-schema.md#規約) に置く。決まりは規約にだけ書き、ほかの文書は本文を書かずに規約へリンクする |
+  | コードが守る決まり（レイヤーごとに書くもの・書かないもの、置き場所、名前、コメント、テスト、エラー処理） | コンポーネントごとの規約（`<コンポーネント>/coding-conventions.md`。[backend](backend/coding-conventions.md)・[frontend](frontend/coding-conventions.md)・[DB](database/coding-conventions.md)・[API](api/coding-conventions.md)）と、コンポーネントをまたぐ決まりの [コーディング規約](coding-conventions.md)。決まりは規約にだけ書き、ほかの文書は本文を書かずに規約へリンクする |
   | システムの構成と動き（何があり、どうつながるか） | `<コンポーネント>/architecture.md` などの説明の文書（[認証基盤の構成](auth-provider/architecture.md) など）。決まりは書かない |
-  | API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。API を変える手順と TypeSpec の書き方は [API スキーマ](api-schema.md) |
+  | API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。TypeSpec の書き方は [API の定義ルール](api/coding-conventions.md)、生成の仕組みは [API スキーマの生成](api/schema-generation.md) |
   | DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。文書は schema.rb から作った DB を tbls が読んで生成する。comment の書き方は [DB の定義ルール](database/coding-conventions.md)、生成の手順は [スキーマの生成](database/schema-generation.md)。生成した文書は手で直さず、機能文書に複製しない |
   | 機能ごとのテーブルのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../features/product-monitoring/database.md)）。手で書く。スキーマの生成の設定（tbls の設定）には、まとめや関連の文章を書かない。機能文書がまだ無い領域は、スキーマの外部キーだけで示す |
   | 個別の作業時点の要件・判断・検証記録 | AI-DLC の intent。実装後の現行仕様や手順は `docs/` に置く |
