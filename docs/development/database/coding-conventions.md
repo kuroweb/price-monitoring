@@ -18,8 +18,6 @@
 
 `id`・`created_at`・`updated_at` のように名前で意味が分かるカラムには、付けなくてよい。
 
-comment だけを変える ALTER TABLE も本番で流れる。MySQL 8.0 では comment の変更はテーブルを作り直さないが、実行中の長いトランザクションがあるとメタデータロックを待ち、その間に来た同じテーブルへのクエリも待たせる。
-
 ## gem が作るテーブルは、この規則に合わせて書き換えない
 
 Doorkeeper の `oauth_*`、Devise が作る `users` の列、Solid Queue・Solid Cache・Solid Cable のテーブルは、gem の雛形のままにする。
