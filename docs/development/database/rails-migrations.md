@@ -2,14 +2,6 @@
 
 Rails のアプリ（backend・auth-provider）で migration と model を書く開発者と AI エージェント向けに、DB の定義ルールを Rails で実現する書き方と、migration の決まりを定める。
 
-## `change` で書き、戻せるようにする
-
-`drop_table` にはブロックで列を、`remove_column` には型と制約を渡す。`up`/`down` は、SQL でデータを移すとき、旧テーブルをまとめて消すとき、gem が生成した migration だけに使う。
-
-```ruby
-remove_column :product_monitoring_monitors, :discord_enabled, :boolean, null: false, default: false
-```
-
 ## データの移行は、スキーマの変更と同じ migration に `execute` で書く
 
 model を使わない。model を後で変えると、古い migration が流れなくなる。
