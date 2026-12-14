@@ -1143,6 +1143,7 @@ components:
       type: object
       required:
         - crawl_results
+        - counts
       properties:
         crawl_results:
           type: array
@@ -1153,7 +1154,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductMonitoring.CrawlResultCount'
-          description: 販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す
+          nullable: true
+          description: 販売状態ごとの件数。`crawl_setting_id` があるときは null
       description: 収集結果の一覧
       additionalProperties: false
     ProductMonitoring.CrawlResultPage:
@@ -1696,6 +1698,9 @@ components:
       type: object
       required:
         - crawl_results
+        - page
+        - per_page
+        - has_more
       properties:
         crawl_results:
           type: array
@@ -1705,14 +1710,17 @@ components:
         page:
           type: integer
           format: int32
-          description: 詳細のページ。1から。一覧のときは無い
+          nullable: true
+          description: 詳細のページ。1から。一覧のときは null
         per_page:
           type: integer
           format: int32
-          description: 詳細の1ページの件数。12。一覧のときは無い
+          nullable: true
+          description: 詳細の1ページの件数。12。一覧のときは null
         has_more:
           type: boolean
-          description: 詳細で、同じ条件の次のページがあるか。一覧のときは無い
+          nullable: true
+          description: 詳細で、同じ条件の次のページがあるか。一覧のときは null
       description: モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧
       additionalProperties: false
     ProductMonitoring.MonitorList:

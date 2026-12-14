@@ -28,7 +28,7 @@ RSpec.describe "商品クロール結果", type: :request do
     )
     get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: setting.id }
     assert_schema_conform(200)
-    expect(response.parsed_body).not_to have_key("counts")
+    expect(response.parsed_body.fetch("counts")).to be_nil
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.reverse.map(&:id))
   end
 

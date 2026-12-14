@@ -194,8 +194,8 @@ model CrawlResultList {
   @doc("収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて")
   crawl_results: CrawlResult[];
 
-  @doc("販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す")
-  counts?: CrawlResultCount[];
+  @doc("販売状態ごとの件数。`crawl_setting_id` があるときは null")
+  counts: CrawlResultCount[] | null;
 }
 
 @doc("販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）")
@@ -336,14 +336,14 @@ model MonitorCrawlResultList {
   @doc("収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む")
   crawl_results: CrawlResult[];
 
-  @doc("詳細のページ。1から。一覧のときは無い")
-  page?: int32;
+  @doc("詳細のページ。1から。一覧のときは null")
+  page: int32 | null;
 
-  @doc("詳細の1ページの件数。12。一覧のときは無い")
-  per_page?: int32;
+  @doc("詳細の1ページの件数。12。一覧のときは null")
+  per_page: int32 | null;
 
-  @doc("詳細で、同じ条件の次のページがあるか。一覧のときは無い")
-  has_more?: boolean;
+  @doc("詳細で、同じ条件の次のページがあるか。一覧のときは null")
+  has_more: boolean | null;
 }
 
 @doc("販売中の最安値と直近の平均取引価格")

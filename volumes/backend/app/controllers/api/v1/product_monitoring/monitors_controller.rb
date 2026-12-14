@@ -80,7 +80,8 @@ module Api
         end
 
         def list_crawl_results
-          { crawl_results: ::ProductMonitoring::Search::NewestCrawlResults.call(monitor: @monitor).as_json }
+          { crawl_results: ::ProductMonitoring::Search::NewestCrawlResults.call(monitor: @monitor).as_json,
+            page: nil, per_page: nil, has_more: nil }
         end
 
         def upsert_params

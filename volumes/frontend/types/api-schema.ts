@@ -588,8 +588,8 @@ export interface components {
     'ProductMonitoring.CrawlResultList': {
       /** @description 収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて */
       crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
-      /** @description 販売状態ごとの件数。`crawl_setting_id` が無いときだけ返す */
-      counts?: components['schemas']['ProductMonitoring.CrawlResultCount'][]
+      /** @description 販売状態ごとの件数。`crawl_setting_id` があるときは null */
+      counts: components['schemas']['ProductMonitoring.CrawlResultCount'][] | null
     }
     /** @description 収集結果の1ページ */
     'ProductMonitoring.CrawlResultPage': {
@@ -955,16 +955,16 @@ export interface components {
       crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
       /**
        * Format: int32
-       * @description 詳細のページ。1から。一覧のときは無い
+       * @description 詳細のページ。1から。一覧のときは null
        */
-      page?: number
+      page: number | null
       /**
        * Format: int32
-       * @description 詳細の1ページの件数。12。一覧のときは無い
+       * @description 詳細の1ページの件数。12。一覧のときは null
        */
-      per_page?: number
-      /** @description 詳細で、同じ条件の次のページがあるか。一覧のときは無い */
-      has_more?: boolean
+      per_page: number | null
+      /** @description 詳細で、同じ条件の次のページがあるか。一覧のときは null */
+      has_more: boolean | null
     }
     /** @description モニターの一覧 */
     'ProductMonitoring.MonitorList': {
