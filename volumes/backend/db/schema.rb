@@ -39,7 +39,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "product_monitoring_crawl_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。", force: :cascade do |t|
+  create_table "product_monitoring_crawl_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品ごとの、名前・価格・販売状態など。", force: :cascade do |t|
     t.bigint "crawl_setting_id", null: false, comment: "集めた収集設定"
     t.string "platform", null: false, comment: "サイト"
     t.string "external_id", null: false, comment: "サイト上の出品ID。`platform` との組で出品を表す"
@@ -83,7 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.datetime "crawl_enqueued_at", comment: "定期取得で最後に一覧ジョブを積んだ日時"
   end
 
-  create_table "product_monitoring_crawl_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとなので、収集設定とサイトの組で一意。失敗の原因は持たない。", force: :cascade do |t|
+  create_table "product_monitoring_crawl_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの取得の状況を持つ。収集設定とサイトごとの、一覧の取得の状況。失敗の原因は持たない。", force: :cascade do |t|
     t.bigint "crawl_setting_id", null: false, comment: "収集設定"
     t.string "platform", null: false, comment: "サイト"
     t.datetime "last_succeeded_at", comment: "そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない"
@@ -94,7 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.index ["crawl_setting_id", "platform"], name: "idx_on_crawl_setting_id_platform_04625c9807", unique: true
   end
 
-  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。", force: :cascade do |t|
+  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。", force: :cascade do |t|
     t.date "date", null: false, comment: "日付"
     t.integer "average_transaction_price", comment: "平均取引価格。取引が無い日は NULL"
     t.integer "transaction_count", default: 0, null: false, comment: "取引件数"
@@ -105,7 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.index ["monitor_id"], name: "index_product_monitoring_daily_market_prices_on_monitor_id"
   end
 
-  create_table "product_monitoring_excluded_listings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。", force: :cascade do |t|
+  create_table "product_monitoring_excluded_listings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）で出品を表し、どの収集設定にも属さない。", force: :cascade do |t|
     t.string "platform", null: false, comment: "サイト"
     t.string "external_id", null: false, comment: "サイト上の出品ID"
     t.datetime "created_at", null: false
@@ -113,7 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.index ["platform", "external_id"], name: "idx_on_platform_external_id_3209f903bd", unique: true
   end
 
-  create_table "product_monitoring_excluded_sellers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）の組で一意で、どの設定にも属さない。", force: :cascade do |t|
+  create_table "product_monitoring_excluded_sellers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）で出品者を表し、どの設定にも属さない。", force: :cascade do |t|
     t.string "platform", null: false, comment: "サイト"
     t.string "seller_id", null: false, collation: "utf8mb4_bin", comment: "サイト上の出品者ID。大文字小文字を区別して照合する"
     t.datetime "created_at", null: false
@@ -135,7 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.datetime "newest_notified_until", comment: "新着通知で評価済みの範囲の終わり"
   end
 
-  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "BFF にログインした会員を持つ。Provider の名前と識別子（`provider_name` と `provider_uid`）の組で一意。", force: :cascade do |t|
+  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "BFF にログインした会員を持つ。Provider の名前と識別子（`provider_name` と `provider_uid`）で会員を表す。", force: :cascade do |t|
     t.text "name", comment: "名前"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

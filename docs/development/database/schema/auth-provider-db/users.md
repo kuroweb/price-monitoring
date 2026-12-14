@@ -2,7 +2,7 @@
 
 ## Description
 
-Provider に登録した会員を持つ。メールアドレスで一意。
+Provider に登録した会員を持つ。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -27,7 +27,7 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `index_users_on_email` (`email`),
   UNIQUE KEY `index_users_on_reset_password_token` (`reset_password_token`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Provider に登録した会員を持つ。メールアドレスで一意。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Provider に登録した会員を持つ。'
 ```
 
 </details>
