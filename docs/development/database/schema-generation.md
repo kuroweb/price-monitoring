@@ -1,6 +1,6 @@
-# テーブル定義の変更
+# スキーマの生成
 
-テーブルやカラムを足す・変える開発者と AI エージェント向けに、migration で書く comment（テーブルとカラムの説明）の規則と、その comment からスキーマ（tbls が生成するテーブル定義の文書）を生成・照合する手順と仕組みを示す。
+テーブル定義を変えた開発者と AI エージェント向けに、tbls でスキーマを生成・照合する手順と、その仕組みを示す。
 
 ## 仕組み
 
@@ -24,7 +24,7 @@ tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[D
 
 コマンドはホストのリポジトリルートで実行する。
 
-1. migration を書き、テーブルとカラムに comment を付ける。書き方は [comment の書き方](#comment-の書き方) に従う。
+1. migration を書き、テーブルとカラムに comment を付ける。書き方は [DB スキーマの定義ルール](coding-conventions.md) に従う。
 2. migration を流し、両アプリのスキーマを生成する。test 用 DB を空にして schema.rb を流し込み直すので、test 用 DB のデータは消える。
 
    ```bash
@@ -41,19 +41,3 @@ tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[D
 4. migration・schema.rb・生成したスキーマを同じ PR にコミットする。
 
 生成したスキーマは手で直さない。直したいときは comment を変えて生成し直す。
-
-## comment の書き方
-
-### 規則
-
-- 新しいテーブルとカラムは、`create_table` と各カラム、`add_column` に `comment:` を付ける。`change_table` の中で足すカラムにも付ける。
-- 説明を変えるときは `change_table_comment` と `change_column_comment` に `from:` と `to:` を渡す。`from:` が無いと rollback できない。
-- テーブルの説明は「〜を持つ。」で始め、何の行か、どの組で一意か、どこが読むかを書く。カラムの説明は、名前から分からない単位・NULL の意味・値の範囲を書く。
-- `id`・`created_at`・`updated_at` は説明がなくてよい。意味が特別なときだけ書く。Provider の Doorkeeper のテーブル（`oauth_*`）も説明がなくてよい。
-- 説明に Markdown のリンクを書かない。生成した文書の場所が変わるとリンクが切れるので、参照先は文書の名前と見出しで書く（「商品モニタリングの内部仕様の「保存」を参照する」）。
-- 長さの上限は、カラムが 1024 文字、テーブルが 2048 文字（MySQL 8.0）。
-- 機能ごとのまとめと、外部キーのない関連の意味は、tbls の設定ではなく各機能の DB 文書（`docs/features/<機能>/database.md`）に書く。
-
-### 指針
-
-説明だけを変える migration も本番で ALTER TABLE を流す。MySQL 8.0 では comment の変更はテーブルを作り直さないが、実行中の長いトランザクションがあるとメタデータロックを待ち、その間に来た同じテーブルへのクエリも待たせる。
