@@ -14,12 +14,6 @@ module ProductMonitoring
 end
 ```
 
-## 外部キーは `t.references` で付け、子の削除は `dependent:` で行う
-
-```ruby
-t.references :crawl_setting, null: false, foreign_key: { to_table: :product_monitoring_crawl_settings }
-```
-
 ## 一意性に `validates uniqueness:` を書かない
 
 重複は `upsert_all`・`insert_all` で避けるか、`ActiveRecord::RecordNotUnique` を受けて扱う。
