@@ -14,10 +14,6 @@ module ProductMonitoring
 end
 ```
 
-## 一意性に `validates uniqueness:` を書かない
-
-重複は `upsert_all`・`insert_all` で避けるか、`ActiveRecord::RecordNotUnique` を受けて扱う。
-
 ## `change` で書き、戻せるようにする
 
 `drop_table` にはブロックで列を、`remove_column` には型と制約を渡す。`up`/`down` は、SQL でデータを移すとき、旧テーブルをまとめて消すとき、gem が生成した migration だけに使う。
