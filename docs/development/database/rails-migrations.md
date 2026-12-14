@@ -1,23 +1,11 @@
 # Rails の migration の書き方
 
-Rails のアプリ（backend・auth-provider）で migration と model を書く開発者と AI エージェント向けに、DB の定義ルールを Rails で実現する書き方と、migration の決まりを定める。
+Rails のアプリ（backend・auth-provider）で migration を書く開発者と AI エージェント向けに、migration と、それに伴う model の書き方の決まりを定める。
 
 ## カラムを消すときは、model の `ignored_columns` に入れる
 
-migrate と Pod の入れ替えが並行して走るので、古い Pod が消えたカラムを読まないようにする。
+本番のデプロイでは migrate と Pod の入れ替えが並行して走る。カラムを消す前の列の一覧を読んで起動した Pod は、消したあとの INSERT にその列を含めて失敗する。
 
 ```ruby
 self.ignored_columns += %w[discord_enabled]
 ```
-
-## comment を変えるときは、`from:` と `to:` を渡す
-
-`from:` が無いと rollback できない。
-
-```ruby
-change_table_comment :users, from: "<変更前>", to: "<変更後>"
-```
-
-## ファイル名の日時は、日付と6桁の連番にする
-
-generator の時刻を使わず、`20261214000001_remove_usage_from_comments.rb` のように、その日の連番を付ける。
