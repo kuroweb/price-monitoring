@@ -4,15 +4,15 @@
 
 ## 規則
 
-### comment の書き方
+### comment
 
-- 新しいテーブルとカラムは、`create_table` と各カラム、`add_column` に `comment:` を付ける。`change_table` の中で足すカラムにも付ける。
-- 説明を変えるときは `change_table_comment` と `change_column_comment` に `from:` と `to:` を渡す。`from:` が無いと rollback できない。
-- テーブルの説明は「〜を持つ。」で始め、何の行か、どの組で一意か、どこが読むかを書く。カラムの説明は、名前から分からない単位・NULL の意味・値の範囲を書く。
-- `id`・`created_at`・`updated_at` は説明がなくてよい。意味が特別なときだけ書く。Provider の Doorkeeper のテーブル（`oauth_*`）も説明がなくてよい。
-- 説明に Markdown のリンクを書かない。生成した文書の場所が変わるとリンクが切れるので、参照先は文書の名前と見出しで書く（「商品モニタリングの内部仕様の「保存」を参照する」）。
+- テーブルとカラムには comment を付ける。`create_table` と各カラム、`add_column`、`change_table` の中で足すカラムに `comment:` を書く。
+- `id`・`created_at`・`updated_at` には付けなくてよい。意味が特別なときだけ付ける。Provider の Doorkeeper のテーブル（`oauth_*`）にも付けなくてよい。
+- テーブルの comment は「〜を持つ。」で始め、何の行か、どの組で一意かを書く。
+- カラムの comment には、名前から分からない単位・NULL の意味・値の範囲を書く。
+- comment には、そのテーブルを読む処理（画面・通知・ジョブ）と、文書への案内を書かない。使われ方は各機能の内部仕様に書く。
+- comment を変えるときは `change_table_comment` と `change_column_comment` に `from:` と `to:` を渡す。`from:` が無いと rollback できない。
 - 長さの上限は、カラムが 1024 文字、テーブルが 2048 文字（MySQL 8.0）。
-- 機能ごとのまとめと、外部キーのない関連の意味は、tbls の設定ではなく各機能の DB 文書（`docs/features/<機能>/database.md`）に書く。
 
 ## 指針
 
