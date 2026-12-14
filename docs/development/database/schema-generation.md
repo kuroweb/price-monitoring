@@ -12,13 +12,11 @@ flowchart LR
   testdb -- "tbls が読む" --> docs["スキーマ<br/>docs/development/database/schema/"]
 ```
 
-テーブルとカラムの説明の正本は DB の comment で、schema.rb にも `comment:` として出る。スキーマは [tbls](https://github.com/k1LoW/tbls) が DB を読んで生成し、comment は各テーブルの「Comment」の列にそのまま出る。見出しは tbls の英語のまま（Columns・Indexes など）。tbls が読むのは、その DB に入る schema を空の test 用 DB に流し込んだものだけにする。開発用 DB には別のブランチの migration や手作業の変更が入りうるので読まない。手元と CI で同じ DB を読むので、スキーマは schema.rb だけで決まる。
+テーブルとカラムの説明の正本は DB の comment である。[tbls](https://github.com/k1LoW/tbls) が読むのは、その DB に入る schema を空の test 用 DB に流し込んだものだけにする。開発用 DB には別のブランチの migration や手作業の変更が入りうるので読まない。手元と CI で同じ DB を読むので、スキーマは schema.rb だけで決まる。
 
 設定とスキーマは DB ごとに1つにし、スキーマは [`docs/development/database/schema/<db_name>/`](schema/) に出す。backend-db（[設定](../../../containers/tbls/backend-db.yml)）は BFF と batch が共有し、schema の持ち主は backend だけ。auth-provider-db（[設定](../../../containers/tbls/auth-provider-db.yml)）の持ち主は auth-provider で、本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable のテーブルはスキーマに含めない。
 
 tbls の設定には、接続先・出力先・ER図の形式・検査の対象などの機械的な設定だけを書き、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）は書かない。`comments:` は DB の comment を上書きして説明の正本が二つになり、`viewpoints:` と `relations:` は各機能の DB 文書と重なる。`dict:` は見出しの訳の対応表で、tbls を上げるたびに新しい見出しが英語のまま混ざる。
-
-tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[Dockerfile](../../../containers/tbls/Dockerfile)）で動かし、ホストには入れない。接続先は設定に直書きせず、アプリと同じ環境変数（`DB_HOST_NAME`・`DB_USER_NAME`・`DB_PASSWORD`、[docker-compose.yml](../../../docker-compose.yml)）を tbls の設定の `dsn` で展開する。バージョンは Dockerfile の `FROM` で固定し、Dependabot が更新する。
 
 ## テーブルやカラムを変える
 
