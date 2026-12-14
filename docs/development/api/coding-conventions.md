@@ -20,10 +20,6 @@ BFF の API を追加・変更する開発者と AI エージェント向けに�
 
 `required` に入り、項目の欠落を committee が検出する。
 
-## モデルを参照する項目に `@doc` を付けない
-
-説明は参照先のモデルに書く。`@doc` を付けると `$ref` が `allOf` で包まれ、nullable と解釈されることがある。committee でも、`allOf` で包んだ `$ref` には `nullable` が効かない。
-
 ## 配列・オブジェクトのクエリパラメータは explode を明示する
 
 `@query(#{ explode: true })` のように書き、Rails が受け取る形と合わせて確かめる。TypeSpec の `@query` は explode の既定値が false で、OpenAPI の既定値（true）と違う。
