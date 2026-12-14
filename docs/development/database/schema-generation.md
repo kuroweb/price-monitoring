@@ -31,7 +31,7 @@ sequenceDiagram
 
 | DB | 設定 | schema の持ち主 | 含めないテーブル |
 | --- | --- | --- | --- |
-| backend-db | [backend-db.yml](../../../containers/tbls/backend-db.yml) | backend（BFF と batch が共有する） | なし |
+| backend-db | [backend-db.yml](../../../containers/tbls/backend-db.yml) | backend | なし |
 | auth-provider-db | [auth-provider-db.yml](../../../containers/tbls/auth-provider-db.yml) | auth-provider | 本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable |
 
 ## 運用
