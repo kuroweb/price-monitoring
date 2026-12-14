@@ -57,6 +57,7 @@ jobs:
             api_schema_ci:
               - 'volumes/api-schema/**'
               - 'containers/api-schema/**'
+              - 'docs/development/api/schema/**'
               - 'docker-compose.yml'
               - '.github/workflows/ci-pr.yml'
             auth_provider_ci:
@@ -110,8 +111,8 @@ jobs:
         run: |
           touch .env
           docker compose run --rm --build api-schema
-          git add -N volumes/api-schema/generated
-          git diff --exit-code -- volumes/api-schema/generated
+          git add -N volumes/api-schema/generated docs/development/api/schema
+          git diff --exit-code -- volumes/api-schema/generated docs/development/api/schema
 
   backend_rubocop:
     needs: check_changes

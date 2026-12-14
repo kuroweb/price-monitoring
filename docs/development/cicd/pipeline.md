@@ -22,7 +22,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `volumes/backend/**` / `containers/backend/**` | `backend` コンテナで RuboCop を実行し、テスト DB を準備して RSpec を実行 |
 | `volumes/auth-provider/**` / `containers/auth-provider/**` | `auth-provider` コンテナで RuboCop を実行し、テスト DB と Tailwind アセットを準備して RSpec を実行 |
 | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci` 後、OpenAPI から型を作り直し、lint・型検査・Vitest を実行。作り直した `types/api-schema.ts` がコミットと違えば落とす |
-| `volumes/api-schema/**` / `containers/api-schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI を出力し直し、`volumes/api-schema/generated/` がコミットと違えば落とす |
+| `volumes/api-schema/**` / `containers/api-schema/**` / `docs/development/api/schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI と API の一覧を出力し直し、`volumes/api-schema/generated/` か `docs/development/api/schema/` がコミットと違えば落とす |
 | `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、backend と frontend の検証も実行 |
 | `containers/mysql/**` | DB の初期化を変えるので、backend と Provider の検証と、スキーマの照合を実行 |
 | 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation-quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |

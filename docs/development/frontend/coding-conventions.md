@@ -45,7 +45,9 @@ page と component は、api のうち server action と型だけを使う。HTT
 
 ## API の呼び出し
 
-- HTTP は `lib/http-client.ts` の `http` で呼ぶ。request・response の型は、出力した OpenAPI の型から [API スキーマの規約](../api-schema.md#frontend-の型) のとおりに付ける。
+- HTTP は `lib/http-client.ts` の `http` で呼ぶ。
+- request・response の型は、`features/<機能>/api/types.ts` で、OpenAPI から生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
+- クエリパラメータの型は、`ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。
 - server action は `api/actions.ts` に置き、更新の後に `lib/revalidate-paths.ts` の `revalidatePaths` で画面を再検証する。再検証する path は `actions.ts` に書く。
 - component・hook からは `api/actions.ts` の server action と `api/types.ts` の型だけを使い、リソースごとのファイルや `lib/http-client.ts` を直接呼ばない。
 
