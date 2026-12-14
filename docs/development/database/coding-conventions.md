@@ -6,10 +6,6 @@
 
 接頭辞は、機能の英語の名前を snake_case にして `_` を付けたもの（`product_monitoring_`・`backmarket_monitoring_`）にする。機能に属さないテーブル（`users`）には付けない。
 
-## 金額は INT（円）で持つ
-
-DECIMAL を使わない。
-
 ## 選択肢は VARCHAR で持つ
 
 ENUM 型と CHECK 制約を使わない。取りうる値の一覧はアプリのコードに持つ。
