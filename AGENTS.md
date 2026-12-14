@@ -26,8 +26,8 @@
 
 | 触るコード | 読む規約 |
 | --- | --- |
-| `volumes/backend/` | [docs/development/backend/coding-conventions.md](docs/development/backend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
-| `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)・[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
+| `volumes/backend/` | [docs/development/backend/coding-conventions.md](docs/development/backend/coding-conventions.md)<br>[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
+| `volumes/frontend/` | [docs/development/frontend/coding-conventions.md](docs/development/frontend/coding-conventions.md)<br>[docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/auth-provider/` | [docs/development/coding-conventions.md](docs/development/coding-conventions.md) |
 | `volumes/api-schema/`、request spec、frontend の API の型 | [docs/development/api-schema.md の規約](docs/development/api-schema.md#規約) |
 | migration（`db/migrate`、`schema.rb`） | [docs/development/database/coding-conventions.md](docs/development/database/coding-conventions.md) |
