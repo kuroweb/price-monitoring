@@ -24,7 +24,7 @@ tbls は DB ごとの service（`tbls-backend-db`・`tbls-auth-provider-db`、[D
 
 コマンドはホストのリポジトリルートで実行する。
 
-1. migration を書き、テーブルとカラムに comment を付ける。書き方は [DB スキーマの定義ルール](coding-conventions.md) に従う。
+1. migration を書き、テーブルとカラムに comment を付ける。
 2. migration を流し、両アプリのスキーマを生成する。test 用 DB を空にして schema.rb を流し込み直すので、test 用 DB のデータは消える。
 
    ```bash
