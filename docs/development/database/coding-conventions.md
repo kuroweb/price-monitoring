@@ -107,7 +107,7 @@ NULL に意味がある三値のカラム（`sold` など）だけ NULL を許�
 `drop_table` にはブロックで列を、`remove_column` には型と制約を渡す。
 
 ```ruby
-remove_column :product_monitoring_crawl_results, :excluded_at, :datetime
+remove_column :product_monitoring_monitors, :discord_enabled, :boolean, null: false, default: false
 ```
 
 #### データの移行は、スキーマの変更と同じ migration に SQL で書く
@@ -119,7 +119,7 @@ model を使わず `execute` で書く。model を後で変えると、古い mi
 migrate と Pod の入れ替えが並行して走るので、古い Pod が消えたカラムを読まないようにする。
 
 ```ruby
-self.ignored_columns += %w[excluded_at]
+self.ignored_columns += %w[discord_enabled]
 ```
 
 #### ファイル名の日時は `YYYYMMDD` と6桁の連番にする
