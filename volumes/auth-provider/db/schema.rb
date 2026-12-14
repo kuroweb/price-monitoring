@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
   create_table "oauth_access_grants", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "resource_owner_id", null: false
     t.bigint "application_id", null: false
@@ -59,7 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["access_grant_id"], name: "index_oauth_openid_requests_on_access_grant_id"
   end
 
-  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Provider に登録した会員を持つ。メールアドレスとパスワードでログインし、BFF には OIDC で会員を渡す。", force: :cascade do |t|
+  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Provider に登録した会員を持つ。", force: :cascade do |t|
     t.string "email", default: "", null: false, comment: "メールアドレス。ログインに使い、会員ごとに一意"
     t.string "encrypted_password", default: "", null: false, comment: "パスワードのハッシュ（Devise）"
     t.string "reset_password_token", comment: "パスワードの再設定に使うトークン。再設定を申し込んだときだけ入る"

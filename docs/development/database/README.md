@@ -2,7 +2,6 @@
 
 | 文書 | 内容 |
 | --- | --- |
-| [DB のコーディング規約](coding-conventions.md) | migration で書くテーブルとカラムの comment の書き方と、変更の本番への影響 |
-| [テーブル文書](table-docs.md) | テーブル文書を生成する仕組みと手順 |
-| [backend-db](backend-db/README.md) | BFF と batch が共有する DB のテーブル・カラム・インデックス・外部キーと説明。backend の schema.rb から生成する |
-| [auth-provider-db](auth-provider-db/README.md) | Provider の DB のテーブル・カラム・インデックス・外部キーと説明。auth-provider の schema.rb（primary）から生成し、本番で同じ DB に入りうる Solid Queue・Solid Cache・Solid Cable のテーブルは含めない |
+| [DB の定義ルール](coding-conventions.md) | ORM に依らない、テーブル名と comment の決まり |
+| [スキーマの生成](schema-generation.md) | DB のスキーマから Markdown の文書を自動生成する仕組み |
+| [スキーマ](schema/) | tbls が DB ごとに生成したテーブル・カラム・インデックス・外部キーの一覧 |

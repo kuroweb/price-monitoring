@@ -2,7 +2,7 @@
 
 ## Description
 
-商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。定期取得は取得間隔と最後に一覧ジョブを積んだ日時から、取得する収集設定を選ぶ。
+商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -24,7 +24,7 @@ CREATE TABLE `product_monitoring_crawl_settings` (
   `crawl_interval_minutes` int NOT NULL DEFAULT '10' COMMENT '取得間隔（分）',
   `crawl_enqueued_at` datetime(6) DEFAULT NULL COMMENT '定期取得で最後に一覧ジョブを積んだ日時',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。定期取得は取得間隔と最後に一覧ジョブを積んだ日時から、取得する収集設定を選ぶ。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。'
 ```
 
 </details>

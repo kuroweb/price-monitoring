@@ -2,7 +2,7 @@
 
 ## Description
 
-商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。
+商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -20,7 +20,7 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
   UNIQUE KEY `idx_on_monitor_id_date_df939332ac` (`monitor_id`,`date`),
   KEY `index_product_monitoring_daily_market_prices_on_monitor_id` (`monitor_id`),
   CONSTRAINT `fk_rails_06e0aa351f` FOREIGN KEY (`monitor_id`) REFERENCES `product_monitoring_monitors` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。'
 ```
 
 </details>

@@ -2,7 +2,7 @@
 
 ## Description
 
-利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。収集結果の表示・通知・日次相場の集計で、この組に一致する収集結果を外すのに使う。
+利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）で出品を表し、どの収集設定にも属さない。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -16,7 +16,7 @@ CREATE TABLE `product_monitoring_excluded_listings` (
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_on_platform_external_id_3209f903bd` (`platform`,`external_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。収集結果の表示・通知・日次相場の集計で、この組に一致する収集結果を外すのに使う。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）で出品を表し、どの収集設定にも属さない。'
 ```
 
 </details>

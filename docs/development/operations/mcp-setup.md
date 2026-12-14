@@ -41,7 +41,7 @@ Claude Code・Codex・Cursor に公式 `mcp-victorialogs` を導入する開発�
 )
 ```
 
-バージョンと SHA-256 は [公式 v1.10.0 の checksums.txt](https://github.com/VictoriaMetrics/mcp-victorialogs/releases/download/v1.10.0/checksums.txt) に合わせて固定している。チェックサム検証に失敗した場合は配置しない。同じ固定版の再インストールもこのコマンドで行える。
+バージョンと SHA-256 は [公式 v1.10.0 の checksums.txt](https://github.com/VictoriaMetrics/mcp-victorialogs/releases/download/v1.10.0/checksums.txt) に合わせて固定している。チェックサム検証に失敗した場合は配置しない。同じ固定バージョンの再インストールもこのコマンドで行える。
 
 バイナリはユーザー領域の安定したパスに置く。登録にチェックアウトのパスを使わないので、導入元の worktree を削除・移動しても使える。Orca の workspace 作成・起動ごとの事前準備には追加しない。
 

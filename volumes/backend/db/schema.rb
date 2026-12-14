@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
-  create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。収集結果の画面と変化通知が読む。保存の規則は Backmarket モニタリングの内部仕様の「保存」を参照する。", force: :cascade do |t|
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
+  create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。", force: :cascade do |t|
     t.bigint "watch_target_id", null: false, comment: "取得した収集設定"
     t.bigint "listing_id", null: false, comment: "Backmarket の出品ID"
     t.string "name", null: false, comment: "商品名"
@@ -27,7 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["watch_target_id"], name: "index_backmarket_monitoring_watch_results_on_watch_target_id"
   end
 
-  create_table "backmarket_monitoring_watch_targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。", force: :cascade do |t|
+  create_table "backmarket_monitoring_watch_targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決める。", force: :cascade do |t|
     t.string "name", null: false, comment: "名前"
     t.string "seller_url", null: false, comment: "出品者ページの URL"
     t.integer "merchant_id", comment: "検索 API で出品者を絞る数値ID。出品者ページから読むまでは NULL"
@@ -39,7 +39,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "product_monitoring_crawl_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品の名前・価格・販売状態などで、収集設定と出品ID（`crawl_setting_id` と `external_id`）の組で一意。表示・最安値通知・新着通知・日次相場の集計は、全収集設定の行から抽出条件で選んで読む。保存の規則は商品モニタリングの内部仕様の「保存」を参照する。", force: :cascade do |t|
+  create_table "product_monitoring_crawl_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品ごとの、名前・価格・販売状態など。", force: :cascade do |t|
     t.bigint "crawl_setting_id", null: false, comment: "集めた収集設定"
     t.string "platform", null: false, comment: "サイト"
     t.string "external_id", null: false, comment: "サイト上の出品ID。`platform` との組で出品を表す"
@@ -67,7 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["sold", "price", "id"], name: "idx_monitoring_crawl_results_lowest_price"
   end
 
-  create_table "product_monitoring_crawl_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。定期取得は取得間隔と最後に一覧ジョブを積んだ日時から、取得する収集設定を選ぶ。", force: :cascade do |t|
+  create_table "product_monitoring_crawl_settings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。", force: :cascade do |t|
     t.string "name", null: false, comment: "名前"
     t.boolean "enabled", default: false, null: false, comment: "定期取得するか"
     t.string "search_keyword", comment: "検索ワード"
@@ -83,7 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.datetime "crawl_enqueued_at", comment: "定期取得で最後に一覧ジョブを積んだ日時"
   end
 
-  create_table "product_monitoring_crawl_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの取得の状況を持つ。一覧の取得はサイトごとのジョブなので、収集設定とサイトの組で一意。一覧ジョブを積むときに行を作り、ジョブが最終成功日時と最後に失敗した日時を更新する。失敗の原因はログで追うので持たない。収集設定の画面と、取得の失敗の Discord 通知が読む。記録の規則は商品モニタリングの内部仕様の「取得の状況」を参照する。", force: :cascade do |t|
+  create_table "product_monitoring_crawl_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの取得の状況を持つ。収集設定とサイトごとの、一覧の取得の状況。失敗の原因は持たない。", force: :cascade do |t|
     t.bigint "crawl_setting_id", null: false, comment: "収集設定"
     t.string "platform", null: false, comment: "サイト"
     t.datetime "last_succeeded_at", comment: "そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない"
@@ -94,7 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["crawl_setting_id", "platform"], name: "idx_on_crawl_setting_id_platform_04625c9807", unique: true
   end
 
-  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数で、`monitor_id` と `date` の組で一意。毎日の集計と画面からの集計で作り直し、詳細画面の日次相場と一覧の直近の平均取引価格が読む。", force: :cascade do |t|
+  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。", force: :cascade do |t|
     t.date "date", null: false, comment: "日付"
     t.integer "average_transaction_price", comment: "平均取引価格。取引が無い日は NULL"
     t.integer "transaction_count", default: 0, null: false, comment: "取引件数"
@@ -105,7 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["monitor_id"], name: "index_product_monitoring_daily_market_prices_on_monitor_id"
   end
 
-  create_table "product_monitoring_excluded_listings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）の組で一意で、どの収集設定にも属さない。収集結果の表示・通知・日次相場の集計で、この組に一致する収集結果を外すのに使う。", force: :cascade do |t|
+  create_table "product_monitoring_excluded_listings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）で出品を表し、どの収集設定にも属さない。", force: :cascade do |t|
     t.string "platform", null: false, comment: "サイト"
     t.string "external_id", null: false, comment: "サイト上の出品ID"
     t.datetime "created_at", null: false
@@ -113,7 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.index ["platform", "external_id"], name: "idx_on_platform_external_id_3209f903bd", unique: true
   end
 
-  create_table "product_monitoring_excluded_sellers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）の組で一意で、どの設定にも属さない。収集結果の表示・通知・日次相場の集計で、この出品者の収集結果を外すのに使う。", force: :cascade do |t|
+  create_table "product_monitoring_excluded_sellers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）で出品者を表し、どの設定にも属さない。", force: :cascade do |t|
     t.string "platform", null: false, comment: "サイト"
     t.string "seller_id", null: false, collation: "utf8mb4_bin", comment: "サイト上の出品者ID。大文字小文字を区別して照合する"
     t.datetime "created_at", null: false
@@ -128,14 +128,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_000001) do
     t.json "negative_keywords", default: -> { "(json_array())" }, null: false, comment: "抽出条件の除外語の配列"
     t.integer "min_price", comment: "抽出条件の価格の下限。NULL は下限なし"
     t.integer "max_price", comment: "抽出条件の価格の上限。NULL は上限なし"
-    t.string "last_lowest_signature", comment: "最安値通知の基準。形式は商品モニタリングの内部仕様の「通知」を参照する"
+    t.string "last_lowest_signature", comment: "最安値通知の基準にした前回の最安値。`price:<価格>` の形で、NULL と `price:` で始まらない値は基準なし"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "newest_notification_enabled", default: false, null: false, comment: "新着の通知評価を行うか"
     t.datetime "newest_notified_until", comment: "新着通知で評価済みの範囲の終わり"
   end
 
-  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "BFF にログインした会員を持つ。認証は Provider が行い、BFF は Provider の名前と識別子（`provider_name` と `provider_uid`）の組で会員を一意に引く。", force: :cascade do |t|
+  create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "BFF にログインした会員を持つ。Provider の名前と識別子（`provider_name` と `provider_uid`）で会員を表す。", force: :cascade do |t|
     t.text "name", comment: "名前"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

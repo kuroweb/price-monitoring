@@ -2,7 +2,7 @@
 
 ## Description
 
-Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。
+Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決める。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -20,7 +20,7 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決め、定期取得は取得間隔と最後に同期ジョブを積んだ日時から、同期する収集設定を選ぶ。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Backmarket モニタリングの収集設定を持つ。出品者ページの URL とモデルの組で取得先を決める。'
 ```
 
 </details>

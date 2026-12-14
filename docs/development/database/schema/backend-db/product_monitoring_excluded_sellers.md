@@ -2,7 +2,7 @@
 
 ## Description
 
-利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）の組で一意で、どの設定にも属さない。収集結果の表示・通知・日次相場の集計で、この出品者の収集結果を外すのに使う。
+利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）で出品者を表し、どの設定にも属さない。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -16,7 +16,7 @@ CREATE TABLE `product_monitoring_excluded_sellers` (
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_on_platform_seller_id_cb8d72eaac` (`platform`,`seller_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）の組で一意で、どの設定にも属さない。収集結果の表示・通知・日次相場の集計で、この出品者の収集結果を外すのに使う。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）で出品者を表し、どの設定にも属さない。'
 ```
 
 </details>
