@@ -4,7 +4,7 @@
 
 ## 機能のテーブルには機能の接頭辞を付ける
 
-接頭辞は機能の英語の名前（`product_monitoring_`・`backmarket_monitoring_`）で、[コーディング規約](../coding-conventions.md) の「機能の名前」に従う。機能に属さないテーブル（`users`）には付けない。
+接頭辞は、機能の英語の名前を snake_case にして `_` を付けたもの（`product_monitoring_`・`backmarket_monitoring_`）にする。機能に属さないテーブル（`users`）には付けない。
 
 ## 金額は INT（円）で持つ
 
