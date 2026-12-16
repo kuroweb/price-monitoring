@@ -1,7 +1,7 @@
 # AGENTS.md
 
 このファイルは、このリポジトリを変更する AI エージェント向けの実行制約と判断基準の正本。
-プロジェクトの目的・構成は [README](README.md)、文書の一覧は [文書の索引](docs/README.md)、読み手・配置・正本は [文書規約](docs/development/documentation/conventions.md) を参照する。
+プロジェクトの目的・構成は [README](README.md)、文書の一覧は [文書の索引](docs/README.md)、読み手・配置・正本は [文書の構成](docs/development/documentation/structure.md) を参照する。
 
 ## コマンドの実行場所
 
@@ -55,7 +55,7 @@
 
 ## 文書の更新
 
-- 操作や構成を変えたら [文書の索引](docs/README.md) で正本を特定し、[文書規約](docs/development/documentation/conventions.md) に従って更新し、`justfile` / `Makefile` / workflow との整合を保つ。
+- 操作や構成を変えたら [文書の索引](docs/README.md) で正本を特定し、[文書の決まり](docs/development/documentation/README.md) に従って更新し、`justfile` / `Makefile` / workflow との整合を保つ。
 - front matter に `sources` を持つ文書の一次情報を変えたら、[文書の品質ゲート](docs/development/documentation/quality-gates.md#落ちたときの手順) に従って文書を確かめ、ハッシュを更新する。
 
 ## シークレット
