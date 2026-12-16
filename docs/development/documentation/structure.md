@@ -22,21 +22,7 @@
 | `aidlc/` | AI-DLC で機能を検討・実装する開発者と AI | AI-DLC のルール（`spaces/default/memory/`）、チーム知識（`spaces/default/knowledge/`）、作業（intent）ごとの要件・設計・判断の記録（`spaces/default/intents/`） | 実装後に定着した操作手順・スキーマの正本（各領域の文書に置き、AI-DLC の記録からリンクする） |
 | `volumes/*/README.md` | アプリのディレクトリから読み始める人・AI | そのアプリの識別と、ルート README・担当領域の正本文書へのリンク | 起動・テスト・デプロイ手順の複製、フレームワーク生成時の一般的な案内 |
 
-## 正本と境界
-
-- 次の表の「知りたいこと」は、「正本と境界」に書いた文書にだけ書く。
-
-  | 知りたいこと | 正本と境界 |
-  | --- | --- |
-  | 機能の目的・仕様・制約、処理やデータの意味 | 機能文書。横断的な流れや、データの生成・参照・更新・削除に必要な関係を書く |
-  | プロジェクトの用語 | [GLOSSARY.md](../../../GLOSSARY.md) |
-  | 機能の操作手順 | 機能文書内、または同じ機能配下の目的別文書。仕様を複製せず、操作に必要な注意と仕様へのリンクを書く |
-  | コードが守る決まり（レイヤーごとに書くもの・書かないもの、置き場所、名前、コメント、テスト、エラー処理） | コンポーネントごとの規約（`<コンポーネント>/coding-conventions.md`。[backend](../backend/coding-conventions.md)・[frontend](../frontend/coding-conventions.md)・[DB](../database/coding-conventions.md)・[API](../api/coding-conventions.md)）と、コンポーネントをまたぐ決まりの [コーディング規約](../coding-conventions.md)。決まりは規約にだけ書き、ほかの文書は本文を書かずに規約へリンクする |
-  | システムの構成と動き（何があり、どうつながるか） | `<コンポーネント>/architecture.md` などの説明の文書（[認証基盤の構成](../auth-provider/architecture.md) など）。決まりは書かない |
-  | API のエンドポイント・項目・null の意味・制約 | `volumes/api-schema/` の TypeSpec が正本。説明は `@doc` に書き、機能文書に複製しない。画面の入力上限など API の制約と同じ値も、機能文書には書かず TypeSpec へリンクする。TypeSpec の書き方は [API の定義ルール](../api/coding-conventions.md)、生成の仕組みは [API スキーマの生成](../api/schema-generation.md)。生成した API の一覧は手で直さない |
-  | DB のカラム・インデックス・外部キーと、テーブル・カラムの意味 | 意味の正本は DB の comment で、migration で書く。文書は schema.rb から作った DB を tbls が読んで生成する。comment の書き方は [DB の定義ルール](../database/coding-conventions.md)、生成の手順は [スキーマの生成](../database/schema-generation.md)。生成した文書は手で直さず、機能文書に複製しない |
-  | 機能ごとのテーブルのまとめ、テーブル間の関連の意味と ER図 | 各機能の DB 文書（商品モニタリングは [商品モニタリングの DB](../../features/product-monitoring/database.md)）。手で書く。スキーマの生成の設定（tbls の設定）には、まとめや関連の文章を書かない。機能文書がまだ無い領域は、スキーマの外部キーだけで示す |
-  | 個別の作業時点の要件・判断・検証記録 | AI-DLC の intent。実装後の現行仕様や手順は `docs/` に置く |
+## 正本
 
 - コードとスキーマは実際の動作・定義の一次情報とする。現行文書と食い違う場合は、実装を確認して関係する文書を更新する。
 - 一つの話題の詳細は一か所に書き、他の文書は正本の見出しへリンクする。同じ手順の全文は複製しない。入口の短い紹介やコマンド名の参照は複製に当たらない。
