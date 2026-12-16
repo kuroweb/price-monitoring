@@ -42,7 +42,7 @@ worktree の準備と起動は [Orca の worktree](orca/worktree.md) に従う�
 
 ## 文書の置き場所
 
-`aidlc/spaces/default/intents/` の要件・設計・判断は、その作業の時点の記録として残す。実装して定着した仕様・設計・手順は `docs/` の文書に書く。
+`aidlc/spaces/default/intents/` の要件・設計・判断は、その作業をした時点の記録として残す。作業が終わったあとも使う仕様・設計・手順は、`docs/` の文書に書く。
 
 `docs/` の文書は知識として登録しない。エージェントはリポジトリから直接読め、登録すると `documents/` にコピーができて原本と食い違う。
 
