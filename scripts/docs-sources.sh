@@ -71,7 +71,7 @@ EOF
     fi
   done
   if ((failed)); then
-    echo "docs-sources: 手順は docs/development/documentation-quality-gates.md を参照する" >&2
+    echo "docs-sources: 手順は docs/development/documentation/quality-gates.md を参照する" >&2
     return 1
   fi
   echo "docs-sources: すべての文書が一次情報と一致する"

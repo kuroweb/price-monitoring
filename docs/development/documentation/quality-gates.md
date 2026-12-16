@@ -10,7 +10,7 @@
 
 ### 目的
 
-一次情報が変わったのに、それを説明する文書が古いまま残るのを止める。たとえば自動レビューのモデルを workflow で opus に変えたとき、[PR の自動レビュー](cicd/code-review.md) は「Sonnet」のまま残った。
+一次情報が変わったのに、それを説明する文書が古いまま残るのを止める。たとえば自動レビューのモデルを workflow で opus に変えたとき、[PR の自動レビュー](../cicd/code-review.md) は「Sonnet」のまま残った。
 
 一次情報が変わっても、文書を直す必要がないことのほうが多い。そこで、文書の差分の有無ではなく「文書を確かめたか」を問う。文書に一次情報のハッシュを書き、一次情報が変わったら CI を落とす。確かめた人がハッシュを更新すると通り、その更新が確認した印として PR の差分に残る。
 
@@ -18,13 +18,13 @@
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../.github/workflows/ci-pr.yml) の `docs_sources` ジョブが、すべての Pull Request で動く。数秒で終わるので、変更したパスで絞らない。ローカルでは次で同じ検査をする。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `docs_sources` ジョブが、すべての Pull Request で動く。数秒で終わるので、変更したパスで絞らない。ローカルでは次で同じ検査をする。
 
 ```bash
 just check-docs-sources
 ```
 
-検査の実体は [scripts/docs-sources.sh](../../scripts/docs-sources.sh) で、依存は bash と git だけ。`docs/` の Markdown のうち front matter を持つ文書について、`sources` に書いたファイルごとに `git hash-object` の先頭16文字を今の内容から求め、書いた値と比べる。食い違うか、ファイルが無ければ落ちる。
+検査の実体は [scripts/docs-sources.sh](../../../scripts/docs-sources.sh) で、依存は bash と git だけ。`docs/` の Markdown のうち front matter を持つ文書について、`sources` に書いたファイルごとに `git hash-object` の先頭16文字を今の内容から求め、書いた値と比べる。食い違うか、ファイルが無ければ落ちる。
 
 front matter には `sources` だけを書き、リポジトリルートからのパスとハッシュを対応させる。ハッシュは手で書かず、後述の更新コマンドで書く。
 
@@ -90,18 +90,18 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 | 防げないもの | 理由と補い |
 | --- | --- |
 | 書いた時点から誤っている値 | ハッシュは変化だけを見る。組を足すときとハッシュを更新するときに、文書を一次情報と照らす |
-| 対象外のファイル | `sources` に無いファイルの変更や、`sources` を持たない文書は検査しない。規約の更新規約に従い、変えた名前を `git grep` で `docs/` から探す |
+| 対象外のファイル | `sources` に無いファイルの変更や、`sources` を持たない文書は検査しない。[文書の書き方](writing.md#更新) に従い、変えた名前を `git grep` で `docs/` から探す |
 | 確かめずにハッシュだけ更新すること | 検査は更新した事実しか見ない。レビューでは、ハッシュの差分と、一次情報・文書の差分を見比べる |
 
 ## スキーマの照合
 
 ### 目的
 
-[スキーマ](database/schema/) の説明の書き漏れと、生成し忘れ・手での直しを止める。スキーマは schema.rb から作った DB を tbls が読んで生成するので、同じ手順で読み直した結果とコミットした文書を比べる。
+[スキーマ](../database/schema/) の説明の書き漏れと、生成し忘れ・手での直しを止める。スキーマは schema.rb から作った DB を tbls が読んで生成するので、同じ手順で読み直した結果とコミットした文書を比べる。
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
 
 | 検査 | コマンド | 落ちるとき |
 | --- | --- | --- |
@@ -122,7 +122,7 @@ flowchart TD
   regen --> commit["migration・schema.rb・文書を同じ PR にコミットする"]
 ```
 
-1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[DB の定義ルール](database/coding-conventions.md) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
+1. **説明の書き漏れ**: ログに説明のないテーブル・カラムが出る。[DB の定義ルール](../database/coding-conventions.md) に従って comment を付ける migration を書き、`db:migrate` で schema.rb を書き出す。
 2. **生成し忘れ・手での直し**: `just table-docs` で生成し直してコミットする。手で直した箇所は消えるので、残したい内容は comment か tbls の設定に移す。
 3. **他の PR との衝突**: schema.rb と生成した文書の両方が衝突したら、schema.rb を解いてから `just table-docs` で文書を作り直す。文書の衝突を手で解かない。
 
@@ -156,7 +156,7 @@ diff 'docs/development/database/schema/backend-db/users.md' 'my://app:*****@back
 
 | ゲート | 入れていない理由 |
 | --- | --- |
-| リンク・アンカーの検査 | 今は切れが 0 件。変更時は規約の更新規約に従い、旧リンクを検索して直す |
+| リンク・アンカーの検査 | 今は切れが 0 件。変更時は [文書の書き方](writing.md#更新) に従い、旧リンクを検索して直す |
 | markdownlint | 書式の問題が見つかっていない |
 | Mermaid の構文検査 | 構文の誤りが見つかっていない |
-| textlint | 表記の問題が見つかっていない。用語は [GLOSSARY.md](../../GLOSSARY.md) にそろえる |
+| textlint | 表記の問題が見つかっていない。用語は [GLOSSARY.md](../../../GLOSSARY.md) にそろえる |
