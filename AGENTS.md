@@ -1,7 +1,7 @@
 # AGENTS.md
 
 このファイルは、このリポジトリを変更する AI エージェント向けの実行制約と判断基準の正本。
-プロジェクトの目的・構成は [README](README.md)、文書の一覧は [文書の索引](docs/README.md)、読み手・配置・正本は [文書の構成](docs/development/documentation/structure.md) を参照する。
+プロジェクトの目的・構成は [README](README.md)、文書の一覧は [文書の索引](docs/README.md)、文書の粒度・正本・索引の決まりは [文書の構成](docs/development/documentation/structure.md) を参照する。
 
 ## コマンドの実行場所
 
