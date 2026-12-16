@@ -37,7 +37,7 @@ const sortResults = (items: CrawlResult[], sort: Sort) => {
   if (sort === 'newest') return items
 
   const direction = sort === 'price_asc' ? 1 : -1
-  return [...items].sort((a, b) => direction * (a.price - b.price))
+  return [...items].sort((a, b) => direction * (a.price - b.price) || b.id - a.id)
 }
 
 interface Props {

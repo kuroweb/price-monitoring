@@ -4,6 +4,8 @@ module Api
       # 除外していない収集結果。crawl_setting_id でその収集設定の収集結果に絞る
       class CrawlResultsController < Api::ApplicationController
         PREVIEW_COUNT = 8
+        # MySQL の降順は NULL を末尾に置くため、recency_at が空の行は末尾に並ぶ
+        NEWEST_ORDER = { recency_at: :desc, id: :desc }.freeze
         ExtractionCriteria = ::ProductMonitoring::Monitor::ExtractionCriteria
         MatchingCrawlResults = ::ProductMonitoring::Search::MatchingCrawlResults
 
@@ -11,7 +13,7 @@ module Api
           crawl_results = filtered_results
           if params[:crawl_setting_id].present?
             results = crawl_results.where(crawl_setting_id: params[:crawl_setting_id])
-            render json: { crawl_results: results.order(id: :desc).as_json, counts: nil }, status: :ok
+            render json: { crawl_results: results.order(NEWEST_ORDER).as_json, counts: nil }, status: :ok
           else
             render json: preview_results(crawl_results), status: :ok
           end
@@ -56,10 +58,10 @@ module Api
           end
           ranked = results.select("product_monitoring_crawl_results.*, " \
                                   "ROW_NUMBER() OVER (PARTITION BY crawl_setting_id " \
-                                  "ORDER BY id DESC) AS rank_position")
+                                  "ORDER BY recency_at DESC, id DESC) AS rank_position")
           preview = ::ProductMonitoring::CrawlResult.from(ranked,
                                                           :product_monitoring_crawl_results).where(rank_position: ..PREVIEW_COUNT)
-          preview = preview.order(crawl_setting_id: :desc, id: :desc)
+          preview = preview.order(crawl_setting_id: :desc, **NEWEST_ORDER)
           { crawl_results: preview.as_json(except: :rank_position), counts: counts }
         end
       end

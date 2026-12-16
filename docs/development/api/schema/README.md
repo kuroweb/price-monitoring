@@ -606,7 +606,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| crawl_results | [ [ProductMonitoring.CrawlResult](#productmonitoringcrawlresult-schema) ] | 収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて | Yes |
+| crawl_results | [ [ProductMonitoring.CrawlResult](#productmonitoringcrawlresult-schema) ] | 収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順 | Yes |
 | counts | [ [ProductMonitoring.CrawlResultCount](#productmonitoringcrawlresultcount-schema) ] or null | 販売状態ごとの件数。`crawl_setting_id` があるときは null | Yes |
 
 #### ProductMonitoring.CrawlResultPage Schema
