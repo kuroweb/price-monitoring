@@ -15,5 +15,4 @@
 | [AI-DLC](ai-dlc.md) | AI-DLC で機能の検討・実装を進める |
 | [API](api/README.md) | API の定義ルール、API スキーマを自動生成する仕組み |
 | [コーディング規約](coding-conventions.md) | コンポーネントをまたいで当てはまる名前・コメント・テストの説明文・変更の範囲の決まり |
-| [文書規約](documentation-conventions.md) | 文書の粒度・配置・正本、機能文書の設計、更新規約・記述規約 |
-| [文書の品質ゲート](documentation-quality-gates.md) | CI で文書を一次情報や DB と照合する検査と落ちたときの手順、まだ入れていないゲート |
+| [文書](documentation/README.md) | 文書規約、CI で文書を照合する品質ゲート |

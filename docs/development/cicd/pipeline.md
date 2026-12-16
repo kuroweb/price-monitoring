@@ -15,7 +15,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 ## Pull Request の自動テスト
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、Pull Request の作成・更新・再オープン時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。変更対象にかかわらず、すべての Pull Request で [一次情報の照合](../documentation-quality-gates.md#一次情報の照合) も実行する。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、Pull Request の作成・更新・再オープン時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。変更対象にかかわらず、すべての Pull Request で [一次情報の照合](../documentation/quality-gates.md#一次情報の照合) も実行する。
 
 | 変更対象 | 実行するテスト |
 | --- | --- |
@@ -25,7 +25,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `volumes/api-schema/**` / `containers/api-schema/**` / `docs/development/api/schema/**` | `api-schema` コンテナで TypeSpec から OpenAPI と API の一覧を出力し直し、`volumes/api-schema/generated/` か `docs/development/api/schema/` がコミットと違えば落とす |
 | `volumes/api-schema/generated/**` | 出力した OpenAPI を読むので、backend と frontend の検証も実行 |
 | `containers/mysql/**` | DB の初期化を変えるので、backend と Provider の検証と、スキーマの照合を実行 |
-| 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation-quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |
+| 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation/quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
 | `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 

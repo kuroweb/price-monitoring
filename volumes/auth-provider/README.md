@@ -5,4 +5,4 @@
 - [プロジェクト全体と開発の入口](../../README.md)
 - [認証基盤の文書](../../docs/development/auth-provider/README.md)
 - [開発の文書](../../docs/development/README.md)
-- [文書規約](../../docs/development/documentation-conventions.md)
+- [文書規約](../../docs/development/documentation/conventions.md)

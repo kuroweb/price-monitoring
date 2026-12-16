@@ -42,7 +42,7 @@ worktree の準備と起動は [Orca の worktree](orca/worktree.md) に従う�
 
 ## 文書の置き場所
 
-作業ごとの記録と `docs/` の置き分けは [文書規約](documentation-conventions.md#読み手と書く内容) に従う。
+作業ごとの記録と `docs/` の置き分けは [文書規約](documentation/conventions.md#読み手と書く内容) に従う。
 
 `docs/` の文書は知識として登録しない。エージェントはリポジトリから直接読め、登録すると `documents/` にコピーができて原本と食い違う。
 
