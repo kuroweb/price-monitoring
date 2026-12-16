@@ -191,7 +191,7 @@ model CrawlResultCount {
 @doc("収集結果の一覧")
 @extension("additionalProperties", false)
 model CrawlResultList {
-  @doc("収集結果。`crawl_setting_id` が無いときは収集設定ごとに id の新しい順で最大8件、あるときはその収集設定の行を id の新しい順にすべて")
+  @doc("収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順")
   crawl_results: CrawlResult[];
 
   @doc("販売状態ごとの件数。`crawl_setting_id` があるときは null")

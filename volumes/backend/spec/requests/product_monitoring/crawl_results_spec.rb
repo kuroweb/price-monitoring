@@ -15,7 +15,10 @@ RSpec.describe "商品クロール結果", type: :request do
   it "設定ごとに最新の 8 件と全件数を返し詳細は件数を制限しないこと" do
     setting = create(:product_monitoring_crawl_setting)
     other = create(:product_monitoring_crawl_setting)
-    results = Array.new(10) { |i| create(:product_monitoring_crawl_result, crawl_setting: setting, sold: i.even?) }
+    time = Time.zone.parse("2026-11-20 09:00:00")
+    results = Array.new(10) do |i|
+      create(:product_monitoring_crawl_result, crawl_setting: setting, sold: i.even?, recency_at: time + i.minutes)
+    end
     create(:product_monitoring_crawl_result, :excluded, crawl_setting: setting)
     other_result = create(:product_monitoring_crawl_result, crawl_setting: other)
     get "/api/v1/product_monitoring/crawl_results"
@@ -30,6 +33,25 @@ RSpec.describe "商品クロール結果", type: :request do
     assert_schema_conform(200)
     expect(response.parsed_body.fetch("counts")).to be_nil
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.reverse.map(&:id))
+  end
+
+  it "収集設定ごとの収集結果を recency_at の降順、空は末尾、同じ時刻は id の降順で返すこと" do
+    setting = create(:product_monitoring_crawl_setting)
+    time = Time.zone.parse("2026-11-20 09:00:00")
+    latest = create(:product_monitoring_crawl_result, crawl_setting: setting, recency_at: time + 1.day)
+    older = create(:product_monitoring_crawl_result, crawl_setting: setting, recency_at: time - 1.day)
+    unknown = create(:product_monitoring_crawl_result, crawl_setting: setting, sold: true, sold_at: nil)
+    first_tie = create(:product_monitoring_crawl_result, crawl_setting: setting, recency_at: time)
+    second_tie = create(:product_monitoring_crawl_result, crawl_setting: setting, recency_at: time)
+    expected_ids = [latest.id, second_tie.id, first_tie.id, older.id, unknown.id]
+
+    get "/api/v1/product_monitoring/crawl_results"
+    assert_schema_conform(200)
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected_ids)
+
+    get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: setting.id }
+    assert_schema_conform(200)
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected_ids)
   end
 
   it "クロール設定を横断して結果を一覧表示すること" do

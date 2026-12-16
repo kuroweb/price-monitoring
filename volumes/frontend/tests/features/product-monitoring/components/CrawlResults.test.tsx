@@ -107,6 +107,22 @@ describe('収集結果', () => {
     expect(pages.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('収集設定の詳細の価格順は、同じ価格を id の降順に並べること', async () => {
+    const user = userEvent.setup()
+    const listings = [
+      { ...result, id: 1, name: '出品 1', price: 100 },
+      { ...result, id: 3, name: '出品 3', price: 200 },
+      { ...result, id: 2, name: '出品 2', price: 100 },
+    ]
+    render(<CrawlSettingDetail crawlSetting={setting} crawlResults={listings} />)
+
+    const names = () => screen.getAllByRole('article').map((card) => within(card).getByText(/^出品 \d$/).textContent)
+    await user.selectOptions(screen.getByRole('combobox', { name: '並び順' }), 'price_asc')
+    expect(names()).toEqual(['出品 2', '出品 1', '出品 3'])
+    await user.selectOptions(screen.getByRole('combobox', { name: '並び順' }), 'price_desc')
+    expect(names()).toEqual(['出品 3', '出品 2', '出品 1'])
+  })
+
   it('確認後に結果を削除し、失敗時は画面を更新しないこと', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     vi.mocked(destroyCrawlResult)
