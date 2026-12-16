@@ -82,6 +82,6 @@ just prepare
 just ps
 ```
 
-`just prepare` は BFF の `db:prepare`、Provider の `db:prepare db:seed`、全サービスの起動の順に実行する。既存 DB は削除しない。Provider の登録内容と、設定変更時の再作成は、Provider の環境準備の「OIDC クライアント登録」に従う。
+`just prepare` は BFF の `db:prepare`、Provider の `db:prepare db:seed`、全サービスの起動の順に実行する。既存 DB は削除しない。Provider の登録内容と、設定変更時の再作成は、[Provider の環境準備の「OIDC クライアント登録」](auth-provider/setup.md#oidc-クライアント登録) に従う。
 
 起動したら [接続先](environment.md#接続先) の URL を開く。以降の起動・停止は [ローカル環境の起動と状態確認](operations/local-environment.md) を使う。
