@@ -1,6 +1,6 @@
 # Backmarket モニタリングの内部仕様
 
-Backmarket モニタリングを変更する開発者向けに、取得・保存・通知とジョブの実装と設計方針を示す。
+Backmarket モニタリングを変更する開発者向けに、取得・保存・通知とジョブの実装、設計方針、失敗の調べ方を示す。
 
 ## 設計方針
 
@@ -63,7 +63,20 @@ Parser は次のように読む。
 
 ## 通知
 
-`Notification::ChangeNotifier` が、保存した収集結果と、その出品の前回の収集結果から理由を決め、`Notification::DiscordWebhook` で送る。収集設定に収集結果が1件も無い初回の同期では呼ばない。送信先は `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL`。`https://discord.com/api/webhooks/` で始まらない値や未設定なら送らない。本文は2000文字までに切り詰め、メンションを無効にする。送信の失敗はログに残し、収集結果の保存は取り消さない。
+`Notification::ChangeNotifier` が、保存した収集結果と、その出品の前回の収集結果から理由を決め、`Notification::DiscordWebhook` で送る。収集設定に収集結果が1件も無い初回の同期では呼ばない。送信先は `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL`。`https://discord.com/api/webhooks/` で始まらない値や未設定なら送らない。ローカルではリポジトリルートの `.env` に書き、ホストのリポジトリルートで `just up`（[ローカル環境の起動と状態確認](../../development/operations/local-environment.md)）を実行して backend の各コンテナを作り直す。本文は2000文字までに切り詰め、メンションを無効にする。送信の失敗はログに残し、収集結果の保存は取り消さない。
+
+## 取得と通知の失敗の調べ方
+
+取得は、Backmarket が自社の画面のために公開している検索 API に依存する。公式に提供された API ではないので、予告なく変わり得る。取得と通知の失敗は画面に出ない。ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で、次の文字列を検索する。
+
+| 症状 | ログの文字列 | 考えられる原因 |
+| --- | --- | --- |
+| 取得が毎回失敗する | `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
+| 収集結果が増えない | `returned no listings` | facet 名（`merchant_id`・`model_clean`）の変更、モデル名の変更、出品者がモデルをすべて取り下げた |
+| 取得はできるが失敗する | `Search response`、`Unparsable` | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
+| 通知が届かない | `Discord notification failed` | Webhook の削除、Discord の障害 |
+
+出品者ページで同じ出品者・モデルの一覧を開き、出品があるのに 0 件が続くなら、検索 API の変更を疑う。
 
 ## コードとジョブの構成
 
