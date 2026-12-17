@@ -18,5 +18,5 @@ erDiagram
     bigint id PK
     bigint watch_target_id FK
   }
-  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "1 対 0..多"
+  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
 ```
