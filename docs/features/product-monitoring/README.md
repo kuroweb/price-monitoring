@@ -4,6 +4,6 @@
 | --- | --- |
 | [外部仕様](external-spec.md) | 画面と通知から見える振る舞い |
 | [内部仕様](internal-spec.md) | 取得・保存・抽出・通知・集計とジョブの実装 |
-| [API](api.md) | TypeSpec・OpenAPI・API の一覧へのリンク |
+| [API](api.md) | API を定義する TypeSpec へのリンク |
 | [オペレーション](operations.md) | 画面の操作、通知先の設定、取得と通知の失敗に気づく手順 |
 | [DB](database.md) | この機能のテーブル間の関連（ER図） |
