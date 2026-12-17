@@ -55,5 +55,3 @@ erDiagram
   product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
   product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"
 ```
-
-収集結果は収集設定に、日次相場はモニターに属し、収集設定やモニターを削除すると一緒に消える。モニター・除外した出品・除外する出品者と収集結果のあいだには外部キーが無く、読むときに条件や値で照合する。
