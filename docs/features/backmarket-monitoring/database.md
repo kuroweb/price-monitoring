@@ -1,8 +1,11 @@
 # Backmarket モニタリングの DB
 
-Backmarket モニタリングのテーブル間の関連を確認する開発者向けに、ER図で示す。
+Backmarket モニタリングのテーブルを確認する開発者向けに、この機能のテーブルと、テーブル間の関連を示す。
 
-## アソシエーション
+## 関連テーブル
+
+- [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
+- [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
 
 ```mermaid
 erDiagram
@@ -12,9 +15,6 @@ erDiagram
   backmarket_monitoring_watch_results {
     bigint id PK
     bigint watch_target_id FK
-    bigint listing_id
   }
-  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "1 対 0..多"
+  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
 ```
-
-収集結果は、収集設定と出品（`listing_id`）の組ごとに履歴として並ぶ。収集設定を削除すると、その収集結果も消える。
