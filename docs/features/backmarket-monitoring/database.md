@@ -4,8 +4,6 @@ Backmarket モニタリングのテーブルを確認する開発者向けに、
 
 ## テーブル
 
-リンクは、DB から生成したスキーマのうち、そのテーブルの定義へ移る。
-
 - [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
 - [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
 

@@ -2,8 +2,6 @@
 
 商品モニタリングの API を確認する開発者向けに、この機能のエンドポイントを示す。
 
-リンクは、OpenAPI から生成した API の一覧のうち、そのエンドポイントの説明へ移る。
-
 ## 収集設定
 
 - [`GET /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settings)

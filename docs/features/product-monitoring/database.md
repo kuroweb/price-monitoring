@@ -4,8 +4,6 @@
 
 ## テーブル
 
-リンクは、DB から生成したスキーマのうち、そのテーブルの定義へ移る。
-
 - [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
 - [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
 - [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
