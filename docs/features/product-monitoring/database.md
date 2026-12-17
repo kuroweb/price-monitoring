@@ -1,6 +1,18 @@
 # 商品モニタリングの DB
 
-商品モニタリングのテーブル間の関連を確認する開発者向けに、ER図で示す。
+商品モニタリングのテーブルを確認する開発者向けに、この機能のテーブルと、テーブル間の関連を示す。
+
+## テーブル
+
+リンクは、DB から生成したスキーマのうち、そのテーブルの定義へ移る。
+
+- [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
+- [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
+- [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
+- [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md)
+- [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md)
+- [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md)
+- [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md)
 
 ## アソシエーション
 
