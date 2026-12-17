@@ -2,14 +2,10 @@
 
 Backmarket モニタリングのテーブルを確認する開発者向けに、この機能のテーブルと、テーブル間の関連を示す。
 
-## テーブル
+## 関連テーブル
 
-| テーブル | 持つもの | 用途 |
-| --- | --- | --- |
-| [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md) | 収集設定 | 利用者が画面で登録する。定期取得が、取得先として読む |
-| [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md) | 収集結果 | 定期取得が保存する。収集結果の画面と、変化通知の判定が読む |
-
-## アソシエーション
+- [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
+- [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
 
 ```mermaid
 erDiagram
