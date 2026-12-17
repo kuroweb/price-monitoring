@@ -4,13 +4,15 @@
 
 ## テーブル
 
-- [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
-- [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
-- [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
-- [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md)
-- [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md)
-- [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md)
-- [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md)
+| テーブル | 持つもの | 用途 |
+| --- | --- | --- |
+| [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md) | 収集設定 | 利用者が画面で登録する。取得が、取得先と保存条件として読む |
+| [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md) | 取得の状況 | 取得が、サイトごとの成功と失敗を記録する。収集設定の画面と、取得の失敗の通知が読む |
+| [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md) | 収集結果 | 取得が保存する。画面、通知、日次相場の集計が読む |
+| [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md) | 除外した出品 | 利用者が収集結果のカードから登録する。収集結果を読むときに照合する |
+| [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md) | 除外する出品者 | 利用者が登録する。収集結果を読むときに照合する |
+| [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md) | モニター | 利用者が画面で登録する。画面、通知、日次相場の集計が、抽出条件として読む |
+| [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md) | 日次相場 | 日次相場の集計が保存する。モニターの一覧と詳細が読む |
 
 ## アソシエーション
 
