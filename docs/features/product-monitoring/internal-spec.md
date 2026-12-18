@@ -54,85 +54,6 @@ sequenceDiagram
 
 - 取得は画面からの手動実行に加え、有効な収集設定を収集設定ごとの取得間隔でSidekiqで定期実行する。取得間隔の選択肢は[外部仕様](external-spec.md#取得間隔)のとおりで、定期取得は `config/schedule.yml` の cron で10分ごとに起動するので、取得間隔は10分の倍数に限る。サイトごとの頻度の違いは設けない。集計は画面からの手動実行に加え、全モニターについて毎日0時に直近365日分をSidekiqで実行する。期間は `AggregateDailyMarketPrices::PERIOD_DAYS` と frontend の `AGGREGATION_DAYS` で同じ日数にそろえ、取引のAPIの期間の上限もこれに合わせる。
 
-## API 一覧
-
-- [`GET /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settings)
-- [`POST /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settings)
-- [`GET /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settingsid)
-- [`PUT /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringcrawl_settingsid)
-- [`DELETE /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_settingsid)
-- [`POST /api/v1/product_monitoring/crawl_settings/{id}/sync`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settingsidsync)
-- [`GET /api/v1/product_monitoring/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_results)
-- [`POST /api/v1/product_monitoring/crawl_results/search`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_resultssearch)
-- [`DELETE /api/v1/product_monitoring/crawl_results/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_resultsid)
-- [`GET /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitors)
-- [`POST /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitors)
-- [`PUT /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringmonitorsid)
-- [`DELETE /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringmonitorsid)
-- [`POST /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitorsidaggregate_daily_market_prices)
-- [`GET /api/v1/product_monitoring/monitors/{id}/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidcrawl_results)
-- [`GET /api/v1/product_monitoring/monitors/{id}/summary`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidsummary)
-- [`GET /api/v1/product_monitoring/monitors/{id}/transactions`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidtransactions)
-- [`GET /api/v1/product_monitoring/daily_market_prices`](../../development/api/schema/README.md#get-apiv1product_monitoringdaily_market_prices)
-- [`GET /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_sellers)
-- [`POST /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_sellers)
-- [`DELETE /api/v1/product_monitoring/excluded_sellers/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_sellersid)
-- [`GET /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_listings)
-- [`POST /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_listings)
-- [`DELETE /api/v1/product_monitoring/excluded_listings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_listingsid)
-
-## テーブル一覧
-
-- [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
-- [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
-- [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
-- [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md)
-- [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md)
-- [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md)
-- [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md)
-
-```mermaid
-erDiagram
-  product_monitoring_crawl_settings {
-    bigint id PK
-  }
-  product_monitoring_crawl_statuses {
-    bigint id PK
-    bigint crawl_setting_id FK
-    string platform
-  }
-  product_monitoring_crawl_results {
-    bigint id PK
-    bigint crawl_setting_id FK
-    string platform
-    string external_id
-    string seller_id
-  }
-  product_monitoring_excluded_listings {
-    bigint id PK
-    string platform
-    string external_id
-  }
-  product_monitoring_excluded_sellers {
-    bigint id PK
-    string platform
-    string seller_id
-  }
-  product_monitoring_monitors {
-    bigint id PK
-  }
-  product_monitoring_daily_market_prices {
-    bigint id PK
-    bigint monitor_id FK
-  }
-  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "has many"
-  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_statuses : "has many (per platform)"
-  product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "has many"
-  product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
-  product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
-  product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"
-```
-
 ## 取得
 
 - 検索ワードからは選択サイトごとにURLを組み立て、ヤフオクは出品中と落札相場の2件を検索する。組み立てたURLに価格帯は含めず、画面にも表示しない。1 URLごとにページを送り、[外部仕様の上限](external-spec.md#出品の取得)のページ数か、次ページがない場合に終了する。結果が0件のページでも次ページがあれば続ける。途中の取得が失敗したURLは失敗とする。取得はサイトごとのジョブで行い、1 URL とジョブ全体の時間の上限も[外部仕様の上限](external-spec.md#出品の取得)のとおり。手動取得は設定の有効・無効にかかわらず実行する。
@@ -310,3 +231,82 @@ flowchart TD
 - 定期取得（`Crawling::EnqueueSyncJob`）は有効な設定ごとに、手動取得はその設定について、対象サイトの一覧ジョブを直接積む。定期取得は、収集設定に最後に一覧ジョブを積んだ時刻（`crawl_enqueued_at`）を持ち、その時刻から取得間隔が経った設定だけ、対象サイトの一覧ジョブをすべて積んで時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。定期取得のジョブは一覧ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。手動取得はこの時刻を変えない。ジョブもサービスと同じく、集める側は `Crawling`、モニタリングする側は `Notification`・`Aggregation` の下に置く。
 - キューはジョブごとに分かれ、名前は [backend のコーディング規約](../../development/backend/coding-conventions.md#job) に従うので、サイトと一覧・個別確認の別を見分けられる。定期取得と一覧ジョブは `crawl_process`、詳細ジョブは `crawl_process_2`、集計と通知は `general_process` の設定で処理する。
 - ブラウザの接続は `Client` を使う。遷移後の URL と HTML サイズの確認、失敗の判定は各サイトの `Crawler` が行う。サイトを追加するときは、そのサイトの `ListPage` 一式を追加して `UrlRouter::PLATFORMS` に登録し、ジョブのキューを `config/sidekiq` に追加する。定期取得は `UrlRouter` で対象サイトを決めるので、スケジュールは変えない。
+
+## API 一覧
+
+- [`GET /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settings)
+- [`POST /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settings)
+- [`GET /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settingsid)
+- [`PUT /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringcrawl_settingsid)
+- [`DELETE /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_settingsid)
+- [`POST /api/v1/product_monitoring/crawl_settings/{id}/sync`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settingsidsync)
+- [`GET /api/v1/product_monitoring/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_results)
+- [`POST /api/v1/product_monitoring/crawl_results/search`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_resultssearch)
+- [`DELETE /api/v1/product_monitoring/crawl_results/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_resultsid)
+- [`GET /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitors)
+- [`POST /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitors)
+- [`PUT /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringmonitorsid)
+- [`DELETE /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringmonitorsid)
+- [`POST /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitorsidaggregate_daily_market_prices)
+- [`GET /api/v1/product_monitoring/monitors/{id}/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidcrawl_results)
+- [`GET /api/v1/product_monitoring/monitors/{id}/summary`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidsummary)
+- [`GET /api/v1/product_monitoring/monitors/{id}/transactions`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidtransactions)
+- [`GET /api/v1/product_monitoring/daily_market_prices`](../../development/api/schema/README.md#get-apiv1product_monitoringdaily_market_prices)
+- [`GET /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_sellers)
+- [`POST /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_sellers)
+- [`DELETE /api/v1/product_monitoring/excluded_sellers/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_sellersid)
+- [`GET /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_listings)
+- [`POST /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_listings)
+- [`DELETE /api/v1/product_monitoring/excluded_listings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_listingsid)
+
+## テーブル一覧
+
+- [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
+- [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
+- [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
+- [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md)
+- [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md)
+- [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md)
+- [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md)
+
+```mermaid
+erDiagram
+  product_monitoring_crawl_settings {
+    bigint id PK
+  }
+  product_monitoring_crawl_statuses {
+    bigint id PK
+    bigint crawl_setting_id FK
+    string platform
+  }
+  product_monitoring_crawl_results {
+    bigint id PK
+    bigint crawl_setting_id FK
+    string platform
+    string external_id
+    string seller_id
+  }
+  product_monitoring_excluded_listings {
+    bigint id PK
+    string platform
+    string external_id
+  }
+  product_monitoring_excluded_sellers {
+    bigint id PK
+    string platform
+    string seller_id
+  }
+  product_monitoring_monitors {
+    bigint id PK
+  }
+  product_monitoring_daily_market_prices {
+    bigint id PK
+    bigint monitor_id FK
+  }
+  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "has many"
+  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_statuses : "has many (per platform)"
+  product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "has many"
+  product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
+  product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
+  product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"
+```

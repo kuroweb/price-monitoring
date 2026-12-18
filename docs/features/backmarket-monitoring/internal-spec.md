@@ -6,63 +6,53 @@
 - 取得した出品を前回の収集結果と比べ、値が変わった出品だけを収集結果として保存し、値下がりと入荷を Discord に通知する。
 - 取得、保存、通知は、Sidekiq のジョブで行う。画面は、収集設定と保存済みの収集結果を API で読み書きするだけで、取得を始めない。
 
-## 構成
+## システム構成
+
+```mermaid
+flowchart LR
+    browser(["ブラウザ"])
+    frontend["frontend（Next.js）"]
+    backend["backend（Rails の API）"]
+    sidekiq["Sidekiq（crawl_process）"]
+    mysql["MySQL"]
+    redis["Redis"]
+    proxylist(["プロキシの一覧"])
+    proxy(["プロキシ"])
+    backmarket(["Backmarket"])
+    discord(["Discord"])
+    browser -->|"画面を開く、フォームを送る"| frontend
+    frontend -->|"API を呼ぶ"| backend
+    backend -->|"収集設定と収集結果を読み書きする"| mysql
+    sidekiq -->|"ジョブを受け取る、プロキシの一覧をキャッシュする"| redis
+    sidekiq -->|"収集設定を読み、収集結果を保存する"| mysql
+    sidekiq -->|"一覧を取得する"| proxylist
+    sidekiq -->|"出品を取得する"| proxy
+    proxy --> backmarket
+    sidekiq -->|"変化通知を送る"| discord
+```
+
+## モジュール構成
 
 ```mermaid
 flowchart LR
     screen["画面"]
     api["API"]
+    model["モデル"]
     crawling["取得と保存"]
     notification["通知"]
-    model["モデル"]
-    cron(["sidekiq-cron"])
-    proxies(["プロキシの一覧"])
-    backmarket(["Backmarket"])
-    discord(["Discord"])
-    db(["DB"])
     screen -->|"収集設定の読み書き、収集結果の読み取り"| api
     api -->|"検証と保存、読み取り"| model
-    cron -->|"10分ごとに起動する"| crawling
-    crawling -->|"プロキシを選ぶ"| proxies
-    crawling -->|"出品を取得する"| backmarket
-    crawling -->|"収集結果を保存する"| model
+    crawling -->|"収集設定の読み取り、収集結果の保存"| model
     crawling -->|"保存した収集結果を渡す"| notification
-    notification -->|"変化通知を送る"| discord
-    model -->|"読み書きする"| db
 ```
 
-| 構成要素 | コード | 役割 |
+| モジュール | コード | 役割 |
 | --- | --- | --- |
 | 画面 | `volumes/frontend/app/backmarket-monitoring/`、`volumes/frontend/features/backmarket-monitoring/` | 収集結果と収集設定の画面を表示し、API を呼ぶ |
 | API | `Api::V1::BackmarketMonitoring::` | 収集設定の一覧・登録・更新・削除と、表示する収集結果の読み取りを受け付ける |
+| モデル | `BackmarketMonitoring::WatchTarget`、`BackmarketMonitoring::WatchResult` | 収集設定の検証と正規化、収集結果どうしの値の比較を持つ |
 | 取得と保存 | `BackmarketMonitoring::Crawling::` | 定期取得のジョブと、Backmarket への問い合わせ、応答の読み取り、収集結果の保存を持つ |
 | 通知 | `BackmarketMonitoring::Notification::` | 通知する理由を決め、Discord に送る |
-| モデル | `BackmarketMonitoring::WatchTarget`、`BackmarketMonitoring::WatchResult` | 収集設定の検証と正規化、収集結果どうしの値の比較を持つ。テーブルは[テーブル一覧](#テーブル一覧)を参照する |
-
-## API 一覧
-
-- [`GET /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_targets)
-- [`POST /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#post-apiv1backmarket_monitoringwatch_targets)
-- [`PUT /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#put-apiv1backmarket_monitoringwatch_targetsid)
-- [`DELETE /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#delete-apiv1backmarket_monitoringwatch_targetsid)
-- [`GET /api/v1/backmarket_monitoring/watch_results`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_results)
-
-## テーブル一覧
-
-- [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
-- [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
-
-```mermaid
-erDiagram
-  backmarket_monitoring_watch_targets {
-    bigint id PK
-  }
-  backmarket_monitoring_watch_results {
-    bigint id PK
-    bigint watch_target_id FK
-  }
-  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
-```
 
 ## 機能の実現
 
@@ -99,15 +89,13 @@ erDiagram
   ```
 
 - 取得間隔が経ったかは、`EnqueueSyncJob` を実行した時刻でなく、cron が起動した時刻で判定する。時刻は、`config/schedule.yml` の `date_as_argument` でジョブに渡す。`EnqueueSyncJob` がキューで待たされても、取得間隔がずれないようにするためである。
-- `EnqueueSyncJob` と `SyncJob` は、`config/sidekiq/crawl_process.yml` のプロセスが処理する。このプロセスは商品モニタリングの取得のジョブも処理し、同時に実行できるジョブの数を分け合う。
+- `EnqueueSyncJob` と `SyncJob` は、`config/sidekiq/crawl_process.yml` のプロセスが処理する。
 - 検索 API は出品者を数値の merchant_id で絞るが、出品者ページの URL には merchant_id が無い。そのため、収集設定の merchant_id が空のときだけ、`Crawling::MerchantIdFetcher` が出品者ページの HTML の埋め込みデータから merchant_id を読み、収集設定に保存する。
 - `Crawling::Crawler` は、検索 API に1回だけ問い合わせ、1000件までの出品を受け取る。`Crawling::Parser` は、応答の件数（`nbHits`）より受け取った出品が少ないときと、必須の項目が欠けた出品があるときに、取得を失敗にする。1000件を超えた出品や、読めなかった出品を、黙って落とさないためである。
 - Backmarket への接続は、`Crawling::Client` が curl_cffi の Python を子プロセスで動かして行う。Python のコマンドは環境変数 `CURL_CFFI_PYTHON_COMMAND` で渡し、backend のコンテナのイメージで設定する。
-- Backmarket に止められたとき（2xx 以外の応答、別のホストへの転送、チャレンジのページ）と、接続に失敗したときは、`Client` が、`Crawling::Proxy` の選び直したプロキシで取り直す。プロキシは、環境変数 `DYNAMIC_PROXY_LIST_URL` の一覧から選ぶ。
+- 接続は、`Crawling::Proxy` が環境変数 `DYNAMIC_PROXY_LIST_URL` の一覧から選んだプロキシを経由する。
 - `Syncer` は、出品ごとに、その収集設定で最新の収集結果と比べ、`WatchResult::COMPARISON_ATTRIBUTES` の項目がすべて同じなら保存しない。同じ項目を、通知の「直近1日に同じ値の収集結果を保存していたか」の判定でも使う。
 - 前回あって今回の取得に無い出品は、在庫を0にした収集結果を保存する。その出品がまた現れたときに、入荷として通知するためである。
-- 取得した出品が0件のときは、何も保存せず、警告のログ（`returned no listings`）を残す。Backmarket 側の変更で出品を取得できなくなったときに、すべての出品を在庫0で保存し、直ったときにすべての出品を入荷として通知するのを防ぐためである。
-- 取得、応答の読み取り、保存の失敗は、`SyncJob` の例外になり、Sidekiq が3回まで再試行する。
 
 ### 収集結果の表示
 
@@ -119,7 +107,6 @@ erDiagram
 - `Syncer` が、収集結果を保存するたびに `Notification::ChangeNotifier` を呼ぶ。通知は、取得と同じジョブの中で、保存の直後に送る。収集設定に収集結果が1件も無い初回の取得では呼ばない。
 - `ChangeNotifier` は、保存した収集結果と、その出品の前回の収集結果から理由を決め、`Notification::DiscordWebhook` で送る。
 - 送信先は、環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。未設定か、`https://discord.com/api/webhooks/` で始まらない値なら送らない。ローカルではリポジトリルートの `.env` に書き、ホストのリポジトリルートで `just up`（[ローカル環境の起動と状態確認](../../development/operations/local-environment.md)）を実行して backend の各コンテナを作り直す。
-- 送信に失敗したときは、ログに残し、収集結果の保存は取り消さない。次の取得では前回と同じ値になって保存しないので、送信に失敗した通知は送り直さない。
 
 ## 設計方針
 
@@ -142,15 +129,73 @@ erDiagram
 
 - Backmarket は Cloudflare のチャレンジで Camoufox・Chromium をほぼ止めるので、Chrome の TLS を真似る curl_cffi（`impersonate="chrome"`）で取得する。
 
-## 失敗の調べ方
+## パフォーマンス
 
-取得と通知の失敗は、画面に表示しない。ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で、次の手がかりの文字列を検索する。
+- 定期取得は10分ごとに起動し、取得間隔が経った有効な収集設定の数だけ `SyncJob` をキューに入れる。
+- 1つの収集設定の取得で Backmarket に問い合わせるのは、検索 API への1回である。収集設定の merchant_id が空のときは、出品者ページの取得が1回加わる。1回の問い合わせで受け取る出品は、1000件までである。
+- Backmarket への1回の接続は5秒で打ち切り、止められると、プロキシを替えて10回まで取り直す。1つの収集設定の取得は、30分で打ち切る。
+- 取得のジョブを処理するプロセス（`crawl_process`）は、本番では同時に3つのジョブを実行する。このプロセスは商品モニタリングの取得のジョブも処理し、同時に実行できる数を分け合う。
+- 同じ収集設定の `SyncJob` は、キューにあるか実行中の間は、重ねてキューに入れない。取得が取得間隔より長引いても、同じ収集設定のジョブは溜まらない。
+- プロキシの一覧は、1日キャッシュする。
+- 収集結果は、出品の値が変わるたびに行が増える。収集設定を削除したときを除き、行を消す処理は無い。
+- 収集結果の表示は、ページに分けず、在庫のある最新の収集結果をすべて返す。
 
-| 症状 | 手がかり | 考えられる原因 |
+## エラー処理
+
+- Backmarket に止められたとき（2xx 以外の応答、別のホストへの転送、チャレンジのページ）と、接続に失敗したときは、`Crawling::Client` が、プロキシを替えて取り直す。10回取り直しても取得できないときは、取得を失敗にする。
+- プロキシの一覧が空のとき、出品者ページから merchant_id を読めないとき、応答を読めないとき（件数より出品が少ない、必須の項目が欠けている）は、取り直さずに取得を失敗にする。
+- 取得の失敗は `SyncJob` の例外になり、Sidekiq が3回まで再試行する。再試行でも失敗した収集設定は、次に取得間隔が経ったときに、また取得する。
+- 収集結果は、出品ごとに保存する。取得の途中で失敗すると、そこまでに保存した収集結果と、送った通知は残る。再試行では、保存済みの出品は前回と同じ値になるので、重ねて保存も通知もしない。
+- 取得した出品が0件のときは、失敗にせず、何も保存しないで警告のログを残す。Backmarket 側の変更で出品を取得できなくなったときに、すべての出品を在庫0で保存し、直ったときにすべての出品を入荷として通知するのを防ぐためである。
+- 通知の送信に失敗したときは、ログに残し、収集結果の保存は取り消さない。次の取得では前回と同じ値になって保存しないので、送信に失敗した通知は送り直さない。
+- `EnqueueSyncJob` は、失敗しても再試行しない。次の10分後の起動で、取得間隔が経った収集設定をまたキューに入れる。
+- 取得と通知の失敗は、画面に表示しない。
+
+## セキュリティ
+
+- 出品者ページの URL は、`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>` の形だけを受け付ける。`Crawling::Client` も、接続する先を HTTPS の `www.backmarket.co.jp` と `search.backmarket.co.jp` に限り、応答が別のホストへ転送されたときは失敗にする。
+- 検索 API の条件式には、利用者の入力したモデルを入れる。条件式を書き換えられないように、モデルは引用符（`"`）と `\` を含むものを受け付けず、merchant_id は整数に限る。
+- プロキシの認証情報は、子プロセスに引数でなく環境変数で渡す。プロセスの一覧に表示させないためである。
+- Discord の Webhook URL と、プロキシの一覧の URL は、環境変数で渡し、コードと DB に持たない。取得したプロキシの一覧は、認証情報を含んだまま Redis にキャッシュする。通知は、`https://discord.com/api/webhooks/` で始まる URL にだけ送る。
+- 通知の本文には、Backmarket から取得した商品名などの文字列を入れる。メンションは無効にして送る。
+- この機能の API は、呼び出した人がログインしているかを確かめない。
+
+## オブザーバビリティ
+
+- ログは、ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で見る。この機能が残すログは、下の表のとおり。
+- ジョブの例外は、`BUGSNAG_API_KEY` を設定した環境では Bugsnag に送る。`BUGSNAG_DISCORD_WEBHOOK_URL` も設定した環境では、同じ内容を Discord にも送る。取得した出品が0件のときと、通知の送信に失敗したときは、例外にならないので、ログにしか残らない。
+- ジョブのキュー、再試行、cron の起動は、Sidekiq の管理画面（`/sidekiq`）で確かめる。
+- 本番では、Datadog が backend と Sidekiq の処理をトレースする。
+- 取得が動いているかは、画面からは分からない。収集結果の取得日時は、値が変わった時刻で、最後に取得した時刻ではないためである。
+
+| ログ | 残すとき | 考えられる原因 |
 | --- | --- | --- |
-| 取得が毎回失敗する | `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
-| 収集結果が増えない | `returned no listings` | 検索 API で絞り込みに使う項目の名前（`merchant_id`・`model_clean`）の変更、モデル名の変更、出品者がモデルの出品をすべて取り下げた |
-| 取得はできるが失敗する | `Search response`、`Unparsable` | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
-| 通知が届かない | `Discord notification failed` | Webhook の削除、Discord の障害 |
+| `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | Backmarket に止められて、取得できなかった | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
+| `returned no listings` | 取得した出品が0件だった | 検索 API で絞り込みに使う項目の名前（`merchant_id`・`model_clean`）の変更、モデル名の変更、出品者がモデルの出品をすべて取り下げた |
+| `Search response`、`Unparsable` | 応答を読めなかった | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
+| `Discord notification failed` | 通知の送信に失敗した | Webhook の削除、Discord の障害 |
 
-出品者ページで同じ出品者・モデルの一覧を開き、出品があるのに `returned no listings` が続くなら、検索 API の変更を疑う。
+## API 一覧
+
+- [`GET /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_targets)
+- [`POST /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#post-apiv1backmarket_monitoringwatch_targets)
+- [`PUT /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#put-apiv1backmarket_monitoringwatch_targetsid)
+- [`DELETE /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#delete-apiv1backmarket_monitoringwatch_targetsid)
+- [`GET /api/v1/backmarket_monitoring/watch_results`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_results)
+
+## テーブル一覧
+
+- [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
+- [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
+
+```mermaid
+erDiagram
+  backmarket_monitoring_watch_targets {
+    bigint id PK
+  }
+  backmarket_monitoring_watch_results {
+    bigint id PK
+    bigint watch_target_id FK
+  }
+  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
+```
