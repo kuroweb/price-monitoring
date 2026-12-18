@@ -19,10 +19,10 @@ flowchart LR
 
 ## 画面一覧
 
-| 画面 | URL | 表示 | 操作 |
-| --- | --- | --- | --- |
-| 収集結果 | `/backmarket-monitoring` | 収集設定ごとの、在庫のある出品 | 収集設定の編集 |
-| 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の名前・出品者ページの URL・モデル・取得間隔・有効 | 収集設定の追加・編集・複製・削除 |
+| 画面 | URL | 概要 |
+| --- | --- | --- |
+| 収集結果 | `/backmarket-monitoring` | 収集設定ごとに、在庫のある出品を見る |
+| 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の一覧を見て、追加・編集・複製・削除する |
 
 ## 画面遷移図
 
