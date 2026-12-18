@@ -77,7 +77,7 @@ sequenceDiagram
 
 ## 画面一覧
 
-| 画面 | URL | 役割 |
+| 画面 | パス | 役割 |
 | --- | --- | --- |
 | 収集結果 | `/backmarket-monitoring` | 収集設定ごとに、在庫のある出品を見る |
 | 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の一覧を見て、追加・編集・複製・削除する |
