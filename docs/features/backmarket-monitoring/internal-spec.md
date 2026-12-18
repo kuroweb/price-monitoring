@@ -31,41 +31,25 @@ flowchart LR
     sidekiq -->|"変化通知を送る"| discord
 ```
 
-## モジュール構成
+## 機能一覧
 
-```mermaid
-flowchart LR
-    screen["画面"]
-    api["API"]
-    model["モデル"]
-    crawling["取得と保存"]
-    notification["通知"]
-    screen -->|"収集設定の読み書き、収集結果の読み取り"| api
-    api -->|"検証と保存、読み取り"| model
-    crawling -->|"収集設定の読み取り、収集結果の保存"| model
-    crawling -->|"保存した収集結果を渡す"| notification
-```
+- [収集設定の管理](#収集設定の管理)
+- [出品の定期取得](#出品の定期取得)
+- [収集結果の表示](#収集結果の表示)
+- [変化通知](#変化通知)
 
-| モジュール | コード | 役割 |
-| --- | --- | --- |
-| 画面 | `volumes/frontend/app/backmarket-monitoring/`、`volumes/frontend/features/backmarket-monitoring/` | 収集結果と収集設定の画面を表示し、API を呼ぶ |
-| API | `Api::V1::BackmarketMonitoring::` | 収集設定の一覧・登録・更新・削除と、表示する収集結果の読み取りを受け付ける |
-| モデル | `BackmarketMonitoring::WatchTarget`、`BackmarketMonitoring::WatchResult` | 収集設定の検証と正規化、収集結果どうしの値の比較を持つ |
-| 取得と保存 | `BackmarketMonitoring::Crawling::` | 定期取得のジョブと、Backmarket への問い合わせ、応答の読み取り、収集結果の保存を持つ |
-| 通知 | `BackmarketMonitoring::Notification::` | 通知する理由を決め、Discord に送る |
-
-## 機能の実現
+## 機能詳細
 
 ### 収集設定の管理
 
-- 画面のフォームが API を呼び、`WatchTarget` が入力を検証して保存する。入力できる形式と上限は、`WatchTarget` と [API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp) でそろえる。
+- 画面（`volumes/frontend/features/backmarket-monitoring/`）のフォームが API（`Api::V1::BackmarketMonitoring::WatchTargetsController`）を呼び、`BackmarketMonitoring::WatchTarget` が入力を検証して保存する。入力できる形式と上限は、`WatchTarget` と [API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp) でそろえる。
 - モデルは、小文字にして保存し、引用符（`"`）と `\` を含むものを受け付けない。取得で、検索 API の条件式に `model_clean:"<モデル>"` の形で入れるためである。`model_clean` は小文字で、引用符と `\` は条件式を壊す。
 - 出品者ページの URL を変えると、収集設定に保存した merchant_id を空に戻す。merchant_id は出品者ごとの値で、次の取得で読み直す（[出品の定期取得](#出品の定期取得)）。
 - 取得間隔の選択肢は、`WatchTarget::CRAWL_INTERVAL_MINUTES` と、画面の `lib/crawlIntervals.ts` でそろえる。定期取得が10分ごとに起動するので、どちらも10分の倍数に限る。
 
 ### 出品の定期取得
 
-- `config/schedule.yml` の cron が、10分ごとに `Crawling::EnqueueSyncJob` を起動する。`EnqueueSyncJob` は、有効な収集設定のうち、最後に `Crawling::SyncJob` をキューに入れた時刻（`crawl_enqueued_at`）から取得間隔が経ったものだけ、`SyncJob` をキューに入れる。`SyncJob` は、1つの収集設定の取得、保存、通知を `Crawling::Syncer` に任せる。
+- 取得と保存のコードは、`BackmarketMonitoring::Crawling::` に置く。`config/schedule.yml` の cron が、10分ごとに `Crawling::EnqueueSyncJob` を起動する。`EnqueueSyncJob` は、有効な収集設定のうち、最後に `Crawling::SyncJob` をキューに入れた時刻（`crawl_enqueued_at`）から取得間隔が経ったものだけ、`SyncJob` をキューに入れる。`SyncJob` は、1つの収集設定の取得、保存、通知を `Crawling::Syncer` に任せる。
 
   ```mermaid
   sequenceDiagram
@@ -100,11 +84,11 @@ flowchart LR
 ### 収集結果の表示
 
 - 収集結果のテーブルは、出品の値が変わるたびに行が増える履歴である。いまの出品の状態は、収集設定と出品の組ごとに `id` が最も大きい行（`WatchResult.latest_per_listing`）とし、API の表示と、取得での前回との比較で同じ行を使う。
-- API は、その行のうち在庫のあるものを、収集設定ごとに価格の安い順で返す。
+- API（`Api::V1::BackmarketMonitoring::WatchResultsController`）は、その行のうち在庫のあるものを、収集設定ごとに価格の安い順で返す。
 
 ### 変化通知
 
-- `Syncer` が、収集結果を保存するたびに `Notification::ChangeNotifier` を呼ぶ。通知は、取得と同じジョブの中で、保存の直後に送る。収集設定に収集結果が1件も無い初回の取得では呼ばない。
+- 通知のコードは、`BackmarketMonitoring::Notification::` に置く。`Syncer` が、収集結果を保存するたびに `Notification::ChangeNotifier` を呼ぶ。通知は、取得と同じジョブの中で、保存の直後に送る。収集設定に収集結果が1件も無い初回の取得では呼ばない。
 - `ChangeNotifier` は、保存した収集結果と、その出品の前回の収集結果から理由を決め、`Notification::DiscordWebhook` で送る。
 - 送信先は、環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` に Discord の Webhook URL を設定する。未設定か、`https://discord.com/api/webhooks/` で始まらない値なら送らない。ローカルではリポジトリルートの `.env` に書き、ホストのリポジトリルートで `just up`（[ローカル環境の起動と状態確認](../../development/operations/local-environment.md)）を実行して backend の各コンテナを作り直す。
 
@@ -128,52 +112,6 @@ flowchart LR
 ### ブラウザを使わず、curl_cffi で取得する
 
 - Backmarket は Cloudflare のチャレンジで Camoufox・Chromium をほぼ止めるので、Chrome の TLS を真似る curl_cffi（`impersonate="chrome"`）で取得する。
-
-## パフォーマンス
-
-- 定期取得は10分ごとに起動し、取得間隔が経った有効な収集設定の数だけ `SyncJob` をキューに入れる。
-- 1つの収集設定の取得で Backmarket に問い合わせるのは、検索 API への1回である。収集設定の merchant_id が空のときは、出品者ページの取得が1回加わる。1回の問い合わせで受け取る出品は、1000件までである。
-- Backmarket への1回の接続は5秒で打ち切り、止められると、プロキシを替えて10回まで取り直す。1つの収集設定の取得は、30分で打ち切る。
-- 取得のジョブを処理するプロセス（`crawl_process`）は、本番では同時に3つのジョブを実行する。このプロセスは商品モニタリングの取得のジョブも処理し、同時に実行できる数を分け合う。
-- 同じ収集設定の `SyncJob` は、キューにあるか実行中の間は、重ねてキューに入れない。取得が取得間隔より長引いても、同じ収集設定のジョブは溜まらない。
-- プロキシの一覧は、1日キャッシュする。
-- 収集結果は、出品の値が変わるたびに行が増える。収集設定を削除したときを除き、行を消す処理は無い。
-- 収集結果の表示は、ページに分けず、在庫のある最新の収集結果をすべて返す。
-
-## エラー処理
-
-- Backmarket に止められたとき（2xx 以外の応答、別のホストへの転送、チャレンジのページ）と、接続に失敗したときは、`Crawling::Client` が、プロキシを替えて取り直す。10回取り直しても取得できないときは、取得を失敗にする。
-- プロキシの一覧が空のとき、出品者ページから merchant_id を読めないとき、応答を読めないとき（件数より出品が少ない、必須の項目が欠けている）は、取り直さずに取得を失敗にする。
-- 取得の失敗は `SyncJob` の例外になり、Sidekiq が3回まで再試行する。再試行でも失敗した収集設定は、次に取得間隔が経ったときに、また取得する。
-- 収集結果は、出品ごとに保存する。取得の途中で失敗すると、そこまでに保存した収集結果と、送った通知は残る。再試行では、保存済みの出品は前回と同じ値になるので、重ねて保存も通知もしない。
-- 取得した出品が0件のときは、失敗にせず、何も保存しないで警告のログを残す。Backmarket 側の変更で出品を取得できなくなったときに、すべての出品を在庫0で保存し、直ったときにすべての出品を入荷として通知するのを防ぐためである。
-- 通知の送信に失敗したときは、ログに残し、収集結果の保存は取り消さない。次の取得では前回と同じ値になって保存しないので、送信に失敗した通知は送り直さない。
-- `EnqueueSyncJob` は、失敗しても再試行しない。次の10分後の起動で、取得間隔が経った収集設定をまたキューに入れる。
-- 取得と通知の失敗は、画面に表示しない。
-
-## セキュリティ
-
-- 出品者ページの URL は、`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>` の形だけを受け付ける。`Crawling::Client` も、接続する先を HTTPS の `www.backmarket.co.jp` と `search.backmarket.co.jp` に限り、応答が別のホストへ転送されたときは失敗にする。
-- 検索 API の条件式には、利用者の入力したモデルを入れる。条件式を書き換えられないように、モデルは引用符（`"`）と `\` を含むものを受け付けず、merchant_id は整数に限る。
-- プロキシの認証情報は、子プロセスに引数でなく環境変数で渡す。プロセスの一覧に表示させないためである。
-- Discord の Webhook URL と、プロキシの一覧の URL は、環境変数で渡し、コードと DB に持たない。取得したプロキシの一覧は、認証情報を含んだまま Redis にキャッシュする。通知は、`https://discord.com/api/webhooks/` で始まる URL にだけ送る。
-- 通知の本文には、Backmarket から取得した商品名などの文字列を入れる。メンションは無効にして送る。
-- この機能の API は、呼び出した人がログインしているかを確かめない。
-
-## オブザーバビリティ
-
-- ログは、ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で見る。この機能が残すログは、下の表のとおり。
-- ジョブの例外は、`BUGSNAG_API_KEY` を設定した環境では Bugsnag に送る。`BUGSNAG_DISCORD_WEBHOOK_URL` も設定した環境では、同じ内容を Discord にも送る。取得した出品が0件のときと、通知の送信に失敗したときは、例外にならないので、ログにしか残らない。
-- ジョブのキュー、再試行、cron の起動は、Sidekiq の管理画面（`/sidekiq`）で確かめる。
-- 本番では、Datadog が backend と Sidekiq の処理をトレースする。
-- 取得が動いているかは、画面からは分からない。収集結果の取得日時は、値が変わった時刻で、最後に取得した時刻ではないためである。
-
-| ログ | 残すとき | 考えられる原因 |
-| --- | --- | --- |
-| `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | Backmarket に止められて、取得できなかった | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
-| `returned no listings` | 取得した出品が0件だった | 検索 API で絞り込みに使う項目の名前（`merchant_id`・`model_clean`）の変更、モデル名の変更、出品者がモデルの出品をすべて取り下げた |
-| `Search response`、`Unparsable` | 応答を読めなかった | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
-| `Discord notification failed` | 通知の送信に失敗した | Webhook の削除、Discord の障害 |
 
 ## API 一覧
 
@@ -199,3 +137,51 @@ erDiagram
   }
   backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
 ```
+
+## 非機能要件
+
+### パフォーマンス
+
+- 定期取得は10分ごとに起動し、取得間隔が経った有効な収集設定の数だけ `SyncJob` をキューに入れる。
+- 1つの収集設定の取得で Backmarket に問い合わせるのは、検索 API への1回である。収集設定の merchant_id が空のときは、出品者ページの取得が1回加わる。1回の問い合わせで受け取る出品は、1000件までである。
+- Backmarket への1回の接続は5秒で打ち切り、止められると、プロキシを替えて10回まで取り直す。1つの収集設定の取得は、30分で打ち切る。
+- 取得のジョブを処理するプロセス（`crawl_process`）は、本番では同時に3つのジョブを実行する。このプロセスは商品モニタリングの取得のジョブも処理し、同時に実行できる数を分け合う。
+- 同じ収集設定の `SyncJob` は、キューにあるか実行中の間は、重ねてキューに入れない。取得が取得間隔より長引いても、同じ収集設定のジョブは溜まらない。
+- プロキシの一覧は、1日キャッシュする。
+- 収集結果は、出品の値が変わるたびに行が増える。収集設定を削除したときを除き、行を消す処理は無い。
+- 収集結果の表示は、ページに分けず、在庫のある最新の収集結果をすべて返す。
+
+### エラー処理
+
+- Backmarket に止められたとき（2xx 以外の応答、別のホストへの転送、チャレンジのページ）と、接続に失敗したときは、`Crawling::Client` が、プロキシを替えて取り直す。10回取り直しても取得できないときは、取得を失敗にする。
+- プロキシの一覧が空のとき、出品者ページから merchant_id を読めないとき、応答を読めないとき（件数より出品が少ない、必須の項目が欠けている）は、取り直さずに取得を失敗にする。
+- 取得の失敗は `SyncJob` の例外になり、Sidekiq が3回まで再試行する。再試行でも失敗した収集設定は、次に取得間隔が経ったときに、また取得する。
+- 収集結果は、出品ごとに保存する。取得の途中で失敗すると、そこまでに保存した収集結果と、送った通知は残る。再試行では、保存済みの出品は前回と同じ値になるので、重ねて保存も通知もしない。
+- 取得した出品が0件のときは、失敗にせず、何も保存しないで警告のログを残す。Backmarket 側の変更で出品を取得できなくなったときに、すべての出品を在庫0で保存し、直ったときにすべての出品を入荷として通知するのを防ぐためである。
+- 通知の送信に失敗したときは、ログに残し、収集結果の保存は取り消さない。次の取得では前回と同じ値になって保存しないので、送信に失敗した通知は送り直さない。
+- `EnqueueSyncJob` は、失敗しても再試行しない。次の10分後の起動で、取得間隔が経った収集設定をまたキューに入れる。
+- 取得と通知の失敗は、画面に表示しない。
+
+### セキュリティ
+
+- 出品者ページの URL は、`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>` の形だけを受け付ける。`Crawling::Client` も、接続する先を HTTPS の `www.backmarket.co.jp` と `search.backmarket.co.jp` に限り、応答が別のホストへ転送されたときは失敗にする。
+- 検索 API の条件式には、利用者の入力したモデルを入れる。条件式を書き換えられないように、モデルは引用符（`"`）と `\` を含むものを受け付けず、merchant_id は整数に限る。
+- プロキシの認証情報は、子プロセスに引数でなく環境変数で渡す。プロセスの一覧に表示させないためである。
+- Discord の Webhook URL と、プロキシの一覧の URL は、環境変数で渡し、コードと DB に持たない。取得したプロキシの一覧は、認証情報を含んだまま Redis にキャッシュする。通知は、`https://discord.com/api/webhooks/` で始まる URL にだけ送る。
+- 通知の本文には、Backmarket から取得した商品名などの文字列を入れる。メンションは無効にして送る。
+- この機能の API は、呼び出した人がログインしているかを確かめない。
+
+### オブザーバビリティ
+
+- ログは、ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で見る。この機能が残すログは、下の表のとおり。
+- ジョブの例外は、`BUGSNAG_API_KEY` を設定した環境では Bugsnag に送る。`BUGSNAG_DISCORD_WEBHOOK_URL` も設定した環境では、同じ内容を Discord にも送る。取得した出品が0件のときと、通知の送信に失敗したときは、例外にならないので、ログにしか残らない。
+- ジョブのキュー、再試行、cron の起動は、Sidekiq の管理画面（`/sidekiq`）で確かめる。
+- 本番では、Datadog が backend と Sidekiq の処理をトレースする。
+- 取得が動いているかは、画面からは分からない。収集結果の取得日時は、値が変わった時刻で、最後に取得した時刻ではないためである。
+
+| ログ | 残すとき | 考えられる原因 |
+| --- | --- | --- |
+| `BackmarketMonitoring::Crawling::SyncJob` の失敗、`Backmarket returned` | Backmarket に止められて、取得できなかった | 検索 API の受け方の変更（ダミーの認証情報やヘッダーを受け付けない）、Cloudflare の強化、プロキシの枯渇 |
+| `returned no listings` | 取得した出品が0件だった | 検索 API で絞り込みに使う項目の名前（`merchant_id`・`model_clean`）の変更、モデル名の変更、出品者がモデルの出品をすべて取り下げた |
+| `Search response`、`Unparsable` | 応答を読めなかった | 応答の項目名（`listingID`・`stockRaw` など）の変更 |
+| `Discord notification failed` | 通知の送信に失敗した | Webhook の削除、Discord の障害 |
