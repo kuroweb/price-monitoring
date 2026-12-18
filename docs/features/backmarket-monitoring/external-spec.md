@@ -4,7 +4,7 @@ Backmarket モニタリングを使う人・変更する開発者向けに、画
 
 Backmarket の出品者とモデルを収集設定として登録すると、収集設定ごとに選んだ取得間隔で、その出品者のそのモデルの出品を取得し、出品ごとに収集結果を保存する。値下がりと入荷は Discord に通知する。収集結果は取得した時点のもので、リアルタイムではない。
 
-## ユースケース図
+## ユースケース
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,64 @@ flowchart LR
     user --> result
     user --> notice
 ```
+
+<details>
+<summary>収集設定を登録する</summary>
+
+```mermaid
+sequenceDiagram
+    actor user as 利用者
+    participant app as Backmarket モニタリング
+    participant bm as Backmarket
+    user->>bm: 商品ページの出品者名から出品者ページを開く
+    user->>app: 収集設定の画面で「収集設定を追加」を押す
+    app-->>user: フォームを出す
+    user->>app: 名前・出品者ページの URL・モデル・取得間隔・有効を入れて登録する
+    app-->>user: 収集設定の一覧に出す
+    Note over app: 次の定期取得から、その出品者のそのモデルの出品を取得する
+```
+
+</details>
+
+<details>
+<summary>出品を見る</summary>
+
+```mermaid
+sequenceDiagram
+    actor user as 利用者
+    participant app as Backmarket モニタリング
+    participant bm as Backmarket
+    loop 収集設定ごとの取得間隔
+        app->>bm: 出品を取得する
+        app->>app: 前回と違う出品を収集結果として保存する
+    end
+    user->>app: 収集結果の画面を開く
+    app-->>user: 収集設定ごとに、在庫のある出品を安い順に出す
+    user->>bm: 商品名を押して商品ページを開く
+```
+
+</details>
+
+<details>
+<summary>変化通知を受ける</summary>
+
+```mermaid
+sequenceDiagram
+    actor user as 利用者
+    participant app as Backmarket モニタリング
+    participant bm as Backmarket
+    participant discord as Discord
+    loop 収集設定ごとの取得間隔
+        app->>bm: 出品を取得する
+        app->>app: 出品ごとに前回の収集結果と比べる
+        opt 値下がりか入荷に当たる
+            app->>discord: 出品ごとに1件ずつ通知する
+        end
+    end
+    discord-->>user: 通知が届く
+```
+
+</details>
 
 ## 画面一覧
 
