@@ -31,7 +31,7 @@ sequenceDiagram
     Sync->>Discord: 値下がり・入荷の出品を通知
 ```
 
-取得は、有効な収集設定を収集設定ごとの取得間隔で Sidekiq が定期実行する。画面から手動で取得する操作は無い。取得間隔の選択肢は [外部仕様](external-spec.md#収集設定の取得間隔) のとおりで、定期取得は `config/schedule.yml` の cron で10分ごとに起動するので、取得間隔は10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。
+取得は、有効な収集設定を収集設定ごとの取得間隔で Sidekiq が定期実行する。画面から手動で取得する操作は無い。取得間隔の選択肢は [外部仕様](external-spec.md#取得間隔) のとおりで、定期取得は `config/schedule.yml` の cron で10分ごとに起動するので、取得間隔は10分の倍数に限る（`WatchTarget::CRAWL_INTERVAL_MINUTES`）。商品モニタリングと同じく、時間帯は区切らない。
 
 ## 取得
 
@@ -67,7 +67,7 @@ Parser は次のように読む。
 
 ## 取得と通知の失敗の調べ方
 
-取得は、Backmarket が自社の画面のために公開している検索 API に依存する。公式に提供された API ではないので、予告なく変わり得る。取得と通知の失敗は画面に出ない。ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で、次の文字列を検索する。
+取得は、Backmarket が自社の画面のために公開している検索 API に依存する。公式に提供された API ではないので、予告なく変わり得る。取得と通知の失敗は画面に表示しない。ローカルではホストのリポジトリルートで `just logs` を実行し、本番では [本番ログの調査](../../development/operations/production-logs.md) の手順で、次の文字列を検索する。
 
 | 症状 | ログの文字列 | 考えられる原因 |
 | --- | --- | --- |
