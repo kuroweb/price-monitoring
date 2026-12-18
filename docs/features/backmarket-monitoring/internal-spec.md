@@ -37,7 +37,32 @@ flowchart LR
 | API | `Api::V1::BackmarketMonitoring::` | 収集設定の一覧・登録・更新・削除と、表示する収集結果の読み取りを受け付ける |
 | 取得と保存 | `BackmarketMonitoring::Crawling::` | 定期取得のジョブと、Backmarket への問い合わせ、応答の読み取り、収集結果の保存を持つ |
 | 通知 | `BackmarketMonitoring::Notification::` | 通知する理由を決め、Discord に送る |
-| モデル | `BackmarketMonitoring::WatchTarget`、`BackmarketMonitoring::WatchResult` | 収集設定の検証と正規化、収集結果どうしの値の比較を持つ。テーブルは [DB](database.md) を参照する |
+| モデル | `BackmarketMonitoring::WatchTarget`、`BackmarketMonitoring::WatchResult` | 収集設定の検証と正規化、収集結果どうしの値の比較を持つ。テーブルは[テーブル一覧](#テーブル一覧)を参照する |
+
+## API 一覧
+
+- [`GET /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_targets)
+- [`POST /api/v1/backmarket_monitoring/watch_targets`](../../development/api/schema/README.md#post-apiv1backmarket_monitoringwatch_targets)
+- [`PUT /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#put-apiv1backmarket_monitoringwatch_targetsid)
+- [`DELETE /api/v1/backmarket_monitoring/watch_targets/{id}`](../../development/api/schema/README.md#delete-apiv1backmarket_monitoringwatch_targetsid)
+- [`GET /api/v1/backmarket_monitoring/watch_results`](../../development/api/schema/README.md#get-apiv1backmarket_monitoringwatch_results)
+
+## テーブル一覧
+
+- [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md)
+- [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md)
+
+```mermaid
+erDiagram
+  backmarket_monitoring_watch_targets {
+    bigint id PK
+  }
+  backmarket_monitoring_watch_results {
+    bigint id PK
+    bigint watch_target_id FK
+  }
+  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
+```
 
 ## 機能の実現
 
