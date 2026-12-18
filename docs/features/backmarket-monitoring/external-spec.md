@@ -120,6 +120,24 @@ flowchart LR
 
 有効な収集設定の出品を、収集設定ごとの[取得間隔](#取得間隔)で取得し、[収集結果の保存](#収集結果の保存)のとおりに保存する。画面から手動で取得する操作は無い。登録した収集設定の出品は、次の定期取得の後に収集結果に出る。
 
+```mermaid
+sequenceDiagram
+    participant app as Backmarket モニタリング
+    participant bm as Backmarket
+    participant discord as Discord
+    loop 収集設定ごとの取得間隔
+        app->>bm: 有効な収集設定の出品者とモデルの出品を取得する
+        bm-->>app: 出品の一覧
+        app->>app: 出品ごとに前回の収集結果と比べる
+        opt 値が変わった、または出品が消えた
+            app->>app: 収集結果を保存する
+        end
+        opt 値下がりか入荷に当たる
+            app->>discord: 通知する
+        end
+    end
+```
+
 取得に失敗しても、画面には出ない。調べ方は[内部仕様](internal-spec.md#取得と通知の失敗の調べ方)を参照する。
 
 ### 収集結果
