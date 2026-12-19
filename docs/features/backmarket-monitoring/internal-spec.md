@@ -57,30 +57,6 @@ flowchart LR
 
 ### 出品の定期取得
 
-```mermaid
-sequenceDiagram
-    participant batch as batch
-    participant mysql as MySQL
-    participant backmarket as Backmarket（プロキシ経由）
-    Note over batch: 一定の間隔で起動する
-    batch->>mysql: 有効で、取得間隔が経った収集設定を選ぶ
-    batch->>batch: 収集設定ごとに取得のジョブをキューに入れる
-    opt 収集設定が出品者の ID を持っていない
-        batch->>backmarket: 出品者ページを取得する
-        batch->>mysql: ページから読んだ出品者の ID を保存する
-    end
-    batch->>backmarket: 出品者の ID とモデルで、検索 API に問い合わせる
-    backmarket-->>batch: 出品の一覧
-    batch->>mysql: 出品ごとの最新の収集結果を読む
-    loop 取得した出品ごと
-        opt 最新の収集結果と値が違う
-            batch->>mysql: 収集結果を足す
-            Note over batch: 足した収集結果を変化通知に渡す
-        end
-    end
-    batch->>mysql: 前回在庫があり、今回の取得に無い出品に、在庫0の収集結果を足す
-```
-
 #### 起動と収集設定の選択
 
 - 一定の間隔で起動するジョブが、有効な収集設定のうち、前回キューに入れた時刻から取得間隔が経ったものを選び、収集設定ごとに取得のジョブをキューに入れる。
