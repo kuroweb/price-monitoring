@@ -267,5 +267,6 @@ erDiagram
 
 - ジョブの例外は Bugsnag に送る。Bugsnag に送った例外は、環境変数 `BUGSNAG_DISCORD_WEBHOOK_URL` があれば Discord にも送る。取得の失敗はジョブの例外になるので、Bugsnag と Discord で気づける。
 - 本番と integration では、Datadog が Sidekiq のジョブの実行をトレースする。
+- BFF の API で起きた予期しない例外も Bugsnag に送り、本番と integration では Datadog が BFF のリクエストもトレースする。
 - 出品が0件で返ったことと、Discord への送信に失敗したことは、例外にならず、ログにだけ残る。本番のログは [本番ログの調査](../../development/operations/production-logs.md) の手順で、ジョブの状態と再試行は Sidekiq の管理画面（`/sidekiq`）で見る。
 - 取得が始まらないことと遅れていることは、知らせる仕組みが無く、Datadog のトレースや Sidekiq の管理画面を見に行くまで気づけない。出品が0件で返ることと送信の失敗も、ログを見に行くまで気づけない。
