@@ -9,7 +9,7 @@
 - 必須語・除外語・価格帯は収集設定の全URLで共有する。サイトごとに条件を変える構成は採らない。
 - 取得間隔は収集設定ごとに持つ。取得は収集設定ごとに行い、モニターは取得しないため。
 - 収集結果は収集設定に属し、URLには属さない。同じ収集設定の複数 URL で見つかった出品は1行にし、別の収集設定では行が分かれる。
-- モニターは収集設定に紐付けず、全収集設定の収集結果を条件で絞り込む。外部キーがないことは [DB](database.md#関連テーブル) に置く。
+- モニターは収集設定に紐付けず、全収集設定の収集結果を条件で絞り込む。外部キーがないことは[テーブル一覧](#テーブル一覧)の ER図に示す。
 - 集める側とモニタリングする側は互いのコードを参照しない。保存条件・抽出条件（価格帯・必須語・除外語）の判定は設定ごとの Matcher（`CrawlSetting::Matcher` と `Monitor::Matcher`）が持つ。収集設定の入力は `CrawlSetting::Writer` が検証する。収集結果の検索とモニターの保存は、`Monitor::ExtractionCriteria` で抽出条件の検証・正規化を共有する。
 - モニタリングする側は収集結果を読むだけで、書き込まない。集める側で販売状態、売れた日、新着順の時刻、除外、出品の同一性の保存を変えるときは、商品モニタリングへの影響を確認する。
 
@@ -56,7 +56,7 @@ sequenceDiagram
 
 ## 取得
 
-- 検索ワードからは選択サイトごとにURLを組み立て、ヤフオクは出品中と落札相場の2件を検索する。組み立てたURLに価格帯は含めず、画面にも表示しない。1 URLごとにページを送り、[外部仕様の上限](external-spec.md#出品の取得)のページ数か、次ページがない場合に終了する。結果が0件のページでも次ページがあれば続ける。途中の取得が失敗したURLは失敗とする。取得はサイトごとのジョブで行い、1 URL とジョブ全体の時間の上限も[外部仕様の上限](external-spec.md#出品の取得)のとおり。手動取得は設定の有効・無効にかかわらず実行する。
+- 検索ワードからは選択サイトごとにURLを組み立て、ヤフオクは出品中と落札相場の2件を検索する。組み立てたURLに価格帯は含めず、画面にも表示しない。1 URLごとにページを送り、[外部仕様の上限](external-spec.md#2-出品の取得)のページ数か、次ページがない場合に終了する。結果が0件のページでも次ページがあれば続ける。途中の取得が失敗したURLは失敗とする。取得はサイトごとのジョブで行い、1 URL とジョブ全体の時間の上限も[外部仕様の上限](external-spec.md#2-出品の取得)のとおり。手動取得は設定の有効・無効にかかわらず実行する。
 - イオシスの機種グループ検索（`t=g`）は登録できない。`t=g` のない個別出品の検索URLを使う。単一の価格として解釈できない出品は保存しない。
 
 ### すべてのサイト
@@ -144,9 +144,9 @@ sequenceDiagram
 - 収集結果の検索は、モニターの詳細と同じ `Search::MatchingCrawlResults` で、全収集設定の収集結果を読む。抽出条件に加え、販売状態（`sale_status`）・並び・ページを渡す。販売中は `sold` が true でないもの、売り切れは `sold` が true のもの。検索のためにモニターを保存しない。
 - 最安検索は価格順に小分けで読み、最安価格を超えた時点で終了する。バッチ間の一貫性は MySQL の `REPEATABLE READ` 分離レベルに依存する。
 - 一覧の検索は `recency_at` の降順（同じ時刻は id の降順）に小分けで読み、`recency_at` がない行は除く。条件に一致する重複のない収集結果が8件に達すると終了する。8件に満たない場合は価格帯内の候補を売り切れも含めて全件走査するため、候補数や設定数が増えると表示に時間がかかる。バッチ間の一貫性は MySQL の `REPEATABLE READ` 分離レベルに依存する。
-- 詳細の検索は、一覧と同じく価格帯を SQL で絞り、語句を `Monitor::Matcher` で小分けに判定する。販売状態と並びはサーバーで決める。販売中は `sold` が true でないもの、売り切れは `sold` が true のもの。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順。価格順は価格の昇順または降順で、同じ価格は id の降順。除外されていない収集結果を `platform` と `external_id` の組で重複なく、この順にページ単位で返す（1ページの件数は[外部仕様](external-spec.md#収集結果の表示)）。売れた日が無い売り切れ（`recency_at` が空）もこの順の末尾に置くので、売り切れとすべてから落ちない。指定ページの末尾までの一致件数を数え、次のページがあると分かった時点で走査を止め、トランザクションもそこまでで閉じる。新着順は `recency_at` と `id` の複合インデックスを使う。バッチ間の一貫性は MySQL の `REPEATABLE READ` 分離レベルに依存する。
-- 一覧と詳細の表示の規則は[外部仕様](external-spec.md#収集結果の表示)のとおり。一覧の最安値は最安検索で求め、直近の平均取引価格は平均取引価格のある最新の日の日次相場から求める。
-- 必須語はAND、除外語はOR。画面は[必須語・除外語の入力](external-spec.md#必須語除外語の入力)に従って語句を配列に変換し、API に渡す。出品名との部分一致で判定し、比べる前に両方をNFKCで正規化して小文字にし、空白を除く（`iPad Pro` は `ｉＰａｄＰｒｏ` に一致する）。収集設定とモニターで同じ判定にそろえる。判定は `CrawlSetting::Matcher` と `Monitor::Matcher` に別々にあるので、変えるときは両方を同時に直す。価格は上下限を含み、空欄は無制限。
+- 詳細の検索は、一覧と同じく価格帯を SQL で絞り、語句を `Monitor::Matcher` で小分けに判定する。販売状態と並びはサーバーで決める。販売中は `sold` が true でないもの、売り切れは `sold` が true のもの。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順。価格順は価格の昇順または降順で、同じ価格は id の降順。除外されていない収集結果を `platform` と `external_id` の組で重複なく、この順にページ単位で返す（1ページの件数は[外部仕様](external-spec.md#5-収集結果の表示)）。売れた日が無い売り切れ（`recency_at` が空）もこの順の末尾に置くので、売り切れとすべてから落ちない。指定ページの末尾までの一致件数を数え、次のページがあると分かった時点で走査を止め、トランザクションもそこまでで閉じる。新着順は `recency_at` と `id` の複合インデックスを使う。バッチ間の一貫性は MySQL の `REPEATABLE READ` 分離レベルに依存する。
+- 一覧と詳細の表示の規則は[外部仕様](external-spec.md#5-収集結果の表示)のとおり。一覧の最安値は最安検索で求め、直近の平均取引価格は平均取引価格のある最新の日の日次相場から求める。
+- 必須語はAND、除外語はOR。画面は[必須語・除外語の入力](external-spec.md#1-1-必須語除外語の入力)に従って語句を配列に変換し、API に渡す。出品名との部分一致で判定し、比べる前に両方をNFKCで正規化して小文字にし、空白を除く（`iPad Pro` は `ｉＰａｄＰｒｏ` に一致する）。収集設定とモニターで同じ判定にそろえる。判定は `CrawlSetting::Matcher` と `Monitor::Matcher` に別々にあるので、変えるときは両方を同時に直す。価格は上下限を含み、空欄は無制限。
 - 収集結果の削除は選んだ行だけを消し、同じ出品の別の収集設定の行や保存済みの日次相場には触れない。画面から見える振る舞いは[外部仕様](external-spec.md#収集結果の削除)のとおり。
 
 ### 出品の除外
@@ -231,3 +231,82 @@ flowchart TD
 - 定期取得（`Crawling::EnqueueSyncJob`）は有効な設定ごとに、手動取得はその設定について、対象サイトの一覧ジョブを直接積む。定期取得は、収集設定に最後に一覧ジョブを積んだ時刻（`crawl_enqueued_at`）を持ち、その時刻から取得間隔が経った設定だけ、対象サイトの一覧ジョブをすべて積んで時刻を更新する。時刻の更新では収集設定の `updated_at` を進めない。定期取得のジョブは一覧ジョブと同じプロセスで待たされることがあるので、経過は実行時刻でなく sidekiq-cron の `date_as_argument` が渡す積んだ時刻で判定し、cron の起動の揺れとして5分を許す。手動取得はこの時刻を変えない。ジョブもサービスと同じく、集める側は `Crawling`、モニタリングする側は `Notification`・`Aggregation` の下に置く。
 - キューはジョブごとに分かれ、名前は [backend のコーディング規約](../../development/backend/coding-conventions.md#job) に従うので、サイトと一覧・個別確認の別を見分けられる。定期取得と一覧ジョブは `crawl_process`、詳細ジョブは `crawl_process_2`、集計と通知は `general_process` の設定で処理する。
 - ブラウザの接続は `Client` を使う。遷移後の URL と HTML サイズの確認、失敗の判定は各サイトの `Crawler` が行う。サイトを追加するときは、そのサイトの `ListPage` 一式を追加して `UrlRouter::PLATFORMS` に登録し、ジョブのキューを `config/sidekiq` に追加する。定期取得は `UrlRouter` で対象サイトを決めるので、スケジュールは変えない。
+
+## API 一覧
+
+- [`GET /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settings)
+- [`POST /api/v1/product_monitoring/crawl_settings`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settings)
+- [`GET /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_settingsid)
+- [`PUT /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringcrawl_settingsid)
+- [`DELETE /api/v1/product_monitoring/crawl_settings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_settingsid)
+- [`POST /api/v1/product_monitoring/crawl_settings/{id}/sync`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_settingsidsync)
+- [`GET /api/v1/product_monitoring/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringcrawl_results)
+- [`POST /api/v1/product_monitoring/crawl_results/search`](../../development/api/schema/README.md#post-apiv1product_monitoringcrawl_resultssearch)
+- [`DELETE /api/v1/product_monitoring/crawl_results/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringcrawl_resultsid)
+- [`GET /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitors)
+- [`POST /api/v1/product_monitoring/monitors`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitors)
+- [`PUT /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringmonitorsid)
+- [`DELETE /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringmonitorsid)
+- [`POST /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitorsidaggregate_daily_market_prices)
+- [`GET /api/v1/product_monitoring/monitors/{id}/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidcrawl_results)
+- [`GET /api/v1/product_monitoring/monitors/{id}/summary`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidsummary)
+- [`GET /api/v1/product_monitoring/monitors/{id}/transactions`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidtransactions)
+- [`GET /api/v1/product_monitoring/daily_market_prices`](../../development/api/schema/README.md#get-apiv1product_monitoringdaily_market_prices)
+- [`GET /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_sellers)
+- [`POST /api/v1/product_monitoring/excluded_sellers`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_sellers)
+- [`DELETE /api/v1/product_monitoring/excluded_sellers/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_sellersid)
+- [`GET /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#get-apiv1product_monitoringexcluded_listings)
+- [`POST /api/v1/product_monitoring/excluded_listings`](../../development/api/schema/README.md#post-apiv1product_monitoringexcluded_listings)
+- [`DELETE /api/v1/product_monitoring/excluded_listings/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringexcluded_listingsid)
+
+## テーブル一覧
+
+- [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md)
+- [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md)
+- [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md)
+- [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md)
+- [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md)
+- [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md)
+- [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md)
+
+```mermaid
+erDiagram
+  product_monitoring_crawl_settings {
+    bigint id PK
+  }
+  product_monitoring_crawl_statuses {
+    bigint id PK
+    bigint crawl_setting_id FK
+    string platform
+  }
+  product_monitoring_crawl_results {
+    bigint id PK
+    bigint crawl_setting_id FK
+    string platform
+    string external_id
+    string seller_id
+  }
+  product_monitoring_excluded_listings {
+    bigint id PK
+    string platform
+    string external_id
+  }
+  product_monitoring_excluded_sellers {
+    bigint id PK
+    string platform
+    string seller_id
+  }
+  product_monitoring_monitors {
+    bigint id PK
+  }
+  product_monitoring_daily_market_prices {
+    bigint id PK
+    bigint monitor_id FK
+  }
+  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_results : "has many"
+  product_monitoring_crawl_settings ||--o{ product_monitoring_crawl_statuses : "has many (per platform)"
+  product_monitoring_monitors ||--o{ product_monitoring_daily_market_prices : "has many"
+  product_monitoring_monitors }o..o{ product_monitoring_crawl_results : "外部キーのない条件抽出"
+  product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない platform と external_id の照合"
+  product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない platform と seller_id の照合"
+```
