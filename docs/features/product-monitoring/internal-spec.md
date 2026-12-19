@@ -658,3 +658,21 @@ erDiagram
   product_monitoring_excluded_sellers |o..o{ product_monitoring_crawl_results : "外部キーのない、platform と seller_id の照合"
   product_monitoring_excluded_listings |o..o{ product_monitoring_crawl_results : "外部キーのない、platform と external_id の照合"
 ```
+
+## 非機能要件
+
+### パフォーマンス
+
+定めた要件は無い。
+
+### 信頼性
+
+定めた要件は無い。
+
+### セキュリティ
+
+定めた要件は無い。
+
+### オブザーバビリティ
+
+定めた要件は無い。
