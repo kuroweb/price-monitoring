@@ -15,7 +15,7 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
   `merchant_id` int DEFAULT NULL COMMENT '検索 API で出品者を絞る数値ID。出品者ページから読むまでは NULL',
   `models` json NOT NULL DEFAULT (json_array()) COMMENT 'モデル名の配列（小文字）',
   `enabled` tinyint(1) NOT NULL DEFAULT '1' COMMENT '定期取得するか',
-  `crawl_interval_minutes` int NOT NULL DEFAULT '10' COMMENT '取得間隔（分）',
+  `crawl_interval_minutes` int NOT NULL DEFAULT '60' COMMENT '取得間隔（分）',
   `crawl_enqueued_at` datetime(6) DEFAULT NULL COMMENT '定期取得で最後に同期ジョブを積んだ日時',
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE `backmarket_monitoring_watch_targets` (
 | merchant_id | int |  | true |  |  | 検索 API で出品者を絞る数値ID。出品者ページから読むまでは NULL |
 | models | json | json_array() | false | DEFAULT_GENERATED |  | モデル名の配列（小文字） |
 | enabled | tinyint(1) | 1 | false |  |  | 定期取得するか |
-| crawl_interval_minutes | int | 10 | false |  |  | 取得間隔（分） |
+| crawl_interval_minutes | int | 60 | false |  |  | 取得間隔（分） |
 | crawl_enqueued_at | datetime(6) |  | true |  |  | 定期取得で最後に同期ジョブを積んだ日時 |
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |

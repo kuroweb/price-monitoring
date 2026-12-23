@@ -21,7 +21,7 @@ CREATE TABLE `product_monitoring_crawl_settings` (
   `max_price` int DEFAULT NULL COMMENT '保存条件の価格の上限。NULL は上限なし',
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
-  `crawl_interval_minutes` int NOT NULL DEFAULT '10' COMMENT '取得間隔（分）',
+  `crawl_interval_minutes` int NOT NULL DEFAULT '60' COMMENT '取得間隔（分）',
   `crawl_enqueued_at` datetime(6) DEFAULT NULL COMMENT '定期取得で最後に一覧ジョブを積んだ日時',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。'
@@ -45,7 +45,7 @@ CREATE TABLE `product_monitoring_crawl_settings` (
 | max_price | int |  | true |  |  | 保存条件の価格の上限。NULL は上限なし |
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |
-| crawl_interval_minutes | int | 10 | false |  |  | 取得間隔（分） |
+| crawl_interval_minutes | int | 60 | false |  |  | 取得間隔（分） |
 | crawl_enqueued_at | datetime(6) |  | true |  |  | 定期取得で最後に一覧ジョブを積んだ日時 |
 
 ## Constraints

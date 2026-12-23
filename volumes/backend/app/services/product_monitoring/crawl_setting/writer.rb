@@ -131,7 +131,7 @@ module ProductMonitoring
       end
 
       def normalize_crawl_interval
-        minutes = Integer(values.fetch(:crawl_interval_minutes, 10).to_s, 10, exception: false)
+        minutes = Integer(values.fetch(:crawl_interval_minutes, 60).to_s, 10, exception: false)
         return values[:crawl_interval_minutes] = minutes if CRAWL_INTERVAL_MINUTES.include?(minutes)
 
         raise ArgumentError, "取得間隔は#{CRAWL_INTERVAL_MINUTES.join('・')}分のいずれかで指定してください"

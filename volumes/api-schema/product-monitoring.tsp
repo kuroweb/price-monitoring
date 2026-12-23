@@ -94,7 +94,7 @@ model CrawlSettingRequest {
   enabled?: boolean = false;
 
   @doc("取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか")
-  crawl_interval_minutes?: int32 = 10;
+  crawl_interval_minutes?: int32 = 60;
 
   @doc("検索ワード。255文字以内。前後の空白を除き、空なら null で保存する。検索ワードとサイトは両方指定するか両方空にする")
   search_keyword?: string | null;

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。", force: :cascade do |t|
     t.bigint "watch_target_id", null: false, comment: "取得した収集設定"
     t.bigint "listing_id", null: false, comment: "Backmarket の出品ID"
@@ -33,7 +33,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.integer "merchant_id", comment: "検索 API で出品者を絞る数値ID。出品者ページから読むまでは NULL"
     t.json "models", default: -> { "(json_array())" }, null: false, comment: "モデル名の配列（小文字）"
     t.boolean "enabled", default: true, null: false, comment: "定期取得するか"
-    t.integer "crawl_interval_minutes", default: 10, null: false, comment: "取得間隔（分）"
+    t.integer "crawl_interval_minutes", default: 60, null: false, comment: "取得間隔（分）"
     t.datetime "crawl_enqueued_at", comment: "定期取得で最後に同期ジョブを積んだ日時"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -79,7 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_000001) do
     t.integer "max_price", comment: "保存条件の価格の上限。NULL は上限なし"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "crawl_interval_minutes", default: 10, null: false, comment: "取得間隔（分）"
+    t.integer "crawl_interval_minutes", default: 60, null: false, comment: "取得間隔（分）"
     t.datetime "crawl_enqueued_at", comment: "定期取得で最後に一覧ジョブを積んだ日時"
   end
 

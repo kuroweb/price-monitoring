@@ -96,7 +96,7 @@ RSpec.describe "商品クロール設定", type: :request do
 
   it "サイトごとの取得の状況を、失敗中と止まっているかを添えて返すこと" do
     crawl_setting = create(:product_monitoring_crawl_setting, search_urls: ["https://iosys.co.jp/items?q=x"],
-                                                              updated_at: 1.day.ago)
+                                                              crawl_interval_minutes: 10, updated_at: 1.day.ago)
     create(:product_monitoring_crawl_status, crawl_setting:, platform: "mercari", created_at: 1.day.ago,
                                              last_succeeded_at: 2.hours.ago, last_failed_at: 1.minute.ago)
     create(:product_monitoring_crawl_status, crawl_setting:, platform: "iosys", last_succeeded_at: 1.minute.ago)

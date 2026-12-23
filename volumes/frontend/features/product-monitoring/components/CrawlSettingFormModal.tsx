@@ -28,7 +28,7 @@ const CRAWL_INTERVALS: [number, string][] = [
 const empty = (): CrawlSettingInput => ({
   name: '',
   enabled: false,
-  crawlIntervalMinutes: 10,
+  crawlIntervalMinutes: 60,
   searchKeyword: null,
   platforms: [],
   searchUrls: [''],

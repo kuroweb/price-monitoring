@@ -67,7 +67,7 @@ model CreateWatchTargetRequest {
   enabled?: boolean = true;
 
   @doc("取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか")
-  crawl_interval_minutes?: int32 = 10;
+  crawl_interval_minutes?: int32 = 60;
 }
 
 @doc("収集設定の更新内容。省略した項目は変えない。出品者ページの URL を変えると `merchant_id` は null に戻り、次の同期で読み直す")
