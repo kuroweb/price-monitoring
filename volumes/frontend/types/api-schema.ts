@@ -569,27 +569,10 @@ export interface components {
       /** @description サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null */
       seller_id: string | null
     }
-    /** @description 収集設定と販売状態ごとの収集結果の件数 */
-    'ProductMonitoring.CrawlResultCount': {
-      /**
-       * Format: int64
-       * @description 収集設定の id
-       */
-      crawl_setting_id: number
-      /** @description その件数の販売状態。収集結果の `sold` と同じ */
-      sold: boolean | null
-      /**
-       * Format: int32
-       * @description 件数
-       */
-      count: number
-    }
     /** @description 収集結果の一覧 */
     'ProductMonitoring.CrawlResultList': {
       /** @description 収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順 */
       crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
-      /** @description 販売状態ごとの件数。`crawl_setting_id` があるときは null */
-      counts: components['schemas']['ProductMonitoring.CrawlResultCount'][] | null
     }
     /** @description 収集結果の1ページ */
     'ProductMonitoring.CrawlResultPage': {
@@ -1193,7 +1176,7 @@ export interface operations {
   CrawlResults_list: {
     parameters: {
       query?: {
-        /** @description 収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない */
+        /** @description 収集設定の id。指定するとその収集設定の収集結果をすべて返す */
         crawl_setting_id?: number
       }
       header?: never

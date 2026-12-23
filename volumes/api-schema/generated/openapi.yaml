@@ -133,7 +133,7 @@ paths:
         - name: crawl_setting_id
           in: query
           required: false
-          description: 収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない
+          description: 収集設定の id。指定するとその収集設定の収集結果をすべて返す
           schema:
             type: integer
             format: int64
@@ -1118,44 +1118,16 @@ components:
           description: サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null
       description: 収集結果
       additionalProperties: false
-    ProductMonitoring.CrawlResultCount:
-      type: object
-      required:
-        - crawl_setting_id
-        - sold
-        - count
-      properties:
-        crawl_setting_id:
-          type: integer
-          format: int64
-          description: 収集設定の id
-        sold:
-          type: boolean
-          nullable: true
-          description: その件数の販売状態。収集結果の `sold` と同じ
-        count:
-          type: integer
-          format: int32
-          description: 件数
-      description: 収集設定と販売状態ごとの収集結果の件数
-      additionalProperties: false
     ProductMonitoring.CrawlResultList:
       type: object
       required:
         - crawl_results
-        - counts
       properties:
         crawl_results:
           type: array
           items:
             $ref: '#/components/schemas/ProductMonitoring.CrawlResult'
           description: 収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順
-        counts:
-          type: array
-          items:
-            $ref: '#/components/schemas/ProductMonitoring.CrawlResultCount'
-          nullable: true
-          description: 販売状態ごとの件数。`crawl_setting_id` があるときは null
       description: 収集結果の一覧
       additionalProperties: false
     ProductMonitoring.CrawlResultPage:

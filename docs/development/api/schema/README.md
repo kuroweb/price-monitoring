@@ -89,7 +89,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 
 | Name | Located in | Description | Required | Schema | Explode |
 | ---- | ---------- | ----------- | -------- | ------ | ------- |
-| crawl_setting_id | query | 収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない | No | long | No |
+| crawl_setting_id | query | 収集設定の id。指定するとその収集設定の収集結果をすべて返す | No | long | No |
 
 #### Responses
 
@@ -590,16 +590,6 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | recency_at | dateTime or null | 新着順の時刻。売れた日が無い売り切れは null | Yes |
 | seller_id | string or null | サイト上の出品者ID。メルカリ・Yahoo!フリマ・ヤフオクの一覧で分かったときだけ。分からないときは null | Yes |
 
-#### ProductMonitoring.CrawlResultCount Schema
-
-収集設定と販売状態ごとの収集結果の件数
-
-| Name | Type | Description | Required |
-| ---- | ---- | ----------- | -------- |
-| crawl_setting_id | long | 収集設定の id | Yes |
-| sold | boolean or null | その件数の販売状態。収集結果の `sold` と同じ | Yes |
-| count | integer | 件数 | Yes |
-
 #### ProductMonitoring.CrawlResultList Schema
 
 収集結果の一覧
@@ -607,7 +597,6 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | crawl_results | [ [ProductMonitoring.CrawlResult](#productmonitoringcrawlresult-schema) ] | 収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順 | Yes |
-| counts | [ [ProductMonitoring.CrawlResultCount](#productmonitoringcrawlresultcount-schema) ] or null | 販売状態ごとの件数。`crawl_setting_id` があるときは null | Yes |
 
 #### ProductMonitoring.CrawlResultPage Schema
 
