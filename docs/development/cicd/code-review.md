@@ -1,6 +1,6 @@
 ---
 sources:
-  .github/workflows/claude-code-review.yml: f72ee4ea469b9c10
+  .github/workflows/claude-code-review.yml: c6fb0f93f41ea489
   .github/workflows/claude.yml: 3bace0d10f88f98c
 ---
 # PR の自動レビュー
