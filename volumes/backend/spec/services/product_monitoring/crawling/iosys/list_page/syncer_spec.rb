@@ -161,4 +161,72 @@ RSpec.describe ProductMonitoring::Crawling::Iosys::ListPage::Syncer do
       end
     end
   end
+
+  describe "内容の変わらない出品が一覧から消えたとき" do
+    let(:interval) { 1.hour }
+    let(:crawl_setting) { create(:product_monitoring_crawl_setting, crawl_interval_minutes: interval.in_minutes.to_i) }
+    let(:monitor) { ProductMonitoring::Monitor.create!(name: "phone", enabled: true) }
+    let(:webhook) { "https://discord.com/api/webhooks/123/token" }
+    let(:cheapest) do
+      { external_id: "cheapest", name: "Phone", price: 100, product_url: "https://iosys.co.jp/items/cheapest",
+        sold: false }
+    end
+    let(:listings) do
+      [cheapest, { external_id: "other", name: "Phone", price: 150, product_url: "https://iosys.co.jp/items/other",
+                   sold: false }]
+    end
+    let!(:request) { stub_request(:post, webhook).to_return(status: 204) }
+
+    before do
+      stub_const("ENV", ENV.to_hash.merge("PRODUCT_MONITORING_DISCORD_WEBHOOK_URL" => webhook))
+      travel_to Time.current.change(usec: 0)
+      4.times do
+        described_class.call(crawl_setting:)
+        ProductMonitoring::Notification::LowestPriceNotifier.call(monitor:)
+        travel interval
+      end
+      listings.delete(cheapest)
+    end
+
+    def cheapest_sold
+      results.find_by!(external_id: "cheapest").sold
+    end
+
+    it "1回だけ無いときは売り切れにせず、一覧に戻っても最安値通知を送らないこと", :aggregate_failures do
+      described_class.call(crawl_setting:)
+      expect(cheapest_sold).to be false
+      ProductMonitoring::Notification::LowestPriceNotifier.call(monitor:)
+
+      travel interval
+      listings.unshift(cheapest)
+      described_class.call(crawl_setting:)
+      ProductMonitoring::Notification::LowestPriceNotifier.call(monitor:)
+
+      expect(request).not_to have_been_requested
+    end
+
+    it "最後に一覧で見えてから3時間無いままだと売り切れにすること" do
+      2.times do
+        described_class.call(crawl_setting:)
+        travel interval
+      end
+      expect(cheapest_sold).to be false
+
+      described_class.call(crawl_setting:)
+      expect(cheapest_sold).to be true
+    end
+
+    context "取得間隔が3時間以上のとき" do
+      let(:interval) { 1.day }
+
+      it "1回だけ無いときは売り切れにせず、2回続けて無いと売り切れにすること" do
+        described_class.call(crawl_setting:)
+        expect(cheapest_sold).to be false
+
+        travel interval
+        described_class.call(crawl_setting:)
+        expect(cheapest_sold).to be true
+      end
+    end
+  end
 end
