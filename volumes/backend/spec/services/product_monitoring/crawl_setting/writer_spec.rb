@@ -39,13 +39,13 @@ RSpec.describe ProductMonitoring::CrawlSetting::Writer do
     expect { write }.to raise_error(ArgumentError, /1件以上/)
   end
 
-  it "取得間隔を選択肢の分数で保存し、省略したら10分にすること" do
+  it "取得間隔を選択肢の分数で保存し、省略したら1時間にすること" do
     url = "https://iosys.co.jp/items?q=x"
     write(search_urls: [url], crawl_interval_minutes: "20")
     expect(setting.reload.crawl_interval_minutes).to eq(20)
 
     write(search_urls: [url])
-    expect(setting.reload.crawl_interval_minutes).to eq(10)
+    expect(setting.reload.crawl_interval_minutes).to eq(60)
   end
 
   it "設定から外したサイトの取得の状況を消すこと" do

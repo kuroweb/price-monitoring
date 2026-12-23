@@ -8,7 +8,7 @@ RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
     post path, params: { name: "Likewize", seller_url:, models: ["Mac Studio"], enabled: true }, as: :json
     assert_schema_conform(200)
     expect(response.parsed_body).to include("seller_url" => seller_url, "models" => ["mac studio"],
-                                            "merchant_id" => nil, "crawl_interval_minutes" => 10,
+                                            "merchant_id" => nil, "crawl_interval_minutes" => 60,
                                             "crawl_enqueued_at" => nil)
     id = response.parsed_body.fetch("id")
     later = create(:backmarket_monitoring_watch_target)

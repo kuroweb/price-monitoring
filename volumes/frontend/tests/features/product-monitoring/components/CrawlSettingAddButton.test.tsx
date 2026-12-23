@@ -52,7 +52,7 @@ describe('収集設定', () => {
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() => expect(createCrawlSetting).toHaveBeenCalledWith(
       expect.objectContaining({
-        searchKeyword: 'iPad Pro', platforms: ['yahoo_auction'], searchUrls: [], crawlIntervalMinutes: 10,
+        searchKeyword: 'iPad Pro', platforms: ['yahoo_auction'], searchUrls: [], crawlIntervalMinutes: 60,
       }),
     ))
   })

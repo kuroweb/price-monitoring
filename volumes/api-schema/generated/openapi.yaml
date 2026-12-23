@@ -821,7 +821,7 @@ components:
           type: integer
           format: int32
           description: 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
-          default: 10
+          default: 60
       description: 収集設定の登録内容
       additionalProperties: false
     BackmarketMonitoring.UpdateWatchTargetRequest:
@@ -1353,7 +1353,7 @@ components:
           type: integer
           format: int32
           description: 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
-          default: 10
+          default: 60
         search_keyword:
           type: string
           nullable: true

@@ -87,8 +87,8 @@ describe('WatchTargetFormModal', () => {
       screen.getByRole('textbox', { name: 'モデル' }),
       'Mac Studio, Mac mini',
     )
-    expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('10')
-    await user.selectOptions(screen.getByRole('combobox', { name: '取得間隔' }), '1時間')
+    expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('60')
+    await user.selectOptions(screen.getByRole('combobox', { name: '取得間隔' }), '2時間')
     await user.click(screen.getByRole('button', { name: '登録' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
@@ -97,7 +97,7 @@ describe('WatchTargetFormModal', () => {
       sellerUrl: target.sellerUrl,
       models: ['Mac Studio', 'Mac mini'],
       enabled: true,
-      crawlIntervalMinutes: 60,
+      crawlIntervalMinutes: 120,
     })
     expect(updateWatchTarget).not.toHaveBeenCalled()
     expect(successToast).toHaveBeenCalledWith('収集設定を追加しました')

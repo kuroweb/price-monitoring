@@ -373,7 +373,7 @@ export interface components {
       /**
        * Format: int32
        * @description 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
-       * @default 10
+       * @default 60
        */
       crawl_interval_minutes?: number
     }
@@ -717,7 +717,7 @@ export interface components {
       /**
        * Format: int32
        * @description 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか
-       * @default 10
+       * @default 60
        */
       crawl_interval_minutes?: number
       /** @description 検索ワード。255文字以内。前後の空白を除き、空なら null で保存する。検索ワードとサイトは両方指定するか両方空にする */

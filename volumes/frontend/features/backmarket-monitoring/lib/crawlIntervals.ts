@@ -5,7 +5,7 @@ export const CRAWL_INTERVALS: [number, string][] = [
   [1440, '1日'],
 ]
 
-export const DEFAULT_CRAWL_INTERVAL_MINUTES = 10
+export const DEFAULT_CRAWL_INTERVAL_MINUTES = 60
 
 export function crawlIntervalLabel(minutes: number): string {
   return CRAWL_INTERVALS.find(([value]) => value === minutes)?.[1] ?? `${minutes}分`

@@ -468,7 +468,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | seller_url | string | 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない | Yes |
 | models | [ string ] | モデル。各100文字以内、`"` と `\\` は不可。小文字にし、重複を除いて保存する | Yes |
 | enabled | boolean, <br>**Default:** true | 取得を定期実行するか | No |
-| crawl_interval_minutes | integer, <br>**Default:** 10 | 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか | No |
+| crawl_interval_minutes | integer, <br>**Default:** 60 | 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか | No |
 
 #### BackmarketMonitoring.UpdateWatchTargetRequest Schema
 
@@ -680,7 +680,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | ---- | ---- | ----------- | -------- |
 | name | string | 名前。空白だけは不可 | Yes |
 | enabled | boolean, <br>**Default:** false | 取得を定期実行するか | No |
-| crawl_interval_minutes | integer, <br>**Default:** 10 | 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか | No |
+| crawl_interval_minutes | integer, <br>**Default:** 60 | 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか | No |
 | search_keyword | string or null | 検索ワード。255文字以内。前後の空白を除き、空なら null で保存する。検索ワードとサイトは両方指定するか両方空にする | No |
 | platforms | [ string ], <br>**Default:** [] | サイト。`mercari`、`yahoo_fleamarket`、`yahoo_auction`、`iosys`、`janpara`、`treasure_factory`。Yahoo!フリマを含むときは、検索ワードに `/` と制御文字を使えない | No |
 | search_urls | [ string ], <br>**Default:** [] | 検索結果URL。1件2048バイトまで、重複は不可。各サイトの HTTPS の検索URLで、イオシスの `t=g` とじゃんぱらの `KEYWORDS` が空のものは不可。検索ワードとサイトが空なら1件以上必要 | No |

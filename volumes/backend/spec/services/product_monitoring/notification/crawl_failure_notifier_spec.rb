@@ -3,7 +3,9 @@ require "rails_helper"
 RSpec.describe ProductMonitoring::Notification::CrawlFailureNotifier do
   let(:webhook) { ProductMonitoring::Notification::DiscordWebhook }
   let(:now) { Time.zone.parse("2026-12-03 12:00") }
-  let(:crawl_setting) { create(:product_monitoring_crawl_setting, name: "iPhone", updated_at: now - 1.day) }
+  let(:crawl_setting) do
+    create(:product_monitoring_crawl_setting, name: "iPhone", crawl_interval_minutes: 10, updated_at: now - 1.day)
+  end
   let!(:status) do
     create(:product_monitoring_crawl_status, crawl_setting:, platform: "mercari", created_at: now - 1.day,
                                              last_succeeded_at: now - 2.hours, last_failed_at: now - 1.minute)
