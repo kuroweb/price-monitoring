@@ -5,7 +5,9 @@ RSpec.describe ProductMonitoring::Crawling::EnqueueSyncJob do
   let(:iosys) { ProductMonitoring::Crawling::Iosys::ListPage::SyncJob }
 
   before do
-    ProductMonitoring::Crawling::UrlRouter::PLATFORMS.each { |platform| allow(platform::ListPage::SyncJob).to receive(:perform_async) }
+    ProductMonitoring::Crawling::UrlRouter::PLATFORMS.each do |platform|
+      allow(platform::ListPage::SyncJob).to receive(:perform_async).and_return("jid")
+    end
   end
 
   it "有効な設定ごとに、対象サイトの一覧ジョブを積むこと" do
@@ -58,6 +60,18 @@ RSpec.describe ProductMonitoring::Crawling::EnqueueSyncJob do
     it "積んだ時刻を収集設定に残し、更新日時は進めないこと" do
       expect { perform_at(scheduled_at) }.not_to(change { crawl_setting.reload.updated_at })
       expect(crawl_setting.crawl_enqueued_at).to eq(scheduled_at)
+    end
+
+    it "前回のジョブが残っていて積まれなかったサイトがある回は、積んだ時刻を進めず、次の回で積むこと" do
+      perform_at(scheduled_at)
+      allow(mercari).to receive(:perform_async).and_return(nil)
+      perform_at(scheduled_at + 30.minutes)
+      expect(iosys).to have_received(:perform_async).with(crawl_setting.id).twice
+      expect(crawl_setting.reload.crawl_enqueued_at).to eq(scheduled_at)
+
+      allow(mercari).to receive(:perform_async).and_return("jid")
+      perform_at(scheduled_at + 40.minutes)
+      expect(crawl_setting.reload.crawl_enqueued_at).to eq(scheduled_at + 40.minutes)
     end
 
     it "cron の起動が数分遅れても、取得間隔ちょうどの回で積むこと" do

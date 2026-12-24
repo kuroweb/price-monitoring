@@ -14,7 +14,9 @@ module BackmarketMonitoring
         BackmarketMonitoring::WatchTarget.where(enabled: true).find_each do |watch_target|
           next unless due?(watch_target, now)
 
-          SyncJob.perform_async(watch_target.id)
+          # 前回のジョブが残っていて積まれなかった（nil が返る）回は時刻を進めず、次の起動でまた選ぶ
+          next unless SyncJob.perform_async(watch_target.id)
+
           # 10分ごとに書くので、収集設定の更新日時は進めない
           watch_target.update_column(:crawl_enqueued_at, now) # rubocop:disable Rails/SkipsModelValidations
         end

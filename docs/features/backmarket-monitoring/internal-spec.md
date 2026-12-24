@@ -83,9 +83,9 @@ sequenceDiagram
 
 #### 2-2. 起動と収集設定の選択
 
-- 取得間隔の経過は、前回、取得間隔が経ったと判定した時刻から測る。時刻には、ジョブを実行した時刻でなく、起動を予定した時刻を使う。
+- 取得間隔の経過は、前回ジョブを入れた時刻から測る。時刻には、ジョブを実行した時刻でなく、起動を予定した時刻を使う。
 - 取得間隔の選択肢は、起動の間隔の倍数に限る。選択肢は frontend、BFF、API スキーマの説明がそれぞれ持つので、変えるときはすべてをそろえる。
-- 同じ収集設定の取得のジョブが、キューにあるか、実行中か、再試行を待っている間は、重ねてキューに入れない。重ねて入れなかった回も、取得間隔が経ったと判定した時刻はその回の時刻に進むので、次の取得は、その回からさらに取得間隔が経つまで始まらない。
+- 同じ収集設定の取得のジョブが、キューにあるか、実行中か、再試行を待っている間は、重ねてキューに入れない。重ねて入れなかった回は、ジョブを入れた時刻を進めないので、次の起動でまた選ぶ。
 - 起動したジョブは、失敗しても再試行しない。取得間隔が経った収集設定は、次の起動でまた選ぶ。
 
 #### 2-3. 出品の問い合わせ
@@ -225,7 +225,7 @@ sequenceDiagram
 
 | テーブル | 役割 |
 | --- | --- |
-| [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md) | 収集設定の管理が読み書きする。出品の定期取得が、取得する収集設定を選ぶために読み、出品者の ID と、取得間隔が経ったと判定した時刻を書く |
+| [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md) | 収集設定の管理が読み書きする。出品の定期取得が、取得する収集設定を選ぶために読み、出品者の ID と、ジョブを入れた時刻を書く |
 | [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md) | 出品の定期取得が足す。出品の定期取得と変化通知が前回の値との比較に、収集結果の表示が表示する出品を選ぶために読む。収集設定の削除で消える |
 
 ```mermaid
