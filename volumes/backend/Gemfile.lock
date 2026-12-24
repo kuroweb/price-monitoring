@@ -120,17 +120,17 @@ GEM
     cronex (0.15.0)
       tzinfo
       unicode (>= 0.4.4.5)
-    datadog (2.49.0)
+    datadog (2.50.0)
       cgi
-      datadog-ruby_core_source (~> 3.5, >= 3.5.6)
-      libdatadog (~> 48.0.0.1.1)
-      libddwaf (~> 1.30.0.1.0)
+      datadog-ruby_core_source (~> 3.5, >= 3.5.8)
+      libdatadog (~> 52.0.0.0.0)
+      libddwaf (~> 2.0.1.1.0)
       logger
       msgpack
-    datadog-ruby_core_source (3.5.6)
+    datadog-ruby_core_source (3.5.8)
     date (3.6.0)
-    debug (1.11.2)
-      irb (~> 1.10)
+    debug (1.13.2)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
     drb (2.3.0)
@@ -188,11 +188,11 @@ GEM
       faraday-follow_redirects
     json_schema (0.21.0)
     language_server-protocol (3.17.0.6)
-    libdatadog (48.0.0.1.1-aarch64-linux)
-    libdatadog (48.0.0.1.1-x86_64-linux)
-    libddwaf (1.30.0.1.0-aarch64-linux)
+    libdatadog (52.0.0.0.0-aarch64-linux)
+    libdatadog (52.0.0.0.0-x86_64-linux)
+    libddwaf (2.0.1.1.0-aarch64-linux)
       ffi (~> 1.0)
-    libddwaf (1.30.0.1.0-x86_64-linux)
+    libddwaf (2.0.1.1.0-x86_64-linux)
       ffi (~> 1.0)
     lint_roller (1.1.0)
     logger (1.7.0)
@@ -216,7 +216,7 @@ GEM
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
-    msgpack (1.8.7)
+    msgpack (1.8.8)
     mustermann (3.1.1)
     mysql2 (0.5.7)
       bigdecimal
@@ -347,11 +347,11 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.3.0)
+    rbs (4.4.0)
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -521,7 +521,7 @@ DEPENDENCIES
   bugsnag (~> 6.30)
   capybara
   committee-rails
-  datadog (~> 2.49)
+  datadog (~> 2.50)
   debug
   factory_bot_rails
   graphiql-rails
