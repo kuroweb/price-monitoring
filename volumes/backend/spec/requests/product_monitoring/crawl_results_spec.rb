@@ -12,12 +12,12 @@ RSpec.describe "商品クロール結果", type: :request do
     expect(ProductMonitoring::CrawlResult.exists?(other.id)).to be(true)
   end
 
-  it "設定ごとに最新の 8 件と全件数を返し詳細は件数を制限しないこと" do
+  it "設定ごとに最新の 8 件を返し詳細は件数を制限しないこと" do
     setting = create(:product_monitoring_crawl_setting)
     other = create(:product_monitoring_crawl_setting)
     time = Time.zone.parse("2026-11-20 09:00:00")
     results = Array.new(10) do |i|
-      create(:product_monitoring_crawl_result, crawl_setting: setting, sold: i.even?, recency_at: time + i.minutes)
+      create(:product_monitoring_crawl_result, crawl_setting: setting, recency_at: time + i.minutes)
     end
     create(:product_monitoring_crawl_result, :excluded, crawl_setting: setting)
     other_result = create(:product_monitoring_crawl_result, crawl_setting: other)
@@ -25,13 +25,8 @@ RSpec.describe "商品クロール結果", type: :request do
     assert_schema_conform(200)
     expected_ids = [other_result.id] + results.last(8).reverse.map(&:id)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected_ids)
-    expect(response.parsed_body.fetch("counts")).to include(
-      { "crawl_setting_id" => setting.id, "sold" => true, "count" => 5 },
-      { "crawl_setting_id" => setting.id, "sold" => false, "count" => 5 }
-    )
     get "/api/v1/product_monitoring/crawl_results", params: { crawl_setting_id: setting.id }
     assert_schema_conform(200)
-    expect(response.parsed_body.fetch("counts")).to be_nil
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.reverse.map(&:id))
   end
 

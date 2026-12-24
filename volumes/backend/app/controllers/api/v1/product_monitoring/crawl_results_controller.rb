@@ -13,7 +13,7 @@ module Api
           crawl_results = filtered_results
           if params[:crawl_setting_id].present?
             results = crawl_results.where(crawl_setting_id: params[:crawl_setting_id])
-            render json: { crawl_results: results.order(NEWEST_ORDER).as_json, counts: nil }, status: :ok
+            render json: { crawl_results: results.order(NEWEST_ORDER).as_json }, status: :ok
           else
             render json: preview_results(crawl_results), status: :ok
           end
@@ -53,16 +53,13 @@ module Api
         end
 
         def preview_results(results)
-          counts = results.group(:crawl_setting_id, :sold).count.map do |(id, sold), count|
-            { crawl_setting_id: id, sold: sold, count: count }
-          end
           ranked = results.select("product_monitoring_crawl_results.*, " \
                                   "ROW_NUMBER() OVER (PARTITION BY crawl_setting_id " \
                                   "ORDER BY recency_at DESC, id DESC) AS rank_position")
           preview = ::ProductMonitoring::CrawlResult.from(ranked,
                                                           :product_monitoring_crawl_results).where(rank_position: ..PREVIEW_COUNT)
           preview = preview.order(crawl_setting_id: :desc, **NEWEST_ORDER)
-          { crawl_results: preview.as_json(except: :rank_position), counts: counts }
+          { crawl_results: preview.as_json(except: :rank_position) }
         end
       end
     end

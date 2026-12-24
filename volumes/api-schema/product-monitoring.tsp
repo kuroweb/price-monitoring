@@ -175,27 +175,11 @@ model CrawlResult {
   seller_id: string | null;
 }
 
-@doc("収集設定と販売状態ごとの収集結果の件数")
-@extension("additionalProperties", false)
-model CrawlResultCount {
-  @doc("収集設定の id")
-  crawl_setting_id: int64;
-
-  @doc("その件数の販売状態。収集結果の `sold` と同じ")
-  sold: boolean | null;
-
-  @doc("件数")
-  count: int32;
-}
-
 @doc("収集結果の一覧")
 @extension("additionalProperties", false)
 model CrawlResultList {
   @doc("収集結果。`crawl_setting_id` が無いときは収集設定ごとに新着順で最大8件、あるときはその収集設定の行を新着順にすべて。新着順は `recency_at` の降順、空は末尾、同じ位置は id の降順")
   crawl_results: CrawlResult[];
-
-  @doc("販売状態ごとの件数。`crawl_setting_id` があるときは null")
-  counts: CrawlResultCount[] | null;
 }
 
 @doc("販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）")
@@ -541,7 +525,7 @@ interface CrawlResults {
   @doc("除外した出品と除外する出品者の出品を除いた収集結果を返す")
   @get
   list(
-    @doc("収集設定の id。指定するとその収集設定の収集結果をすべて返し、`counts` は返さない")
+    @doc("収集設定の id。指定するとその収集設定の収集結果をすべて返す")
     @query
     crawl_setting_id?: int64,
   ): CrawlResultList;
