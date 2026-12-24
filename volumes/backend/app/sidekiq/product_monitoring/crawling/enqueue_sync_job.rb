@@ -14,7 +14,9 @@ module ProductMonitoring
         ProductMonitoring::CrawlSetting.where(enabled: true).find_each do |crawl_setting|
           next unless due?(crawl_setting, now)
 
-          enqueue(crawl_setting)
+          # 前回のジョブが残っていて積まれなかったサイトがある回は時刻を進めず、次の起動でまた選ぶ
+          next unless enqueue(crawl_setting).all?
+
           # 10分ごとに書くので、収集設定の更新日時は進めない
           crawl_setting.update_column(:crawl_enqueued_at, now) # rubocop:disable Rails/SkipsModelValidations
         rescue ArgumentError => e
@@ -28,7 +30,7 @@ module ProductMonitoring
       def enqueue(crawl_setting)
         platforms = UrlRouter.call(crawl_setting:).keys
         CrawlStatus::Recorder.prepare(crawl_setting:, platforms:)
-        platforms.each { |platform| platform::ListPage::SyncJob.perform_async(crawl_setting.id) }
+        platforms.map { |platform| platform::ListPage::SyncJob.perform_async(crawl_setting.id) }
       end
 
       def due?(crawl_setting, now)

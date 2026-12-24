@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe BackmarketMonitoring::Crawling::EnqueueSyncJob do
   let(:sync_job) { BackmarketMonitoring::Crawling::SyncJob }
 
-  before { allow(sync_job).to receive(:perform_async) }
+  before { allow(sync_job).to receive(:perform_async).and_return("jid") }
 
   it "有効な収集設定ごとに同期ジョブを積むこと" do
     enabled = create(:backmarket_monitoring_watch_target)
@@ -34,6 +34,17 @@ RSpec.describe BackmarketMonitoring::Crawling::EnqueueSyncJob do
     it "積んだ時刻を収集設定に残し、更新日時は進めないこと" do
       expect { perform_at(scheduled_at) }.not_to(change { watch_target.reload.updated_at })
       expect(watch_target.crawl_enqueued_at).to eq(scheduled_at)
+    end
+
+    it "前回のジョブが残っていて積まれなかった回は、積んだ時刻を進めず、次の回で積むこと" do
+      perform_at(scheduled_at)
+      allow(sync_job).to receive(:perform_async).and_return(nil)
+      perform_at(scheduled_at + 30.minutes)
+      expect(watch_target.reload.crawl_enqueued_at).to eq(scheduled_at)
+
+      allow(sync_job).to receive(:perform_async).and_return("jid")
+      perform_at(scheduled_at + 40.minutes)
+      expect(watch_target.reload.crawl_enqueued_at).to eq(scheduled_at + 40.minutes)
     end
 
     it "cron の起動が数分遅れても、取得間隔ちょうどの回で積むこと" do
