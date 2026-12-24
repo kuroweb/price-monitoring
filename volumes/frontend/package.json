@@ -17,18 +17,18 @@
   },
   "dependencies": {
     "camelcase-keys": "10.0.3",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "nuqs": "2.10.3",
     "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "7.93.0",
+    "react-hook-form": "7.94.0",
     "react-toastify": "11.2.0",
-    "snakecase-keys": "9.0.2"
+    "snakecase-keys": "9.0.3"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "5.30.9",
-    "@next/eslint-plugin-next": "16.5.1",
+    "@next/eslint-plugin-next": "16.5.3",
     "@stylistic/eslint-plugin": "6.1.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
@@ -36,14 +36,14 @@
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "daisyui": "5.8.3",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-import-x": "4.20.1",
+    "eslint-plugin-import-x": "4.20.4",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
     "globals": "17.15.0",
     "jsdom": "31.3.0",
@@ -51,7 +51,7 @@
     "recharts": "3.11.3",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   },
   "overrides": {
