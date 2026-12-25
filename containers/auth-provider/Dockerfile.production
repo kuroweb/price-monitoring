@@ -19,7 +19,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # gem
-# コードの変更で gem のレイヤーを作り直さないよう、Gemfile だけを先にコピーする
 COPY Gemfile Gemfile.lock ./
 ENV BUNDLE_WITHOUT=development:test
 RUN bundle install \
