@@ -26,11 +26,12 @@ ENV CURL_CFFI_PYTHON_COMMAND=/opt/curlcffi-venv/bin/python
 #======================
 WORKDIR /app
 
+# gem
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
 # application
 COPY . .
-
-# gem
-RUN bundle install
 
 RUN RAILS_ENV=integration SECRET_KEY_BASE=dummy bundle exec rails assets:precompile
 
