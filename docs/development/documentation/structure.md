@@ -32,6 +32,8 @@ front matter の `sources` に、説明している一次情報のパスとハ�
 
 README.md には、そのディレクトリの文書と子ディレクトリの README.md へのリンクに、1行の説明を付けた表を1つだけ書く。タイトルのほかに見出しは置かない。概要や説明は、目的別の文書に書く。
 
+例外として、機能のディレクトリ（`docs/features/<機能名>/`）には README.md を置かず、overview.md を入口にする（[機能文書の設計](feature-docs.md#配置)）。`docs/features/README.md` からは overview.md へ、overview.md からは同じディレクトリのほかの文書へリンクする。
+
 ### 生成物のディレクトリは、手で直さない
 
 `docs/development/database/schema/` と `docs/development/api/schema/` は、`schema/` 自身を含めて中身をすべて自動で生成する。手で直さず、手でファイルを足さない。文書の決まりも当てはめない。
