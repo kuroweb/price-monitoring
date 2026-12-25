@@ -47,6 +47,7 @@
 
 ## 変更するときの判断基準
 
+- 機能を調べる・変えるときは、先に [機能の索引](docs/features/README.md) から対象の機能文書を読む。
 - Provider と BFF の境界・配置は [認証基盤の構成](docs/development/auth-provider/architecture.md) を参照する。OIDC endpoint / issuer / token / scope / session / 署名鍵に影響する変更では Provider と Client の両方を確認する。
 - API を変えるときは、TypeSpec（`volumes/api-schema/`）を先に直してから backend と frontend を合わせる。仕組みは [API スキーマの生成](docs/development/api/schema-generation.md) に従う。
 - テーブル・カラムを足す・変えるときは、migration で comment に説明を書き、`just table-docs` でスキーマを生成して同じ PR に含める。手順は [スキーマの生成](docs/development/database/schema-generation.md) に従う。
