@@ -18,13 +18,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 #======================
 WORKDIR /app
 
-# application
-COPY . .
-
 # gem
+# コードの変更で gem のレイヤーを作り直さないよう、Gemfile だけを先にコピーする
+COPY Gemfile Gemfile.lock ./
 ENV BUNDLE_WITHOUT=development:test
 RUN bundle install \
   && rm -rf /usr/local/bundle/cache /root/.bundle
+
+# application
+COPY . .
 
 # アセットプリコンパイル
 RUN RAILS_ENV=production SECRET_KEY_BASE=dummy bin/rails tailwindcss:build && \
