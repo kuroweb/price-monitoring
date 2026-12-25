@@ -33,8 +33,8 @@ flowchart LR
     browser -->|"画面を開く、フォームを送る"| frontend
     frontend -->|"サーバー側から API を呼ぶ"| bff
     bff -->|"収集設定を読み書きし、収集結果を読む"| mysql
-    batch -->|"収集設定を読み、収集結果を足す"| mysql
-    batch -->|"ジョブを受け取る、プロキシの一覧をキャッシュする"| redis
+    batch -->|"収集設定と収集結果を読み書きする"| mysql
+    batch -->|"ジョブを入れて受け取る、プロキシの一覧をキャッシュする"| redis
     batch -->|"プロキシの一覧を受け取る"| proxylist
     batch -->|"出品者ページと検索 API に問い合わせる"| proxy
     proxy --> backmarket
