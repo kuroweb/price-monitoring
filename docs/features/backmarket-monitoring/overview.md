@@ -2,56 +2,10 @@
 
 Backmarket モニタリングを変更・調査する開発者と AI エージェント向けに、機能ごとの振る舞いと実装の要点を示す。
 
-## 読み方
-
-機能ごとに、次の2つの節に分けて書く。
-
-| 節 | 書いてあること |
-| --- | --- |
-| 振る舞い | 利用者から見える決まり。変えると仕様変更になる |
-| 実装の要点 | 振る舞いを実現する仕組みのうち、コードを1か所読んでも分からない理由、制約、構成要素をまたぐ流れ。変えるときは、書いてある制約を守る |
-
 ## 概要
 
 - Backmarket の特定の出品者が出している、特定のモデルの出品の、値下がりと入荷に気づくための機能。
 - Backmarket の出品者とモデルを収集設定として登録すると、収集設定ごとに選んだ取得間隔で、その出品者のそのモデルの出品を取得し、出品ごとに収集結果を保存する。値下がりと入荷は Discord に通知する。収集結果は取得した時点のもので、リアルタイムではない。
-
-## ユースケース
-
-```mermaid
-flowchart LR
-    user((利用者))
-    target["収集設定を登録する"]
-    result["出品を見る"]
-    notice["変化通知を受ける"]
-    user --> target
-    user --> result
-    user --> notice
-```
-
-## 画面一覧
-
-| 画面 | パス | 役割 |
-| --- | --- | --- |
-| 収集結果 | `/backmarket-monitoring` | 収集設定ごとに、在庫のある出品を見る |
-| 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の一覧を見て、追加・編集・複製・削除する |
-
-## 画面遷移図
-
-```mermaid
-flowchart LR
-    sidebar(["サイドバー"])
-    results["収集結果"]
-    targets["収集設定"]
-    seller(["出品者ページ（Backmarket）"])
-    product(["商品ページ（Backmarket）"])
-    sidebar -->|"「Backmarket モニタリング」"| results
-    results -->|"タブ「収集設定」"| targets
-    targets -->|"タブ「収集結果」"| results
-    results -->|"収集設定の名前"| seller
-    results -->|"商品名"| product
-    targets -->|"出品者ページの URL"| seller
-```
 
 ## システム構成
 
@@ -78,42 +32,17 @@ flowchart LR
     batch -->|"変化通知を送る"| discord
 ```
 
-## 機能一覧
-
-- [収集設定の管理](#収集設定の管理)
-- [出品の定期取得](#出品の定期取得)
-- [収集結果の表示](#収集結果の表示)
-- [変化通知](#変化通知)
-
 ## 収集設定の管理
 
 ### 収集設定の管理の振る舞い
 
-- 一覧は登録の新しい順に並び、名前・出品者ページの URL・モデル・取得間隔・有効を表示する。
+- 一覧は登録の新しい順に並び、名前・出品者ページの URL・モデル・取得間隔・有効を表示する。出品者ページの URL を押すと、出品者ページを開く。
 - 「収集設定を追加」でフォームを開き、名前・出品者ページの URL・モデル・取得間隔・有効を登録する。登録できるものは[収集の対象](#収集の対象)と[取得間隔](#取得間隔)のとおり。
 - 出品者ページは、Backmarket の商品ページの出品者名から開く。モデルを絞った URL を貼ってもよい。
 - モデルは、カンマか改行で区切って入れる。
 - 入力できる形式と上限（モデルの件数と長さなど）は [API スキーマ（TypeSpec）](../../../volumes/api-schema/backmarket-monitoring.tsp) を参照する。
 - 一覧の各行の操作は「…」にまとめ、編集・複製・削除を選ぶ。削除の前に対象の名前を示して確認し、削除の処理中は削除を重ねて操作できない。無効と削除の違いは[収集設定の無効と削除](#収集設定の無効と削除)のとおり。
 - 登録・編集のフォームは、画面に重ねて表示する。送信中は表示を変えてボタンを無効にし、再送信を防ぐ。
-
-<details>
-<summary>収集設定を登録する</summary>
-
-```mermaid
-sequenceDiagram
-    actor user as 利用者
-    participant app as Backmarket モニタリング
-    participant bm as Backmarket
-    user->>bm: 商品ページの出品者名から出品者ページを開く
-    user->>app: 収集設定の画面で「収集設定を追加」を押す
-    app-->>user: フォームを表示する
-    user->>app: 名前・出品者ページの URL・モデル・取得間隔・有効を入れて登録する
-    app-->>user: 収集設定の一覧に表示する
-    Note over app: 次の定期取得から、その出品者のそのモデルの出品を取得する
-```
-
-</details>
 
 #### 収集の対象
 
@@ -139,23 +68,6 @@ sequenceDiagram
 #### 画面のキャッシュの破棄
 
 - 登録・更新・削除の後、frontend は収集設定の画面だけでなく、収集結果の画面のキャッシュも捨てる。収集結果の画面も、収集設定の名前と出品者ページの URL を表示するためである。
-
-#### 収集設定の管理の処理の流れ
-
-```mermaid
-sequenceDiagram
-    participant browser as ブラウザ
-    participant frontend as frontend
-    participant bff as BFF
-    participant mysql as MySQL
-    browser->>frontend: フォームを送る
-    frontend->>bff: 登録・更新・削除の API を呼ぶ
-    bff->>bff: 入力を正規化して検証する
-    bff->>mysql: 収集設定を書く（削除では収集結果も消す）
-    bff-->>frontend: 結果
-    frontend->>frontend: 収集設定と収集結果の画面のキャッシュを捨てる
-    frontend-->>browser: 結果を表示する
-```
 
 ## 出品の定期取得
 
@@ -241,25 +153,6 @@ sequenceDiagram
 - 収集設定ごとに、出品を安い順に並べる。表示する出品は[表示する出品](#表示する出品)のとおり。
 - 各行は、商品名・構成（CPU・容量・メモリなど）・グレード・価格・在庫・取得日時を表示する。商品名を押すと、その出品の商品ページを開く。収集設定の名前を押すと、出品者ページを開く。「編集」で、その収集設定のフォームを開く。
 
-<details>
-<summary>出品を見る</summary>
-
-```mermaid
-sequenceDiagram
-    actor user as 利用者
-    participant app as Backmarket モニタリング
-    participant bm as Backmarket
-    loop 収集設定ごとの取得間隔
-        app->>bm: 出品を取得する
-        app->>app: 前回と違う出品を収集結果として保存する
-    end
-    user->>app: 収集結果の画面を開く
-    app-->>user: 収集設定ごとに、在庫のある出品を安い順に表示する
-    user->>bm: 商品名を押して商品ページを開く
-```
-
-</details>
-
 #### 表示する出品
 
 - 収集設定ごとに、在庫のある出品の最新の収集結果を表示する。在庫0の出品は表示しない。在庫のある出品が無い収集設定は表示しない。
@@ -268,35 +161,14 @@ sequenceDiagram
 
 #### 画面の組み立て
 
-- 収集設定の一覧は、収集設定ごとの「編集」でフォームを開くために使う。
+- frontend は、収集結果と収集設定の一覧の2つの API を並行して呼ぶ。収集設定の一覧は、収集設定ごとの「編集」でフォームを開くために使う。
 - 2つの API のどちらかが失敗したときは、画面全体をエラーの表示にする。
 
 #### 表示する出品の読み出し
 
 - [表示する出品](#表示する出品)は、出品ごとの最新の収集結果から選ぶ。出品の定期取得が前回の値として比べるのと同じ行である。
-- [収集結果の表示](#収集結果の表示)の並び順は、BFF が読むときに価格の安い順に並べて返す。frontend は返った順のまま表示する。
+- [収集結果の表示](#収集結果の表示)の並び順は、BFF が読むときに価格の安い順に並べ、収集設定ごとにまとめて返す。frontend は返った順のまま表示する。
 - ページには分けず、当てはまる出品をすべて返す。
-
-#### 収集結果の表示の処理の流れ
-
-```mermaid
-sequenceDiagram
-    participant browser as ブラウザ
-    participant frontend as frontend
-    participant bff as BFF
-    participant mysql as MySQL
-    browser->>frontend: 収集結果の画面を開く
-    par 収集結果
-        frontend->>bff: 収集結果の API を呼ぶ
-        bff->>mysql: 表示する出品を読む
-        bff-->>frontend: 収集設定ごとにまとめた収集結果
-    and 収集設定の一覧
-        frontend->>bff: 収集設定の一覧の API を呼ぶ
-        bff->>mysql: 収集設定を読む
-        bff-->>frontend: 収集設定の一覧
-    end
-    frontend-->>browser: 画面を表示する
-```
 
 ## 変化通知
 
@@ -337,22 +209,14 @@ sequenceDiagram
 - 送信先は Discord の Webhook で、環境変数 `BACKMARKET_MONITORING_DISCORD_WEBHOOK_URL` で設定する。未設定か、Discord の Webhook の URL でなければ送らない。
 - 送信に失敗したときは、エラーのログを残すだけで、ジョブを失敗にしない。収集結果の保存は取り消さず、送り直さない。
 
-#### 変化通知の処理の流れ
+## 画面一覧
 
-```mermaid
-sequenceDiagram
-    participant batch as batch
-    participant mysql as MySQL
-    participant discord as Discord
-    Note over batch: 出品の定期取得が、取得した出品の収集結果を1件足す
-    batch->>batch: 足した収集結果と1つ前の収集結果から、通知する理由を決める
-    opt 通知する理由がある
-        batch->>mysql: 直近の期間の、同じ出品の収集結果を読む
-        opt 同じ値の収集結果が無い
-            batch->>discord: Webhook に本文を送る
-        end
-    end
-```
+サイドバーの「Backmarket モニタリング」から収集結果を開き、画面上部のタブで収集設定と切り替える。
+
+| 画面 | パス | 役割 |
+| --- | --- | --- |
+| 収集結果 | `/backmarket-monitoring` | 収集設定ごとに、在庫のある出品を見る |
+| 収集設定 | `/backmarket-monitoring/watch-targets` | 収集設定の一覧を見て、追加・編集・複製・削除する |
 
 ## API 一覧
 
@@ -370,15 +234,3 @@ sequenceDiagram
 | --- | --- |
 | [`backmarket_monitoring_watch_targets`](../../development/database/schema/backend-db/backmarket_monitoring_watch_targets.md) | 収集設定の管理が読み書きする。出品の定期取得が、取得する収集設定を選ぶために読み、出品者の ID と、ジョブを入れた時刻を書く |
 | [`backmarket_monitoring_watch_results`](../../development/database/schema/backend-db/backmarket_monitoring_watch_results.md) | 出品の定期取得が足す。出品の定期取得と変化通知が前回の値との比較に、収集結果の表示が表示する出品を選ぶために読む。収集設定の削除で消える |
-
-```mermaid
-erDiagram
-  backmarket_monitoring_watch_targets {
-    bigint id PK
-  }
-  backmarket_monitoring_watch_results {
-    bigint id PK
-    bigint watch_target_id FK
-  }
-  backmarket_monitoring_watch_targets ||--o{ backmarket_monitoring_watch_results : "has many"
-```
