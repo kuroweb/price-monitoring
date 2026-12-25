@@ -9,6 +9,8 @@ module ProductMonitoring
           PRICE_SELECTOR = '[class*="lg:grid-tc_1fr_160px"]'.freeze
           END_TIME_PATTERN = %r{(\d{1,2}/\d{1,2})\s+(\d{1,2}:\d{2})終了}
           REMAINING_TIME_PATTERN = /\A(?:(\d+)時間)?(?:(\d+)分)?(?:(\d+)秒)\z/
+          # 一致する出品が無いと関連する商品を一覧と同じ形で並べるので、出品の外にある案内文で見分ける
+          RELATED_NOTICE = "//p[not(ancestor::li)][contains(., 'に一致する商品はありません。関連する商品を表示しています。')]".freeze
 
           def self.call(...)
             new(...).call
@@ -21,7 +23,7 @@ module ProductMonitoring
           end
 
           def call
-            return [[], nil] if page.at_css(".Notice__wandQuery") ||
+            return [[], nil] if page.at_css(".Notice__wandQuery") || page.at_xpath(RELATED_NOTICE) ||
                                 page.text.include?("条件に一致する商品は見つかりませんでした")
 
             results = page.css(PRODUCT_SELECTOR).filter_map { |item| listing(item) }

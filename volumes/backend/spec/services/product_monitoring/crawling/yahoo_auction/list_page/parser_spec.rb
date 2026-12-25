@@ -6,9 +6,9 @@ RSpec.describe ProductMonitoring::Crawling::YahooAuction::ListPage::Parser do
   let(:active_uri) { URI("https://auctions.yahoo.co.jp/search/search?p=ipad&mode=2&n=100&abatch=1%2C2") }
   let(:closed_uri) { URI("https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=ipad") }
 
-  def item(price, span: "<span>11/07 12:00終了</span>")
+  def item(price, span: "<span>11/07 12:00終了</span>", title: "iPad")
     <<~HTML
-      <li><div><a href="https://auctions.yahoo.co.jp/jp/auction/a123" class="wb_break-all">iPad</a>
+      <li><div><p><a href="https://auctions.yahoo.co.jp/jp/auction/a123" class="wb_break-all">#{title}</a></p>
         <a href="/seller/seller1">seller</a><img src="https://example.com/image.jpg">
         <div class="lg:grid-tc_1fr_160px">#{price}</div>#{span}
       </div></li>
@@ -57,6 +57,22 @@ RSpec.describe ProductMonitoring::Crawling::YahooAuction::ListPage::Parser do
     expect(described_class.call(active_uri, Nokogiri::HTML('<div class="Notice__wandQuery"></div>'))).to eq([[], nil])
     expect { described_class.call(active_uri, Nokogiri::HTML("<div>unexpected</div>")) }
       .to raise_error("Search page has no extractable listings")
+  end
+
+  describe "関連する商品" do
+    let(:related_notice) { "に一致する商品はありません。関連する商品を表示しています。" }
+
+    it "検索ワードに一致する出品が無く関連する商品だけのページは、出品中・落札相場とも結果を返さないこと" do
+      notice = %(<p><mark>mac studio 128g</mark> <!-- -->#{related_notice}</p>)
+      [[active_uri, item("現在1,200円")], [closed_uri, item("落札1,500円")]].each do |uri, body|
+        html = %(#{notice}<div id="searchItems"><ul>#{body}</ul></div><a href="?b=101">次へ</a>)
+        expect(described_class.call(uri, Nokogiri::HTML(html))).to eq([[], nil])
+      end
+    end
+
+    it "出品のタイトルに同じ文言があっても、通常の一覧として読み取ること" do
+      expect(listing(item("現在1,200円", title: "iPad #{related_notice}"))).to include(external_id: "a123", price: 1200)
+    end
   end
 
   describe "出品者ID" do
