@@ -83,6 +83,19 @@ sequenceDiagram
   argocd->>cluster: マニフェストを適用
 ```
 
+## 本番への反映の確認
+
+MCP `ai-viewer`（[導入](https://github.com/kuroweb/k8s/blob/master/docs/ai-viewer.md)）で、次の順に見る。
+
+1. **同期**: namespace `argocd` の Application `price-monitoring-production` が `Synced` / `Healthy` で、`Revision` がイメージタグを更新した k8s リポジトリのコミットか、それより新しい。
+2. **migration**: namespace `price-monitoring-production` で、次の表のとおりに成功している。
+3. **イメージ**: 同じ namespace の Deployment のイメージタグが、リリースした `master` のコミットで、`Ready` と `Up-to-date` がレプリカ数にそろっている。タグが変わるのは CD が動いた対象だけで、ほかの Deployment は前のコミットのまま残る。
+
+| migration | 動かすもの | 成功の見方 | 失敗したとき |
+| --- | --- | --- | --- |
+| BFF / batch | リリースごとの Job `backend-migrate-<イメージタグ>` | Job が `Complete` | ラベル `server=backend-migrate` の Pod のログを見る。Job が成功するまで、frontend と Provider を含むアプリの Deployment は更新されない |
+| Provider | 常駐の Deployment `auth-provider-migrate-deployment` | Pod のログに、migration の後に起動する Rails サーバーの `Listening on` が出ている | Pod が再起動を繰り返すので、`previous` 付きでログを見る |
+
 ## 全イメージの手動デプロイ
 
 各環境の `deploy-*.yml` は CI の実行を含まない。デプロイ対象の検証を済ませてから実行する。
