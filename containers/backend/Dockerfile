@@ -4,8 +4,6 @@ FROM ruby:4.0.4
 # packageセットアップ
 #===================
 RUN apt-get update && apt-get install -y \
-  nodejs \
-  npm \
   python3-venv \
   default-mysql-client \
   libreadline-dev \
@@ -13,8 +11,6 @@ RUN apt-get update && apt-get install -y \
   vim \
   curl \
   sudo
-
-RUN npm i -g n && n 20.0.0
 
 RUN python3 -m venv /opt/curlcffi-venv \
   && /opt/curlcffi-venv/bin/pip install --no-cache-dir curl_cffi
