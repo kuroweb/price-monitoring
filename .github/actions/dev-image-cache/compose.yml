@@ -1,4 +1,3 @@
-# Docker の従来のイメージストアは gha のキャッシュを扱えないため、containerd のイメージストアにしたジョブで使う
 # PR からの書き込みで CD のキャッシュを追い出さないよう、書き込みは DEV_IMAGE_CACHE_WRITE を渡したジョブに限る
 services:
   backend:

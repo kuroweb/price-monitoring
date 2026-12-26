@@ -27,7 +27,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `containers/mysql/**` | DB の初期化を変えるので、backend と Provider の検証と、スキーマの照合を実行 |
 | 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation/quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
-| `.github/compose-cache.yml` | backend と Provider の検証を実行 |
+| `.github/actions/dev-image-cache/**` | backend と Provider の検証と、スキーマの照合を実行 |
 | `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 
 frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
@@ -38,7 +38,7 @@ backend と Provider の RuboCop と RSpec はそれぞれ別のジョブで並�
 
 ## 開発用イメージのキャッシュ
 
-backend と Provider の CI ジョブは、開発用イメージのビルドで Docker のレイヤーを GitHub Actions キャッシュから読み、apt や `bundle install` をやり直さない。runner の Docker は従来のイメージストアだとこのキャッシュを扱えないため、ジョブの最初に containerd のイメージストアへ切り替える。設定は [compose-cache.yml](../../../.github/compose-cache.yml) にあり、ジョブの `COMPOSE_FILE` で `docker-compose.yml` に重ねる。ローカルの `docker compose` はこのファイルを読まない。
+backend と Provider の CI ジョブは、開発用イメージのビルドで Docker のレイヤーを GitHub Actions キャッシュから読み、apt や `bundle install` をやり直さない。runner の Docker は従来のイメージストアだとこのキャッシュを扱えないため、ジョブの最初に containerd のイメージストアへ切り替える。切り替えと設定は composite action の [dev-image-cache](../../../.github/actions/dev-image-cache/action.yml) にまとめてあり、キャッシュの設定 [compose.yml](../../../.github/actions/dev-image-cache/compose.yml) を `COMPOSE_FILE` で `docker-compose.yml` に重ねる。ローカルの `docker compose` はこのファイルを読まない。
 
 | workflow | キャッシュ |
 | --- | --- |
@@ -52,8 +52,8 @@ Dockerfile や `Gemfile.lock` が変わると、変わった層から後をビ�
 
 | 対象 | 変更検出するパス | CI | CD |
 | --- | --- | --- | --- |
-| backend | `volumes/backend/**` / `containers/backend/**` / `.github/compose-cache.yml` | `backend` コンテナで RuboCop・DB 作成・migration・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
-| Provider | `volumes/auth-provider/**` / `containers/auth-provider/**` / `.github/compose-cache.yml` | `auth-provider` コンテナで RuboCop・テスト DB・Tailwind アセット準備・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
+| backend | `volumes/backend/**` / `containers/backend/**` / `.github/actions/dev-image-cache/**` | `backend` コンテナで RuboCop・DB 作成・migration・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
+| Provider | `volumes/auth-provider/**` / `containers/auth-provider/**` / `.github/actions/dev-image-cache/**` | `auth-provider` コンテナで RuboCop・テスト DB・Tailwind アセット準備・RSpec | CI 成功後、spec 以外のアプリファイルまたはコンテナ定義の変更時 |
 | frontend | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci`・lint・型検査・Vitest | CI 成功後、変更検出時 |
 | Playwright | `containers/backend_playwright/**` | 独立した CI ジョブなし | 変更検出時 |
 

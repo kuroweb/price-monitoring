@@ -101,7 +101,7 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、開発用イメージのキャッシュの設定（`.github/actions/dev-image-cache/**`）、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
 
 | 検査 | コマンド | 落ちるとき |
 | --- | --- | --- |

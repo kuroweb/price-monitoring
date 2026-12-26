@@ -28,7 +28,7 @@ jobs:
             backend_ci:
               - './volumes/backend/**'
               - './containers/backend/**'
-              - './.github/compose-cache.yml'
+              - './.github/actions/dev-image-cache/**'
             backend_cd:
               - './volumes/backend/!(spec)/**'
               - './containers/backend/**'
@@ -37,7 +37,7 @@ jobs:
             auth_provider_ci:
               - './volumes/auth-provider/**'
               - './containers/auth-provider/**'
-              - './.github/compose-cache.yml'
+              - './.github/actions/dev-image-cache/**'
             auth_provider_cd:
               - './volumes/auth-provider/!(spec)/**'
               - './containers/auth-provider/**'
@@ -54,18 +54,13 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.backend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:.github/compose-cache.yml
-      DEV_IMAGE_CACHE_WRITE: "true"
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      - name: Use containerd Image Store
-        run: |
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "true"
       - name: Execute RuboCop
         run: |
           touch .env
@@ -78,17 +73,11 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       cd: ${{ needs.check_changes.outputs.backend_cd }}
-    env:
-      COMPOSE_FILE: docker-compose.yml:.github/compose-cache.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      - name: Use containerd Image Store
-        run: |
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
       - name: Execute RSpec
         run: |
           touch .env
@@ -161,18 +150,13 @@ jobs:
     needs: check_changes
     if: ${{ needs.check_changes.outputs.auth_provider_ci == 'true' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
-    env:
-      COMPOSE_FILE: docker-compose.yml:.github/compose-cache.yml
-      DEV_IMAGE_CACHE_WRITE: "true"
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      - name: Use containerd Image Store
-        run: |
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "true"
       - name: Execute RuboCop
         run: |
           touch .env
@@ -185,17 +169,11 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       cd: ${{ needs.check_changes.outputs.auth_provider_cd }}
-    env:
-      COMPOSE_FILE: docker-compose.yml:.github/compose-cache.yml
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-      - name: Use containerd Image Store
-        run: |
-          echo '{"features":{"containerd-snapshotter":true}}' | sudo tee /etc/docker/daemon.json
-          sudo systemctl restart docker
-      - name: Expose GitHub Runtime
-        uses: crazy-max/ghaction-github-runtime@v4
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
       - name: Execute RSpec
         run: |
           touch .env
