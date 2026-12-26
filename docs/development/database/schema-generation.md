@@ -48,4 +48,4 @@ sequenceDiagram
 - 生成したスキーマは手で直さない。直したいときは comment を変えて生成し直す。
 - migration・schema.rb・生成したスキーマは、同じ PR にコミットする。
 - テーブルとカラムの説明は、DB の comment にだけ書く。書き方は [DB の定義ルール](coding-conventions.md) に従う。
-- tbls の設定には、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）を書かない。`comments:` は説明の正本を二つにし、`viewpoints:` と `relations:` は各機能の DB 文書と重なり、`dict:` は tbls を上げるたびに訳し漏れが出る。
+- tbls の設定には、文章や手で保つ一覧（`comments:`・`viewpoints:`・`relations:`・`dict:`）を書かない。`comments:` は説明の正本を二つにし、`viewpoints:` と `relations:` は機能の overview.md の「テーブル一覧」と重なり、`dict:` は tbls を上げるたびに訳し漏れが出る。
