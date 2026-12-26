@@ -16,7 +16,7 @@
 | Next.js / TypeScript | `frontend` | Node.js / npm / npx / Next.js / TypeScript / ESLint / openapi-typescript |
 | Rails BFF、batch と共通の依存関係・テスト | `backend` | Ruby / Bundler / Rails / RSpec、クロール補助の Python（`/opt/curlcffi-venv/bin/python`） |
 | Sidekiq の各プロセス固有の調査 | `backend-batch-1` / `backend-batch-2` / `backend-batch-3` | Ruby / Bundler / Sidekiq（アプリは `backend` と共通） |
-| Provider | `auth-provider` | Ruby / Bundler / Rails / RSpec、必要な Node.js / npm |
+| Provider | `auth-provider` | Ruby / Bundler / Rails / RSpec |
 | Playwright サーバー | `backend-playwright` | Node.js / npm / Playwright |
 | API スキーマ（TypeSpec） | `api-schema`（`just up` では起動しないので `docker compose run --rm` で使う） | Node.js / npm / TypeSpec |
 
