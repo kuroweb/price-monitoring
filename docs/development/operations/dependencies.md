@@ -1,7 +1,5 @@
 # 依存関係の更新・調査
 
-アプリの依存関係を更新・調査する開発者向けの手順。
-
 以下はホストのリポジトリルートから、対象の Docker Compose コンテナで実行する。
 
 frontend の npm 依存関係は `frontend` コンテナで追加・更新する。
@@ -31,4 +29,4 @@ docker compose run --rm auth-provider bundle install
 docker compose exec auth-provider bundle show doorkeeper
 ```
 
-Rails 自体の更新は [Rails バージョンアップ](../backend/operations/rails-upgrade.md) を参照する。
+Rails 自体の更新は [Rails バージョンアップ](rails-upgrade.md) を参照する。

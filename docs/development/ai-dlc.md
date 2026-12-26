@@ -1,7 +1,5 @@
 # AI-DLC
 
-AI-DLC（AI-Driven Development Life Cycle）で機能の検討・実装を進める開発者向けに、起動・再開・知識の登録・更新の手順をまとめる。
-
 ## 前提
 
 シェル例はホストのリポジトリルートで実行し、`/aidlc` などは各ツールのチャットで実行する。AI-DLC の考え方とステージの一覧は [公式ドキュメント](https://awslabs.github.io/aidlc-workflows/) にある。

@@ -1,7 +1,5 @@
 # Orca の SSH target で別の Mac から開発する
 
-開発ホストで動かしている環境を、別の Mac の Orca から操作・表示する開発者向けの手順。
-
 ## 前提
 
 開発ホストでの環境の準備は [初回セットアップ](../setup.md) と [Orca の worktree](worktree.md) に従う。

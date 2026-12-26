@@ -10,19 +10,16 @@
 - [初回セットアップ](development/setup.md)
 - [ローカル開発環境の接続先](development/environment.md)
 - [テスト](development/testing.md)
-- [コーディング規約](development/coding-conventions.md)
+- [コンポーネントをまたぐコーディング規約](development/coding-conventions.md)
 - [AI-DLC](development/ai-dlc.md)
 
 ## backend
 
 - [backend のコーディング規約](development/backend/coding-conventions.md)
-- [Rails バージョンアップ](development/backend/operations/rails-upgrade.md)
-- [Seed データの投入](development/backend/operations/seeds.md)
 
 ## frontend
 
 - [frontend のコーディング規約](development/frontend/coding-conventions.md)
-- [frontend の Lint の構成](development/frontend/lint.md)
 
 ## 認証基盤
 
@@ -54,6 +51,7 @@
 
 - [ローカル環境の起動と状態確認](development/operations/local-environment.md)
 - [依存関係の更新・調査](development/operations/dependencies.md)
+- [Rails バージョンアップ](development/operations/rails-upgrade.md)
 - [本番ログの調査](development/operations/production-logs.md)
 - [本番ログ調査用 MCP のセットアップ](development/operations/mcp-setup.md)
 

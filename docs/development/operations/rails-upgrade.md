@@ -1,7 +1,5 @@
 # Rails バージョンアップ
 
-Rails（BFF / batch）をメジャー・マイナー更新する開発者向けの手順。
-
 ## 前提
 
 以下のシェル例はホストのリポジトリルートから実行し、アプリの処理は `backend` コンテナ内で行う。
@@ -15,7 +13,7 @@ Rails（BFF / batch）をメジャー・マイナー更新する開発者向け�
 
 ## 手順
 
-1. **前提**: [ローカル環境の起動と状態確認](../../operations/local-environment.md) に従い DB / Redis / `backend` を起動して状態を確認する。
+1. **前提**: [ローカル環境の起動と状態確認](local-environment.md) に従い DB / Redis / `backend` を起動して状態を確認する。
 2. **Gemfile**: `volumes/backend/Gemfile` の `rails` を目標バージョンに更新する。
 3. **bundle**: ホストではなくコンテナ内で更新する。
 
@@ -38,15 +36,15 @@ Rails（BFF / batch）をメジャー・マイナー更新する開発者向け�
    docker compose run --rm backend bin/rails db:migrate
    ```
 
-7. **検証**: [テスト](../../testing.md) の BFF の RSpec と、以下の自動読み込み確認を実行する。
+7. **検証**: [テスト](../testing.md) の BFF の RSpec と、以下の自動読み込み確認を実行する。
 
    ```bash
    docker compose run --rm backend bin/rails zeitwerk:check
    ```
 
-8. **ローカルへの反映**: [ローカル環境の起動と状態確認](../../operations/local-environment.md) に従い backend / batch コンテナを再起動する。イメージの再ビルドが必要なら [イメージの準備](../../setup.md#イメージの準備) から行う。Integration / Production への反映は [CI/CD](../../cicd/pipeline.md) を参照する。
+8. **ローカルへの反映**: [ローカル環境の起動と状態確認](local-environment.md) に従い backend / batch コンテナを再起動する。イメージの再ビルドが必要なら [イメージの準備](../setup.md#イメージの準備) から行う。Integration / Production への反映は [CI/CD](../cicd/pipeline.md) を参照する。
 
 ## 避けること
 
 - GitHub 上のテンプレートを手でコピーして `app:update` の代わりにしない（差分の取りこぼしやプロジェクト固有ファイルの欠落につながる）。
-- [コマンドの実行場所](../../../../AGENTS.md#コマンドの実行場所) に反して、ホストでアプリの依存関係を操作する。
+- [コマンドの実行場所](../../../AGENTS.md#コマンドの実行場所) のとおり、ホストでアプリの依存関係を操作しない。

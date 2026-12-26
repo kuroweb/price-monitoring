@@ -1,7 +1,5 @@
 # API の定義ルール
 
-BFF の API を追加・変更する開発者と AI エージェント向けに、TypeSpec で API スキーマを書くときの決まりを定める。
-
 ## 機能ごとにファイルと namespace を分ける
 
 機能のモデルとエンドポイントは `<機能>.tsp` に書き、namespace は `PriceMonitoring.<機能>` にする。機能をまたぐモデルは `common.tsp`（`PriceMonitoring.Common`）に置く。

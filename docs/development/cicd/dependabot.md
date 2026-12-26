@@ -1,7 +1,5 @@
 # Dependabot による依存関係の更新
 
-開発・運用担当者向けに、Dependabot による依存関係の更新の対象と除外、更新 PR を取り込むときの確認を解説する。
-
 [dependabot.yml](../../../.github/dependabot.yml) をデフォルトブランチの `master` に配置すると、以下の依存関係を週次で確認し、更新する Pull Request を `master` 向けに作成する。
 
 | 対象 | 依存関係ファイル |

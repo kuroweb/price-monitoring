@@ -5,8 +5,6 @@ sources:
 ---
 # PR の自動レビュー
 
-開発・運用担当者向けに、Claude Code による PR の自動レビューの起動条件と準備を解説する。
-
 [claude-code-review.yml](../../../.github/workflows/claude-code-review.yml) で Claude Code による PR レビューを実行する。
 
 | 起動 | 条件 | 対象 |
