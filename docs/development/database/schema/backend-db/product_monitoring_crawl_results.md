@@ -26,7 +26,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
   `recency_at` datetime(6) DEFAULT NULL COMMENT '新着順に並べる時刻',
   `seller_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'サイト上の出品者ID。分からないときは NULL',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `idx_on_crawl_setting_id_external_id_a6fd3476b8` (`crawl_setting_id`,`external_id`),
+  UNIQUE KEY `idx_on_crawl_setting_id_platform_external_id_ae803ac8bf` (`crawl_setting_id`,`platform`,`external_id`),
   KEY `index_product_monitoring_crawl_results_on_crawl_setting_id` (`crawl_setting_id`),
   KEY `index_product_monitoring_crawl_results_on_created_at` (`created_at`),
   KEY `index_product_monitoring_crawl_results_on_external_id` (`external_id`),
@@ -68,7 +68,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
 | fk_rails_88eab5fb9c | FOREIGN KEY | FOREIGN KEY (crawl_setting_id) REFERENCES product_monitoring_crawl_settings (id) |
-| idx_on_crawl_setting_id_external_id_a6fd3476b8 | UNIQUE | UNIQUE KEY idx_on_crawl_setting_id_external_id_a6fd3476b8 (crawl_setting_id, external_id) |
+| idx_on_crawl_setting_id_platform_external_id_ae803ac8bf | UNIQUE | UNIQUE KEY idx_on_crawl_setting_id_platform_external_id_ae803ac8bf (crawl_setting_id, platform, external_id) |
 | PRIMARY | PRIMARY KEY | PRIMARY KEY (id) |
 
 ## Indexes
@@ -85,7 +85,7 @@ CREATE TABLE `product_monitoring_crawl_results` (
 | index_product_monitoring_crawl_results_on_recency_at | KEY index_product_monitoring_crawl_results_on_recency_at (recency_at) USING BTREE |
 | index_product_monitoring_crawl_results_on_recency_at_and_id | KEY index_product_monitoring_crawl_results_on_recency_at_and_id (recency_at, id) USING BTREE |
 | PRIMARY | PRIMARY KEY (id) USING BTREE |
-| idx_on_crawl_setting_id_external_id_a6fd3476b8 | UNIQUE KEY idx_on_crawl_setting_id_external_id_a6fd3476b8 (crawl_setting_id, external_id) USING BTREE |
+| idx_on_crawl_setting_id_platform_external_id_ae803ac8bf | UNIQUE KEY idx_on_crawl_setting_id_platform_external_id_ae803ac8bf (crawl_setting_id, platform, external_id) USING BTREE |
 
 ## Relations
 

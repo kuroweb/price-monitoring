@@ -22,8 +22,8 @@ RSpec.describe ProductMonitoring::Crawling::Janpara::ListPage::Syncer do
   it "一覧で価格のない売り切れの出品をすぐ売り切れにし、日時と他サイトは変えないこと" do
     updated_at = 1.hour.ago.change(usec: 0)
     saved = listing("ITMCODE=313448", sold: false, updated_at:)
-    # 設定内で external_id は一意なので、別サイトの同じ external_id は別の設定の行で用意する
-    other = create(:product_monitoring_crawl_result, platform: "iosys", external_id: "ITMCODE=313448", sold: false)
+    other = create(:product_monitoring_crawl_result, crawl_setting: setting, platform: "iosys",
+                                                     external_id: "ITMCODE=313448", sold: false)
     listings << { external_id: "ITMCODE=313448", name: "Phone", price: nil, sold: true }
 
     described_class.call(crawl_setting: setting)
@@ -48,6 +48,24 @@ RSpec.describe ProductMonitoring::Crawling::Janpara::ListPage::Syncer do
     expect(missing.updated_at).to be_within(1.second).of(updated_at)
     expect(unpriced.reload.sold).to be false
     expect(other.reload.sold).to be false
+  end
+
+  it "同じ出品IDの別サイトの行の内容と販売状態を変えず、別の行として保存すること" do
+    others = [
+      create(:product_monitoring_crawl_result, crawl_setting: setting, platform: "iosys", external_id: "dup-sold",
+                                               name: "Phone other", sold: false),
+      create(:product_monitoring_crawl_result, crawl_setting: setting, platform: "iosys", external_id: "dup-unknown",
+                                               name: "Phone other", sold: nil)
+    ]
+    listings << { external_id: "dup-sold", name: "Phone", price: 999, sold: true,
+                  product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=1" }
+    listings << { external_id: "dup-unknown", name: "Phone", price: 999, sold: false,
+                  product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=2" }
+
+    expect { described_class.call(crawl_setting: setting) }
+      .not_to(change { others.map { |other| other.reload.attributes } })
+    expect(setting.crawl_results.where(platform: "janpara").pluck(:external_id, :price, :sold))
+      .to contain_exactly(["dup-sold", 999, true], ["dup-unknown", 999, false])
   end
 
   it "最終更新から3時間未満の出品は売り切れにしないこと" do

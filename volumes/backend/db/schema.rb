@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。", force: :cascade do |t|
     t.bigint "watch_target_id", null: false, comment: "取得した収集設定"
     t.bigint "listing_id", null: false, comment: "Backmarket の出品ID"
@@ -55,7 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000001) do
     t.datetime "updated_at", null: false
     t.datetime "recency_at", comment: "新着順に並べる時刻"
     t.string "seller_id", collation: "utf8mb4_bin", comment: "サイト上の出品者ID。分からないときは NULL"
-    t.index ["crawl_setting_id", "external_id"], name: "idx_on_crawl_setting_id_external_id_a6fd3476b8", unique: true
+    t.index ["crawl_setting_id", "platform", "external_id"], name: "idx_on_crawl_setting_id_platform_external_id_ae803ac8bf", unique: true
     t.index ["crawl_setting_id"], name: "index_product_monitoring_crawl_results_on_crawl_setting_id"
     t.index ["created_at"], name: "index_product_monitoring_crawl_results_on_created_at"
     t.index ["external_id"], name: "index_product_monitoring_crawl_results_on_external_id"
