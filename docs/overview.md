@@ -16,12 +16,10 @@
 ## backend
 
 - [backend のコーディング規約](development/backend/coding-conventions.md)
-- [Seed データの投入](development/backend/operations/seeds.md)
 
 ## frontend
 
 - [frontend のコーディング規約](development/frontend/coding-conventions.md)
-- [frontend の Lint の構成](development/frontend/lint.md)
 
 ## 認証基盤
 
