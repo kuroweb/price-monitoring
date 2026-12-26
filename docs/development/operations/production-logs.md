@@ -8,7 +8,7 @@
 | 参照方法 | 接続先・手順 |
 | --- | --- |
 | ブラウザ | [VictoriaLogs](https://victoria-logs.kuroweb.net/select/vmui/)（内部ネットワークからのみ到達可能） |
-| Claude Code・Codex・Cursor の MCP | [本番ログ調査用 MCP のセットアップ](mcp-setup.md)。接続先は `https://victoria-logs.kuroweb.net`、読み取り用ツールだけが提供されることを確認する |
+| MCP `victorialogs`（Claude Code・Codex・Cursor） | [本番ログ調査用 MCP のセットアップ](mcp-setup.md)。接続先は `https://victoria-logs.kuroweb.net`、読み取り用ツールだけが提供されることを確認する |
 | MCP `ai-viewer` | 導入と参照できる範囲は、k8s リポジトリの [AI による production の参照](https://github.com/kuroweb/k8s/blob/master/docs/ai-viewer.md)。見るものは [Pod の状態の確認](#pod-の状態の確認) |
 
 ## MCP で接続する前の確認
