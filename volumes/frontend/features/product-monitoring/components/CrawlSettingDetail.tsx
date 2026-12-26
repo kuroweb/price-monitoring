@@ -31,7 +31,7 @@ const SORTS = [
 type Sort = (typeof SORTS)[number][0]
 
 const matchesStatus = (item: CrawlResult, filter: StatusFilter) =>
-  filter === 'all' || (filter === 'sold' ? item.sold === true : item.sold !== true)
+  filter === 'all' || (filter === 'sold' ? item.sold === true : item.sold === false)
 
 const sortResults = (items: CrawlResult[], sort: Sort) => {
   if (sort === 'newest') return items

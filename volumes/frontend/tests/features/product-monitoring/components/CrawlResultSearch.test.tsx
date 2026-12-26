@@ -190,7 +190,7 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
     .mockResolvedValueOnce(page([onSale, unknown, sold], 1, true))
     .mockResolvedValueOnce(page([soldNext], 2, false))
     .mockResolvedValueOnce(page([sold], 1, false))
-    .mockResolvedValueOnce(page([onSale, unknown], 1, false))
+    .mockResolvedValueOnce(page([onSale], 1, false))
     .mockResolvedValueOnce(page([onSale, unknown, sold], 1, true))
   renderSearch()
 
@@ -223,7 +223,7 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
 
   await user.click(results.getByRole('button', { name: '販売中' }))
   expect(await results.findByText('販売中の出品')).toBeInTheDocument()
-  expect(results.getByText('状態不明の出品')).toBeInTheDocument()
+  expect(results.queryByText('状態不明の出品')).not.toBeInTheDocument()
   expect(results.queryByText('売り切れの出品')).not.toBeInTheDocument()
   expect(searchCrawlResults).toHaveBeenLastCalledWith({
     requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,

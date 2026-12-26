@@ -123,6 +123,26 @@ describe('収集結果', () => {
     expect(names()).toEqual(['出品 3', '出品 2', '出品 1'])
   })
 
+  it('収集設定の詳細の販売中は、販売状態が不明な収集結果を含めず、すべてには残すこと', async () => {
+    const user = userEvent.setup()
+    const listings = [
+      { ...result, id: 1, name: '状態不明の出品', price: 100, sold: null },
+      { ...result, id: 2, name: '在庫ありの出品', price: 200, sold: false },
+    ]
+    render(<CrawlSettingDetail crawlSetting={setting} crawlResults={listings} />)
+
+    const onSale = screen.getByRole('button', { name: /^販売中/ })
+    expect(onSale).toHaveTextContent('販売中1')
+    await user.click(onSale)
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByText('在庫ありの出品')).toBeInTheDocument()
+    expect(screen.queryByText('状態不明の出品')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /^すべて/ }))
+    expect(screen.getByText('状態不明の出品')).toBeInTheDocument()
+    expect(screen.getByText('在庫ありの出品')).toBeInTheDocument()
+  })
+
   it('確認後に結果を削除し、失敗時は画面を更新しないこと', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     vi.mocked(destroyCrawlResult)

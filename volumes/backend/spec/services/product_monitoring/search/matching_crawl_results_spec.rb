@@ -99,7 +99,7 @@ RSpec.describe ProductMonitoring::Search::MatchingCrawlResults do
     expect(on_sale.listings).to eq([newer, older])
   end
 
-  it "価格順は同じ価格を id の降順にし、販売状態が不明な行を販売中に含める" do
+  it "価格順は同じ価格を id の降順にし、販売状態が不明な行を販売中に含めない" do
     stub_const("ProductMonitoring::Search::MatchingCrawlResults::PAGE_SIZE", 2)
     setting = ProductMonitoring::Monitor.create!(name: "phone")
     same_lower = create(:product_monitoring_crawl_result, price: 100, sold: false, external_id: "same-lower")
@@ -115,7 +115,7 @@ RSpec.describe ProductMonitoring::Search::MatchingCrawlResults do
     expect(rest.listings).to eq([same_lower, expensive])
 
     high = search(monitor: setting, sale_status: "on_sale", sort: "price_desc", page: 1)
-    expect(high.listings).to eq([same_higher, same_lower])
+    expect(high.listings).to eq([same_lower])
     expect(high.has_more).to be(false)
   end
 

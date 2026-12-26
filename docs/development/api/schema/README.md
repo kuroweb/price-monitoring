@@ -847,11 +847,11 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 
 #### ProductMonitoring.SaleStatus Schema
 
-販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）
+販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が false）、`sold`（売り切れ。`sold` が true）
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| ProductMonitoring.SaleStatus | string, <br>**Available values:** "all", "on_sale", "sold" | 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true） |  |
+| ProductMonitoring.SaleStatus | string, <br>**Available values:** "all", "on_sale", "sold" | 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が false）、`sold`（売り切れ。`sold` が true） |  |
 
 #### ProductMonitoring.TransactionList Schema
 
