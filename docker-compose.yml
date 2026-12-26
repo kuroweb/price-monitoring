@@ -46,8 +46,6 @@ x-backend: &backend
     - ./volumes/backend:/app
     - backend-bundle:/usr/local/bundle
     - ./volumes/api-schema/generated:/api-schema:ro
-    # TODO: esbuildなどでnpmパッケージが必要になったタイミングで有効化
-    # - backend-node-modules:/app/node_modules
 
 x-mysql: &mysql
   image: mysql/mysql-server:8.0

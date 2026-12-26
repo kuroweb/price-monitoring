@@ -4,15 +4,11 @@ FROM ruby:3.2.2
 # packageセットアップ
 #===================
 RUN apt-get update && apt-get install -y \
-  nodejs \
-  npm \
   default-mysql-client \
   less \
   vim \
   curl \
   sudo
-
-RUN npm i -g n && n 24.0.0
 
 #======================
 # プロジェクトセットアップ
