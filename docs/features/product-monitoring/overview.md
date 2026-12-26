@@ -26,19 +26,20 @@ flowchart LR
     discord(["Discord"])
     browser -->|"画面を開く、操作する、サムネイルを読む"| frontend
     frontend -->|"サーバー側から API を呼ぶ"| bff
-    bff -->|"設定と除外を読み書きし、収集結果を読む、日次相場を集計する"| mysql
+    frontend -->|"サムネイルを取得する"| sites
+    bff -->|"設定・取得の状況・除外・日次相場を読み書きし、収集結果を読んで消す"| mysql
     bff -->|"取得のジョブを入れる"| redis
-    crawl -->|"ジョブを受け取り、個別ページの確認のジョブを入れる、プロキシの一覧をキャッシュする"| redis
-    crawl -->|"収集設定を読み、収集結果と取得の状況を書く"| mysql
+    crawl -->|"ジョブを入れて受け取る、プロキシの一覧をキャッシュする"| redis
+    crawl -->|"収集設定を読んでジョブを入れた時刻を書く、収集結果と取得の状況を読み書きする"| mysql
     detail -->|"ジョブを受け取る、プロキシの一覧をキャッシュする"| redis
-    detail -->|"収集結果の販売状態を書く"| mysql
+    detail -->|"収集結果の販売状態を書く、無くなった出品の収集結果を消す"| mysql
     crawl -->|"プロキシの一覧を受け取る"| proxylist
     detail -->|"プロキシの一覧を受け取る"| proxylist
     crawl -->|"プロキシを渡してページを開かせる"| playwright
     detail -->|"プロキシを渡してページを開かせる"| playwright
     playwright -->|"ページを開く"| proxy
     proxy --> sites
-    general -->|"ジョブを受け取る"| redis
+    general -->|"ジョブを入れて受け取る"| redis
     general -->|"モニターと収集結果を読み、評価の基準と日次相場を書く"| mysql
     general -->|"通知を送る"| discord
 ```
@@ -169,8 +170,8 @@ flowchart LR
 | テーブル | 役割 |
 | --- | --- |
 | [`product_monitoring_crawl_settings`](../../development/database/schema/backend-db/product_monitoring_crawl_settings.md) | 収集設定の管理が読み書きする。出品の取得が、取得する収集設定を選ぶために読み、ジョブを入れた時刻を書く。取得の状況の判定が、保存し直した時刻を読む |
-| [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md) | 出品の取得が、成功と失敗の時刻を書く。取得の状況の表示が判定のために読む。収集設定の管理が、外したサイトの行を消す |
-| [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md) | 出品の取得が書き、保存条件に合わない行と、個別ページが無くなった出品の行を消す。収集結果の表示と検索、通知、日次相場の集計と表示が読む。収集結果の表示の「削除」と収集設定の削除で消える |
+| [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md) | 出品の取得が、成功と失敗の時刻を書く。取得の状況の表示が判定のために読む。収集設定の管理が、外したサイトの行と、削除した収集設定の行を消す |
+| [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md) | 出品の取得が書き、保存条件に合わない行と、個別ページが無くなった出品の行を消す。収集結果の表示と検索、通知、日次相場の集計と表示、除外した出品の一覧が読む。収集結果の表示の「削除」と収集設定の削除で消える |
 | [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md) | モニターの管理が読み書きする。最安値通知と新着通知が評価の基準を読み書きし、評価と日次相場の集計の間ロックする |
 | [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md) | 日次相場の集計が書き、日次相場の表示と、モニターの一覧の直近の平均取引価格が読む。モニターの管理が、抽出条件を変えたときと削除で消す |
 | [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md) | 出品者の除外が読み書きする。収集結果を読むすべての処理が、外す出品を決めるために読む |
