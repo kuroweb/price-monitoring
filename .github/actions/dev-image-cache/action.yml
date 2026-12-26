@@ -7,7 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    # 従来のイメージストアの Docker は gha のキャッシュを扱えないため
     - name: Use containerd Image Store
       shell: bash
       run: |
