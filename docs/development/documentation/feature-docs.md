@@ -6,7 +6,7 @@
 
 ### 機能ごとに `docs/features/<機能名>/` を作り、overview.md を入口にする
 
-機能名は、機能を表す英語を kebab-case で書く。索引の README.md は置かない。
+機能名は、機能を表す英語を kebab-case で書く。
 
 ## overview.md の構成
 
