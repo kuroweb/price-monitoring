@@ -1,0 +1,14 @@
+services:
+  backend:
+    build:
+      cache_from:
+        - type=gha,scope=backend
+      cache_to:
+        - ${DEV_IMAGE_CACHE_WRITE:+type=gha,scope=backend,ignore-error=true}
+
+  auth-provider:
+    build:
+      cache_from:
+        - type=gha,scope=auth-provider
+      cache_to:
+        - ${DEV_IMAGE_CACHE_WRITE:+type=gha,scope=auth-provider,ignore-error=true}

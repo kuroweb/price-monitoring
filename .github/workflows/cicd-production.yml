@@ -28,6 +28,7 @@ jobs:
             backend_ci:
               - './volumes/backend/**'
               - './containers/backend/**'
+              - './.github/actions/dev-image-cache/**'
             backend_cd:
               - './volumes/backend/!(spec)/**'
               - './containers/backend/**'
@@ -36,6 +37,7 @@ jobs:
             auth_provider_ci:
               - './volumes/auth-provider/**'
               - './containers/auth-provider/**'
+              - './.github/actions/dev-image-cache/**'
             auth_provider_cd:
               - './volumes/auth-provider/!(spec)/**'
               - './containers/auth-provider/**'
@@ -55,6 +57,10 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "true"
       - name: Execute RuboCop
         run: |
           touch .env
@@ -70,6 +76,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
       - name: Execute RSpec
         run: |
           touch .env
@@ -145,6 +153,10 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "true"
       - name: Execute RuboCop
         run: |
           touch .env
@@ -160,6 +172,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
       - name: Execute RSpec
         run: |
           touch .env

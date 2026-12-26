@@ -1,0 +1,28 @@
+name: Dev Image Cache
+description: backend と Provider の開発用イメージのビルドで、Docker のレイヤーを GitHub Actions キャッシュから読む
+inputs:
+  write:
+    description: キャッシュにも書き込むか
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Use containerd Image Store
+      shell: bash
+      run: |
+        config=$(sudo cat /etc/docker/daemon.json 2>/dev/null || true)
+        jq -s '(.[0] // {}) | .features."containerd-snapshotter" = true' <<< "$config" | sudo tee /etc/docker/daemon.json >/dev/null
+        sudo systemctl restart docker
+
+    - name: Expose GitHub Runtime
+      uses: crazy-max/ghaction-github-runtime@v4
+
+    - name: Use Cache Settings
+      shell: bash
+      env:
+        WRITE: ${{ inputs.write }}
+      run: |
+        echo "COMPOSE_FILE=docker-compose.yml:$GITHUB_ACTION_PATH/compose.yml" >> "$GITHUB_ENV"
+        if [ "$WRITE" = "true" ]; then
+          echo "DEV_IMAGE_CACHE_WRITE=true" >> "$GITHUB_ENV"
+        fi
