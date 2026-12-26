@@ -3,6 +3,4 @@
 このディレクトリを開いた開発者向けの入口。Next.js / TypeScript の画面を管理する。
 
 - [プロジェクト全体と開発の入口](../../README.md)
-- [frontend の文書](../../docs/development/frontend/README.md)
-- [開発の文書](../../docs/development/README.md)
-- [文書の決まり](../../docs/development/documentation/README.md)
+- [frontend の文書](../../docs/overview.md#frontend)
