@@ -64,7 +64,7 @@ CD の共通処理は [reusable-cd.yml](../../../.github/workflows/reusable-cd.y
 1. GitHub Actions runner を Tailscale に接続し、レジストリまでの経路（直接接続か DERP 中継か）を `tailscale ping` でジョブログに残す。public リポジトリのため、宛先の IP:ポートは伏せる。経路確認が失敗してもデプロイは続ける。
 2. runner の make / Docker Buildx で対象イメージをビルドする。`cache=true` / `push=true` により GitHub Actions キャッシュを利用し、レジストリへ直接 push する。
 3. [k8s リポジトリ](https://github.com/kuroweb/k8s) の `manifests/price-monitoring` で対象環境のイメージタグを更新し、commit / push する。競合時は最新の `master` を取り直し、更新から最大 5 回試行する。
-4. ArgoCD がマニフェストを同期し、クラスタへ適用する。
+4. ArgoCD がマニフェストを同期し、DB と Redis、backend の migration、アプリ（backend・batch・frontend・Playwright・Provider）の順にクラスタへ適用する。migration が失敗すると、どのアプリも更新されず、前のイメージのまま動き続ける。MySQL はスキーマの変更を巻き戻せないので、失敗するまでに済んだ変更は DB に残る。Provider の migration はこの順番の対象ではなく、アプリの更新と同時に動く。
 
 ```mermaid
 sequenceDiagram
@@ -80,7 +80,13 @@ sequenceDiagram
   actions->>registry: Buildx でビルド・push
   actions->>k8s: 対象環境のイメージタグを更新・push
   argocd->>k8s: Auto Sync
-  argocd->>cluster: マニフェストを適用
+  argocd->>cluster: DB と Redis を適用
+  argocd->>cluster: backend の migration を実行
+  alt migration が成功
+    argocd->>cluster: アプリを更新
+  else migration が失敗
+    Note over cluster: アプリは前のイメージのまま動く
+  end
 ```
 
 ## 全イメージの手動デプロイ
