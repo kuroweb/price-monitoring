@@ -31,6 +31,17 @@ RSpec.describe ProductMonitoring::Aggregation::AggregateDailyMarketPrices do
                                                                                                  ])
   end
 
+  it "サイトが違う同じ出品IDの取引を別の取引として数えること" do
+    bought(platform: "mercari", external_id: "x1", name: "Phone", price: 100)
+    bought(platform: "yahoo_auction", external_id: "x1", name: "Phone", price: 300)
+
+    described_class.call(monitor:, start_date: date, end_date: date)
+
+    expect(monitor.daily_market_prices.sole).to have_attributes(
+      average_transaction_price: 200, transaction_count: 2
+    )
+  end
+
   it "期間を指定しないときは今日を含む直近365日を集計すること" do
     travel_to(date.in_time_zone.change(hour: 12)) do
       described_class.call(monitor:)
