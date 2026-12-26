@@ -105,7 +105,7 @@ RSpec.describe "商品クロール結果", type: :request do
 
     post path, params: filters.merge(sale_status: "on_sale", page: 1), as: :json
     assert_schema_conform(200)
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([on_sale.id, unknown.id])
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([on_sale.id])
 
     post path, params: filters.merge(sale_status: "all", page: 1), as: :json
     assert_schema_conform(200)

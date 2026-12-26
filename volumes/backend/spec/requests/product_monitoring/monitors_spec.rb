@@ -127,8 +127,6 @@ RSpec.describe "モニター", type: :request do
     cheap_on_sale = create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: false,
                                                              external_id: "cheap",
                                                              recency_at: Time.zone.parse("2026-11-01 09:00:00"))
-    unknown = create(:product_monitoring_crawl_result, name: "phone", price: 150, sold: nil, external_id: "unknown",
-                                                       recency_at: Time.zone.parse("2026-11-02 09:00:00"))
     pricey_sold = create(:product_monitoring_crawl_result, name: "phone", price: 800, sold: true,
                                                            external_id: "pricey",
                                                            sold_at: Time.zone.parse("2026-06-01 09:00:00"),
@@ -141,7 +139,7 @@ RSpec.describe "モニター", type: :request do
 
     get path, params: { sale_status: "on_sale", sort: "price_asc", page: 1 }
     assert_schema_conform(200)
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([cheap_on_sale.id, unknown.id])
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([cheap_on_sale.id])
     expect(response.parsed_body.fetch("has_more")).to be(false)
   end
 
@@ -177,6 +175,25 @@ RSpec.describe "モニター", type: :request do
 
       assert_schema_conform(200)
       expect(response.parsed_body).to eq("lowest_price" => 300, "latest_average_transaction_price" => 800)
+    end
+
+    it "販売状態が不明の収集結果があっても、最安値と詳細の販売中の先頭の価格が一致し、不明なものはすべてに残ること" do
+      setting = ProductMonitoring::Monitor.create!(settings)
+      unknown = create(:product_monitoring_crawl_result, name: "phone", price: 100, sold: nil)
+      on_sale = create(:product_monitoring_crawl_result, name: "phone", price: 200, sold: false)
+      path = "/api/v1/product_monitoring/monitors/#{setting.id}"
+
+      get "#{path}/summary"
+      assert_schema_conform(200)
+      expect(response.parsed_body.fetch("lowest_price")).to eq(200)
+
+      get "#{path}/crawl_results", params: { sale_status: "on_sale", sort: "price_asc", page: 1 }
+      assert_schema_conform(200)
+      expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([on_sale.id])
+
+      get "#{path}/crawl_results", params: { sale_status: "all", sort: "price_asc", page: 1 }
+      assert_schema_conform(200)
+      expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([unknown.id, on_sale.id])
     end
 
     it "該当がなければ null を返すこと" do

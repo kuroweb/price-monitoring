@@ -182,7 +182,7 @@ model CrawlResultList {
   crawl_results: CrawlResult[];
 }
 
-@doc("販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が true でないもの。不明を含む）、`sold`（売り切れ。`sold` が true）")
+@doc("販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が false）、`sold`（売り切れ。`sold` が true）")
 enum SaleStatus {
   all,
   on_sale,

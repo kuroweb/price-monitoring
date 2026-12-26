@@ -114,7 +114,7 @@ module ProductMonitoring
       def apply_sale_status(results)
         sold = ProductMonitoring::CrawlResult.arel_table[:sold]
         case sale_status
-        when "on_sale" then results.where(sold.eq(nil).or(sold.eq(false)))
+        when "on_sale" then results.where(sold.eq(false))
         when "sold" then results.where(sold.eq(true))
         else results
         end
