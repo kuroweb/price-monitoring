@@ -16,7 +16,6 @@
 ## backend
 
 - [backend のコーディング規約](development/backend/coding-conventions.md)
-- [Rails バージョンアップ](development/backend/operations/rails-upgrade.md)
 - [Seed データの投入](development/backend/operations/seeds.md)
 
 ## frontend
@@ -54,6 +53,7 @@
 
 - [ローカル環境の起動と状態確認](development/operations/local-environment.md)
 - [依存関係の更新・調査](development/operations/dependencies.md)
+- [Rails バージョンアップ](development/operations/rails-upgrade.md)
 - [本番ログの調査](development/operations/production-logs.md)
 - [本番ログ調査用 MCP のセットアップ](development/operations/mcp-setup.md)
 
