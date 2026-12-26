@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000002) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。", force: :cascade do |t|
     t.bigint "watch_target_id", null: false, comment: "取得した収集設定"
     t.bigint "listing_id", null: false, comment: "Backmarket の出品ID"
@@ -88,7 +88,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000001) do
     t.string "platform", null: false, comment: "サイト"
     t.datetime "last_succeeded_at", comment: "そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない"
     t.datetime "last_failed_at", comment: "最後に取得に失敗した日時。成功しても消さない"
-    t.datetime "failure_notified_at", comment: "取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す"
     t.datetime "created_at", null: false, comment: "初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える"
     t.datetime "updated_at", null: false
     t.index ["crawl_setting_id", "platform"], name: "idx_on_crawl_setting_id_platform_04625c9807", unique: true

@@ -14,7 +14,6 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
   `platform` varchar(255) NOT NULL COMMENT 'サイト',
   `last_succeeded_at` datetime(6) DEFAULT NULL COMMENT 'そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない',
   `last_failed_at` datetime(6) DEFAULT NULL COMMENT '最後に取得に失敗した日時。成功しても消さない',
-  `failure_notified_at` datetime(6) DEFAULT NULL COMMENT '取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す',
   `created_at` datetime(6) NOT NULL COMMENT '初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える',
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
@@ -34,7 +33,6 @@ CREATE TABLE `product_monitoring_crawl_statuses` (
 | platform | varchar(255) |  | false |  |  | サイト |
 | last_succeeded_at | datetime(6) |  | true |  |  | そのサイトの検索結果URLをすべて取得できた最後の日時。NULL はまだ成功していない |
 | last_failed_at | datetime(6) |  | true |  |  | 最後に取得に失敗した日時。成功しても消さない |
-| failure_notified_at | datetime(6) |  | true |  |  | 取得の失敗を Discord に通知した日時。復旧を通知したら NULL に戻す |
 | created_at | datetime(6) |  | false |  |  | 初めて一覧ジョブを積んだ日時。一度も成功していないサイトは、ここから成功していない時間を数える |
 | updated_at | datetime(6) |  | false |  |  |  |
 
