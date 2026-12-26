@@ -12,7 +12,7 @@ module ProductMonitoring
         @end_date = end_date.to_date
       end
 
-      # 除外した出品と除外する出品者の収集結果は対象外。複数の収集設定に同じ出品がある場合は external_id で1件にまとめる
+      # 除外した出品と除外する出品者の収集結果は対象外。複数の収集設定に同じ出品がある場合は platform と external_id の組で1件にまとめる
       def call
         ProductMonitoring::CrawlResult
           .not_excluded_listing
@@ -20,7 +20,7 @@ module ProductMonitoring
           .where(sold_at: start_date.in_time_zone.beginning_of_day..end_date.in_time_zone.end_of_day)
           .order(:id)
           .select { |result| Monitor::Matcher.call(monitor:, listing: result) }
-          .uniq(&:external_id)
+          .uniq { |result| [result.platform, result.external_id] }
       end
 
       private

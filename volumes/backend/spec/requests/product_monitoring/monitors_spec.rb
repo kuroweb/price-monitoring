@@ -230,6 +230,23 @@ RSpec.describe "モニター", type: :request do
       expect(response.parsed_body.fetch("transactions").pluck("external_id")).to eq(%w[new old])
     end
 
+    it "同じサイトの同じ出品は1件にまとめサイトが違う同じ出品IDの取引は別々に返すこと" do
+      monitor = create(:product_monitoring_monitor, required_keywords: ["phone"])
+      sold_at = Date.new(2026, 11, 1).in_time_zone.change(hour: 12)
+      create(:product_monitoring_crawl_result, platform: "mercari", external_id: "x1", name: "phone", sold: true,
+                                               sold_at:)
+      create(:product_monitoring_crawl_result, platform: "mercari", external_id: "x1", name: "phone", sold: true,
+                                               sold_at:)
+      create(:product_monitoring_crawl_result, platform: "yahoo_auction", external_id: "x1", name: "phone",
+                                               sold: true, sold_at:)
+
+      get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
+          params: { start_date: sold_at.to_date.to_s, end_date: sold_at.to_date.to_s }
+      assert_schema_conform(200)
+      expect(response.parsed_body.fetch("transactions").pluck("platform")).to contain_exactly("mercari",
+                                                                                              "yahoo_auction")
+    end
+
     it "期間の日付が不正なとき 400 を返すこと" do
       monitor = create(:product_monitoring_monitor)
       get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
