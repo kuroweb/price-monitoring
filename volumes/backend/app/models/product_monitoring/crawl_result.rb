@@ -4,9 +4,6 @@ module ProductMonitoring
     MAX_PRICE = 2_147_483_647
     SELLER_ID_FORMAT = /\A[A-Za-z0-9_.-]{1,255}\z/
 
-    # migrate の Deployment と Pod の入れ替えが並行して走るので、列を消す前の列一覧で INSERT しないよう残す
-    self.ignored_columns += %w[excluded_at]
-
     ## associations ##
     belongs_to :crawl_setting
 
