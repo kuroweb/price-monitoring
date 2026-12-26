@@ -37,6 +37,22 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Syncer do
     expect(detail_job).to have_received(:perform_async).with("old-yahoo")
   end
 
+  it "同じ出品IDの別サイトの行の内容と販売状態を変えず、別の行として保存すること" do
+    others = [
+      listing("dup-sold", platform: "mercari", name: "Phone other", sold: false),
+      listing("dup-unknown", platform: "mercari", name: "Phone other", sold: nil)
+    ]
+    listings << { external_id: "dup-sold", price: 999, name: "Phone", sold: true,
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/dup-sold" }
+    listings << { external_id: "dup-unknown", price: 999, name: "Phone", sold: false,
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/dup-unknown" }
+
+    expect { described_class.call(crawl_setting: setting) }
+      .not_to(change { others.map { |other| other.reload.attributes } })
+    expect(setting.crawl_results.where(platform: "yahoo_fleamarket").pluck(:external_id, :price, :sold))
+      .to contain_exactly(["dup-sold", 999, true], ["dup-unknown", 999, false])
+  end
+
   it "一覧で分かった出品者IDを保存し、更新日時は進めず、一覧で分からないときは既知の出品者IDを空で上書きしないこと" do
     found = { external_id: "with-seller", price: 100, name: "Phone", sold: false,
               product_url: "https://paypayfleamarket.yahoo.co.jp/item/with-seller" }

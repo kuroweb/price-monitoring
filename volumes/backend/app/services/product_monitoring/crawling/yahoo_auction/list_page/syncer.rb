@@ -81,7 +81,7 @@ module ProductMonitoring
           def update_listed_sold(priced)
             available_ids = priced.select { |listing| listing[:sold] == false }.pluck(:external_id)
             sold_ids = priced.select { |listing| listing[:sold] }.pluck(:external_id)
-            results = crawl_setting.crawl_results
+            results = crawl_setting.crawl_results.where(platform: SearchUrl::PLATFORM)
             results.where(external_id: available_ids, sold: nil).update_all(sold: false) if available_ids.any? # rubocop:disable Rails/SkipsModelValidations
             if sold_ids.any? # rubocop:disable Style/GuardClause
               results.where(external_id: sold_ids).update_all("sold = TRUE, recency_at = sold_at") # rubocop:disable Rails/SkipsModelValidations

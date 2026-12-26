@@ -70,6 +70,26 @@ RSpec.describe ProductMonitoring::Crawling::Iosys::ListPage::Syncer do
       expect(results.where(external_id: "a").sole).to have_attributes(name: "Phone blue", price: 100)
     end
 
+    it "同じ出品IDの別サイトの行の内容と販売状態を変えず、別の行として保存すること" do
+      others = [
+        create(:product_monitoring_crawl_result, crawl_setting:, platform: "mercari", external_id: "dup-sold",
+                                                 name: "Phone other", sold: false),
+        create(:product_monitoring_crawl_result, crawl_setting:, platform: "mercari", external_id: "dup-unknown",
+                                                 name: "Phone other", sold: nil)
+      ]
+      listings.replace([
+                         { external_id: "dup-sold", name: "Phone", price: 999,
+                           product_url: "https://iosys.co.jp/items/dup-sold", sold: true },
+                         { external_id: "dup-unknown", name: "Phone", price: 999,
+                           product_url: "https://iosys.co.jp/items/dup-unknown", sold: false }
+                       ])
+
+      expect { described_class.call(crawl_setting:) }
+        .not_to(change { others.map { |other| other.reload.attributes } })
+      expect(results.where(platform: "iosys").pluck(:external_id, :price, :sold))
+        .to contain_exactly(["dup-sold", 999, true], ["dup-unknown", 999, false])
+    end
+
     it "価格のない出品は保存せず既存行を保ち、0円は保存すること" do
       existing = create(:product_monitoring_crawl_result, crawl_setting:, external_id: "a", name: "Phone old",
                                                           price: 50)
