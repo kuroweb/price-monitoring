@@ -1,7 +1,5 @@
 # 本番ログ調査用 MCP のセットアップ
 
-Claude Code・Codex・Cursor に公式 `mcp-victorialogs` を導入する開発者向けの初回手順。
-
 ## 前提
 
 任意のチェックアウトのリポジトリルートから、ホストの端末でクライアントごとに一度実行する。k8s リポジトリの clone、just、Orca、アプリの起動は不要。

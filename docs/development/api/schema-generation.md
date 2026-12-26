@@ -1,7 +1,5 @@
 # API スキーマの生成
 
-BFF の API を追加・変更する開発者と AI エージェント向けに、TypeSpec から OpenAPI・frontend の型・Markdown の文書（API の一覧）を自動生成する仕組みを示す。
-
 ## 全体の流れ
 
 ```mermaid

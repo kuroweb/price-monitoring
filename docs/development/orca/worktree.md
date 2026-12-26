@@ -1,7 +1,5 @@
 # Orca の worktree
 
-Orca の worktree で、メインと並行して別の開発環境を動かす開発者向けの手順。
-
 ## 前提
 
 以下は worktree のリポジトリルートで実行する。

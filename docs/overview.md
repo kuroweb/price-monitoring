@@ -10,7 +10,7 @@
 - [初回セットアップ](development/setup.md)
 - [ローカル開発環境の接続先](development/environment.md)
 - [テスト](development/testing.md)
-- [コーディング規約](development/coding-conventions.md)
+- [コンポーネントをまたぐコーディング規約](development/coding-conventions.md)
 - [AI-DLC](development/ai-dlc.md)
 
 ## backend
