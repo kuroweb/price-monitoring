@@ -26,12 +26,6 @@ WORKDIR /app
 COPY volumes/backend/Gemfile* .
 RUN bundle install
 
-# TODO: esbuildなどでnpmパッケージが必要になったタイミングで有効化
-# node_modules
-# COPY volumes/backend/package.json .
-# COPY volumes/backend/package-lock.json .
-# RUN npm i
-
 # entrypoint
 COPY containers/backend/scripts/entrypoint.sh /entrypoint.sh
 RUN chmod 755 /entrypoint.sh
