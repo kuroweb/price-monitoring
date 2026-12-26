@@ -1,0 +1,16 @@
+# Docker の従来のイメージストアは gha のキャッシュを扱えないため、containerd のイメージストアにしたジョブで使う
+# PR からの書き込みで CD のキャッシュを追い出さないよう、書き込みは DEV_IMAGE_CACHE_WRITE を渡したジョブに限る
+services:
+  backend:
+    build:
+      cache_from:
+        - type=gha,scope=backend
+      cache_to:
+        - ${DEV_IMAGE_CACHE_WRITE:+type=gha,scope=backend,ignore-error=true}
+
+  auth-provider:
+    build:
+      cache_from:
+        - type=gha,scope=auth-provider
+      cache_to:
+        - ${DEV_IMAGE_CACHE_WRITE:+type=gha,scope=auth-provider,ignore-error=true}
