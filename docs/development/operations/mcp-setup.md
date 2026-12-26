@@ -2,6 +2,8 @@
 
 ## 前提
 
+このページは、過去のログを検索する MCP `victorialogs` を扱う。Pod の状態を見る MCP `ai-viewer` は、k8s リポジトリの [AI による production の参照](https://github.com/kuroweb/k8s/blob/master/docs/ai-viewer.md) に従って登録する。
+
 任意のチェックアウトのリポジトリルートから、ホストの端末でクライアントごとに一度実行する。k8s リポジトリの clone、just、Orca、アプリの起動は不要。
 
 ## 公式バイナリのインストール
