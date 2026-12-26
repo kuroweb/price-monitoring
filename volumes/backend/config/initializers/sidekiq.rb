@@ -21,3 +21,8 @@ Sidekiq.configure_client do |config|
     chain.add SidekiqUniqueJobs::Middleware::Client
   end
 end
+
+SidekiqUniqueJobs.configure do |config|
+  config.reaper_resurrector_enabled = true
+  config.reaper_resurrector_interval = 60
+end
