@@ -35,14 +35,14 @@
 
 - [API の定義ルール](development/api/coding-conventions.md)
 - [API スキーマの生成](development/api/schema-generation.md)
-- [Price Monitoring API](development/api/schema/README.md)
+- [API の一覧](development/api/schema/README.md)
 
 ## DB
 
 - [DB の定義ルール](development/database/coding-conventions.md)
 - [スキーマの生成](development/database/schema-generation.md)
-- [backend-db](development/database/schema/backend-db/README.md)
-- [auth-provider-db](development/database/schema/auth-provider-db/README.md)
+- [backend のスキーマ](development/database/schema/backend-db/README.md)
+- [認証基盤のスキーマ](development/database/schema/auth-provider-db/README.md)
 
 ## CI/CD と自動レビュー
 
