@@ -16,6 +16,8 @@
     "generate:api-types": "openapi-typescript /api-schema/openapi.yaml -o types/api-schema.ts --default-non-nullable false && prettier --write types/api-schema.ts"
   },
   "dependencies": {
+    "@mantine/core": "9.9.2",
+    "@mantine/hooks": "9.9.2",
     "camelcase-keys": "10.0.3",
     "next": "16.5.3",
     "nuqs": "2.10.3",
