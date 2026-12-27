@@ -1,4 +1,4 @@
-import { Card, Stack, Title } from '@mantine/core'
+import { Box, Card, Group, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -21,13 +21,13 @@ const Page = async () => {
       <Tabs label='Backmarket モニタリング' items={backmarketMonitoringTabs} />
       <Card>
         <Stack gap='xs'>
-          <div className='flex flex-wrap items-center justify-between gap-2'>
+          <Group justify='space-between' gap='xs'>
             <Title order={1} size='h3'>収集設定</Title>
             <WatchTargetAddButton />
-          </div>
-          <div className='pt-4'>
+          </Group>
+          <Box pt='md'>
             <WatchTargetsTable watchTargets={watchTargetsResponse.data.watchTargets ?? []} />
-          </div>
+          </Box>
         </Stack>
       </Card>
     </Layout>

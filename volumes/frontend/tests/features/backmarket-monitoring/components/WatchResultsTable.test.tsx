@@ -19,9 +19,9 @@ const result: WatchResult = {
 describe('WatchResultsTable', () => {
   it('スマホ幅向けのカードに商品名・構成・グレード・価格・在庫・取得日時を出すこと', () => {
     render(<WatchResultsTable watchResults={[result]} />)
-    const card = within(screen.getByRole('listitem'))
+    const card = within(screen.getByRole('listitem', { hidden: true }))
 
-    expect(card.getByRole('link', { name: result.name })).toHaveAttribute('href', result.productUrl)
+    expect(card.getByRole('link', { name: result.name, hidden: true })).toHaveAttribute('href', result.productUrl)
     expect(card.getByText(result.description!)).toBeInTheDocument()
     expect(card.getByText('¥64,800')).toBeInTheDocument()
     expect(card.getByText('良好')).toBeInTheDocument()
@@ -36,11 +36,12 @@ describe('WatchResultsTable', () => {
     expect(row.getByRole('link', { name: result.name })).toBeInTheDocument()
     expect(row.getByText('¥64,800')).toBeInTheDocument()
     expect(row.getByText('2026/12/1 12:00')).toBeInTheDocument()
+    expect(screen.getByRole('list', { hidden: true })).not.toBeVisible()
   })
 
   it('構成とグレードが無い場合は — を出すこと', () => {
     render(<WatchResultsTable watchResults={[{ ...result, description: null, grade: null }]} />)
-    const card = within(screen.getByRole('listitem'))
+    const card = within(screen.getByRole('listitem', { hidden: true }))
 
     expect(card.getAllByText('—')).toHaveLength(2)
   })

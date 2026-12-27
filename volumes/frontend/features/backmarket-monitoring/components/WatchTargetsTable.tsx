@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Anchor, Table } from '@mantine/core'
+import { Anchor, Box, Table, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -13,6 +13,9 @@ import { crawlIntervalLabel } from '@/features/backmarket-monitoring/lib/crawlIn
 import { formatModels } from '@/features/backmarket-monitoring/lib/models'
 
 import WatchTargetFormModal from './WatchTargetFormModal'
+import classes from './WatchTargetsTable.module.css'
+
+const breakWord = { overflowWrap: 'break-word' } as const
 
 interface Props {
   watchTargets: WatchTargetList['watchTargets']
@@ -54,12 +57,12 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
   return (
     <>
       {watchTargets.length === 0 ? (
-        <p>収集設定はまだありません。「収集設定を追加」から登録してください。</p>
+        <Text>収集設定はまだありません。「収集設定を追加」から登録してください。</Text>
       ) : (
         // 狭い幅では6列の表だと操作列が画面外に出るので、同じ行を名前と操作を上に置いたカードとして積む
-        <div className='overflow-x-auto'>
-          <Table className='max-lg:block'>
-            <Table.Thead className='max-lg:hidden' style={{ whiteSpace: 'nowrap' }}>
+        <Box style={{ overflowX: 'auto' }}>
+          <Table className={classes.table}>
+            <Table.Thead visibleFrom='lg' style={{ whiteSpace: 'nowrap' }}>
               <Table.Tr>
                 <Table.Th>名前</Table.Th>
                 <Table.Th>出品者ページの URL</Table.Th>
@@ -69,35 +72,33 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
                 <Table.Th>操作</Table.Th>
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody className='max-lg:block max-lg:space-y-2'>
+            <Table.Tbody className={classes.body}>
               {watchTargets.map((target) => (
-                <Table.Tr
-                  key={target.id}
-                  className='max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:gap-x-2 max-lg:rounded-(--mantine-radius-default) max-lg:border max-lg:border-(--mantine-color-default-border) max-lg:p-3 max-lg:shadow-md max-lg:*:p-0'
-                >
-                  <Table.Td className='whitespace-normal wrap-break-word max-lg:font-semibold'>{target.name}</Table.Td>
-                  <Table.Td className='max-lg:col-start-1'>
+                <Table.Tr key={target.id} className={classes.row}>
+                  <Table.Td className={classes.name} style={breakWord}>{target.name}</Table.Td>
+                  <Table.Td className={classes.detail}>
                     <Anchor
                       href={target.sellerUrl}
                       target='_blank'
                       rel='noopener noreferrer'
                       title={target.sellerUrl}
                       inherit
-                      className='block max-w-xs truncate max-lg:max-w-full max-lg:text-sm'
+                      truncate
+                      className={classes.url}
                     >
                       {target.sellerUrl}
                     </Anchor>
                   </Table.Td>
-                  <Table.Td className='whitespace-normal wrap-break-word max-lg:col-start-1 max-lg:text-sm'>
-                    <span className='lg:hidden'>モデル </span>
+                  <Table.Td className={classes.detail} style={breakWord}>
+                    <Box component='span' hiddenFrom='lg'>モデル </Box>
                     {formatModels(target.models)}
                   </Table.Td>
-                  <Table.Td className='whitespace-nowrap max-lg:col-start-1 max-lg:text-sm'>
-                    <span className='lg:hidden'>取得間隔 </span>
+                  <Table.Td className={classes.detail} style={{ whiteSpace: 'nowrap' }}>
+                    <Box component='span' hiddenFrom='lg'>取得間隔 </Box>
                     {crawlIntervalLabel(target.crawlIntervalMinutes)}
                   </Table.Td>
-                  <Table.Td className='max-lg:col-start-1 max-lg:text-sm'>{target.enabled ? '有効' : '無効'}</Table.Td>
-                  <Table.Td className='w-1/12 max-lg:col-start-2 max-lg:row-start-1 max-lg:row-span-2 max-lg:w-auto'>
+                  <Table.Td className={classes.detail}>{target.enabled ? '有効' : '無効'}</Table.Td>
+                  <Table.Td className={classes.actions}>
                     <SettingRowMenu
                       name={target.name}
                       deleting={deletingTargetId !== undefined}
@@ -116,7 +117,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
               ))}
             </Table.Tbody>
           </Table>
-        </div>
+        </Box>
       )}
       <WatchTargetFormModal
         isOpen={createModalOpen}

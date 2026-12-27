@@ -1,4 +1,4 @@
-import { Anchor, Card, Divider, Stack, Title } from '@mantine/core'
+import { Anchor, Card, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -27,29 +27,29 @@ const Page = async () => {
       <Card>
         <Stack gap='xs'>
           <Title order={1} size='h3'>収集結果</Title>
-          <div className='space-y-4 pt-6'>
+          <Stack gap='md' pt={24}>
             {watchResultSections.length === 0 && (
-              <p>収集結果はまだありません。「収集設定」の画面で追加してください。</p>
+              <Text>収集結果はまだありません。「収集設定」の画面で追加してください。</Text>
             )}
             {watchResultSections.map((section, index) => {
               const target = watchTargets.find((target) => target.id === section.watchTargetId)
 
               return (
-                <section key={section.watchTargetId} className='space-y-3'>
-                  <div className='flex items-center justify-between gap-4'>
+                <Flex key={section.watchTargetId} component='section' direction='column' gap='sm'>
+                  <Group justify='space-between' gap='md' wrap='nowrap'>
                     <Title order={2} size='h4' flex={1}>
                       <Anchor href={section.sellerUrl} target='_blank' rel='noopener noreferrer' inherit>
                         {section.watchTargetName}
                       </Anchor>
                     </Title>
                     {target && <EditWatchTargetButton target={target} />}
-                  </div>
+                  </Group>
                   <WatchResultsTable watchResults={section.watchResults} />
-                  {index < watchResultSections.length - 1 && <Divider my='xl' />}
-                </section>
+                  {index < watchResultSections.length - 1 && <Divider mt='lg' mb='md' />}
+                </Flex>
               )
             })}
-          </div>
+          </Stack>
         </Stack>
       </Card>
     </Layout>

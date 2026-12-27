@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { Button, Checkbox, Modal, NativeSelect, Stack, Text, TextInput, Textarea } from '@mantine/core'
+import { Button, Checkbox, Fieldset, Modal, NativeSelect, Stack, Text, TextInput, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -108,29 +108,31 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     >
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
         <Stack gap='md'>
-          <fieldset disabled={isSubmitting} className='space-y-4 pt-4 max-sm:pt-0'>
-            <TextInput label='名前' {...register('name', { required: true })} />
-            <TextInput
-              label='出品者ページの URL'
-              {...register('sellerUrl', { required: true })}
-              placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
-            />
-            <Textarea
-              label='モデル'
-              description='出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる'
-              {...register('models', {
-                validate: (value) => parseModels(value).length > 0,
-              })}
-              placeholder='Mac Studio, Mac mini'
-              rows={2}
-            />
-            <NativeSelect
-              label='取得間隔'
-              {...register('crawlIntervalMinutes', { valueAsNumber: true })}
-              data={CRAWL_INTERVALS.map(([value, label]) => ({ value: String(value), label }))}
-            />
-            <Checkbox label='有効' {...register('enabled')} />
-          </fieldset>
+          <Fieldset variant='unstyled' disabled={isSubmitting} m={0} pt={{ base: 0, sm: 'md' }}>
+            <Stack gap='md'>
+              <TextInput label='名前' {...register('name', { required: true })} />
+              <TextInput
+                label='出品者ページの URL'
+                {...register('sellerUrl', { required: true })}
+                placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
+              />
+              <Textarea
+                label='モデル'
+                description='出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる'
+                {...register('models', {
+                  validate: (value) => parseModels(value).length > 0,
+                })}
+                placeholder='Mac Studio, Mac mini'
+                rows={2}
+              />
+              <NativeSelect
+                label='取得間隔'
+                {...register('crawlIntervalMinutes', { valueAsNumber: true })}
+                data={CRAWL_INTERVALS.map(([value, label]) => ({ value: String(value), label }))}
+              />
+              <Checkbox label='有効' {...register('enabled')} />
+            </Stack>
+          </Fieldset>
           {error && (
             <Text role='alert' c='red'>
               {error}
