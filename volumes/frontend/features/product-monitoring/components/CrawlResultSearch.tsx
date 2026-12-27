@@ -328,16 +328,16 @@ export default function CrawlResultSearch() {
                 disabled={pending}
                 onChange={(page) => void search(displayed.input, displayed.saleStatus, displayed.sort, page)}
               />
-                <MonitorFormModal
+              <MonitorFormModal
                 opened={creatingMonitor}
-                  initial={{
-                    ...extractionCriteria(displayed.input),
-                    name: '',
-                    enabled: false,
-                    newestNotificationEnabled: false,
-                  }}
-                  onClose={() => setCreatingMonitor(false)}
-                />
+                initial={{
+                  ...extractionCriteria(displayed.input),
+                  name: '',
+                  enabled: false,
+                  newestNotificationEnabled: false,
+                }}
+                onClose={() => setCreatingMonitor(false)}
+              />
             </>
           )}
         </section>

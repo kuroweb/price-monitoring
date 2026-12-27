@@ -122,12 +122,12 @@ export default function CrawlSettingSection({
           ))}
         </ul>
       )}
-        <CrawlSettingFormModal
+      <CrawlSettingFormModal
         opened={modalOpened}
-          setting={modal.setting}
-          initial={modal.initial}
+        setting={modal.setting}
+        initial={modal.initial}
         onClose={() => setModalOpened(false)}
-        />
+      />
     </section>
   )
 }
