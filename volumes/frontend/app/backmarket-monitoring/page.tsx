@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Anchor, Card, Divider, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -24,9 +24,9 @@ const Page = async () => {
   return (
     <Layout>
       <Tabs label='Backmarket モニタリング' items={backmarketMonitoringTabs} />
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <h1 className='card-title'>収集結果</h1>
+      <Card>
+        <Stack gap='xs'>
+          <Title order={1} size='h3'>収集結果</Title>
           <div className='space-y-4 pt-6'>
             {watchResultSections.length === 0 && (
               <p>収集結果はまだありません。「収集設定」の画面で追加してください。</p>
@@ -37,26 +37,21 @@ const Page = async () => {
               return (
                 <section key={section.watchTargetId} className='space-y-3'>
                   <div className='flex items-center justify-between gap-4'>
-                    <h2 className='text-lg font-semibold leading-tight'>
-                      <Link
-                        href={section.sellerUrl}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className='link-hover link'
-                      >
+                    <Title order={2} size='h4' flex={1}>
+                      <Anchor href={section.sellerUrl} target='_blank' rel='noopener noreferrer' inherit>
                         {section.watchTargetName}
-                      </Link>
-                    </h2>
+                      </Anchor>
+                    </Title>
                     {target && <EditWatchTargetButton target={target} />}
                   </div>
                   <WatchResultsTable watchResults={section.watchResults} />
-                  {index < watchResultSections.length - 1 && <div className='divider py-4' />}
+                  {index < watchResultSections.length - 1 && <Divider my='xl' />}
                 </section>
               )
             })}
           </div>
-        </div>
-      </div>
+        </Stack>
+      </Card>
     </Layout>
   )
 }

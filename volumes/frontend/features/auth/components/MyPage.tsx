@@ -1,3 +1,5 @@
+import { Anchor, Card, Stack, Text, Title } from '@mantine/core'
+
 import { getCurrentUser } from '@/features/auth/api/actions'
 
 const MyPage = async () => {
@@ -5,23 +7,23 @@ const MyPage = async () => {
   if (error) throw new Error('ユーザー情報を取得できませんでした')
 
   return (
-    <div className='card bg-base-300'>
-      <div className='card-body'>
-        <h1 className='card-title'>マイページ</h1>
+    <Card>
+      <Stack gap='xs'>
+        <Title order={1} size='h3'>マイページ</Title>
         {data?.currentUser ? (
           <dl className='grid gap-4 pt-2 sm:grid-cols-2'>
             <div>
-              <dt className='text-sm text-base-content/60'>名前</dt>
+              <Text component='dt' size='sm' c='dimmed'>名前</Text>
               <dd className='mt-1 break-words'>{data.currentUser.name}</dd>
             </div>
             <div>
-              <dt className='text-sm text-base-content/60'>メールアドレス</dt>
+              <Text component='dt' size='sm' c='dimmed'>メールアドレス</Text>
               <dd className='mt-1 break-all'>{data.currentUser.email}</dd>
             </div>
           </dl>
-        ) : <a href='/auth/auth_provider' className='link'>ログイン・新規登録</a>}
-      </div>
-    </div>
+        ) : <Anchor href='/auth/auth_provider'>ログイン・新規登録</Anchor>}
+      </Stack>
+    </Card>
   )
 }
 

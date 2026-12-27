@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { getCurrentUser } from '@/features/auth/api/actions'
 import MyPage from '@/features/auth/components/MyPage'
+import { render } from '@/tests/render'
 
 vi.mock('@/features/auth/api/actions', () => ({ getCurrentUser: vi.fn() }))
 
