@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { Button, Paper, SegmentedControl, Table, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -96,21 +97,19 @@ export default function DailyMarketPriceSection({
   }
 
   return (
-    <section
-      className='space-y-4 rounded-box bg-base-200 p-4'
+    <Paper
+      component='section'
+      withBorder
+      p='md'
+      className='space-y-4'
       aria-label={`${monitor.name}の日次相場`}
     >
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <h2 className='text-lg font-semibold'>日次相場</h2>
         <div className='flex gap-2'>
-          <button
-            type='button'
-            className='btn btn-sm btn-primary'
-            disabled={busy}
-            onClick={calculate}
-          >
+          <Button size='xs' disabled={busy} onClick={calculate}>
             {busy ? '集計中…' : '直近1年を集計'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -119,7 +118,7 @@ export default function DailyMarketPriceSection({
       ) : (
         <>
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-            <div className='rounded-box bg-base-100 p-4'>
+            <Paper withBorder p='md'>
               <p className='text-xs opacity-70'>直近の平均取引価格</p>
               <p className='text-2xl font-semibold'>
                 {summary.latest ? formatYen(summary.latest.averageTransactionPrice!) : '—'}
@@ -127,97 +126,82 @@ export default function DailyMarketPriceSection({
               <p className='text-xs opacity-70'>
                 {summary.latest ? `${formatDate(summary.latest.date)}の取引` : '期間内の取引なし'}
               </p>
-            </div>
-            <div className='rounded-box bg-base-100 p-4'>
+            </Paper>
+            <Paper withBorder p='md'>
               <p className='text-xs opacity-70'>期間の平均取引価格</p>
               <p className='text-2xl font-semibold'>
                 {summary.average != null ? formatYen(summary.average) : '—'}
               </p>
               <p className='text-xs opacity-70'>直近{periodLabel}・取引件数で加重</p>
-            </div>
-            <div className='rounded-box bg-base-100 p-4'>
+            </Paper>
+            <Paper withBorder p='md'>
               <p className='text-xs opacity-70'>取引件数</p>
               <p className='text-2xl font-semibold'>{summary.count}件</p>
               <p className='text-xs opacity-70'>直近{periodLabel}の合計</p>
-            </div>
+            </Paper>
           </div>
 
           <div className='flex flex-wrap items-center justify-between gap-2'>
-            <div className='join' role='group' aria-label='表示期間'>
-              {PERIODS.map(({ days, label }) => (
-                <button
-                  key={days}
-                  type='button'
-                  className={`btn join-item btn-sm ${period === days ? 'btn-primary' : 'btn-ghost'}`}
-                  aria-pressed={period === days}
-                  onClick={() => {
-                    if (days === period) return
-                    setPeriod(days)
-                    setTransactionPage(1)
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className='join' role='group' aria-label='表示形式'>
-              {(
-                [
-                  ['chart', 'グラフ'],
-                  ['table', '表'],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type='button'
-                  className={`btn join-item btn-sm ${view === value ? 'btn-primary' : 'btn-ghost'}`}
-                  aria-pressed={view === value}
-                  onClick={() => setView(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              size='xs'
+              aria-label='表示期間'
+              data={PERIODS.map(({ days, label }) => ({ value: days, label }))}
+              value={period}
+              onChange={(days) => {
+                setPeriod(days)
+                setTransactionPage(1)
+              }}
+            />
+            <SegmentedControl
+              size='xs'
+              aria-label='表示形式'
+              data={[
+                { value: 'chart', label: 'グラフ' },
+                { value: 'table', label: '表' },
+              ]}
+              value={view}
+              onChange={setView}
+            />
           </div>
 
           {view === 'chart' ? (
-            <div className='rounded-box bg-base-100 p-4'>
+            <Paper withBorder p='md'>
               {summary.count === 0 ? (
-                <p className='py-8 text-center text-sm text-base-content/70'>
+                <Text size='sm' c='dimmed' className='py-8 text-center'>
                   期間内に取引がないため、グラフはありません。
-                </p>
+                </Text>
               ) : (
                 <DailyMarketPriceChart
                   syncId={`aggregation-${monitor.id}`}
                   results={results}
                 />
               )}
-            </div>
+            </Paper>
           ) : (
-            <div className='overflow-x-auto rounded-box bg-base-100'>
-              <table className='table'>
-                <thead>
-                  <tr>
-                    <th>集計日</th>
-                    <th className='text-right'>平均取引価格</th>
-                    <th className='text-right'>取引件数</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Paper withBorder className='overflow-x-auto'>
+              <Table>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>集計日</Table.Th>
+                    <Table.Th className='text-right'>平均取引価格</Table.Th>
+                    <Table.Th className='text-right'>取引件数</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
                   {[...results].reverse().map((item) => (
-                    <tr key={item.id}>
-                      <td>{item.date}</td>
-                      <td className='text-right tabular-nums'>
+                    <Table.Tr key={item.id}>
+                      <Table.Td>{item.date}</Table.Td>
+                      <Table.Td className='text-right tabular-nums'>
                         {item.averageTransactionPrice == null
                           ? '—'
                           : formatYen(item.averageTransactionPrice)}
-                      </td>
-                      <td className='text-right tabular-nums'>{item.transactionCount}件</td>
-                    </tr>
+                      </Table.Td>
+                      <Table.Td className='text-right tabular-nums'>{item.transactionCount}件</Table.Td>
+                    </Table.Tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </Table.Tbody>
+              </Table>
+            </Paper>
           )}
 
           <div className='space-y-2'>
@@ -250,6 +234,6 @@ export default function DailyMarketPriceSection({
           </div>
         </>
       )}
-    </section>
+    </Paper>
   )
 }

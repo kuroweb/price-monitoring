@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Modal, Stack } from '@mantine/core'
+import { Button, Checkbox, Fieldset, Modal, Stack, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -106,16 +106,13 @@ function MonitorForm({ onClose, monitor, initial }: FormProps) {
       }}
     >
       <Stack gap='md'>
-        <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
-          <label className='block'>
-            名前
-            <input
-              className='input w-full'
-              maxLength={255}
-              value={input.name}
-              onChange={(event) => change({ name: event.target.value })}
-            />
-          </label>
+        <Fieldset disabled={busy} variant='unstyled' className='space-y-4 pt-4 max-sm:pt-0'>
+          <TextInput
+            label='名前'
+            maxLength={255}
+            value={input.name}
+            onChange={(event) => change({ name: event.currentTarget.value })}
+          />
           <ExtractionCriteriaFields
             required={required}
             excluded={excluded}
@@ -125,33 +122,25 @@ function MonitorForm({ onClose, monitor, initial }: FormProps) {
             onExcludedChange={setExcluded}
             onPriceChange={change}
           />
-          <label className='flex items-center gap-2'>
-            <input
-              type='checkbox'
-              className='checkbox'
-              checked={input.enabled}
-              onChange={(event) => change({ enabled: event.target.checked })}
-            />
-            最安値の変化を通知する
-          </label>
-          <label className='flex items-center gap-2'>
-            <input
-              type='checkbox'
-              className='checkbox'
-              checked={input.newestNotificationEnabled}
-              onChange={(event) => change({ newestNotificationEnabled: event.target.checked })}
-            />
-            新着を通知する
-          </label>
-        </fieldset>
+          <Checkbox
+            label='最安値の変化を通知する'
+            checked={input.enabled}
+            onChange={(event) => change({ enabled: event.currentTarget.checked })}
+          />
+          <Checkbox
+            label='新着を通知する'
+            checked={input.newestNotificationEnabled}
+            onChange={(event) => change({ newestNotificationEnabled: event.currentTarget.checked })}
+          />
+        </Fieldset>
         {error && (
-          <p role='alert' className='text-error'>
+          <Text role='alert' c='red'>
             {error}
-          </p>
+          </Text>
         )}
-        <button disabled={busy} type='submit' className='btn btn-primary w-full'>
+        <Button disabled={busy} type='submit' fullWidth>
           {busy ? '保存中…' : monitor ? '更新' : '登録'}
-        </button>
+        </Button>
       </Stack>
     </form>
   )

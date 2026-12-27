@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { NumberInput, TextInput } from '@mantine/core'
 
 type Props = {
   required: string
@@ -10,6 +10,8 @@ type Props = {
   onPriceChange: (patch: { minPrice?: number | null; maxPrice?: number | null }) => void
 }
 
+const toPrice = (value: number | string) => (value === '' ? null : Number(value))
+
 export default function ExtractionCriteriaFields({
   required,
   excluded,
@@ -19,63 +21,41 @@ export default function ExtractionCriteriaFields({
   onExcludedChange,
   onPriceChange,
 }: Props) {
-  const id = useId()
-
   return (
     <div className='grid gap-4'>
-      <div className='min-w-0 space-y-1'>
-        <label className='block font-medium' htmlFor={`${id}-required`}>必須語</label>
-        <input
-          id={`${id}-required`}
-          className='input w-full'
-          type='text'
-          placeholder='例：iPad 64GB'
-          value={required}
-          onChange={(event) => onRequiredChange(event.target.value)}
-        />
-      </div>
-      <div className='min-w-0 space-y-1'>
-        <label className='block font-medium' htmlFor={`${id}-excluded`}>除外語</label>
-        <input
-          id={`${id}-excluded`}
-          className='input w-full'
-          type='text'
-          placeholder='例：ジャンク ケース'
-          value={excluded}
-          onChange={(event) => onExcludedChange(event.target.value)}
-        />
-      </div>
+      <TextInput
+        className='min-w-0'
+        label='必須語'
+        placeholder='例：iPad 64GB'
+        value={required}
+        onChange={(event) => onRequiredChange(event.currentTarget.value)}
+      />
+      <TextInput
+        className='min-w-0'
+        label='除外語'
+        placeholder='例：ジャンク ケース'
+        value={excluded}
+        onChange={(event) => onExcludedChange(event.currentTarget.value)}
+      />
       <div className='grid min-w-0 grid-cols-2 items-end gap-3'>
-        <label className='min-w-0 space-y-1'>
-          <span className='block font-medium'>最低価格（円）</span>
-          <input
-            className='input w-full'
-            type='number'
-            min={0}
-            step={1}
-            value={minPrice ?? ''}
-            onChange={(event) =>
-              onPriceChange({
-                minPrice: event.target.value === '' ? null : Number(event.target.value),
-              })
-            }
-          />
-        </label>
-        <label className='min-w-0 space-y-1'>
-          <span className='block font-medium'>最高価格（円）</span>
-          <input
-            className='input w-full'
-            type='number'
-            min={0}
-            step={1}
-            value={maxPrice ?? ''}
-            onChange={(event) =>
-              onPriceChange({
-                maxPrice: event.target.value === '' ? null : Number(event.target.value),
-              })
-            }
-          />
-        </label>
+        <NumberInput
+          className='min-w-0'
+          label='最低価格（円）'
+          min={0}
+          allowNegative={false}
+          allowDecimal={false}
+          value={minPrice ?? ''}
+          onChange={(value) => onPriceChange({ minPrice: toPrice(value) })}
+        />
+        <NumberInput
+          className='min-w-0'
+          label='最高価格（円）'
+          min={0}
+          allowNegative={false}
+          allowDecimal={false}
+          value={maxPrice ?? ''}
+          onChange={(value) => onPriceChange({ maxPrice: toPrice(value) })}
+        />
       </div>
     </div>
   )
