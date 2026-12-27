@@ -50,6 +50,7 @@ const SORTS = [
 type Sort = MonitorCrawlResultSort
 
 const breakWord = { overflowWrap: 'break-word' } as const
+const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 
 type Props = {
   monitor: Monitor
@@ -182,7 +183,7 @@ export default function MonitorDetail({
         <SimpleGrid component='dl' cols={{ base: 1, sm: 3 }} spacing='md' mt='md' mb={0} fz='sm'>
           <div><Text component='dt' inherit c='dimmed'>必須語</Text><Text component='dd' inherit mt={4} style={breakWord}>{monitor.requiredKeywords.join('、') || '指定なし'}</Text></div>
           <div><Text component='dt' inherit c='dimmed'>除外語</Text><Text component='dd' inherit mt={4} style={breakWord}>{monitor.negativeKeywords.join('、') || '指定なし'}</Text></div>
-          <div><Text component='dt' inherit c='dimmed'>価格帯</Text><Text component='dd' inherit mt={4} style={{ fontVariantNumeric: 'tabular-nums' }}>{priceRange}</Text></div>
+          <div><Text component='dt' inherit c='dimmed'>価格帯</Text><Text component='dd' inherit mt={4} style={tabularNums}>{priceRange}</Text></div>
         </SimpleGrid>
         {(monitor.enabled || monitor.newestNotificationEnabled) && !discordConfigured && (
           <Text size='sm' c='yellow' mt='md'>Discord通知は利用できません。送信先を確認してください。</Text>

@@ -21,6 +21,7 @@ type Section = { monitor: Monitor; crawlResults: CrawlResult[] | null; summary: 
 type Props = { sections: Section[] }
 const COPY_SUFFIX = '（コピー）'
 const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
+const breakWord = { overflowWrap: 'break-word' } as const
 
 function WatchSection({ monitor, crawlResults, summary }: Section) {
   const router = useRouter()
@@ -61,7 +62,7 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
     <Flex component='section' direction='column' gap='sm' aria-label={monitor.name}>
       <Group justify='space-between' align='flex-end' gap='xs'>
         <Box miw={0}>
-          <Title order={2} size='h4' fw={600} lh={1.25} style={{ overflowWrap: 'break-word' }}>
+          <Title order={2} size='h4' fw={600} lh={1.25} style={breakWord}>
             <Anchor component={Link} href={`/product-monitoring/monitors/${monitor.id}`}>
               {monitor.name}
             </Anchor>
