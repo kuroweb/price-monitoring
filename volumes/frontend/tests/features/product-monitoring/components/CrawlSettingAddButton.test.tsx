@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -6,6 +6,7 @@ import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monit
 import type { CrawlSetting } from '@/features/product-monitoring/api/types'
 import CrawlSettingAddButton from '@/features/product-monitoring/components/CrawlSettingAddButton'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -62,7 +63,7 @@ describe('収集設定', () => {
     const user = userEvent.setup()
     render(<CrawlSettingSection crawlSetting={{ ...setting, crawlIntervalMinutes: 60 }} crawlResults={[]} />)
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '編集' }))
+    await user.click(screen.getByRole('menuitem', { name: '編集' }))
     const interval = screen.getByRole('combobox', { name: '取得間隔' })
     expect(interval).toHaveValue('60')
     await user.selectOptions(interval, '1日')
@@ -122,7 +123,7 @@ describe('収集設定', () => {
     }
     render(<CrawlSettingSection crawlSetting={source} crawlResults={[]} />)
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '複製' }))
+    await user.click(screen.getByRole('menuitem', { name: '複製' }))
     expect(screen.getByRole('heading', { name: '収集設定を追加' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone（コピー）')
     expect(screen.getByRole('textbox', { name: /必須語/ })).toHaveValue('"phone blue" A,B')
@@ -153,7 +154,7 @@ describe('収集設定', () => {
     const user = userEvent.setup()
     render(<CrawlSettingSection crawlSetting={source} crawlResults={[]} />)
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '編集' }))
+    await user.click(screen.getByRole('menuitem', { name: '編集' }))
     const required = screen.getByRole('textbox', { name: /必須語/ })
     expect(required).toHaveValue('"phone blue" A,B')
     if (addition) await user.type(required, addition)
@@ -172,7 +173,7 @@ describe('収集設定', () => {
       />,
     )
     await user.click(screen.getByRole('button', { name: 'a'.repeat(255) + 'の操作' }))
-    await user.click(screen.getByRole('button', { name: '複製' }))
+    await user.click(screen.getByRole('menuitem', { name: '複製' }))
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue(
       `${'a'.repeat(250)}（コピー）`,
     )
@@ -191,7 +192,7 @@ it('結果一覧から設定を削除すること', async () => {
     />,
   )
   await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-  await user.click(screen.getByRole('button', { name: '削除' }))
+  await user.click(screen.getByRole('menuitem', { name: '削除' }))
   await waitFor(() => expect(destroyCrawlSetting).toHaveBeenCalledWith(1))
   expect(refresh).toHaveBeenCalled()
 })

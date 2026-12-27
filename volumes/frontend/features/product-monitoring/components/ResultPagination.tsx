@@ -1,3 +1,5 @@
+import { Button } from '@mantine/core'
+
 type Props = {
   label: string
   page: number
@@ -14,32 +16,33 @@ export default function ResultPagination({ label, page, hasMore, disabled, onCha
   )
 
   return (
-    <nav className='join flex-wrap' aria-label={label}>
-      {page > 1 && (
-        <button type='button' className='btn join-item btn-sm' disabled={disabled} onClick={() => onChange(page - 1)}>
-          前へ
-        </button>
-      )}
-      {pageNumbers.map((number) => (
-        <button
-          key={number}
-          type='button'
-          className={`btn join-item btn-sm ${number === page ? 'btn-primary' : ''}`}
-          aria-label={`${number}ページ`}
-          aria-current={number === page ? 'page' : undefined}
-          disabled={disabled}
-          onClick={() => {
-            if (number !== page) onChange(number)
-          }}
-        >
-          {number}
-        </button>
-      ))}
-      {hasMore && (
-        <button type='button' className='btn join-item btn-sm' disabled={disabled} onClick={() => onChange(page + 1)}>
-          次へ
-        </button>
-      )}
+    <nav aria-label={label}>
+      <Button.Group>
+        {page > 1 && (
+          <Button variant='default' disabled={disabled} onClick={() => onChange(page - 1)}>
+            前へ
+          </Button>
+        )}
+        {pageNumbers.map((number) => (
+          <Button
+            key={number}
+            variant={number === page ? 'filled' : 'default'}
+            aria-label={`${number}ページ`}
+            aria-current={number === page ? 'page' : undefined}
+            disabled={disabled}
+            onClick={() => {
+              if (number !== page) onChange(number)
+            }}
+          >
+            {number}
+          </Button>
+        ))}
+        {hasMore && (
+          <Button variant='default' disabled={disabled} onClick={() => onChange(page + 1)}>
+            次へ
+          </Button>
+        )}
+      </Button.Group>
     </nav>
   )
 }

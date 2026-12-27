@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
+import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({
   refresh: vi.fn(),
@@ -160,13 +161,24 @@ describe('WatchTargetFormModal', () => {
     expect(refresh).not.toHaveBeenCalled()
   })
 
-  it('背景の閉じるボタンをキーボードで操作できること', async () => {
+  it('閉じて開き直すと、保存しなかった入力を捨てて対象の値から始めること', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={vi.fn()} />)
+    await user.clear(screen.getByRole('textbox', { name: '名前' }))
+    await user.type(screen.getByRole('textbox', { name: '名前' }), 'MacBook Pro')
+
+    rerender(<WatchTargetFormModal isOpen={false} mode='edit' target={target} onClose={vi.fn()} />)
+    rerender(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={vi.fn()} />)
+
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('MacBook')
+  })
+
+  it('Esc キーで保存せずにモーダルを閉じること', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
     render(<WatchTargetFormModal isOpen mode='create' onClose={onClose} />)
 
-    screen.getByRole('button', { name: '背景から閉じる' }).focus()
-    await user.keyboard('{Enter}')
+    await user.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalledOnce()
     expect(createWatchTarget).not.toHaveBeenCalled()

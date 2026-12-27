@@ -18,10 +18,10 @@ export const platformName = (platform: string | null) =>
   platform ? (platformNames[platform] ?? platform) : '未対応'
 
 export const platformColors: Record<string, string> = {
-  mercari: 'bg-red-500',
-  yahoo_auction: 'bg-yellow-600',
-  yahoo_fleamarket: 'bg-green-600',
-  janpara: 'bg-blue-500',
-  iosys: 'bg-sky-400',
-  treasure_factory: 'bg-orange-500',
+  mercari: 'red',
+  yahoo_auction: 'yellow',
+  yahoo_fleamarket: 'green',
+  janpara: 'blue',
+  iosys: 'cyan',
+  treasure_factory: 'orange',
 }

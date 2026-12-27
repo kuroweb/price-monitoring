@@ -1,10 +1,11 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
+import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -56,7 +57,7 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     mount()
     await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
-    await userEvent.click(screen.getByRole('button', { name: '削除' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: '削除' }))
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining(target))
     expect(remove).not.toHaveBeenCalled()
   })
@@ -65,7 +66,7 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     vi.mocked(remove).mockResolvedValueOnce({ data: null, error: null, status: 200 })
     mount()
     await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
-    await userEvent.click(screen.getByRole('button', { name: '削除' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(remove).toHaveBeenCalledExactlyOnceWith(1))
   })
   it('処理中の再操作を防ぎ、失敗後に再操作できること', async () => {
@@ -79,10 +80,10 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     )
     mount()
     await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
-    const button = screen.getByRole('button', { name: '削除' })
-    await userEvent.click(button)
-    expect(button).toBeDisabled()
+    await userEvent.click(screen.getByRole('menuitem', { name: '削除' }))
     await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
+    const button = screen.getByRole('menuitem', { name: '削除' })
+    expect(button).toBeDisabled()
     await userEvent.click(button)
     expect(remove).toHaveBeenCalledExactlyOnceWith(1)
     await act(async () => reject(new Error('offline')))
