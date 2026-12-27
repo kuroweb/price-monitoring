@@ -1,4 +1,4 @@
-import { NumberInput, TextInput } from '@mantine/core'
+import { NumberInput, SimpleGrid, TextInput } from '@mantine/core'
 
 type Props = {
   required: string
@@ -33,7 +33,7 @@ export default function RetentionCriteriaFields({
         value={excluded}
         onChange={(event) => onExcludedChange(event.target.value)}
       />
-      <div className='grid gap-3 sm:grid-cols-2'>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='sm'>
         <NumberInput
           label='最低価格（円）'
           min={0}
@@ -48,7 +48,7 @@ export default function RetentionCriteriaFields({
           value={maxPrice ?? ''}
           onChange={(value) => onPriceChange({ maxPrice: value === '' ? null : Number(value) })}
         />
-      </div>
+      </SimpleGrid>
     </>
   )
 }

@@ -1,0 +1,17 @@
+.results {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  list-style: none;
+
+  & > li {
+    flex: none;
+    width: 160px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 40em) {
+  .results > li {
+    width: 176px;
+  }
+}

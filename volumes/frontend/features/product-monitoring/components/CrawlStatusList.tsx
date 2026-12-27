@@ -1,4 +1,4 @@
-import { Badge, Text } from '@mantine/core'
+import { Badge, Flex, Text } from '@mantine/core'
 
 import type { CrawlStatus } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
@@ -31,14 +31,14 @@ export default function CrawlStatusList({ crawlStatuses, showPastFailures = fals
     return <Text size='sm' c='dimmed'>まだ取得していません。</Text>
 
   return (
-    <ul className='space-y-1 text-sm' aria-label='取得の状況'>
+    <Flex component='ul' direction='column' gap={4} m={0} p={0} fz='sm' style={{ listStyle: 'none' }} aria-label='取得の状況'>
       {crawlStatuses.map((status) => {
         const [color, label] = statusBadge(status)
         const failedAt = status.failing || showPastFailures ? status.lastFailedAt : null
         return (
-          <li key={status.platform} className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
+          <Flex component='li' key={status.platform} wrap='wrap' align='baseline' columnGap='xs' rowGap={4}>
             <Badge size='sm' color={color}>{label}</Badge>
-            <span className='font-medium'>{platformName(status.platform)}</span>
+            <Text span inherit fw={500}>{platformName(status.platform)}</Text>
             <Text span inherit c='dimmed'>
               最終成功 {status.lastSucceededAt ? formatDateTime(status.lastSucceededAt) : 'なし'}
             </Text>
@@ -47,9 +47,9 @@ export default function CrawlStatusList({ crawlStatuses, showPastFailures = fals
                 {status.failing ? '最後の失敗' : '前回の失敗'} {formatDateTime(failedAt)}
               </Text>
             )}
-          </li>
+          </Flex>
         )
       })}
-    </ul>
+    </Flex>
   )
 }

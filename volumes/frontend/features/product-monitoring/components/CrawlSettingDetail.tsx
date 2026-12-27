@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { Anchor, Breadcrumbs, Button, NativeSelect, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Box, Breadcrumbs, Button, Group, NativeSelect, Paper, SegmentedControl, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import Link from 'next/link'
 
 import type {
@@ -84,92 +84,100 @@ export default function CrawlSettingDetail({
           </Text>
         </Breadcrumbs>
       </nav>
-      <Title order={1} size='h3' className='break-words'>
+      <Title order={1} size='h3' style={{ overflowWrap: 'break-word' }}>
         {crawlSetting.name}
       </Title>
       <Paper
         component='section'
         withBorder
         p='md'
-        className='space-y-4'
         aria-label={crawlSetting.name}
       >
-        <div className='flex flex-wrap items-center justify-between gap-3'>
-          <div>
-            <Text size='sm' c='dimmed'>
-              {crawlSetting.enabled ? '有効' : '無効'}・サイト{crawlSetting.platforms.length}件・検索結果URL{crawlSetting.searchUrls.length}件・{counts.all}件
-            </Text>
-          </div>
-          <div className='flex gap-2'>
-            <Button variant='subtle' size='xs' onClick={() => setEditing(true)}>
-              設定を編集
-            </Button>
-            <Button size='xs' disabled={busy} onClick={() => sync(crawlSetting.id)}>
-              {busy ? '取得中…' : '取得して保存'}
-            </Button>
-          </div>
-        </div>
-        <div className='space-y-2'>
-          <Title order={2} size='h5'>取得の状況</Title>
-          <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} showPastFailures />
-        </div>
-        {crawlResults.length === 0 ? (
-          <Text size='sm'>収集結果はありません。「取得して保存」で取得してください。</Text>
-        ) : (
-          <>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <SegmentedControl
-                aria-label='販売状態'
-                data={STATUS_FILTERS.map(([value, label]) => ({
-                  value,
-                  label: (
-                    <>
-                      {label}
-                      <Text span inherit fw={400} ml={6} className='tabular-nums'>{counts[value]}</Text>
-                    </>
-                  ),
-                }))}
-                value={statusFilter}
-                onChange={(value) => {
-                  setStatusFilter(value)
-                  setSelectedPage(1)
-                }}
-              />
-              <NativeSelect
-                aria-label='並び順'
-                data={SORTS.map(([value, label]) => ({ value, label }))}
-                value={sort}
-                onChange={(event) => {
-                  setSort(event.target.value as Sort)
-                  setSelectedPage(1)
-                }}
-              />
+        <Stack gap='md'>
+          <Group justify='space-between' gap='sm'>
+            <div>
+              <Text size='sm' c='dimmed'>
+                {crawlSetting.enabled ? '有効' : '無効'}・サイト{crawlSetting.platforms.length}件・検索結果URL{crawlSetting.searchUrls.length}件・{counts.all}件
+              </Text>
             </div>
-            {visibleResults.length === 0 ? (
-              <Text size='sm'>該当する収集結果はありません。</Text>
-            ) : (
-              <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'>
-                {visibleResults.map((item) => (
-                  <li key={item.id} className='min-w-0'>
-                    <CrawlResultCard
-                      crawlResult={item}
-                      disabled={busy}
-                      onExclude={exclude}
-                      onExcludeSeller={excludeSeller}
-                      onDelete={remove}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            <ResultPagination label='収集結果のページ' page={page} hasMore={page < lastPage} onChange={setSelectedPage} />
-          </>
-        )}
-        <CrawlSettingFormModal
-          opened={editing}
-          setting={crawlSetting}
-          onClose={() => setEditing(false)}
-        />
+            <Group gap='xs' wrap='nowrap'>
+              <Button variant='subtle' size='xs' onClick={() => setEditing(true)}>
+                設定を編集
+              </Button>
+              <Button size='xs' disabled={busy} onClick={() => sync(crawlSetting.id)}>
+                {busy ? '取得中…' : '取得して保存'}
+              </Button>
+            </Group>
+          </Group>
+          <Stack gap='xs'>
+            <Title order={2} size='h5'>取得の状況</Title>
+            <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} showPastFailures />
+          </Stack>
+          {crawlResults.length === 0 ? (
+            <Text size='sm'>収集結果はありません。「取得して保存」で取得してください。</Text>
+          ) : (
+            <>
+              <Group justify='space-between' gap='xs'>
+                <SegmentedControl
+                  aria-label='販売状態'
+                  data={STATUS_FILTERS.map(([value, label]) => ({
+                    value,
+                    label: (
+                      <>
+                        {label}
+                        <Text span inherit fw={400} ml={6} style={{ fontVariantNumeric: 'tabular-nums' }}>{counts[value]}</Text>
+                      </>
+                    ),
+                  }))}
+                  value={statusFilter}
+                  onChange={(value) => {
+                    setStatusFilter(value)
+                    setSelectedPage(1)
+                  }}
+                />
+                <NativeSelect
+                  aria-label='並び順'
+                  data={SORTS.map(([value, label]) => ({ value, label }))}
+                  value={sort}
+                  onChange={(event) => {
+                    setSort(event.target.value as Sort)
+                    setSelectedPage(1)
+                  }}
+                />
+              </Group>
+              {visibleResults.length === 0 ? (
+                <Text size='sm'>該当する収集結果はありません。</Text>
+              ) : (
+                <SimpleGrid
+                  renderRoot={(props) => <ul {...props} />}
+                  cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}
+                  spacing='sm'
+                  m={0}
+                  p={0}
+                  style={{ listStyle: 'none' }}
+                >
+                  {visibleResults.map((item) => (
+                    <Box component='li' key={item.id} miw={0}>
+                      <CrawlResultCard
+                        crawlResult={item}
+                        disabled={busy}
+                        onExclude={exclude}
+                        onExcludeSeller={excludeSeller}
+                        onDelete={remove}
+                      />
+                    </Box>
+                  ))}
+                </SimpleGrid>
+              )}
+              <ResultPagination label='収集結果のページ' page={page} hasMore={page < lastPage} onChange={setSelectedPage} />
+            </>
+          )}
+          <CrawlSettingFormModal
+            opened={editing}
+            setting={crawlSetting}
+            onClose={() => setEditing(false)}
+          />
+        </Stack>
       </Paper>
     </Stack>
   )
