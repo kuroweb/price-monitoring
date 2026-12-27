@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { Button } from '@mantine/core'
+
 import WatchTargetFormModal from './WatchTargetFormModal'
 
 const WatchTargetAddButton = () => {
@@ -9,9 +11,9 @@ const WatchTargetAddButton = () => {
 
   return (
     <>
-      <button type='button' className='btn' onClick={() => setIsOpen(true)}>
+      <Button variant='default' onClick={() => setIsOpen(true)}>
         収集設定を追加
-      </button>
+      </Button>
       <WatchTargetFormModal isOpen={isOpen} onClose={() => setIsOpen(false)} mode='create' />
     </>
   )

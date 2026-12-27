@@ -1,10 +1,11 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
+import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))

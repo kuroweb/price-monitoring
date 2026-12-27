@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+import { Button } from '@mantine/core'
+
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
 
@@ -14,9 +16,9 @@ const EditWatchTargetButton = ({ target }: Props) => {
 
   return (
     <>
-      <button className='btn' onClick={() => setIsOpen(true)}>
+      <Button variant='default' onClick={() => setIsOpen(true)}>
         編集
-      </button>
+      </Button>
       <WatchTargetFormModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
