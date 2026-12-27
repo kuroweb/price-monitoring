@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Page from '@/app/product-monitoring/monitors/page'
@@ -11,6 +11,7 @@ import {
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import type { Monitor } from '@/features/product-monitoring/api/types'
+import { render } from '@/tests/render'
 
 vi.mock('@/components/layouts/Layout', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
 vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))

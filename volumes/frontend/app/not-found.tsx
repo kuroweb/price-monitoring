@@ -1,3 +1,4 @@
+import { Button } from '@mantine/core'
 import Link from 'next/link'
 
 import Layout from '@/components/layouts/Layout'
@@ -9,7 +10,7 @@ export default function NotFound() {
         <div className='card-body'>
           <h1 className='card-title'>ページが見つかりません</h1>
           <p>URLをご確認ください。</p>
-          <Link href='/product-monitoring/monitors' className='btn'>モニターへ戻る</Link>
+          <Button component={Link} href='/product-monitoring/monitors'>モニターへ戻る</Button>
         </div>
       </div>
     </Layout>
