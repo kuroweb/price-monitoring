@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMonitorCrawlResults, createExcludedListing } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
+import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -85,7 +86,7 @@ describe('商品モニタリング詳細', () => {
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'listing-1' }))
     expect(refresh).toHaveBeenCalled()
   })
@@ -153,7 +154,7 @@ describe('商品モニタリング詳細', () => {
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(showNotification).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
   })

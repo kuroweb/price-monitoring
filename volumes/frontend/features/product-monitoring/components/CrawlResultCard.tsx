@@ -1,5 +1,6 @@
-import type { KeyboardEvent } from 'react'
+'use client'
 
+import { ActionIcon, Badge, Card, Center, Menu } from '@mantine/core'
 import NextImage from 'next/image'
 
 import MoreIcon from '@/components/ui/MoreIcon'
@@ -14,11 +15,6 @@ interface Props {
   onExclude?: (item: CrawlResult) => void
   onExcludeSeller?: (item: CrawlResult) => void
   onDelete?: (item: CrawlResult) => void
-}
-
-// メニューはフォーカスがある間だけ開くので、Esc ではフォーカスを外して閉じる
-const closeOnEscape = (event: KeyboardEvent<HTMLButtonElement>) => {
-  if (event.key === 'Escape') event.currentTarget.blur()
 }
 
 const dateLabel = (item: CrawlResult) => {
@@ -42,9 +38,8 @@ export default function CrawlResultCard({
   const search = variant === 'search'
 
   return (
-    <article className='card h-full overflow-hidden bg-base-100 shadow-md'>
-      {/* 狭いカードでは「…」メニューが画像より縦に長いので、画像の枠で切らずカードの枠まで出す */}
-      <figure className={`relative aspect-square overflow-visible ${search && !item.thumbnailUrl ? 'bg-base-300' : 'bg-white'}`}>
+    <Card component='article' shadow='sm' padding={0} h='100%'>
+      <Card.Section component='figure' pos='relative' className='aspect-square' bg={search && !item.thumbnailUrl ? 'dark.5' : 'white'}>
         <a
           href={item.productUrl}
           target='_blank'
@@ -61,63 +56,46 @@ export default function CrawlResultCard({
               className={`object-contain p-2 ${item.sold ? 'opacity-50' : ''}`}
             />
           ) : (
-            <span className={`flex h-full items-center justify-center text-xs ${search ? 'text-base-content/65' : 'bg-base-200 opacity-60'}`}>
+            <Center h='100%' fz='xs' c='dimmed' bg={search ? undefined : 'dark.6'}>
               画像なし
-            </span>
+            </Center>
           )}
         </a>
-        <span
-          className={`badge badge-sm absolute top-2 left-2 border-0 text-black ${platformColors[item.platform] ?? 'badge-neutral'}`}
-        >
+        <Badge size='sm' color={platformColors[item.platform] ?? 'gray'} pos='absolute' top={8} left={8}>
           {platformName(item.platform)}
-        </span>
+        </Badge>
         {item.sold && (
-          <span className='badge badge-sm badge-neutral absolute bottom-2 left-2 font-semibold'>
+          <Badge size='sm' color='gray' pos='absolute' bottom={8} left={8}>
             売り切れ
-          </span>
+          </Badge>
         )}
         {(onExclude || excludeSeller || onDelete) && (
-          <div className='dropdown dropdown-bottom dropdown-end absolute top-1 right-1'>
-            <button
-              type='button'
-              aria-label={`${item.name}の操作`}
-              className='btn btn-square btn-ghost btn-sm bg-base-100/80'
-              onKeyDown={closeOnEscape}
-            >
-              <MoreIcon />
-            </button>
-            <ul className='menu dropdown-content invisible pointer-events-none [.dropdown:focus-within_&]:visible [.dropdown:focus-within_&]:pointer-events-auto z-1 w-max rounded-box border border-base-300 bg-base-100 p-2 shadow-lg'>
+          <Menu position='bottom-end'>
+            <Menu.Target>
+              <ActionIcon variant='default' aria-label={`${item.name}の操作`} pos='absolute' top={4} right={4}>
+                <MoreIcon />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
               {onExclude && (
-                <li>
-                  <button type='button' disabled={disabled} onKeyDown={closeOnEscape} onClick={() => onExclude(item)}>
-                    除外
-                  </button>
-                </li>
+                <Menu.Item disabled={disabled} onClick={() => onExclude(item)}>
+                  除外
+                </Menu.Item>
               )}
               {excludeSeller && (
-                <li>
-                  <button type='button' disabled={disabled} onKeyDown={closeOnEscape} onClick={() => excludeSeller(item)}>
-                    出品者を除外
-                  </button>
-                </li>
+                <Menu.Item disabled={disabled} onClick={() => excludeSeller(item)}>
+                  出品者を除外
+                </Menu.Item>
               )}
               {onDelete && (
-                <li>
-                  <button
-                    type='button'
-                    className='text-error'
-                    disabled={disabled}
-                    onKeyDown={closeOnEscape}
-                    onClick={() => onDelete(item)}
-                  >
-                    削除
-                  </button>
-                </li>
+                <Menu.Item color='red' disabled={disabled} onClick={() => onDelete(item)}>
+                  削除
+                </Menu.Item>
               )}
-            </ul>
-          </div>
+            </Menu.Dropdown>
+          </Menu>
         )}
-      </figure>
+      </Card.Section>
       <a
         href={item.productUrl}
         target='_blank'
@@ -131,6 +109,6 @@ export default function CrawlResultCard({
         )}
         {date && <p className='text-xs opacity-60'>{date}</p>}
       </a>
-    </article>
+    </Card>
   )
 }

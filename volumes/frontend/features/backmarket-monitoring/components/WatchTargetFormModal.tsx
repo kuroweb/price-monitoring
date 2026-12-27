@@ -2,17 +2,11 @@
 
 import { useEffect, useState } from 'react'
 
-import { Button, Checkbox, NativeSelect, Text, TextInput, Textarea } from '@mantine/core'
+import { Button, Checkbox, Modal, NativeSelect, Stack, Text, TextInput, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 
-import {
-  ScrollableModal,
-  ScrollableModalBody,
-  ScrollableModalFooter,
-  ScrollableModalForm,
-} from '@/components/ui/ScrollableModalBox'
 import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, CreateWatchTargetData } from '@/features/backmarket-monitoring/api/types'
 import {
@@ -49,7 +43,9 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     },
   })
 
+  // 閉じる transition の間も中身が見えるので、入力は閉じたときでなく開いたときに戻す
   useEffect(() => {
+    if (!isOpen) return
     reset({
       name: target?.name || '',
       sellerUrl: target?.sellerUrl || '',
@@ -57,7 +53,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       enabled: target?.enabled ?? true,
       crawlIntervalMinutes: target?.crawlIntervalMinutes ?? DEFAULT_CRAWL_INTERVAL_MINUTES,
     })
-  }, [reset, target])
+  }, [isOpen, reset, target])
 
   const [error, setError] = useState('')
 
@@ -104,13 +100,14 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   }
 
   return (
-    <ScrollableModal
-      open={isOpen}
-      title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
+    <Modal
+      opened={isOpen}
       onClose={close}
+      title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
+      closeButtonProps={{ 'aria-label': '閉じる' }}
     >
-      <ScrollableModalForm onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
-        <ScrollableModalBody>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+        <Stack gap='md'>
           <fieldset disabled={isSubmitting} className='space-y-4 pt-4 max-sm:pt-0'>
             <TextInput label='名前' {...register('name', { required: true })} />
             <TextInput
@@ -135,18 +132,16 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
             <Checkbox label='有効' {...register('enabled')} />
           </fieldset>
           {error && (
-            <Text role='alert' c='red' className='pt-3'>
+            <Text role='alert' c='red'>
               {error}
             </Text>
           )}
-        </ScrollableModalBody>
-        <ScrollableModalFooter>
           <Button disabled={isSubmitting} type='submit' fullWidth>
             {isSubmitting ? '保存中…' : mode === 'create' ? '登録' : '更新'}
           </Button>
-        </ScrollableModalFooter>
-      </ScrollableModalForm>
-    </ScrollableModal>
+        </Stack>
+      </form>
+    </Modal>
   )
 }
 

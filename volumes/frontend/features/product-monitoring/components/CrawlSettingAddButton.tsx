@@ -16,7 +16,7 @@ export default function CrawlSettingAddButton({
       <button type='button' className={className} onClick={() => setOpen(true)}>
         収集設定を追加
       </button>
-      {open && <CrawlSettingFormModal onClose={() => setOpen(false)} />}
+      <CrawlSettingFormModal opened={open} onClose={() => setOpen(false)} />
     </>
   )
 }

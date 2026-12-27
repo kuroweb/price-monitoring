@@ -57,7 +57,10 @@ page と component は、api のうち server action と型だけを使う。HTT
 ## 読み込み中とモーダル
 
 - 画面の読み込み中は、機能ごとの `app/<機能>/loading.tsx` で、Layout・タブと `components/ui/PageLoading.tsx` を出す。
-- モーダルは `components/ui/ScrollableModalBox.tsx` の `ScrollableModal` で開く。`<dialog>` の `showModal` で開くので、フォーカスがモーダルの中に留まり、Esc で閉じる。失敗はトーストでなく、モーダルの中に `role='alert'` で出す。
+- モーダルは Mantine の `Modal` で開く。フォーカスがモーダルの中に留まり、Esc と背景のクリックで閉じ、閉じた後は開いたボタンへフォーカスが戻る。閉じるボタンには `closeButtonProps` で `aria-label='閉じる'` を付ける。
+- `Modal` は閉じている間も描いておき、`opened` で開閉する。`opened` を true にして描き始めると、閉じた後にフォーカスが戻らない。フォームの入力の状態は `Modal` の中の component に持たせると、閉じると消え、開くたびに初期値から始まる。例は `MonitorFormModal.tsx` である。
+- 失敗はトーストでなく、モーダルの中に `role='alert'` で出す。
+- 行やカードの操作は、Mantine の `Menu` に `ActionIcon` の「…」ボタンを付けて出す。例は `components/ui/SettingRowMenu.tsx` である。
 
 ## テスト
 
