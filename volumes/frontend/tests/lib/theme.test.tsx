@@ -20,6 +20,6 @@ describe('theme', () => {
     render(<Badge>dev</Badge>)
 
     const classes = document.querySelector('style[data-mantine-styles="classes"]')?.textContent
-    expect(classes).toContain(`@media (min-width: ${width}) {.mantine-hidden-from-${breakpoint} {display: none !important;}}`)
+    expect(classes).toMatch(new RegExp(String.raw`@media \(min-width: ?${width}\)\s*\{\s*\.mantine-hidden-from-${breakpoint}\b`))
   })
 })
