@@ -115,9 +115,7 @@ describe('日次相場', () => {
       />,
     )
     expect(screen.getByText('直近の平均取引価格').parentElement).toHaveTextContent('¥30011/2の取引')
-    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent(
-      '2件',
-    )
+    expect(screen.getByText('直近30日の合計').parentElement).toHaveTextContent('取引件数2件')
     await user.click(screen.getByRole('radio', { name: '表' }))
     const rows = screen.getAllByRole('row')
     expect(rows[1]).toHaveTextContent('2026-11-02¥3002件')
@@ -178,7 +176,7 @@ describe('日次相場', () => {
 
     expect(heading).toHaveTextContent('直近1年・2件')
     expect(screen.getByText('直近1年・取引件数で加重')).toBeInTheDocument()
-    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent('31件')
+    expect(screen.getByText('直近1年の合計').parentElement).toHaveTextContent('取引件数31件')
   })
 
   it('半年を選ぶと直近182日の日次相場と取引を表示すること', async () => {
@@ -209,7 +207,7 @@ describe('日次相場', () => {
 
     expect(screen.getByRole('heading', { name: /取引/ })).toHaveTextContent('直近半年・2件')
     expect(screen.getByText('直近半年・取引件数で加重')).toBeInTheDocument()
-    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent('182件')
+    expect(screen.getByText('直近半年の合計').parentElement).toHaveTextContent('取引件数182件')
   })
 
   it('取引を新しい順に12件ずつ切り替え、表示期間を変えると1ページ目に戻る', async () => {
@@ -264,9 +262,7 @@ describe('日次相場', () => {
         transactions={null}
       />,
     )
-    expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent(
-      '1件',
-    )
+    expect(screen.getByText('直近30日の合計').parentElement).toHaveTextContent('取引件数1件')
     expect(
       screen.getByText('取引を取得できませんでした。再読み込みしてください。'),
     ).toBeInTheDocument()
