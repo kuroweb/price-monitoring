@@ -44,7 +44,9 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     },
   })
 
+  // 閉じる transition の間も中身が見えるので、入力は閉じたときでなく開いたときに戻す
   useEffect(() => {
+    if (!isOpen) return
     reset({
       name: target?.name || '',
       sellerUrl: target?.sellerUrl || '',
@@ -52,7 +54,7 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       enabled: target?.enabled ?? true,
       crawlIntervalMinutes: target?.crawlIntervalMinutes ?? DEFAULT_CRAWL_INTERVAL_MINUTES,
     })
-  }, [reset, target])
+  }, [isOpen, reset, target])
 
   const [error, setError] = useState('')
 
