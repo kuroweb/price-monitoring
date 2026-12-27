@@ -11,7 +11,7 @@ const MyPage = async () => {
       <Stack gap='xs'>
         <Title order={1} size='h3'>マイページ</Title>
         {data?.currentUser ? (
-          <Flex component='dl' direction={{ base: 'column', sm: 'row' }} gap='md' m={0} pt={8}>
+          <Flex component='dl' direction={{ base: 'column', sm: 'row' }} gap='md' m={0} pt='xs'>
             <Box flex={1} miw={0}>
               <Text component='dt' size='sm' c='dimmed'>名前</Text>
               <Text component='dd' mt={4} style={{ overflowWrap: 'break-word' }}>{data.currentUser.name}</Text>
