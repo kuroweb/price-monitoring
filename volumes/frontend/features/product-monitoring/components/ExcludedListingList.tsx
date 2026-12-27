@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Anchor, Button } from '@mantine/core'
+import { Anchor, Box, Button, Flex, Image, Paper, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -45,26 +45,35 @@ export default function ExcludedListingList({ excludedListings }: Props) {
   }
 
   return (
-    <div className='space-y-4'>
-      <p className='text-sm opacity-80'>
+    <Stack gap='md'>
+      <Text size='sm' c='dimmed'>
         収集結果の「除外」で外した出品です。同じ出品は、どの収集設定で集めたものも表示・通知・集計から外れます。
-      </p>
+      </Text>
       {excludedListings.length === 0 ? (
-        <div>除外した出品はまだありません。</div>
+        <Text>除外した出品はまだありません。</Text>
       ) : (
-        <ul className='space-y-2'>
+        <Flex component='ul' direction='column' gap='xs' m={0} p={0} style={{ listStyle: 'none' }}>
           {excludedListings.map((listing) => (
-            <li key={listing.id} className='flex items-center gap-3'>
-              <span className={`relative size-10 shrink-0 overflow-hidden rounded ${listing.thumbnailUrl ? 'bg-white' : 'bg-(--mantine-color-dark-5)'}`}>
+            <Flex key={listing.id} component='li' align='center' gap='sm'>
+              <Paper
+                component='span'
+                pos='relative'
+                w={40}
+                h={40}
+                flex='none'
+                radius='sm'
+                bg={listing.thumbnailUrl ? 'white' : 'dark.5'}
+                style={{ overflow: 'hidden' }}
+              >
                 {listing.thumbnailUrl && (
-                  <NextImage src={listing.thumbnailUrl} alt='' fill sizes='40px' className='object-contain' />
+                  <Image component={NextImage} src={listing.thumbnailUrl} alt='' fill sizes='40px' fit='contain' />
                 )}
-              </span>
-              <span className='min-w-0 flex-1'>
+              </Paper>
+              <Box miw={0} flex={1}>
                 {listing.productUrl ? (
                   <Anchor
                     size='sm'
-                    className='line-clamp-1'
+                    lineClamp={1}
                     href={listing.productUrl}
                     target='_blank'
                     rel='noopener noreferrer'
@@ -73,24 +82,26 @@ export default function ExcludedListingList({ excludedListings }: Props) {
                     {label(listing)}
                   </Anchor>
                 ) : (
-                  <span className='line-clamp-1 break-all text-sm'>{label(listing)}</span>
+                  <Text size='sm' lineClamp={1} style={{ wordBreak: 'break-all' }}>
+                    {label(listing)}
+                  </Text>
                 )}
-                <span className='text-xs opacity-60'>{platformName(listing.platform)}</span>
-              </span>
+                <Text size='xs' c='dimmed'>{platformName(listing.platform)}</Text>
+              </Box>
               <Button
                 variant='subtle'
                 size='xs'
-                className='shrink-0'
+                flex='none'
                 disabled={busy}
                 aria-label={`${label(listing)}の除外を取り消す`}
                 onClick={() => restore(listing)}
               >
                 取り消す
               </Button>
-            </li>
+            </Flex>
           ))}
-        </ul>
+        </Flex>
       )}
-    </div>
+    </Stack>
   )
 }
