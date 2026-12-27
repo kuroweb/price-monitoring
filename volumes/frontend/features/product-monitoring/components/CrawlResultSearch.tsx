@@ -3,16 +3,23 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import {
+  Box,
   Button,
   Divider,
+  Fieldset,
+  Flex,
+  Grid,
+  Group,
   NativeSelect,
   NumberInput,
   Paper,
   SegmentedControl,
+  SimpleGrid,
   Stack,
   Text,
   TextInput,
   Title,
+  VisuallyHidden,
 } from '@mantine/core'
 
 import { searchCrawlResults } from '@/features/product-monitoring/api/actions'
@@ -75,16 +82,16 @@ function filterLabels({ negativeKeywords, minPrice, maxPrice }: ExtractionCriter
 
 function CriteriaSummary({ label, values }: { label: string; values: string[] }) {
   return (
-    <div className='flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm'>
+    <Flex wrap='wrap' align='center' columnGap='xs' rowGap={6} fz='sm'>
       <Text span inherit c='dimmed'>{label}</Text>
-      <ul className='flex min-w-0 flex-wrap gap-1.5'>
+      <Flex component='ul' wrap='wrap' gap={6} miw={0} m={0} p={0} style={{ listStyle: 'none' }}>
         {values.map((value) => (
-          <Paper key={value} component='li' withBorder px='xs' py={4} fz='xs' className='max-w-full wrap-anywhere'>
+          <Paper key={value} component='li' withBorder px='xs' py={4} fz='xs' maw='100%' style={{ overflowWrap: 'anywhere' }}>
             {value}
           </Paper>
         ))}
-      </ul>
-    </div>
+      </Flex>
+    </Flex>
   )
 }
 
@@ -186,7 +193,7 @@ export default function CrawlResultSearch() {
 
   return (
     <Stack>
-      <div className='max-w-3xl space-y-3'>
+      <Stack gap='sm' maw='48rem'>
         <Title order={1} size='h3'>収集結果を検索</Title>
         <form
           aria-label='検索条件'
@@ -195,74 +202,92 @@ export default function CrawlResultSearch() {
             void search(input, displayed?.saleStatus ?? 'all', displayed?.sort ?? 'newest', 1)
           }}
         >
-          <fieldset disabled={pending} className='grid min-w-0 gap-3'>
-            <div className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2'>
-              <div className='min-w-0'>
-                <TextInput
-                  size='md'
-                  aria-label='必須語'
-                  placeholder='例：iPad 64GB'
-                  aria-describedby='search-keyword-help'
-                  value={input.required}
-                  onChange={(event) => change({ required: event.target.value })}
-                />
-                <span id='search-keyword-help' className='sr-only'>
-                  スペースで区切った語句をすべて含む商品を検索します。
-                </span>
-              </div>
-              <Button type='submit' size='md' px='sm' className='sm:min-w-24'>検索</Button>
-              <Button
-                size='md'
-                px='sm'
-                variant={filtersOpen ? 'light' : 'default'}
-                ref={filterToggleRef}
-                aria-expanded={filtersOpen}
-                aria-controls='search-optional-filters'
-                onClick={() => setFiltersOpen(!filtersOpen)}
-                onKeyDown={filtersOpen ? dismissFilters : undefined}
-              >
-                絞り込み
-              </Button>
-            </div>
-            <fieldset id='search-optional-filters' className='min-w-0' disabled={!filtersOpen} hidden={!filtersOpen}>
-              <Paper withBorder className='space-y-3 p-3 sm:p-4'>
-                <div className='grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]'>
+          <Fieldset disabled={pending} variant='unstyled' m={0} miw={0}>
+            <Stack gap='sm'>
+              <Group align='flex-start' gap='xs' wrap='nowrap'>
+                <Box flex={1} miw={0}>
                   <TextInput
-                    className='col-span-2 min-w-0 sm:col-span-1'
                     size='md'
-                    label='除外語'
-                    placeholder='例：ジャンク ケース'
-                    value={input.excluded}
-                    onChange={(event) => change({ excluded: event.target.value })}
-                    onKeyDown={dismissFilters}
+                    aria-label='必須語'
+                    placeholder='例：iPad 64GB'
+                    aria-describedby='search-keyword-help'
+                    value={input.required}
+                    onChange={(event) => change({ required: event.target.value })}
                   />
-                  {PRICE_FIELDS.map(([field, label]) => (
-                    <NumberInput
-                      key={field}
-                      className='min-w-0'
-                      size='md'
-                      label={label}
-                      min={0}
-                      step={1}
-                      value={input[field] ?? ''}
-                      onChange={(value) => change({ [field]: typeof value === 'number' ? value : null })}
-                      onKeyDown={dismissFilters}
-                    />
-                  ))}
-                </div>
-                <Button type='submit' size='sm' variant='outline' onKeyDown={dismissFilters}>
-                  絞り込んで検索
+                  <VisuallyHidden id='search-keyword-help'>
+                    スペースで区切った語句をすべて含む商品を検索します。
+                  </VisuallyHidden>
+                </Box>
+                <Button type='submit' size='md' px='sm' miw={{ sm: 96 }}>検索</Button>
+                <Button
+                  size='md'
+                  px='sm'
+                  variant={filtersOpen ? 'light' : 'default'}
+                  ref={filterToggleRef}
+                  aria-expanded={filtersOpen}
+                  aria-controls='search-optional-filters'
+                  onClick={() => setFiltersOpen(!filtersOpen)}
+                  onKeyDown={filtersOpen ? dismissFilters : undefined}
+                >
+                  絞り込み
                 </Button>
-              </Paper>
-            </fieldset>
-          </fieldset>
+              </Group>
+              <Fieldset
+                id='search-optional-filters'
+                variant='unstyled'
+                m={0}
+                miw={0}
+                disabled={!filtersOpen}
+                hidden={!filtersOpen}
+              >
+                <Paper withBorder p={{ base: 'sm', sm: 'md' }}>
+                  <Stack gap='sm'>
+                    <Grid gap='sm'>
+                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                        <TextInput
+                          size='md'
+                          label='除外語'
+                          placeholder='例：ジャンク ケース'
+                          value={input.excluded}
+                          onChange={(event) => change({ excluded: event.target.value })}
+                          onKeyDown={dismissFilters}
+                        />
+                      </Grid.Col>
+                      {PRICE_FIELDS.map(([field, label]) => (
+                        <Grid.Col key={field} span={{ base: 6, sm: 3 }}>
+                          <NumberInput
+                            size='md'
+                            label={label}
+                            min={0}
+                            step={1}
+                            value={input[field] ?? ''}
+                            onChange={(value) => change({ [field]: typeof value === 'number' ? value : null })}
+                            onKeyDown={dismissFilters}
+                          />
+                        </Grid.Col>
+                      ))}
+                    </Grid>
+                    <Button
+                      type='submit'
+                      size='sm'
+                      variant='outline'
+                      style={{ alignSelf: 'flex-start' }}
+                      onKeyDown={dismissFilters}
+                    >
+                      絞り込んで検索
+                    </Button>
+                  </Stack>
+                </Paper>
+              </Fieldset>
+            </Stack>
+          </Fieldset>
         </form>
         {showDraftFilters && <CriteriaSummary label='未送信の絞り込み' values={draftFilters} />}
-      </div>
+      </Stack>
       {(displayed || loading || error) && <Divider />}
       {(displayed || loading || error) && (
-        <section className='space-y-3' aria-label='検索結果'>
-          <header className='flex flex-wrap items-center justify-between gap-3'>
+        <Flex component='section' direction='column' gap='sm' aria-label='検索結果'>
+          <Flex component='header' wrap='wrap' align='center' justify='space-between' gap='sm'>
             <Title order={2} size='h4'>検索結果</Title>
             {displayed && (
               <Button
@@ -273,12 +298,12 @@ export default function CrawlResultSearch() {
                 この条件でモニターを作成
               </Button>
             )}
-          </header>
+          </Flex>
           {loading && <Text role='status' size='sm' c='dimmed'>検索中…</Text>}
           {error && <Text role='alert' size='sm' c='red'>{error}</Text>}
           {displayed && appliedLabels.length > 0 && <CriteriaSummary label='適用中' values={appliedLabels} />}
           {displayed && (
-            <div className='flex flex-wrap items-center justify-between gap-2'>
+            <Group justify='space-between' gap='xs'>
               <SegmentedControl
                 aria-label='販売状態'
                 data={STATUS_FILTERS.map(([value, label]) => ({ value, label }))}
@@ -295,7 +320,7 @@ export default function CrawlResultSearch() {
                   displayed.input, displayed.saleStatus, event.target.value as MonitorCrawlResultSort, 1,
                 )}
               />
-            </div>
+            </Group>
           )}
           {displayed && (
             <>
@@ -306,9 +331,16 @@ export default function CrawlResultSearch() {
                   </Text>
                 </Paper>
               ) : (
-                <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'>
+                <SimpleGrid
+                  renderRoot={(props) => <ul {...props} />}
+                  cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}
+                  spacing='sm'
+                  m={0}
+                  p={0}
+                  style={{ listStyle: 'none' }}
+                >
                   {displayed.results.crawlResults.map((item) => (
-                    <li key={item.id} className='min-w-0'>
+                    <Box component='li' key={item.id} miw={0}>
                       <CrawlResultCard
                         crawlResult={item}
                         variant='search'
@@ -317,9 +349,9 @@ export default function CrawlResultSearch() {
                         onExcludeSeller={excludeSeller}
                         onDelete={remove}
                       />
-                    </li>
+                    </Box>
                   ))}
-                </ul>
+                </SimpleGrid>
               )}
               <ResultPagination
                 label='検索結果のページ'
@@ -340,7 +372,7 @@ export default function CrawlResultSearch() {
               />
             </>
           )}
-        </section>
+        </Flex>
       )}
     </Stack>
   )

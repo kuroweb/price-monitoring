@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 
-import { Card, Divider, Stack, Title } from '@mantine/core'
+import { Card, Divider, Group, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -27,10 +27,10 @@ const Page = async () => {
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       <Card>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
+        <Group justify='space-between' gap='xs'>
           <Title order={1} size='h3'>収集設定</Title>
           <CrawlSettingAddButton />
-        </div>
+        </Group>
         <Stack gap='lg' pt='md'>
           {crawlSettings.length === 0 && (
             <div>

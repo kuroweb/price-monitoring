@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Anchor, Badge, Text, Title } from '@mantine/core'
+import { Anchor, Badge, Flex, Group, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -19,6 +19,7 @@ import CrawlSettingFormModal from '@/features/product-monitoring/components/Craw
 import { useCrawlResultActions } from '../hooks/useCrawlResultActions'
 
 import CrawlResultCard from './CrawlResultCard'
+import classes from './CrawlSettingSection.module.css'
 import CrawlStatusList from './CrawlStatusList'
 
 const PREVIEW_COUNT = 8
@@ -77,17 +78,17 @@ export default function CrawlSettingSection({
   }
 
   return (
-    <section className='space-y-3' aria-label={crawlSetting.name}>
-      <div className='flex flex-wrap items-end justify-between gap-2'>
-        <div className='flex flex-wrap items-center gap-2'>
+    <Flex component='section' direction='column' gap='sm' aria-label={crawlSetting.name}>
+      <Group justify='space-between' align='flex-end' gap='xs'>
+        <Group gap='xs'>
           <Title order={2} size='h4'>
             <Anchor component={Link} href={href} inherit c='bright' underline='hover'>
               {crawlSetting.name}
             </Anchor>
           </Title>
           {stalled && <Badge color='red'>取得が止まっています</Badge>}
-        </div>
-        <div className='flex gap-1'>
+        </Group>
+        <Group gap={4} wrap='nowrap'>
           <SettingRowMenu
             name={crawlSetting.name}
             deleting={deleting}
@@ -102,15 +103,15 @@ export default function CrawlSettingSection({
             }
             onDestroy={destroy}
           />
-        </div>
-      </div>
+        </Group>
+      </Group>
       <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} />
       {crawlResults.length === 0 ? (
         <Text size='sm' c='dimmed'>収集結果はありません。</Text>
       ) : (
-        <ul className='flex snap-x gap-3 overflow-x-auto pb-2'>
+        <Flex component='ul' gap='sm' m={0} p={0} pb='xs' className={classes.results}>
           {crawlResults.slice(0, PREVIEW_COUNT).map((item) => (
-            <li key={item.id} className='w-40 shrink-0 snap-start sm:w-44'>
+            <li key={item.id}>
               <CrawlResultCard
                 crawlResult={item}
                 disabled={busy}
@@ -120,7 +121,7 @@ export default function CrawlSettingSection({
               />
             </li>
           ))}
-        </ul>
+        </Flex>
       )}
       <CrawlSettingFormModal
         opened={modalOpened}
@@ -128,6 +129,6 @@ export default function CrawlSettingSection({
         initial={modal.initial}
         onClose={() => setModalOpened(false)}
       />
-    </section>
+    </Flex>
   )
 }

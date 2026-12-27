@@ -40,7 +40,7 @@ export default function CrawlResultCard({
   const search = variant === 'search'
 
   return (
-    <Card component='article' shadow='sm' padding={0} h='100%'>
+    <Card component='article' shadow='sm' padding={0} h='100%' withBorder>
       <Card.Section
         component='figure'
         pos='relative'
