@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
+import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@/features/backmarket-monitoring/api/actions', () => ({

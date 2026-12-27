@@ -21,7 +21,8 @@ const COPY_SUFFIX = '（コピー）'
 
 function WatchSection({ monitor, crawlResults, summary }: Section) {
   const router = useRouter()
-  const [modal, setModal] = useState<{ monitor?: Monitor; initial?: MonitorInput } | null>(null)
+  const [modal, setModal] = useState<{ monitor?: Monitor; initial?: MonitorInput }>({})
+  const [modalOpened, setModalOpened] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const deletingRef = useRef(false)
   const { busy, exclude, excludeSeller, remove } = useCrawlResultActions()
@@ -48,6 +49,11 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
     }
   }
 
+  const openModal = (value: { monitor?: Monitor; initial?: MonitorInput }) => {
+    setModal(value)
+    setModalOpened(true)
+  }
+
   return (
     <section className='min-w-0 space-y-3' aria-label={monitor.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
@@ -58,8 +64,8 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
             </Anchor>
           </h2>
         </div>
-        <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => setModal({ monitor })}
-          onDuplicate={() => setModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
+        <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => openModal({ monitor })}
+          onDuplicate={() => openModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
           onDestroy={destroy} />
       </div>
       <dl className='grid grid-cols-2 gap-4'>
@@ -94,7 +100,7 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
           </ol>
         </div>
       )}
-      {modal && <MonitorFormModal monitor={modal.monitor} initial={modal.initial} onClose={() => setModal(null)} />}
+      <MonitorFormModal opened={modalOpened} monitor={modal.monitor} initial={modal.initial} onClose={() => setModalOpened(false)} />
     </section>
   )
 }
@@ -119,7 +125,7 @@ export default function MonitorList({ sections }: Props) {
           ))}
         </Stack>
       )}
-      {adding && <MonitorFormModal onClose={() => setAdding(false)} />}
+      <MonitorFormModal opened={adding} onClose={() => setAdding(false)} />
     </>
   )
 }

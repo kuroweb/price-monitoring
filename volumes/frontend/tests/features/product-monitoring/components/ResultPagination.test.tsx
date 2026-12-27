@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import ResultPagination from '@/features/product-monitoring/components/ResultPagination'
+import { render } from '@/tests/render'
 
 describe('ResultPagination', () => {
   it('今のページを無効表示にせず選択中として出し、押しても移動しないこと', async () => {

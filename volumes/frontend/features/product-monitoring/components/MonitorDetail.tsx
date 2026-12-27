@@ -231,7 +231,7 @@ export default function MonitorDetail({
           transactions={transactions}
         />
       )}
-      {editing && <MonitorFormModal monitor={monitor} onClose={() => setEditing(false)} />}
+      <MonitorFormModal opened={editing} monitor={monitor} onClose={() => setEditing(false)} />
     </div>
   )
 }

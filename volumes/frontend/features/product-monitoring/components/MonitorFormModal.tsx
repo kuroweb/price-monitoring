@@ -2,16 +2,10 @@
 
 import { useRef, useState } from 'react'
 
-import { Button, Checkbox, Fieldset, Text, TextInput } from '@mantine/core'
+import { Button, Checkbox, Fieldset, Modal, Stack, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  ScrollableModal,
-  ScrollableModalBody,
-  ScrollableModalFooter,
-  ScrollableModalForm,
-} from '@/components/ui/ScrollableModalBox'
 import {
   createMonitor,
   updateMonitor,
@@ -23,17 +17,28 @@ import type {
 import ExtractionCriteriaFields from '@/features/product-monitoring/components/ExtractionCriteriaFields'
 import { formatWords, words } from '@/features/product-monitoring/lib/words'
 
-type Props = {
+type FormProps = {
   onClose: () => void
   monitor?: Monitor
   initial?: MonitorInput
 }
 
-export default function MonitorFormModal({
-  onClose,
-  monitor,
-  initial,
-}: Props) {
+type Props = FormProps & { opened: boolean }
+
+export default function MonitorFormModal({ opened, onClose, monitor, initial }: Props) {
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={monitor ? 'モニターを更新' : 'モニターを追加'}
+      closeButtonProps={{ 'aria-label': '閉じる' }}
+    >
+      <MonitorForm onClose={onClose} monitor={monitor} initial={initial} />
+    </Modal>
+  )
+}
+
+function MonitorForm({ onClose, monitor, initial }: FormProps) {
   const router = useRouter()
   const values = monitor ?? initial
   const [input, setInput] = useState<MonitorInput>(() => ({
@@ -94,56 +99,49 @@ export default function MonitorFormModal({
   }
 
   return (
-    <ScrollableModal
-      title={monitor ? 'モニターを更新' : 'モニターを追加'}
-      onClose={onClose}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submit()
+      }}
     >
-      <ScrollableModalForm
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-      >
-        <ScrollableModalBody>
-          <Fieldset disabled={busy} variant='unstyled' className='space-y-4 pt-4 max-sm:pt-0'>
-            <TextInput
-              label='名前'
-              maxLength={255}
-              value={input.name}
-              onChange={(event) => change({ name: event.currentTarget.value })}
-            />
-            <ExtractionCriteriaFields
-              required={required}
-              excluded={excluded}
-              minPrice={input.minPrice}
-              maxPrice={input.maxPrice}
-              onRequiredChange={setRequired}
-              onExcludedChange={setExcluded}
-              onPriceChange={change}
-            />
-            <Checkbox
-              label='最安値の変化を通知する'
-              checked={input.enabled}
-              onChange={(event) => change({ enabled: event.currentTarget.checked })}
-            />
-            <Checkbox
-              label='新着を通知する'
-              checked={input.newestNotificationEnabled}
-              onChange={(event) => change({ newestNotificationEnabled: event.currentTarget.checked })}
-            />
-          </Fieldset>
-          {error && (
-            <Text role='alert' c='red' className='pt-3'>
-              {error}
-            </Text>
-          )}
-        </ScrollableModalBody>
-        <ScrollableModalFooter>
-          <Button disabled={busy} type='submit' fullWidth>
-            {busy ? '保存中…' : monitor ? '更新' : '登録'}
-          </Button>
-        </ScrollableModalFooter>
-      </ScrollableModalForm>
-    </ScrollableModal>
+      <Stack gap='md'>
+        <Fieldset disabled={busy} variant='unstyled' className='space-y-4 pt-4 max-sm:pt-0'>
+          <TextInput
+            label='名前'
+            maxLength={255}
+            value={input.name}
+            onChange={(event) => change({ name: event.currentTarget.value })}
+          />
+          <ExtractionCriteriaFields
+            required={required}
+            excluded={excluded}
+            minPrice={input.minPrice}
+            maxPrice={input.maxPrice}
+            onRequiredChange={setRequired}
+            onExcludedChange={setExcluded}
+            onPriceChange={change}
+          />
+          <Checkbox
+            label='最安値の変化を通知する'
+            checked={input.enabled}
+            onChange={(event) => change({ enabled: event.currentTarget.checked })}
+          />
+          <Checkbox
+            label='新着を通知する'
+            checked={input.newestNotificationEnabled}
+            onChange={(event) => change({ newestNotificationEnabled: event.currentTarget.checked })}
+          />
+        </Fieldset>
+        {error && (
+          <Text role='alert' c='red'>
+            {error}
+          </Text>
+        )}
+        <Button disabled={busy} type='submit' fullWidth>
+          {busy ? '保存中…' : monitor ? '更新' : '登録'}
+        </Button>
+      </Stack>
+    </form>
   )
 }

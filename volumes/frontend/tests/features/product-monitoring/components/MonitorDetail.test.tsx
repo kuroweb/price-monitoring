@@ -86,7 +86,7 @@ describe('商品モニタリング詳細', () => {
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'listing-1' }))
     expect(refresh).toHaveBeenCalled()
   })
@@ -154,7 +154,7 @@ describe('商品モニタリング詳細', () => {
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(showNotification).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
   })

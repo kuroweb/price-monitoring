@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultCard from '@/features/product-monitoring/components/CrawlResultCard'
+import { render } from '@/tests/render'
 
 const result: CrawlResult = {
   id: 10,
@@ -25,27 +26,32 @@ const result: CrawlResult = {
 }
 
 describe('CrawlResultCard', () => {
-  it('「…」のメニューは Esc でフォーカスを外して閉じること', async () => {
+  it('「…」のメニューは Esc で閉じ、開いたボタンへフォーカスを戻すこと', async () => {
     const user = userEvent.setup()
     render(<CrawlResultCard crawlResult={result} onExclude={vi.fn()} onExcludeSeller={vi.fn()} onDelete={vi.fn()} />)
     const trigger = screen.getByRole('button', { name: 'Phone blueの操作' })
 
     await user.click(trigger)
-    expect(trigger).toHaveFocus()
+    expect(screen.getByRole('menu')).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(trigger).not.toHaveFocus()
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
 
     await user.click(trigger)
-    await user.tab()
-    expect(screen.getByRole('button', { name: '除外' })).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('menuitem', { name: '除外' })).toHaveFocus()
     await user.keyboard('{Escape}')
-    expect(document.activeElement).toBe(document.body)
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
   })
 
-  it('メニューの削除を他の項目と同じメニュー項目として出すこと', () => {
+  it('メニューの削除を他の項目と同じメニュー項目として出すこと', async () => {
+    const user = userEvent.setup()
     render(<CrawlResultCard crawlResult={result} onExclude={vi.fn()} onExcludeSeller={vi.fn()} onDelete={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: '削除' })).not.toHaveClass('btn')
-    expect(screen.getByRole('button', { name: '出品者を除外' })).not.toHaveClass('btn')
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+
+    expect(screen.getByRole('menuitem', { name: '削除' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: '出品者を除外' })).toBeInTheDocument()
   })
 })
