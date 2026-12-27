@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { Anchor, Badge, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -73,12 +74,12 @@ export default function CrawlSettingSection({
     <section className='space-y-3' aria-label={crawlSetting.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div className='flex flex-wrap items-center gap-2'>
-          <h2 className='text-lg font-semibold leading-tight'>
-            <Link className='link-hover' href={href}>
+          <Title order={2} size='h4'>
+            <Anchor component={Link} href={href} inherit c='bright' underline='hover'>
               {crawlSetting.name}
-            </Link>
-          </h2>
-          {stalled && <span className='badge badge-error'>取得が止まっています</span>}
+            </Anchor>
+          </Title>
+          {stalled && <Badge color='red'>取得が止まっています</Badge>}
         </div>
         <div className='flex gap-1'>
           <SettingRowMenu
@@ -99,7 +100,7 @@ export default function CrawlSettingSection({
       </div>
       <CrawlStatusList crawlStatuses={crawlSetting.crawlStatuses} />
       {crawlResults.length === 0 ? (
-        <p className='text-sm opacity-70'>収集結果はありません。</p>
+        <Text size='sm' c='dimmed'>収集結果はありません。</Text>
       ) : (
         <ul className='flex snap-x gap-3 overflow-x-auto pb-2'>
           {crawlResults.slice(0, PREVIEW_COUNT).map((item) => (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -6,6 +6,7 @@ import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monit
 import type { CrawlSetting } from '@/features/product-monitoring/api/types'
 import CrawlSettingAddButton from '@/features/product-monitoring/components/CrawlSettingAddButton'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Card } from '@mantine/core'
 import { notFound } from 'next/navigation'
 
 import Layout from '@/components/layouts/Layout'
@@ -22,23 +22,12 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   return (
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <nav className='breadcrumbs p-0 text-sm text-base-content/65' aria-label='パンくずリスト'>
-            <ul>
-              <li>
-                <Link href='/product-monitoring/crawl-settings'>収集設定</Link>
-              </li>
-              <li aria-current='page'>{settingResponse.data.name}</li>
-            </ul>
-          </nav>
-          <h1 className='card-title break-words'>{settingResponse.data.name}</h1>
-          <CrawlSettingDetail
-            crawlSetting={settingResponse.data}
-            crawlResults={resultsResponse.data.crawlResults ?? []}
-          />
-        </div>
-      </div>
+      <Card>
+        <CrawlSettingDetail
+          crawlSetting={settingResponse.data}
+          crawlResults={resultsResponse.data.crawlResults ?? []}
+        />
+      </Card>
     </Layout>
   )
 }

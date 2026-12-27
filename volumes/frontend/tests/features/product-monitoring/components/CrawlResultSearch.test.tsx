@@ -1,5 +1,5 @@
 import { notifications } from '@mantine/notifications'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -13,6 +13,7 @@ import {
 } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultSearch from '@/features/product-monitoring/components/CrawlResultSearch'
+import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
@@ -167,7 +168,7 @@ it('必須語が空でも、閉じた絞り込みを検索に使える', async (
   await user.click(screen.getByRole('button', { name: '検索' }))
   const results = within(await screen.findByRole('region', { name: '検索結果' }))
   const applied = await results.findByText('適用中')
-  expect(applied.compareDocumentPosition(results.getByRole('group', { name: '販売状態' }))).toBe(
+  expect(applied.compareDocumentPosition(results.getByRole('radiogroup', { name: '販売状態' }))).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING,
   )
   expect(results.getByText('除外：ジャンク')).toBeInTheDocument()
@@ -196,9 +197,9 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
 
   await user.click(screen.getByRole('button', { name: '検索' }))
   const results = within(await screen.findByRole('region', { name: '検索結果' }))
-  expect(results.getByRole('button', { name: /^すべて$/ })).toHaveAttribute('aria-pressed', 'true')
-  expect(results.getByRole('button', { name: /^販売中$/ })).toBeInTheDocument()
-  expect(results.getByRole('button', { name: /^売り切れ$/ })).toBeInTheDocument()
+  expect(results.getByRole('radio', { name: /^すべて$/ })).toBeChecked()
+  expect(results.getByRole('radio', { name: /^販売中$/ })).toBeInTheDocument()
+  expect(results.getByRole('radio', { name: /^売り切れ$/ })).toBeInTheDocument()
   expect(results.getByText('販売中の出品')).toBeInTheDocument()
   expect(results.getByText('状態不明の出品')).toBeInTheDocument()
   expect(results.getByText('売り切れの出品')).toBeInTheDocument()
@@ -210,18 +211,18 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
     saleStatus: 'all', sort: 'newest', page: 2,
   })
 
-  await user.click(results.getByRole('button', { name: '売り切れ' }))
+  await user.click(results.getByRole('radio', { name: '売り切れ' }))
   expect(await results.findByText('売り切れの出品')).toBeInTheDocument()
   expect(results.queryByText('売り切れの2ページ目')).not.toBeInTheDocument()
   expect(results.queryByText('販売中の出品')).not.toBeInTheDocument()
   expect(results.queryByText('状態不明の出品')).not.toBeInTheDocument()
-  expect(results.getByRole('button', { name: '売り切れ' })).toHaveAttribute('aria-pressed', 'true')
+  expect(results.getByRole('radio', { name: '売り切れ' })).toBeChecked()
   expect(searchCrawlResults).toHaveBeenLastCalledWith({
     requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
     saleStatus: 'sold', sort: 'newest', page: 1,
   })
 
-  await user.click(results.getByRole('button', { name: '販売中' }))
+  await user.click(results.getByRole('radio', { name: '販売中' }))
   expect(await results.findByText('販売中の出品')).toBeInTheDocument()
   expect(results.queryByText('状態不明の出品')).not.toBeInTheDocument()
   expect(results.queryByText('売り切れの出品')).not.toBeInTheDocument()
@@ -230,7 +231,7 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
     saleStatus: 'on_sale', sort: 'newest', page: 1,
   })
 
-  await user.click(results.getByRole('button', { name: 'すべて' }))
+  await user.click(results.getByRole('radio', { name: 'すべて' }))
   expect(await results.findByText('売り切れの出品')).toBeInTheDocument()
   expect(results.getByText('販売中の出品')).toBeInTheDocument()
   expect(results.getByText('状態不明の出品')).toBeInTheDocument()
@@ -289,9 +290,9 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     await user.type(screen.getByLabelText(/最低価格/), '1000')
     await user.click(screen.getByRole('button', { name: '絞り込んで検索' }))
     const results = within(await screen.findByRole('region', { name: '検索結果' }))
-    await user.click(results.getByRole('button', { name: '売り切れ' }))
+    await user.click(results.getByRole('radio', { name: '売り切れ' }))
     await waitFor(() => {
-      expect(results.getByRole('button', { name: '売り切れ' })).toHaveAttribute('aria-pressed', 'true')
+      expect(results.getByRole('radio', { name: '売り切れ' })).toBeChecked()
     })
     await user.selectOptions(results.getByLabelText('並び順'), 'price_desc')
     await waitFor(() => expect(results.getByLabelText('並び順')).toHaveValue('price_desc'))
@@ -450,9 +451,9 @@ it('検索条件とページをアドレスに残し、再読み込み後も同�
   await user.type(screen.getByLabelText(/最低価格/), '1000')
   await user.click(screen.getByRole('button', { name: '絞り込んで検索' }))
   const results = within(await screen.findByRole('region', { name: '検索結果' }))
-  await user.click(results.getByRole('button', { name: '売り切れ' }))
+  await user.click(results.getByRole('radio', { name: '売り切れ' }))
   await waitFor(() => {
-    expect(results.getByRole('button', { name: '売り切れ' })).toHaveAttribute('aria-pressed', 'true')
+    expect(results.getByRole('radio', { name: '売り切れ' })).toBeChecked()
   })
   await user.selectOptions(results.getByLabelText('並び順'), 'price_desc')
   await waitFor(() => expect(results.getByLabelText('並び順')).toHaveValue('price_desc'))
@@ -492,18 +493,18 @@ it('検索条件とページをアドレスに残し、再読み込み後も同�
   expect(await screen.findByText('iPad Pro')).toBeInTheDocument()
   expect(screen.getByLabelText(/必須語/)).toHaveValue(required)
   expect(screen.getByLabelText('除外語')).toHaveValue('ジャンク')
-  expect(screen.getByLabelText(/最低価格/)).toHaveValue(1000)
-  expect(screen.getByLabelText(/最高価格/)).toHaveValue(null)
+  expect(screen.getByLabelText(/最低価格/)).toHaveValue('1000')
+  expect(screen.getByLabelText(/最高価格/)).toHaveValue('')
   const restoredResults = within(screen.getByRole('region', { name: '検索結果' }))
   expect(restoredResults.getByText('必須："iPad Pro" 64GB')).toBeInTheDocument()
   expect(restoredResults.getByText('除外：ジャンク')).toBeInTheDocument()
-  expect(restoredResults.getByRole('button', { name: '売り切れ' })).toHaveAttribute('aria-pressed', 'true')
+  expect(restoredResults.getByRole('radio', { name: '売り切れ' })).toBeChecked()
   expect(restoredResults.getByLabelText('並び順')).toHaveValue('price_desc')
   expect(restoredResults.getByRole('button', { name: '2ページ' })).toHaveAttribute('aria-current', 'page')
   expect(searchCrawlResults).toHaveBeenCalledTimes(1)
   expect(searchCrawlResults).toHaveBeenCalledWith(searched)
 
-  await user.click(restoredResults.getByRole('button', { name: 'すべて' }))
+  await user.click(restoredResults.getByRole('radio', { name: 'すべて' }))
   await waitFor(() => {
     const params = latestParams(restored.onUrlUpdate)
     expect(params.has('sale_status')).toBe(false)
@@ -536,6 +537,6 @@ it('価格 0 とページは初期値ではないので再読み込みで同じ�
     sort: 'newest',
     page: 3,
   })
-  expect(screen.getByLabelText(/最低価格/)).toHaveValue(0)
+  expect(screen.getByLabelText(/最低価格/)).toHaveValue('0')
   expect(screen.getByRole('button', { name: '3ページ' })).toHaveAttribute('aria-current', 'page')
 })
