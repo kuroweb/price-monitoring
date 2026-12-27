@@ -106,7 +106,7 @@ function MonitorForm({ onClose, monitor, initial }: FormProps) {
       }}
     >
       <Stack gap='md'>
-        <Fieldset disabled={busy} variant='unstyled' pt={{ base: 0, sm: 'md' }}>
+        <Fieldset disabled={busy} variant='unstyled' m={0} pt={{ base: 0, sm: 'md' }}>
           <Stack gap='md'>
             <TextInput
               label='名前'

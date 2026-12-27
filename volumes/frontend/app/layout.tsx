@@ -1,9 +1,10 @@
+import '@mantine/core/styles.layer.css'
+import '@mantine/notifications/styles.layer.css'
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 import { type Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
-import './globals.css'
 import { theme } from '@/lib/theme'
 
 const composeProjectName = process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME
