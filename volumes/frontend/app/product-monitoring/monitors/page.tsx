@@ -38,7 +38,7 @@ const Page = async ({
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       {resolvedSearchParams.auth_error === '1' && <AuthenticationError />}
-      <Card padding='lg'>
+      <Card>
         <MonitorList sections={sections} />
       </Card>
     </Layout>

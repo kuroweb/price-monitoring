@@ -44,7 +44,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   return (
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
-      <Card padding='lg'>
+      <Card>
         <MonitorDetail
           monitor={monitor}
           crawlResults={resultsResponse?.data?.crawlResults ?? null}
