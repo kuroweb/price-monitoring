@@ -1,3 +1,5 @@
+import { Badge, Text } from '@mantine/core'
+
 import type { CrawlStatus } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
 
@@ -12,10 +14,10 @@ const formatDateTime = (value: string) =>
   })
 
 const statusBadge = (status: CrawlStatus) => {
-  if (status.stalled) return ['badge-error', '長く成功していません']
-  if (status.failing) return ['badge-warning', '失敗中']
-  if (status.lastSucceededAt) return ['badge-success', '成功']
-  return ['badge-ghost', '未取得']
+  if (status.stalled) return ['red', '長く成功していません']
+  if (status.failing) return ['yellow', '失敗中']
+  if (status.lastSucceededAt) return ['green', '成功']
+  return ['gray', '未取得']
 }
 
 interface Props {
@@ -26,24 +28,24 @@ interface Props {
 
 export default function CrawlStatusList({ crawlStatuses, showPastFailures = false }: Props) {
   if (crawlStatuses.length === 0)
-    return <p className='text-sm opacity-70'>まだ取得していません。</p>
+    return <Text size='sm' c='dimmed'>まだ取得していません。</Text>
 
   return (
     <ul className='space-y-1 text-sm' aria-label='取得の状況'>
       {crawlStatuses.map((status) => {
-        const [badgeClass, label] = statusBadge(status)
+        const [color, label] = statusBadge(status)
         const failedAt = status.failing || showPastFailures ? status.lastFailedAt : null
         return (
           <li key={status.platform} className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
-            <span className={`badge badge-sm ${badgeClass}`}>{label}</span>
+            <Badge size='sm' color={color}>{label}</Badge>
             <span className='font-medium'>{platformName(status.platform)}</span>
-            <span className='opacity-70'>
+            <Text span inherit c='dimmed'>
               最終成功 {status.lastSucceededAt ? formatDateTime(status.lastSucceededAt) : 'なし'}
-            </span>
+            </Text>
             {failedAt && (
-              <span className={status.failing ? 'text-error' : 'opacity-70'}>
+              <Text span inherit c={status.failing ? 'red' : 'dimmed'}>
                 {status.failing ? '最後の失敗' : '前回の失敗'} {formatDateTime(failedAt)}
-              </span>
+              </Text>
             )}
           </li>
         )

@@ -2,6 +2,19 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
+import {
+  Button,
+  Divider,
+  NativeSelect,
+  NumberInput,
+  Paper,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
+
 import { searchCrawlResults } from '@/features/product-monitoring/api/actions'
 import type {
   ExtractionCriteria,
@@ -63,12 +76,12 @@ function filterLabels({ negativeKeywords, minPrice, maxPrice }: ExtractionCriter
 function CriteriaSummary({ label, values }: { label: string; values: string[] }) {
   return (
     <div className='flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm'>
-      <span className='text-base-content/65'>{label}</span>
+      <Text span inherit c='dimmed'>{label}</Text>
       <ul className='flex min-w-0 flex-wrap gap-1.5'>
         {values.map((value) => (
-          <li key={value} className='max-w-full rounded-box bg-base-200 px-2 py-1 text-xs wrap-anywhere'>
+          <Paper key={value} component='li' withBorder px='xs' py={4} fz='xs' className='max-w-full wrap-anywhere'>
             {value}
-          </li>
+          </Paper>
         ))}
       </ul>
     </div>
@@ -172,9 +185,9 @@ export default function CrawlResultSearch() {
   const pending = loading || busy
 
   return (
-    <>
+    <Stack>
       <div className='max-w-3xl space-y-3'>
-        <h1 className='card-title'>収集結果を検索</h1>
+        <Title order={1} size='h3'>収集結果を検索</Title>
         <form
           aria-label='検索条件'
           onSubmit={(event) => {
@@ -185,11 +198,9 @@ export default function CrawlResultSearch() {
           <fieldset disabled={pending} className='grid min-w-0 gap-3'>
             <div className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2'>
               <div className='min-w-0'>
-                <label htmlFor='search-keywords' className='sr-only'>必須語</label>
-                <input
-                  id='search-keywords'
-                  className='input h-11 w-full text-base sm:text-sm'
-                  type='text'
+                <TextInput
+                  size='md'
+                  aria-label='必須語'
                   placeholder='例：iPad 64GB'
                   aria-describedby='search-keyword-help'
                   value={input.required}
@@ -199,10 +210,11 @@ export default function CrawlResultSearch() {
                   スペースで区切った語句をすべて含む商品を検索します。
                 </span>
               </div>
-              <button type='submit' className='btn btn-primary h-11 px-3 sm:min-w-24'>検索</button>
-              <button
-                type='button'
-                className={`btn h-11 gap-1.5 px-3 ${filtersOpen ? 'btn-active' : ''}`}
+              <Button type='submit' size='md' px='sm' className='sm:min-w-24'>検索</Button>
+              <Button
+                size='md'
+                px='sm'
+                variant={filtersOpen ? 'light' : 'default'}
                 ref={filterToggleRef}
                 aria-expanded={filtersOpen}
                 aria-controls='search-optional-filters'
@@ -210,102 +222,89 @@ export default function CrawlResultSearch() {
                 onKeyDown={filtersOpen ? dismissFilters : undefined}
               >
                 絞り込み
-              </button>
+              </Button>
             </div>
             <fieldset id='search-optional-filters' className='min-w-0' disabled={!filtersOpen} hidden={!filtersOpen}>
-              <div className='space-y-3 rounded-box bg-base-200 p-3 sm:p-4'>
+              <Paper withBorder className='space-y-3 p-3 sm:p-4'>
                 <div className='grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]'>
-                  <label className='col-span-2 min-w-0 space-y-1 sm:col-span-1'>
-                    <span className='block text-sm font-medium'>除外語</span>
-                    <input
-                      className='input w-full text-base sm:text-sm'
-                      type='text'
-                      placeholder='例：ジャンク ケース'
-                      value={input.excluded}
-                      onChange={(event) => change({ excluded: event.target.value })}
+                  <TextInput
+                    className='col-span-2 min-w-0 sm:col-span-1'
+                    size='md'
+                    label='除外語'
+                    placeholder='例：ジャンク ケース'
+                    value={input.excluded}
+                    onChange={(event) => change({ excluded: event.target.value })}
+                    onKeyDown={dismissFilters}
+                  />
+                  {PRICE_FIELDS.map(([field, label]) => (
+                    <NumberInput
+                      key={field}
+                      className='min-w-0'
+                      size='md'
+                      label={label}
+                      min={0}
+                      step={1}
+                      value={input[field] ?? ''}
+                      onChange={(value) => change({ [field]: typeof value === 'number' ? value : null })}
                       onKeyDown={dismissFilters}
                     />
-                  </label>
-                  {PRICE_FIELDS.map(([field, label]) => (
-                    <label key={field} className='min-w-0 space-y-1'>
-                      <span className='block text-sm font-medium'>{label}</span>
-                      <input
-                        className='input w-full text-base sm:text-sm'
-                        type='number'
-                        min={0}
-                        step={1}
-                        value={input[field] ?? ''}
-                        onChange={(event) => change({ [field]: event.target.value === '' ? null : event.target.valueAsNumber })}
-                        onKeyDown={dismissFilters}
-                      />
-                    </label>
                   ))}
                 </div>
-                <button type='submit' className='btn btn-sm btn-primary btn-outline text-base-content' onKeyDown={dismissFilters}>
+                <Button type='submit' size='sm' variant='outline' onKeyDown={dismissFilters}>
                   絞り込んで検索
-                </button>
-              </div>
+                </Button>
+              </Paper>
             </fieldset>
           </fieldset>
         </form>
         {showDraftFilters && <CriteriaSummary label='未送信の絞り込み' values={draftFilters} />}
       </div>
+      {(displayed || loading || error) && <Divider />}
       {(displayed || loading || error) && (
-        <section className='space-y-3 border-t border-base-content/15 pt-4' aria-label='検索結果'>
+        <section className='space-y-3' aria-label='検索結果'>
           <header className='flex flex-wrap items-center justify-between gap-3'>
-            <h2 className='text-lg font-semibold'>検索結果</h2>
+            <Title order={2} size='h4'>検索結果</Title>
             {displayed && (
-              <button
-                type='button'
-                className='btn btn-outline btn-primary h-auto min-h-10 py-2 whitespace-normal text-base-content'
+              <Button
+                variant='outline'
                 disabled={pending}
                 onClick={() => setCreatingMonitor(true)}
               >
                 この条件でモニターを作成
-              </button>
+              </Button>
             )}
           </header>
-          {loading && <p role='status' className='text-sm text-base-content/70'>検索中…</p>}
-          {error && <p role='alert' className='text-sm text-error'>{error}</p>}
+          {loading && <Text role='status' size='sm' c='dimmed'>検索中…</Text>}
+          {error && <Text role='alert' size='sm' c='red'>{error}</Text>}
           {displayed && appliedLabels.length > 0 && <CriteriaSummary label='適用中' values={appliedLabels} />}
           {displayed && (
             <div className='flex flex-wrap items-center justify-between gap-2'>
-              <div className='join' role='group' aria-label='販売状態'>
-                {STATUS_FILTERS.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type='button'
-                    className={`btn join-item btn-sm ${displayed.saleStatus === value ? 'btn-primary' : 'btn-ghost'}`}
-                    aria-pressed={displayed.saleStatus === value}
-                    disabled={pending}
-                    onClick={() => {
-                      if (value === displayed.saleStatus) return
-                      void search(displayed.input, value, displayed.sort, 1)
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <select
-                className='select select-sm w-auto'
+              <SegmentedControl
+                aria-label='販売状態'
+                data={STATUS_FILTERS.map(([value, label]) => ({ value, label }))}
+                value={displayed.saleStatus}
+                disabled={pending}
+                onChange={(value) => void search(displayed.input, value, displayed.sort, 1)}
+              />
+              <NativeSelect
                 aria-label='並び順'
+                data={SORTS.map(([value, label]) => ({ value, label }))}
                 value={displayed.sort}
                 disabled={pending}
                 onChange={(event) => void search(
                   displayed.input, displayed.saleStatus, event.target.value as MonitorCrawlResultSort, 1,
                 )}
-              >
-                {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
+              />
             </div>
           )}
           {displayed && (
             <>
               {displayed.results.crawlResults.length === 0 ? (
-                <p className='rounded-box bg-base-200 px-3 py-6 text-center text-sm text-base-content/70'>
-                  該当する収集結果はありません。
-                </p>
+                <Paper withBorder px='sm' py='lg'>
+                  <Text ta='center' size='sm' c='dimmed'>
+                    該当する収集結果はありません。
+                  </Text>
+                </Paper>
               ) : (
                 <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'>
                   {displayed.results.crawlResults.map((item) => (
@@ -343,6 +342,6 @@ export default function CrawlResultSearch() {
           )}
         </section>
       )}
-    </>
+    </Stack>
   )
 }
