@@ -1,0 +1,9 @@
+.item {
+  flex: none;
+  width: 10rem;
+  scroll-snap-align: start;
+
+  @media (min-width: 40em) {
+    width: 11rem;
+  }
+}

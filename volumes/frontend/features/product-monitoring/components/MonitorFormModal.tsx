@@ -106,32 +106,34 @@ function MonitorForm({ onClose, monitor, initial }: FormProps) {
       }}
     >
       <Stack gap='md'>
-        <Fieldset disabled={busy} variant='unstyled' className='space-y-4 pt-4 max-sm:pt-0'>
-          <TextInput
-            label='名前'
-            maxLength={255}
-            value={input.name}
-            onChange={(event) => change({ name: event.currentTarget.value })}
-          />
-          <ExtractionCriteriaFields
-            required={required}
-            excluded={excluded}
-            minPrice={input.minPrice}
-            maxPrice={input.maxPrice}
-            onRequiredChange={setRequired}
-            onExcludedChange={setExcluded}
-            onPriceChange={change}
-          />
-          <Checkbox
-            label='最安値の変化を通知する'
-            checked={input.enabled}
-            onChange={(event) => change({ enabled: event.currentTarget.checked })}
-          />
-          <Checkbox
-            label='新着を通知する'
-            checked={input.newestNotificationEnabled}
-            onChange={(event) => change({ newestNotificationEnabled: event.currentTarget.checked })}
-          />
+        <Fieldset disabled={busy} variant='unstyled' pt={{ base: 0, sm: 'md' }}>
+          <Stack gap='md'>
+            <TextInput
+              label='名前'
+              maxLength={255}
+              value={input.name}
+              onChange={(event) => change({ name: event.currentTarget.value })}
+            />
+            <ExtractionCriteriaFields
+              required={required}
+              excluded={excluded}
+              minPrice={input.minPrice}
+              maxPrice={input.maxPrice}
+              onRequiredChange={setRequired}
+              onExcludedChange={setExcluded}
+              onPriceChange={change}
+            />
+            <Checkbox
+              label='最安値の変化を通知する'
+              checked={input.enabled}
+              onChange={(event) => change({ enabled: event.currentTarget.checked })}
+            />
+            <Checkbox
+              label='新着を通知する'
+              checked={input.newestNotificationEnabled}
+              onChange={(event) => change({ newestNotificationEnabled: event.currentTarget.checked })}
+            />
+          </Stack>
         </Fieldset>
         {error && (
           <Text role='alert' c='red'>
