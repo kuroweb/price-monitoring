@@ -2,16 +2,11 @@
 
 import { useEffect, useId, useState } from 'react'
 
+import { Modal, Stack } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 
-import {
-  ScrollableModal,
-  ScrollableModalBody,
-  ScrollableModalFooter,
-  ScrollableModalForm,
-} from '@/components/ui/ScrollableModalBox'
 import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, CreateWatchTargetData } from '@/features/backmarket-monitoring/api/types'
 import {
@@ -104,13 +99,14 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   }
 
   return (
-    <ScrollableModal
-      open={isOpen}
-      title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
+    <Modal
+      opened={isOpen}
       onClose={close}
+      title={mode === 'create' ? '収集設定を追加' : '収集設定を更新'}
+      closeButtonProps={{ 'aria-label': '閉じる' }}
     >
-      <ScrollableModalForm onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
-        <ScrollableModalBody>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
+        <Stack gap='md'>
           <fieldset disabled={isSubmitting} className='space-y-4 pt-4 max-sm:pt-0'>
             <label className='block'>
               名前
@@ -160,18 +156,16 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
             </label>
           </fieldset>
           {error && (
-            <p role='alert' className='pt-3 text-error'>
+            <p role='alert' className='text-error'>
               {error}
             </p>
           )}
-        </ScrollableModalBody>
-        <ScrollableModalFooter>
           <button disabled={isSubmitting} type='submit' className='btn btn-primary w-full'>
             {isSubmitting ? '保存中…' : mode === 'create' ? '登録' : '更新'}
           </button>
-        </ScrollableModalFooter>
-      </ScrollableModalForm>
-    </ScrollableModal>
+        </Stack>
+      </form>
+    </Modal>
   )
 }
 

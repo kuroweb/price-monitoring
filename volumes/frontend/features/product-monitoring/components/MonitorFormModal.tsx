@@ -2,15 +2,10 @@
 
 import { useRef, useState } from 'react'
 
+import { Modal, Stack } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  ScrollableModal,
-  ScrollableModalBody,
-  ScrollableModalFooter,
-  ScrollableModalForm,
-} from '@/components/ui/ScrollableModalBox'
 import {
   createMonitor,
   updateMonitor,
@@ -22,17 +17,28 @@ import type {
 import ExtractionCriteriaFields from '@/features/product-monitoring/components/ExtractionCriteriaFields'
 import { formatWords, words } from '@/features/product-monitoring/lib/words'
 
-type Props = {
+type FormProps = {
   onClose: () => void
   monitor?: Monitor
   initial?: MonitorInput
 }
 
-export default function MonitorFormModal({
-  onClose,
-  monitor,
-  initial,
-}: Props) {
+type Props = FormProps & { opened: boolean }
+
+export default function MonitorFormModal({ opened, onClose, monitor, initial }: Props) {
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={monitor ? 'モニターを更新' : 'モニターを追加'}
+      closeButtonProps={{ 'aria-label': '閉じる' }}
+    >
+      <MonitorForm onClose={onClose} monitor={monitor} initial={initial} />
+    </Modal>
+  )
+}
+
+function MonitorForm({ onClose, monitor, initial }: FormProps) {
   const router = useRouter()
   const values = monitor ?? initial
   const [input, setInput] = useState<MonitorInput>(() => ({
@@ -93,67 +99,60 @@ export default function MonitorFormModal({
   }
 
   return (
-    <ScrollableModal
-      title={monitor ? 'モニターを更新' : 'モニターを追加'}
-      onClose={onClose}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submit()
+      }}
     >
-      <ScrollableModalForm
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-      >
-        <ScrollableModalBody>
-          <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
-            <label className='block'>
-              名前
-              <input
-                className='input w-full'
-                maxLength={255}
-                value={input.name}
-                onChange={(event) => change({ name: event.target.value })}
-              />
-            </label>
-            <ExtractionCriteriaFields
-              required={required}
-              excluded={excluded}
-              minPrice={input.minPrice}
-              maxPrice={input.maxPrice}
-              onRequiredChange={setRequired}
-              onExcludedChange={setExcluded}
-              onPriceChange={change}
+      <Stack gap='md'>
+        <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
+          <label className='block'>
+            名前
+            <input
+              className='input w-full'
+              maxLength={255}
+              value={input.name}
+              onChange={(event) => change({ name: event.target.value })}
             />
-            <label className='flex items-center gap-2'>
-              <input
-                type='checkbox'
-                className='checkbox'
-                checked={input.enabled}
-                onChange={(event) => change({ enabled: event.target.checked })}
-              />
-              最安値の変化を通知する
-            </label>
-            <label className='flex items-center gap-2'>
-              <input
-                type='checkbox'
-                className='checkbox'
-                checked={input.newestNotificationEnabled}
-                onChange={(event) => change({ newestNotificationEnabled: event.target.checked })}
-              />
-              新着を通知する
-            </label>
-          </fieldset>
-          {error && (
-            <p role='alert' className='pt-3 text-error'>
-              {error}
-            </p>
-          )}
-        </ScrollableModalBody>
-        <ScrollableModalFooter>
-          <button disabled={busy} type='submit' className='btn btn-primary w-full'>
-            {busy ? '保存中…' : monitor ? '更新' : '登録'}
-          </button>
-        </ScrollableModalFooter>
-      </ScrollableModalForm>
-    </ScrollableModal>
+          </label>
+          <ExtractionCriteriaFields
+            required={required}
+            excluded={excluded}
+            minPrice={input.minPrice}
+            maxPrice={input.maxPrice}
+            onRequiredChange={setRequired}
+            onExcludedChange={setExcluded}
+            onPriceChange={change}
+          />
+          <label className='flex items-center gap-2'>
+            <input
+              type='checkbox'
+              className='checkbox'
+              checked={input.enabled}
+              onChange={(event) => change({ enabled: event.target.checked })}
+            />
+            最安値の変化を通知する
+          </label>
+          <label className='flex items-center gap-2'>
+            <input
+              type='checkbox'
+              className='checkbox'
+              checked={input.newestNotificationEnabled}
+              onChange={(event) => change({ newestNotificationEnabled: event.target.checked })}
+            />
+            新着を通知する
+          </label>
+        </fieldset>
+        {error && (
+          <p role='alert' className='text-error'>
+            {error}
+          </p>
+        )}
+        <button disabled={busy} type='submit' className='btn btn-primary w-full'>
+          {busy ? '保存中…' : monitor ? '更新' : '登録'}
+        </button>
+      </Stack>
+    </form>
   )
 }

@@ -1,5 +1,5 @@
 import { notifications } from '@mantine/notifications'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,6 +16,7 @@ import type {
 } from '@/features/product-monitoring/api/types'
 import CrawlSettingDetail from '@/features/product-monitoring/components/CrawlSettingDetail'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -151,12 +152,15 @@ describe('収集結果', () => {
     const user = userEvent.setup()
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[result]} />)
 
-    await user.click(screen.getByRole('button', { name: '削除' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '削除' }))
     expect(destroyCrawlResult).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: '削除' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '削除に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: '削除' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
     expect(destroyCrawlResult).toHaveBeenCalledWith(result.id)
   })
@@ -193,7 +197,8 @@ describe('収集結果', () => {
       color: 'green',
       message: '取得を開始しました。しばらくしてから再読み込みしてください',
     })
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'item-1' }))
     expect(refresh).toHaveBeenCalledTimes(1)
   })
@@ -206,7 +211,8 @@ describe('収集結果', () => {
     const user = userEvent.setup()
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[result]} />)
 
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
     expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: 'この出品は除外済みです' })
     expect(notifications.show).not.toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
@@ -221,7 +227,8 @@ describe('出品者の除外', () => {
     status: 200,
   }
 
-  it('出品者IDが分からない収集結果には項目を出さないこと', () => {
+  it('出品者IDが分からない収集結果には項目を出さないこと', async () => {
+    const user = userEvent.setup()
     render(
       <CrawlSettingDetail
         crawlSetting={setting}
@@ -229,9 +236,12 @@ describe('出品者の除外', () => {
       />,
     )
     const [identified, unknown] = screen.getAllByRole('article')
-    expect(within(identified).getByRole('button', { name: '出品者を除外' })).toBeInTheDocument()
-    expect(within(unknown).queryByRole('button', { name: '出品者を除外' })).not.toBeInTheDocument()
-    expect(within(unknown).getByRole('button', { name: '除外' })).toBeInTheDocument()
+    await user.click(within(identified).getByRole('button', { name: 'Phone blueの操作' }))
+    expect(within(identified).getByRole('menuitem', { name: '出品者を除外' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(within(unknown).getByRole('button', { name: '出品者不明の操作' }))
+    expect(within(unknown).queryByRole('menuitem', { name: '出品者を除外' })).not.toBeInTheDocument()
+    expect(within(unknown).getByRole('menuitem', { name: '除外' })).toBeInTheDocument()
   })
 
   it('確認後にサイトと出品者IDを登録して画面を更新し、登録済みも成功として扱うこと', async () => {
@@ -242,16 +252,19 @@ describe('出品者の除外', () => {
     const user = userEvent.setup()
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[sellerResult]} />)
 
-    await user.click(screen.getByRole('button', { name: '出品者を除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '出品者を除外' }))
     expect(confirm).toHaveBeenCalledWith('ヤフオクの出品者「seller-1」の出品をすべて除外しますか？')
     expect(createExcludedSeller).not.toHaveBeenCalled()
 
-    await user.click(screen.getByRole('button', { name: '出品者を除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '出品者を除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
     expect(createExcludedSeller).toHaveBeenCalledWith({ platform: 'yahoo_auction', sellerId: 'seller-1' })
     expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: '出品者を除外しました' })
 
-    await user.click(screen.getByRole('button', { name: '出品者を除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '出品者を除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2))
     expect(notifications.show).toHaveBeenLastCalledWith({ color: 'green', message: 'この出品者は除外済みです' })
     expect(notifications.show).not.toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
@@ -266,7 +279,8 @@ describe('出品者の除外', () => {
     const user = userEvent.setup()
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[sellerResult]} />)
 
-    await user.click(screen.getByRole('button', { name: '出品者を除外' }))
+    await user.click(screen.getByRole('button', { name: 'Phone blueの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '出品者を除外' }))
     await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: 'サイトの指定が不正です' }))
     expect(refresh).not.toHaveBeenCalled()
   })
@@ -300,12 +314,13 @@ describe('収集結果の一覧', () => {
       '/product-monitoring/crawl-settings/1',
     )
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '編集' }))
+    await user.click(screen.getByRole('menuitem', { name: '編集' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('収集設定を更新')
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone')
     await user.click(screen.getByRole('button', { name: '閉じる' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await user.click(screen.getAllByRole('button', { name: '除外' })[0])
+    await user.click(screen.getByRole('button', { name: 'Phone 1の操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'item-1' }))
     expect(refresh).toHaveBeenCalled()
   })

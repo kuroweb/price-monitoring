@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +14,7 @@ import type {
   Monitor,
 } from '@/features/product-monitoring/api/types'
 import MonitorList from '@/features/product-monitoring/components/MonitorList'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -107,7 +108,7 @@ describe('商品モニタリング', () => {
     expect(screen.getByText('¥900')).toBeInTheDocument()
     const menuButton = screen.getByRole('button', { name: 'phoneの操作' })
     await user.click(menuButton)
-    await user.click(within(menuButton.parentElement!).getByRole('button', { name: '削除' }))
+    await user.click(within(menuButton.parentElement!).getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(destroyMonitor).toHaveBeenCalledWith(1))
   })
 
@@ -150,7 +151,7 @@ describe('商品モニタリング', () => {
     const user = userEvent.setup()
     render(<MonitorList sections={[{ monitor, crawlResults: [result], summary }]} />)
     await user.click(screen.getByRole('button', { name: 'phone listingの操作' }))
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: '1' }))
     expect(refresh).toHaveBeenCalled()
   })
@@ -168,7 +169,7 @@ describe('商品モニタリング', () => {
     render(<MonitorList sections={[{ monitor: newest, crawlResults: [], summary }]} />)
 
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '編集' }))
+    await user.click(screen.getByRole('menuitem', { name: '編集' }))
     expect(screen.getByRole('checkbox', { name: '新着を通知する' })).toBeChecked()
     expect(screen.getByRole('textbox', { name: '必須語' })).toHaveValue('"phone blue" A,B')
     expect(screen.getByRole('textbox', { name: '除外語' })).toHaveValue('"broken case" 箱、説明書')
@@ -180,7 +181,7 @@ describe('商品モニタリング', () => {
     })))
 
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '複製' }))
+    await user.click(screen.getByRole('menuitem', { name: '複製' }))
     expect(screen.getByRole('checkbox', { name: '新着を通知する' })).toBeChecked()
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() => expect(createMonitor).toHaveBeenCalledWith(expect.objectContaining({ newestNotificationEnabled: true })))
@@ -191,7 +192,7 @@ describe('商品モニタリング', () => {
     const user = userEvent.setup()
     render(<MonitorList sections={[{ monitor, crawlResults: [], summary }]} />)
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
-    await user.click(screen.getByRole('button', { name: '複製' }))
+    await user.click(screen.getByRole('menuitem', { name: '複製' }))
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone（コピー）')
     expect(screen.getByRole('textbox', { name: /必須語/ })).toHaveValue('phone')
     await user.click(screen.getByRole('button', { name: '登録' }))

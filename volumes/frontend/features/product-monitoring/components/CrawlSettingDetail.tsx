@@ -152,12 +152,11 @@ export default function CrawlSettingDetail({
           <ResultPagination label='収集結果のページ' page={page} hasMore={page < lastPage} onChange={setSelectedPage} />
         </>
       )}
-      {editing && (
-        <CrawlSettingFormModal
-          setting={crawlSetting}
-          onClose={() => setEditing(false)}
-        />
-      )}
+      <CrawlSettingFormModal
+        opened={editing}
+        setting={crawlSetting}
+        onClose={() => setEditing(false)}
+      />
     </section>
   )
 }
