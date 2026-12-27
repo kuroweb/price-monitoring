@@ -9,6 +9,9 @@ const nextConfig = {
     ]
   },
   allowedDevOrigins: ['dev.price-monitoring.com'],
+  experimental: {
+    optimizePackageImports: ['@mantine/core', '@mantine/hooks'],
+  },
   images: {
     remotePatterns: [
       {
