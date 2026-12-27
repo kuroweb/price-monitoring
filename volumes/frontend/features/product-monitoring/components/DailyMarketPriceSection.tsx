@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Button, Paper, SegmentedControl, Table, Text } from '@mantine/core'
+import { Button, Group, Paper, SegmentedControl, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -32,6 +32,8 @@ const PERIODS = [
 ] as const
 type Period = (typeof PERIODS)[number]['days']
 type View = 'chart' | 'table'
+
+const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 
 interface Props {
   monitor: Monitor
@@ -101,139 +103,145 @@ export default function DailyMarketPriceSection({
       component='section'
       withBorder
       p='md'
-      className='space-y-4'
       aria-label={`${monitor.name}の日次相場`}
     >
-      <div className='flex flex-wrap items-start justify-between gap-3'>
-        <h2 className='text-lg font-semibold'>日次相場</h2>
-        <div className='flex gap-2'>
+      <Stack gap='md'>
+        <Group justify='space-between' align='flex-start' gap='sm'>
+          <Title order={2} size='h4' fw={600}>日次相場</Title>
           <Button size='xs' disabled={busy} onClick={calculate}>
             {busy ? '集計中…' : '直近1年を集計'}
           </Button>
-        </div>
-      </div>
+        </Group>
 
-      {dailyMarketPrices.length === 0 ? (
-        <p className='text-sm'>日次相場はありません。</p>
-      ) : (
-        <>
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-            <Paper withBorder p='md'>
-              <p className='text-xs opacity-70'>直近の平均取引価格</p>
-              <p className='text-2xl font-semibold'>
-                {summary.latest ? formatYen(summary.latest.averageTransactionPrice!) : '—'}
-              </p>
-              <p className='text-xs opacity-70'>
-                {summary.latest ? `${formatDate(summary.latest.date)}の取引` : '期間内の取引なし'}
-              </p>
-            </Paper>
-            <Paper withBorder p='md'>
-              <p className='text-xs opacity-70'>期間の平均取引価格</p>
-              <p className='text-2xl font-semibold'>
-                {summary.average != null ? formatYen(summary.average) : '—'}
-              </p>
-              <p className='text-xs opacity-70'>直近{periodLabel}・取引件数で加重</p>
-            </Paper>
-            <Paper withBorder p='md'>
-              <p className='text-xs opacity-70'>取引件数</p>
-              <p className='text-2xl font-semibold'>{summary.count}件</p>
-              <p className='text-xs opacity-70'>直近{periodLabel}の合計</p>
-            </Paper>
-          </div>
-
-          <div className='flex flex-wrap items-center justify-between gap-2'>
-            <SegmentedControl
-              size='xs'
-              aria-label='表示期間'
-              data={PERIODS.map(({ days, label }) => ({ value: days, label }))}
-              value={period}
-              onChange={(days) => {
-                setPeriod(days)
-                setTransactionPage(1)
-              }}
-            />
-            <SegmentedControl
-              size='xs'
-              aria-label='表示形式'
-              data={[
-                { value: 'chart', label: 'グラフ' },
-                { value: 'table', label: '表' },
-              ]}
-              value={view}
-              onChange={setView}
-            />
-          </div>
-
-          {view === 'chart' ? (
-            <Paper withBorder p='md'>
-              {summary.count === 0 ? (
-                <Text size='sm' c='dimmed' className='py-8 text-center'>
-                  期間内に取引がないため、グラフはありません。
+        {dailyMarketPrices.length === 0 ? (
+          <Text size='sm'>日次相場はありません。</Text>
+        ) : (
+          <>
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing='sm'>
+              <Paper withBorder p='md'>
+                <Text size='xs' c='dimmed'>直近の平均取引価格</Text>
+                <Text fz={24} fw={600} lh='2rem'>
+                  {summary.latest ? formatYen(summary.latest.averageTransactionPrice!) : '—'}
                 </Text>
-              ) : (
-                <DailyMarketPriceChart
-                  syncId={`aggregation-${monitor.id}`}
-                  results={results}
-                />
-              )}
-            </Paper>
-          ) : (
-            <Paper withBorder className='overflow-x-auto'>
-              <Table>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>集計日</Table.Th>
-                    <Table.Th className='text-right'>平均取引価格</Table.Th>
-                    <Table.Th className='text-right'>取引件数</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {[...results].reverse().map((item) => (
-                    <Table.Tr key={item.id}>
-                      <Table.Td>{item.date}</Table.Td>
-                      <Table.Td className='text-right tabular-nums'>
-                        {item.averageTransactionPrice == null
-                          ? '—'
-                          : formatYen(item.averageTransactionPrice)}
-                      </Table.Td>
-                      <Table.Td className='text-right tabular-nums'>{item.transactionCount}件</Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            </Paper>
-          )}
+                <Text size='xs' c='dimmed'>
+                  {summary.latest ? `${formatDate(summary.latest.date)}の取引` : '期間内の取引なし'}
+                </Text>
+              </Paper>
+              <Paper withBorder p='md'>
+                <Text size='xs' c='dimmed'>期間の平均取引価格</Text>
+                <Text fz={24} fw={600} lh='2rem'>
+                  {summary.average != null ? formatYen(summary.average) : '—'}
+                </Text>
+                <Text size='xs' c='dimmed'>直近{periodLabel}・取引件数で加重</Text>
+              </Paper>
+              <Paper withBorder p='md'>
+                <Text size='xs' c='dimmed'>取引件数</Text>
+                <Text fz={24} fw={600} lh='2rem'>{summary.count}件</Text>
+                <Text size='xs' c='dimmed'>直近{periodLabel}の合計</Text>
+              </Paper>
+            </SimpleGrid>
 
-          <div className='space-y-2'>
-            <h3 className='font-semibold'>
-              取引
-              {purchases && (
-                <span className='ml-2 text-xs font-normal opacity-70'>
-                  直近{periodLabel}・{purchases.length}件
-                </span>
-              )}
-            </h3>
-            {!purchases ? (
-              <p className='text-sm opacity-70'>
-                取引を取得できませんでした。再読み込みしてください。
-              </p>
-            ) : purchases.length === 0 ? (
-              <p className='text-sm opacity-70'>期間内に取引はありません。</p>
+            <Group justify='space-between' gap='xs'>
+              <SegmentedControl
+                size='xs'
+                aria-label='表示期間'
+                data={PERIODS.map(({ days, label }) => ({ value: days, label }))}
+                value={period}
+                onChange={(days) => {
+                  setPeriod(days)
+                  setTransactionPage(1)
+                }}
+              />
+              <SegmentedControl
+                size='xs'
+                aria-label='表示形式'
+                data={[
+                  { value: 'chart', label: 'グラフ' },
+                  { value: 'table', label: '表' },
+                ]}
+                value={view}
+                onChange={setView}
+              />
+            </Group>
+
+            {view === 'chart' ? (
+              <Paper withBorder p='md'>
+                {summary.count === 0 ? (
+                  <Text size='sm' c='dimmed' py='xl' ta='center'>
+                    期間内に取引がないため、グラフはありません。
+                  </Text>
+                ) : (
+                  <DailyMarketPriceChart
+                    syncId={`aggregation-${monitor.id}`}
+                    results={results}
+                  />
+                )}
+              </Paper>
             ) : (
-              <>
-                <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'>
-                  {purchases.slice(start, start + TRANSACTIONS_PER_PAGE).map((item) => (
-                    <li key={item.id} className='min-w-0'>
-                      <CrawlResultCard crawlResult={item} />
-                    </li>
-                  ))}
-                </ul>
-                <ResultPagination label='取引のページ' page={page} hasMore={page < lastPage} onChange={setTransactionPage} />
-              </>
+              <Paper withBorder style={{ overflowX: 'auto' }}>
+                <Table>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>集計日</Table.Th>
+                      <Table.Th ta='right'>平均取引価格</Table.Th>
+                      <Table.Th ta='right'>取引件数</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {[...results].reverse().map((item) => (
+                      <Table.Tr key={item.id}>
+                        <Table.Td>{item.date}</Table.Td>
+                        <Table.Td ta='right' style={tabularNums}>
+                          {item.averageTransactionPrice == null
+                            ? '—'
+                            : formatYen(item.averageTransactionPrice)}
+                        </Table.Td>
+                        <Table.Td ta='right' style={tabularNums}>{item.transactionCount}件</Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Paper>
             )}
-          </div>
-        </>
-      )}
+
+            <Stack gap='xs'>
+              <Title order={3} size='h5' fw={600}>
+                取引
+                {purchases && (
+                  <Text span size='xs' fw={400} c='dimmed' ml={8}>
+                    直近{periodLabel}・{purchases.length}件
+                  </Text>
+                )}
+              </Title>
+              {!purchases ? (
+                <Text size='sm' c='dimmed'>
+                  取引を取得できませんでした。再読み込みしてください。
+                </Text>
+              ) : purchases.length === 0 ? (
+                <Text size='sm' c='dimmed'>期間内に取引はありません。</Text>
+              ) : (
+                <>
+                  <SimpleGrid
+                    component='ul'
+                    cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}
+                    spacing='sm'
+                    m={0}
+                    p={0}
+                    style={{ listStyle: 'none' }}
+                  >
+                    {purchases.slice(start, start + TRANSACTIONS_PER_PAGE).map((item) => (
+                      <li key={item.id}>
+                        <CrawlResultCard crawlResult={item} />
+                      </li>
+                    ))}
+                  </SimpleGrid>
+                  <ResultPagination label='取引のページ' page={page} hasMore={page < lastPage} onChange={setTransactionPage} />
+                </>
+              )}
+            </Stack>
+          </>
+        )}
+      </Stack>
     </Paper>
   )
 }

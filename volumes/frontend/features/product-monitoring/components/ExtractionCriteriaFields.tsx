@@ -1,4 +1,4 @@
-import { NumberInput, TextInput } from '@mantine/core'
+import { NumberInput, SimpleGrid, Stack, TextInput } from '@mantine/core'
 
 type Props = {
   required: string
@@ -22,24 +22,21 @@ export default function ExtractionCriteriaFields({
   onPriceChange,
 }: Props) {
   return (
-    <div className='grid gap-4'>
+    <Stack gap='md'>
       <TextInput
-        className='min-w-0'
         label='必須語'
         placeholder='例：iPad 64GB'
         value={required}
         onChange={(event) => onRequiredChange(event.currentTarget.value)}
       />
       <TextInput
-        className='min-w-0'
         label='除外語'
         placeholder='例：ジャンク ケース'
         value={excluded}
         onChange={(event) => onExcludedChange(event.currentTarget.value)}
       />
-      <div className='grid min-w-0 grid-cols-2 items-end gap-3'>
+      <SimpleGrid cols={2} spacing='sm' style={{ alignItems: 'end' }}>
         <NumberInput
-          className='min-w-0'
           label='最低価格（円）'
           min={0}
           allowNegative={false}
@@ -48,7 +45,6 @@ export default function ExtractionCriteriaFields({
           onChange={(value) => onPriceChange({ minPrice: toPrice(value) })}
         />
         <NumberInput
-          className='min-w-0'
           label='最高価格（円）'
           min={0}
           allowNegative={false}
@@ -56,7 +52,7 @@ export default function ExtractionCriteriaFields({
           value={maxPrice ?? ''}
           onChange={(value) => onPriceChange({ maxPrice: toPrice(value) })}
         />
-      </div>
-    </div>
+      </SimpleGrid>
+    </Stack>
   )
 }
