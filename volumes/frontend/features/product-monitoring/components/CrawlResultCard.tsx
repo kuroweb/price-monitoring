@@ -1,6 +1,6 @@
 'use client'
 
-import { ActionIcon, Badge, Card, Center, Menu } from '@mantine/core'
+import { ActionIcon, Badge, Box, Card, Center, Flex, Image, Menu, Text } from '@mantine/core'
 import NextImage from 'next/image'
 
 import MoreIcon from '@/components/ui/MoreIcon'
@@ -16,6 +16,8 @@ interface Props {
   onExcludeSeller?: (item: CrawlResult) => void
   onDelete?: (item: CrawlResult) => void
 }
+
+const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 
 const dateLabel = (item: CrawlResult) => {
   if (item.soldAt) return `${formatDate(item.soldAt)} に売れた`
@@ -39,28 +41,43 @@ export default function CrawlResultCard({
 
   return (
     <Card component='article' shadow='sm' padding={0} h='100%'>
-      <Card.Section component='figure' pos='relative' className='aspect-square' bg={search && !item.thumbnailUrl ? 'dark.5' : 'white'}>
-        <a
+      <Card.Section
+        component='figure'
+        pos='relative'
+        m={0}
+        bg={search && !item.thumbnailUrl ? 'dark.5' : 'white'}
+        style={{ aspectRatio: 1 }}
+      >
+        <Box
+          component='a'
           href={item.productUrl}
           target='_blank'
           rel='noopener noreferrer'
           aria-label={`${item.name}の商品ページを開く`}
-          className='relative block h-full w-full'
+          display='block'
+          pos='relative'
+          w='100%'
+          h='100%'
+          c='inherit'
+          td='none'
         >
           {item.thumbnailUrl ? (
-            <NextImage
+            <Image
+              component={NextImage}
               src={item.thumbnailUrl}
               alt=''
               fill
               sizes='(max-width: 640px) 50vw, 240px'
-              className={`object-contain p-2 ${item.sold ? 'opacity-50' : ''}`}
+              fit='contain'
+              p={8}
+              opacity={item.sold ? 0.5 : undefined}
             />
           ) : (
             <Center h='100%' fz='xs' c='dimmed' bg={search ? undefined : 'dark.6'}>
               画像なし
             </Center>
           )}
-        </a>
+        </Box>
         <Badge size='sm' color={platformColors[item.platform] ?? 'gray'} pos='absolute' top={8} left={8}>
           {platformName(item.platform)}
         </Badge>
@@ -96,19 +113,29 @@ export default function CrawlResultCard({
           </Menu>
         )}
       </Card.Section>
-      <a
+      <Flex
+        component='a'
         href={item.productUrl}
         target='_blank'
         rel='noopener noreferrer'
-        className='flex flex-1 flex-col gap-1 p-3'
+        direction='column'
+        flex={1}
+        gap={4}
+        p='sm'
+        c='inherit'
+        td='none'
       >
-        <p className={`line-clamp-3 min-h-15 text-sm leading-5 ${search ? 'flex-none' : ''}`}>{item.name}</p>
-        <p className={`text-lg font-bold tabular-nums ${search ? 'flex-none' : 'mt-auto'}`}>{formatYen(item.price)}</p>
+        <Text size='sm' lh='1.25rem' lineClamp={3} mih={60} flex={search ? 'none' : undefined}>
+          {item.name}
+        </Text>
+        <Text size='lg' fw={700} mt={search ? undefined : 'auto'} flex={search ? 'none' : undefined} style={tabularNums}>
+          {formatYen(item.price)}
+        </Text>
         {item.buyoutPrice != null && (
-          <p className='text-xs tabular-nums opacity-70'>即決 {formatYen(item.buyoutPrice)}</p>
+          <Text size='xs' c='dimmed' style={tabularNums}>即決 {formatYen(item.buyoutPrice)}</Text>
         )}
-        {date && <p className='text-xs opacity-60'>{date}</p>}
-      </a>
+        {date && <Text size='xs' c='dimmed'>{date}</Text>}
+      </Flex>
     </Card>
   )
 }

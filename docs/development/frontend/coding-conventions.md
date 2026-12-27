@@ -62,6 +62,109 @@ page と component は、api のうち server action と型だけを使う。HTT
 - 失敗はトーストでなく、モーダルの中に `role='alert'` で出す。
 - 行やカードの操作は、Mantine の `Menu` に `ActionIcon` の「…」ボタンを付けて出す。例は `components/ui/SettingRowMenu.tsx` である。
 
+## スタイル
+
+Tailwind のユーティリティを className に書かず、上から順に、書ける最初の方法で書く。
+
+1. Mantine の部品と、その props（`Group`・`Stack`・`SimpleGrid`・`Text`・`Title`・`VisuallyHidden` など）
+2. style props（`p`・`w`・`miw`・`flex`・`fz`・`fw`・`c`・`opacity`・`pos` など）。効くのは部品の root だけである
+3. props の無い 1 つのプロパティは `style`（`style={{ fontVariantNumeric: 'tabular-nums' }}`）
+4. 子要素へのセレクター、疑似クラス、breakpoint ごとの組み替えは CSS Modules
+
+### 並びと余白
+
+| Tailwind | Mantine |
+| --- | --- |
+| `flex items-center gap-2` | `<Group gap='xs' wrap='nowrap'>`（Group は既定で折り返し、縦は中央、gap は `md`） |
+| `flex flex-wrap justify-between` | `<Group justify='space-between'>` |
+| `flex flex-col gap-3`・`space-y-3` | `<Stack gap='sm'>` |
+| `flex flex-col sm:flex-row` | `<Flex direction={{ base: 'column', sm: 'row' }}>` |
+| `grid grid-cols-2 sm:grid-cols-3 gap-3` | `<SimpleGrid cols={{ base: 2, sm: 3 }} spacing='sm'>` |
+| `flex items-center justify-center` | `<Center>` |
+| `flex-1`・`shrink-0`・`min-w-0`・`w-full` | `flex={1}`・`flex='none'`・`miw={0}`・`w='100%'` |
+
+- 余白と gap は、Tailwind の目盛り（1 = 4px）を次の名前にする。合う名前が無いものは数値（px）で書く（`gap={4}`）。
+
+  | Tailwind | `2` | `3` | `4` | `5` | `8` |
+  | --- | --- | --- | --- | --- | --- |
+  | Mantine | `xs`（10px） | `sm`（12px） | `md`（16px） | `lg`（20px） | `xl`（32px） |
+
+- `a` の `href` のように要素の属性を渡して並べるときは、polymorphic な `Flex`・`Box` を `component` で使う。`Group`・`Stack` は polymorphic でなく、要素の属性を型で受けない。
+- `component={Link}` や `renderRoot` を渡す部品は Client Component に置く。Server Component から渡すとページが落ちる。
+
+### レスポンシブ
+
+`lib/theme.ts` で `theme.breakpoints` を Tailwind と同じ値にしてあるので、Tailwind の接頭辞と同じ名前を使う。Mantine の既定の値（`sm` = 768px など）は使わない。
+
+| 名前 | 幅 | CSS Modules の media query |
+| --- | --- | --- |
+| `sm` | 640px | `(min-width: 40em)` / `(max-width: 39.99em)` |
+| `md` | 768px | `(min-width: 48em)` / `(max-width: 47.99em)` |
+| `lg` | 1024px | `(min-width: 64em)` / `(max-width: 63.99em)` |
+| `xl` | 1280px | `(min-width: 80em)` / `(max-width: 79.99em)` |
+
+| Tailwind | Mantine |
+| --- | --- |
+| `px-2 sm:px-4` | `px={{ base: 'xs', sm: 'md' }}` |
+| `max-lg:text-sm`（lg 未満だけ変える） | `fz={{ base: 'sm', lg: 'md' }}`（`base` に lg 未満の値、`lg` に元の値を書く） |
+| `hidden lg:block` | `visibleFrom='lg'` |
+| `lg:hidden` | `hiddenFrom='lg'` |
+
+- `size` は responsive にできないので、文字の大きさを変えるときは `fz` を使う。
+- 一覧の行のように数の多い要素には、responsive な style props を付けず CSS Modules に書く。Mantine の公式は、多い要素では遅くなるとしている。
+
+### 文字
+
+| Tailwind | Mantine |
+| --- | --- |
+| `text-xs`・`text-sm`・`text-base`・`text-lg`・`text-xl` | `Text` の `size='xs'`〜`'xl'`（`base` は `md`）。Text 以外は `fz` |
+| 見出し（`card-title`・`text-2xl` など） | `<Title order={1} size='h3'>`。order は文書の見出しの階層、size は見た目 |
+| `font-medium`・`font-semibold`・`font-bold` | `fw={500}`・`fw={600}`・`fw={700}` |
+| `truncate`・`line-clamp-3` | `truncate`・`lineClamp={3}` |
+| `whitespace-nowrap` | `Text`・`Title` は `textWrap='nowrap'`、ほかは `style={{ whiteSpace: 'nowrap' }}` |
+| `break-words`・`wrap-break-word`・`break-all` | `style={{ overflowWrap: 'break-word' }}`・`style={{ wordBreak: 'break-all' }}` |
+| `text-right` | `ta='right'` |
+| 補足の文字を薄くする `opacity-60`・`text-base-content/70` | `c='dimmed'` |
+| 画像などを薄くする `opacity-50` | `opacity={0.5}` |
+
+### props で書けないもの
+
+| Tailwind | Mantine |
+| --- | --- |
+| `sr-only` | `<VisuallyHidden>` |
+| `aspect-square` | `style={{ aspectRatio: 1 }}`。`AspectRatio` は要素が 1 つ増え、親が flex だと幅が縮む |
+| svg の `size-5`・`text-gray-500` | 属性の `width={20} height={20}`。色も付けるなら `<Box component='svg' w={20} h={20} c='gray.6'>` |
+| `next/image` の `object-contain` | `<Image component={NextImage} fit='contain'>` |
+| `*:p-0`・`[&>section]:py-5`・表の行をカードに組み替える `max-lg:grid` | CSS Modules |
+
+- CSS Modules は部品と同じディレクトリに `<部品名>.module.css` で置き、Mantine の部品の内側の要素には `classNames` で付ける。値には Mantine の CSS 変数（`var(--mantine-spacing-sm)`・`var(--mantine-radius-default)`・`var(--mantine-color-default-border)`）を使う。
+
+  ```css
+  @media (max-width: 63.99em) {
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: var(--mantine-spacing-sm);
+      border: 1px solid var(--mantine-color-default-border);
+      border-radius: var(--mantine-radius-default);
+
+      & > td {
+        padding: 0;
+      }
+    }
+  }
+  ```
+
+- `postcss-preset-mantine` と `postcss-simple-vars` は入れない。公式でも任意とされ、breakpoint の変数は theme とつながらない静的な値なので、上の表の値を直接書くのと変わらない。色はダーク固定で `light-dark()` も使わない。
+
+### Tailwind を外したあとの素のタグ
+
+Tailwind を外すと、素のタグの初期化（preflight）も外れる。`p`・`h1`〜`h6`・`figure`・`ul`・`dl` の margin、`ul` の点、`a` の色と下線が戻るので、className を外すときに次のように書く。
+
+- 文字は `Text`・`Title` で描く。どちらも margin を 0 にする。
+- `figure`・`ul`・`dl` を `Box`・`Flex` で描くときは `m={0}` を付ける（`ul` は `p={0}` と `style={{ listStyle: 'none' }}` も）。
+- 領域を囲むリンクは `c='inherit'` と `td='none'` を付ける。
+
 ## テスト
 
 ### 道具と置き場所
@@ -96,3 +199,4 @@ page と component は、api のうち server action と型だけを使う。HTT
 | `lib/http-client.ts` で BFF を呼ぶ、リソースごとの api | [`watchTargets.ts`](../../../volumes/frontend/features/backmarket-monitoring/api/watchTargets.ts) |
 | 更新の後に画面を再検証する server action | [`actions.ts`](../../../volumes/frontend/features/backmarket-monitoring/api/actions.ts) |
 | 全機能が使う HTTP クライアント | [`http-client.ts`](../../../volumes/frontend/lib/http-client.ts) |
+| Tailwind を使わず、Mantine の部品・style props・`style` で書いた component | [`CrawlResultCard.tsx`](../../../volumes/frontend/features/product-monitoring/components/CrawlResultCard.tsx) |

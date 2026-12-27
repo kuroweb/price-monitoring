@@ -10,4 +10,16 @@ describe('theme', () => {
 
     expect(screen.getByText('dev').closest('.mantine-Badge-root')).toHaveStyle({ textTransform: 'none' })
   })
+
+  it.each([
+    ['sm', '40em'],
+    ['md', '48em'],
+    ['lg', '64em'],
+    ['xl', '80em'],
+  ])('%s の breakpoint で切り替わる幅を %s にすること', (breakpoint, width) => {
+    render(<Badge>dev</Badge>)
+
+    const classes = document.querySelector('style[data-mantine-styles="classes"]')?.textContent
+    expect(classes).toMatch(new RegExp(String.raw`@media \(min-width: ?${width}\)\s*\{\s*\.mantine-hidden-from-${breakpoint}\b`))
+  })
 })

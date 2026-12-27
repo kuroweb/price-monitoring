@@ -15,7 +15,7 @@ const Header = ({ opened, onToggle }: Props) => {
         <Burger
           opened={opened}
           onClick={onToggle}
-          hiddenFrom='sm'
+          hiddenFrom='md'
           size='sm'
           aria-label={opened ? 'メニューを閉じる' : 'メニューを開く'}
           aria-expanded={opened}
