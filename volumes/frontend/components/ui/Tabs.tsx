@@ -1,5 +1,6 @@
 'use client'
 
+import { Tabs as MantineTabs, type TabsVariant } from '@mantine/core'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -14,12 +15,7 @@ export type TabItem = {
 type Props = {
   label: string
   items: TabItem[]
-  variant?: 'border' | 'box'
-}
-
-const variantClassName = {
-  border: 'tabs-border',
-  box: 'tabs-box tabs-sm w-fit',
+  variant?: TabsVariant
 }
 
 // 親のパスを持つタブも前方一致するため、最も長く一致したパスのタブだけを選択状態にする
@@ -37,28 +33,26 @@ const findActiveHref = (items: TabItem[], pathname: string) => {
   return activeHref
 }
 
-const Tabs = ({ label, items, variant = 'border' }: Props) => {
-  const activeHref = findActiveHref(items, usePathname())
+const Tabs = ({ label, items, variant }: Props) => {
+  const activeHref = findActiveHref(items, usePathname()) ?? null
 
   return (
-    <nav aria-label={label} className='mb-4'>
-      <div className={`tabs ${variantClassName[variant]}`}>
-        {items.map((item) => {
-          const active = item.href === activeHref
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={`tab px-2 text-sm sm:px-4 sm:text-base ${active ? 'tab-active' : ''}`}
-            >
-              {item.label}
-            </Link>
-          )
-        })}
-      </div>
-    </nav>
+    // 各タブは Link なので、矢印キーで隣のタブを選ぶと画面まで移ってしまう。矢印キーではフォーカスだけを移す
+    <MantineTabs value={activeHref} variant={variant} mb='md' activateTabWithKeyboard={false}>
+      <MantineTabs.List aria-label={label}>
+        {items.map((item) => (
+          <MantineTabs.Tab
+            key={item.href}
+            value={item.href}
+            // 既定の余白では、スマホの幅で商品モニタリングの4つのタブが1行に収まらない
+            px={{ base: 'xs', sm: 'md' }}
+            renderRoot={(props) => <Link href={item.href} {...props} />}
+          >
+            {item.label}
+          </MantineTabs.Tab>
+        ))}
+      </MantineTabs.List>
+    </MantineTabs>
   )
 }
 

@@ -11,7 +11,7 @@ const Page = async () => {
   return (
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
-      <Tabs label='除外' items={exclusionTabs} variant='box' />
+      <Tabs label='除外' items={exclusionTabs} variant='pills' />
       <div className='card w-full bg-base-300'>
         <div className='card-body'>
           <h1 className='card-title'>除外した出品</h1>
