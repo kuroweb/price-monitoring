@@ -64,7 +64,7 @@ RSpec.describe ProductMonitoring::Crawling::YahooAuction::ListPage::Syncer do
     expect(crawl_setting.crawl_results.find_by!(external_id: "d"))
       .to have_attributes(buyout_price: 200, sold_at: dates[3])
     expect(statements.count { |sql| sql.match?(/\AINSERT/i) }).to eq(1)
-    expect(statements.count { |sql| sql.match?(/\AUPDATE/i) }).to eq(1)
+    expect(statements.count { |sql| sql.match?(/\AUPDATE/i) }).to eq(2)
   end
 
   it "既存の出品に売り切れを記録すること" do
@@ -72,6 +72,30 @@ RSpec.describe ProductMonitoring::Crawling::YahooAuction::ListPage::Syncer do
     listings << { external_id: "a", product_url: "https://auctions.yahoo.co.jp/jp/auction/a", sold: true }
     described_class.call(crawl_setting:)
     expect(saved.reload.sold).to be true
+  end
+
+  it "終了日時を過ぎた販売中の出品は、落札相場に無くても販売状態を不明にすること" do
+    ended = listing("ended", sold: false, ends_at: 1.minute.ago)
+    open = listing("open", sold: false, ends_at: 1.hour.from_now)
+    sold = listing("sold", sold: true, ends_at: 1.day.ago)
+    described_class.call(crawl_setting:)
+    expect([ended, open, sold].map { |result| result.reload.sold }).to eq([nil, false, true])
+  end
+
+  it "終了日時を過ぎていても、出品中の一覧で終了日時が延びた出品は販売中のままにすること" do
+    extended = listing("a", sold: false, ends_at: 1.minute.ago)
+    listings << { external_id: "a", ends_at: 1.hour.from_now.change(usec: 0), sold: false,
+                  product_url: "https://auctions.yahoo.co.jp/jp/auction/a" }
+    described_class.call(crawl_setting:)
+    expect(extended.reload.sold).to be false
+  end
+
+  it "販売状態を不明にした出品は、出品中の一覧に再び出たら販売中に戻すこと" do
+    reopened = listing("a", sold: nil, ends_at: 1.minute.ago)
+    listings << { external_id: "a", ends_at: 1.hour.from_now.change(usec: 0), sold: false,
+                  product_url: "https://auctions.yahoo.co.jp/jp/auction/a" }
+    described_class.call(crawl_setting:)
+    expect(reopened.reload.sold).to be false
   end
 
   it "同じ出品IDの別サイトの行の内容と販売状態を変えず、別の行として保存すること" do

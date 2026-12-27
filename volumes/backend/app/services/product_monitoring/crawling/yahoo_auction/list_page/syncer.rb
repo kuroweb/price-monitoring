@@ -17,6 +17,7 @@ module ProductMonitoring
             log_seller_coverage(matched)
             ProductMonitoring::CrawlResult.transaction do
               save(matched)
+              close_ended
               CrawlResultCleaner.call(crawl_setting:)
             end
           end
@@ -86,6 +87,12 @@ module ProductMonitoring
             if sold_ids.any? # rubocop:disable Style/GuardClause
               results.where(external_id: sold_ids).update_all("sold = TRUE, recency_at = sold_at") # rubocop:disable Rails/SkipsModelValidations
             end
+          end
+
+          # 流札・取り消し・保存条件の価格を超えた落札は落札相場から保存されないので、終了日時で販売中から外す
+          def close_ended
+            crawl_setting.crawl_results.where(platform: SearchUrl::PLATFORM, sold: false, ends_at: ...Time.current)
+                         .update_all(sold: nil) # rubocop:disable Rails/SkipsModelValidations
           end
         end
       end
