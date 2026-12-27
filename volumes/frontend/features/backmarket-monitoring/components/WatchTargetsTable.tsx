@@ -16,6 +16,7 @@ import WatchTargetFormModal from './WatchTargetFormModal'
 import classes from './WatchTargetsTable.module.css'
 
 const breakWord = { overflowWrap: 'break-word' } as const
+const noWrap = { whiteSpace: 'nowrap' } as const
 
 interface Props {
   watchTargets: WatchTargetList['watchTargets']
@@ -62,7 +63,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
         // 狭い幅では6列の表だと操作列が画面外に出るので、同じ行を名前と操作を上に置いたカードとして積む
         <Box style={{ overflowX: 'auto' }}>
           <Table className={classes.table}>
-            <Table.Thead visibleFrom='lg' style={{ whiteSpace: 'nowrap' }}>
+            <Table.Thead visibleFrom='lg' style={noWrap}>
               <Table.Tr>
                 <Table.Th>名前</Table.Th>
                 <Table.Th>出品者ページの URL</Table.Th>
@@ -93,7 +94,7 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
                     <Box component='span' hiddenFrom='lg'>モデル </Box>
                     {formatModels(target.models)}
                   </Table.Td>
-                  <Table.Td className={classes.detail} style={{ whiteSpace: 'nowrap' }}>
+                  <Table.Td className={classes.detail} style={noWrap}>
                     <Box component='span' hiddenFrom='lg'>取得間隔 </Box>
                     {crawlIntervalLabel(target.crawlIntervalMinutes)}
                   </Table.Td>
