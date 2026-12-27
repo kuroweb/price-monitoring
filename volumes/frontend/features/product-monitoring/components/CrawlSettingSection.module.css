@@ -5,13 +5,11 @@
 
   & > li {
     flex: none;
-    width: 160px;
+    width: 10rem;
     scroll-snap-align: start;
-  }
-}
 
-@media (min-width: 40em) {
-  .results > li {
-    width: 176px;
+    @media (min-width: 40em) {
+      width: 11rem;
+    }
   }
 }
