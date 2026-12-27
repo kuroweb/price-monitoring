@@ -19,6 +19,34 @@ if (typeof document !== 'undefined') {
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
     this.removeAttribute('open')
   }
+  // Mantine の部品が使う API のうち jsdom に無いものを、Mantine の Vitest の手順どおりに置き換える
+  const { getComputedStyle } = window
+  window.getComputedStyle = (element) => getComputedStyle(element)
+  HTMLElement.prototype.scrollIntoView = () => {}
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  })
+  if (!document.fonts) {
+    Object.defineProperty(document, 'fonts', {
+      writable: true,
+      value: { addEventListener: () => {}, removeEventListener: () => {} },
+    })
+  }
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
 }
 
 afterEach(() => {
