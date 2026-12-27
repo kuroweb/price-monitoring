@@ -2,16 +2,10 @@
 
 import { useRef, useState } from 'react'
 
-import { Badge, Button, Checkbox, Group, NativeSelect, Text, TextInput, Title } from '@mantine/core'
+import { Badge, Button, Checkbox, Group, Modal, NativeSelect, Stack, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  ScrollableModal,
-  ScrollableModalBody,
-  ScrollableModalFooter,
-  ScrollableModalForm,
-} from '@/components/ui/ScrollableModalBox'
 import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/actions'
 import type { CrawlSetting, CrawlSettingInput } from '@/features/product-monitoring/api/types'
 import RetentionCriteriaFields from '@/features/product-monitoring/components/RetentionCriteriaFields'
@@ -39,13 +33,28 @@ const empty = (): CrawlSettingInput => ({
   maxPrice: null,
 })
 
-type Props = {
+type FormProps = {
   onClose: () => void
   setting?: CrawlSetting
   initial?: CrawlSettingInput
 }
 
-export default function CrawlSettingFormModal({ onClose, setting, initial }: Props) {
+type Props = FormProps & { opened: boolean }
+
+export default function CrawlSettingFormModal({ opened, onClose, setting, initial }: Props) {
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={setting ? '収集設定を更新' : '収集設定を追加'}
+      closeButtonProps={{ 'aria-label': '閉じる' }}
+    >
+      <CrawlSettingForm onClose={onClose} setting={setting} initial={initial} />
+    </Modal>
+  )
+}
+
+function CrawlSettingForm({ onClose, setting, initial }: FormProps) {
   const router = useRouter()
   const source = setting ?? initial
   const [input, setInput] = useState<CrawlSettingInput>(() =>
@@ -125,116 +134,109 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
     })
 
   return (
-    <ScrollableModal
-      title={setting ? '収集設定を更新' : '収集設定を追加'}
-      onClose={onClose}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submit()
+      }}
     >
-      <ScrollableModalForm
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-      >
-        <ScrollableModalBody>
-          <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
-            <TextInput
-              label='名前'
-              maxLength={255}
-              value={input.name}
-              onChange={(event) => change({ name: event.target.value })}
-            />
-            <Checkbox
-              label='収集を有効にする'
-              checked={input.enabled}
-              onChange={(event) => change({ enabled: event.target.checked })}
-            />
-            <NativeSelect
-              label='取得間隔'
-              data={CRAWL_INTERVALS.map(([value, label]) => ({ value: String(value), label }))}
-              value={String(input.crawlIntervalMinutes)}
-              onChange={(event) => change({ crawlIntervalMinutes: Number(event.target.value) })}
-            />
-            <TextInput
-              label='検索ワード'
-              maxLength={255}
-              value={input.searchKeyword ?? ''}
-              onChange={(event) => change({ searchKeyword: event.target.value })}
-            />
-            <Checkbox.Group
-              label='サイト'
-              value={input.platforms}
-              onChange={(platforms) => change({ platforms })}
-            >
-              <Group gap='sm'>
-                {['mercari', 'yahoo_auction', 'yahoo_fleamarket', 'iosys', 'janpara', 'treasure_factory'].map((platform) => (
-                  <Checkbox key={platform} value={platform} label={platformName(platform)} />
-                ))}
-              </Group>
-            </Checkbox.Group>
-            <Title order={3} size='h5'>検索結果URL</Title>
-            {input.searchUrls.map((url, index) => (
-              <div key={rowKeys[index]} className='flex flex-wrap items-end gap-2'>
-                <TextInput
-                  className='min-w-0 flex-1'
-                  label={`検索結果URL ${index + 1}`}
-                  value={url}
-                  placeholder='https://…'
-                  onChange={(event) =>
-                    change({
-                      searchUrls: input.searchUrls.map((value, i) =>
-                        i === index ? event.target.value : value,
-                      ),
-                    })
-                  }
-                />
-                {url.trim() && (
-                  <Badge variant='outline' className='mb-2'>{platformName(searchUrlPlatform(url))}</Badge>
-                )}
-                <Button
-                  variant='default'
-                  aria-label={`検索結果URL ${index + 1}を削除`}
-                  onClick={() => {
-                    change({ searchUrls: input.searchUrls.filter((_, i) => i !== index) })
-                    setRowKeys((keys) => keys.filter((_, i) => i !== index))
-                  }}
-                >
-                  削除
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant='default'
-              disabled={input.searchUrls.length >= MAX_SEARCH_URLS}
-              onClick={() => {
-                change({ searchUrls: [...input.searchUrls, ''] })
-                setRowKeys((keys) => [...keys, nextKeyRef.current++])
-              }}
-            >
-              URLを追加
-            </Button>
-            <Title order={3} size='h5'>保存条件（各項目は任意）</Title>
-            <RetentionCriteriaFields
-              required={required}
-              excluded={excluded}
-              minPrice={input.minPrice}
-              maxPrice={input.maxPrice}
-              onRequiredChange={setRequired}
-              onExcludedChange={setExcluded}
-              onPriceChange={change}
-            />
-          </fieldset>
-          {error && (
-            <Text role='alert' c='red' className='pt-3'>
-              {error}
-            </Text>
-          )}
-        </ScrollableModalBody>
-        <ScrollableModalFooter>
-          <Button disabled={busy} type='submit' fullWidth>
-            {busy ? '保存中…' : setting ? '更新' : '登録'}
+      <Stack gap='md'>
+        <fieldset disabled={busy} className='space-y-4 pt-4 max-sm:pt-0'>
+          <TextInput
+            label='名前'
+            maxLength={255}
+            value={input.name}
+            onChange={(event) => change({ name: event.target.value })}
+          />
+          <Checkbox
+            label='収集を有効にする'
+            checked={input.enabled}
+            onChange={(event) => change({ enabled: event.target.checked })}
+          />
+          <NativeSelect
+            label='取得間隔'
+            data={CRAWL_INTERVALS.map(([value, label]) => ({ value: String(value), label }))}
+            value={String(input.crawlIntervalMinutes)}
+            onChange={(event) => change({ crawlIntervalMinutes: Number(event.target.value) })}
+          />
+          <TextInput
+            label='検索ワード'
+            maxLength={255}
+            value={input.searchKeyword ?? ''}
+            onChange={(event) => change({ searchKeyword: event.target.value })}
+          />
+          <Checkbox.Group
+            label='サイト'
+            value={input.platforms}
+            onChange={(platforms) => change({ platforms })}
+          >
+            <Group gap='sm'>
+              {['mercari', 'yahoo_auction', 'yahoo_fleamarket', 'iosys', 'janpara', 'treasure_factory'].map((platform) => (
+                <Checkbox key={platform} value={platform} label={platformName(platform)} />
+              ))}
+            </Group>
+          </Checkbox.Group>
+          <Title order={3} size='h5'>検索結果URL</Title>
+          {input.searchUrls.map((url, index) => (
+            <div key={rowKeys[index]} className='flex flex-wrap items-end gap-2'>
+              <TextInput
+                className='min-w-0 flex-1'
+                label={`検索結果URL ${index + 1}`}
+                value={url}
+                placeholder='https://…'
+                onChange={(event) =>
+                  change({
+                    searchUrls: input.searchUrls.map((value, i) =>
+                      i === index ? event.target.value : value,
+                    ),
+                  })
+                }
+              />
+              {url.trim() && (
+                <Badge variant='outline' className='mb-2'>{platformName(searchUrlPlatform(url))}</Badge>
+              )}
+              <Button
+                variant='default'
+                aria-label={`検索結果URL ${index + 1}を削除`}
+                onClick={() => {
+                  change({ searchUrls: input.searchUrls.filter((_, i) => i !== index) })
+                  setRowKeys((keys) => keys.filter((_, i) => i !== index))
+                }}
+              >
+                削除
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant='default'
+            disabled={input.searchUrls.length >= MAX_SEARCH_URLS}
+            onClick={() => {
+              change({ searchUrls: [...input.searchUrls, ''] })
+              setRowKeys((keys) => [...keys, nextKeyRef.current++])
+            }}
+          >
+            URLを追加
           </Button>
-        </ScrollableModalFooter>
-      </ScrollableModalForm>
-    </ScrollableModal>
+          <Title order={3} size='h5'>保存条件（各項目は任意）</Title>
+          <RetentionCriteriaFields
+            required={required}
+            excluded={excluded}
+            minPrice={input.minPrice}
+            maxPrice={input.maxPrice}
+            onRequiredChange={setRequired}
+            onExcludedChange={setExcluded}
+            onPriceChange={change}
+          />
+        </fieldset>
+        {error && (
+          <Text role='alert' c='red'>
+            {error}
+          </Text>
+        )}
+        <Button disabled={busy} type='submit' fullWidth>
+          {busy ? '保存中…' : setting ? '更新' : '登録'}
+        </Button>
+      </Stack>
+    </form>
   )
 }

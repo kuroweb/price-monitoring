@@ -42,7 +42,8 @@ export default function CrawlSettingSection({
   const [modal, setModal] = useState<{
     setting?: CrawlSetting
     initial?: CrawlSettingInput
-  } | null>(null)
+  }>({})
+  const [modalOpened, setModalOpened] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const deletingRef = useRef(false)
 
@@ -70,6 +71,11 @@ export default function CrawlSettingSection({
     }
   }
 
+  const openModal = (value: { setting?: CrawlSetting; initial?: CrawlSettingInput }) => {
+    setModal(value)
+    setModalOpened(true)
+  }
+
   return (
     <section className='space-y-3' aria-label={crawlSetting.name}>
       <div className='flex flex-wrap items-end justify-between gap-2'>
@@ -85,9 +91,9 @@ export default function CrawlSettingSection({
           <SettingRowMenu
             name={crawlSetting.name}
             deleting={deleting}
-            onEdit={() => setModal({ setting: crawlSetting })}
+            onEdit={() => openModal({ setting: crawlSetting })}
             onDuplicate={() =>
-              setModal({
+              openModal({
                 initial: {
                   ...crawlSetting,
                   name: copyName(crawlSetting.name),
@@ -116,13 +122,12 @@ export default function CrawlSettingSection({
           ))}
         </ul>
       )}
-      {modal && (
         <CrawlSettingFormModal
+        opened={modalOpened}
           setting={modal.setting}
           initial={modal.initial}
-          onClose={() => setModal(null)}
+        onClose={() => setModalOpened(false)}
         />
-      )}
     </section>
   )
 }

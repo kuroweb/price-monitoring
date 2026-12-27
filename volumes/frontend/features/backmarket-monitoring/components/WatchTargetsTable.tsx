@@ -119,19 +119,13 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
       )}
       <WatchTargetFormModal
         isOpen={createModalOpen}
-        onClose={() => {
-          setCreateModalOpen(false)
-          setSelectedTarget(undefined)
-        }}
+        onClose={() => setCreateModalOpen(false)}
         target={selectedTarget}
         mode='create'
       />
       <WatchTargetFormModal
         isOpen={editModalOpen}
-        onClose={() => {
-          setEditModalOpen(false)
-          setSelectedTarget(undefined)
-        }}
+        onClose={() => setEditModalOpen(false)}
         target={selectedTarget}
         mode='edit'
       />

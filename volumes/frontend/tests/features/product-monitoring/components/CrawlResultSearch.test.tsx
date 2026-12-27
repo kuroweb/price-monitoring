@@ -305,7 +305,8 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     expect(screen.queryByText(/編集中の条件は未反映/)).not.toBeInTheDocument()
 
     const searches = vi.mocked(searchCrawlResults).mock.calls.length
-    await user.click(cardFor('対象の出品').getByRole('button', { name: '除外' }))
+    await user.click(cardFor('対象の出品').getByRole('button', { name: '対象の出品の操作' }))
+    await user.click(cardFor('対象の出品').getByRole('menuitem', { name: '除外' }))
     expect(confirm).toHaveBeenCalledWith('「対象の出品」を除外しますか？')
     expect(createExcludedListing).not.toHaveBeenCalled()
     expect(destroyCrawlResult).not.toHaveBeenCalled()
@@ -313,7 +314,8 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     expect(results.getByText('対象の出品')).toBeInTheDocument()
 
     confirm.mockReturnValue(true)
-    await user.click(cardFor('対象の出品').getByRole('button', { name: '除外' }))
+    await user.click(cardFor('対象の出品').getByRole('button', { name: '対象の出品の操作' }))
+    await user.click(cardFor('対象の出品').getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: target.platform, externalId: target.externalId }))
     expect(createExcludedListing).toHaveBeenCalledTimes(1)
     expect(createExcludedListing).not.toHaveBeenCalledWith({ platform: other.platform, externalId: other.externalId })
@@ -324,14 +326,16 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
 
     confirm.mockReturnValue(false)
     const searchesAfterExclude = vi.mocked(searchCrawlResults).mock.calls.length
-    await user.click(cardFor('残る出品').getByRole('button', { name: '削除' }))
+    await user.click(cardFor('残る出品').getByRole('button', { name: '残る出品の操作' }))
+    await user.click(cardFor('残る出品').getByRole('menuitem', { name: '削除' }))
     expect(confirm).toHaveBeenCalledWith('「残る出品」を削除しますか？再取得時に再登録されることがあります。')
     expect(destroyCrawlResult).not.toHaveBeenCalled()
     expect(searchCrawlResults).toHaveBeenCalledTimes(searchesAfterExclude)
     expect(results.getByText('残る出品')).toBeInTheDocument()
 
     confirm.mockReturnValue(true)
-    await user.click(cardFor('残る出品').getByRole('button', { name: '削除' }))
+    await user.click(cardFor('残る出品').getByRole('button', { name: '残る出品の操作' }))
+    await user.click(cardFor('残る出品').getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(destroyCrawlResult).toHaveBeenCalledWith(other.id))
     expect(destroyCrawlResult).toHaveBeenCalledTimes(1)
     expect(destroyCrawlResult).not.toHaveBeenCalledWith(target.id)
@@ -366,22 +370,30 @@ it('除外と削除に失敗したときは検索をやり直さず、カード�
     await user.click(screen.getByRole('button', { name: '検索' }))
     expect(await screen.findByText('iPad Pro')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('button', { name: 'iPad Proの操作' }))
+
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(createExcludedListing).toHaveBeenCalledWith({ platform: listing.platform, externalId: listing.externalId })
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '除外' }))
+    await user.click(screen.getByRole('button', { name: 'iPad Proの操作' }))
+
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '通信に失敗しました' }))
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
 
-    await user.click(screen.getByRole('button', { name: '削除' }))
+    await user.click(screen.getByRole('button', { name: 'iPad Proの操作' }))
+
+    await user.click(screen.getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '削除に失敗しました' }))
     expect(destroyCrawlResult).toHaveBeenCalledWith(listing.id)
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
 
-    await user.click(screen.getByRole('button', { name: '削除' }))
+    await user.click(screen.getByRole('button', { name: 'iPad Proの操作' }))
+
+    await user.click(screen.getByRole('menuitem', { name: '削除' }))
     await waitFor(() => expect(notifications.show).toHaveBeenLastCalledWith({ color: 'red', message: '通信に失敗しました' }))
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
@@ -407,7 +419,8 @@ it('確認後に出品者を除外し、検索をやり直してその出品者�
 
   try {
     await user.click(screen.getByRole('button', { name: '検索' }))
-    await user.click(cardFor('対象の出品').getByRole('button', { name: '出品者を除外' }))
+    await user.click(cardFor('対象の出品').getByRole('button', { name: '対象の出品の操作' }))
+    await user.click(cardFor('対象の出品').getByRole('menuitem', { name: '出品者を除外' }))
     expect(confirm).toHaveBeenCalledWith('メルカリの出品者「Seller_1」の出品をすべて除外しますか？')
     await waitFor(() => expect(screen.queryByText('対象の出品')).not.toBeInTheDocument())
     expect(createExcludedSeller).toHaveBeenCalledWith({ platform: 'mercari', sellerId: 'Seller_1' })

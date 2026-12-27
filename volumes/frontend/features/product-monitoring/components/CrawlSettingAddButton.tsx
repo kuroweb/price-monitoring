@@ -20,7 +20,7 @@ export default function CrawlSettingAddButton({ inline = false }: { inline?: boo
           収集設定を追加
         </Button>
       )}
-      {open && <CrawlSettingFormModal onClose={() => setOpen(false)} />}
+      <CrawlSettingFormModal opened={open} onClose={() => setOpen(false)} />
     </>
   )
 }
