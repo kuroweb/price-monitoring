@@ -1,18 +1,18 @@
 'use client'
 
-import { Button } from '@mantine/core'
+import { Button, Card, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 
 export default function Error({ reset }: { reset: () => void }) {
   return (
     <Layout>
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <h1 className='card-title'>ページの読み込みに失敗しました</h1>
+      <Card>
+        <Stack gap='xs'>
+          <Title order={1} size='h3'>ページの読み込みに失敗しました</Title>
           <Button onClick={reset}>再試行</Button>
-        </div>
-      </div>
+        </Stack>
+      </Card>
     </Layout>
   )
 }

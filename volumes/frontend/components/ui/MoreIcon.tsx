@@ -1,11 +1,6 @@
 export default function MoreIcon() {
   return (
-    <svg
-      xmlns='http://www.w3.org/2000/svg'
-      fill='none'
-      viewBox='0 0 24 24'
-      className='inline-block size-5 stroke-current'
-    >
+    <svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' width={20} height={20} stroke='currentColor'>
       <path
         strokeLinecap='round'
         strokeLinejoin='round'
