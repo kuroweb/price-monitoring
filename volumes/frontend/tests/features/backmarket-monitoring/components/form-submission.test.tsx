@@ -7,7 +7,7 @@ import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
   getWatchResults: vi.fn(),
   getWatchTargets: vi.fn(),

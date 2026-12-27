@@ -11,7 +11,7 @@ import DailyMarketPriceSection from '@/features/product-monitoring/components/Da
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   createMonitor: vi.fn(),
   updateMonitor: vi.fn(),

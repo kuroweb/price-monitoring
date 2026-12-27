@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import {
   ScrollableModal,
@@ -78,9 +78,10 @@ export default function MonitorFormModal({
         setError(result.error?.message ?? '保存に失敗しました')
         return
       }
-      toast.success(
-        monitor ? 'モニターを更新しました' : 'モニターを登録しました',
-      )
+      notifications.show({
+        color: 'green',
+        message: monitor ? 'モニターを更新しました' : 'モニターを登録しました',
+      })
       onClose()
       router.refresh()
     } catch {

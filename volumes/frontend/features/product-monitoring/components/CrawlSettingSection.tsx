@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
 import { destroyCrawlSetting } from '@/features/product-monitoring/api/actions'
@@ -56,13 +56,13 @@ export default function CrawlSettingSection({
     try {
       const result = await destroyCrawlSetting(crawlSetting.id)
       if (result.status !== 200) {
-        toast.error('収集設定の削除に失敗しました')
+        notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
         return
       }
-      toast.success('収集設定を削除しました')
+      notifications.show({ color: 'green', message: '収集設定を削除しました' })
       router.refresh()
     } catch {
-      toast.error('収集設定の削除に失敗しました')
+      notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
     } finally {
       deletingRef.current = false
       setDeleting(false)

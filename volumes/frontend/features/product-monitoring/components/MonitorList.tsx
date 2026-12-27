@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
 import { destroyMonitor } from '@/features/product-monitoring/api/actions'
@@ -34,13 +34,13 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
     try {
       const result = await destroyMonitor(monitor.id)
       if (result.status !== 200) {
-        toast.error('モニターの削除に失敗しました')
+        notifications.show({ color: 'red', message: 'モニターの削除に失敗しました' })
         return
       }
-      toast.success('モニターを削除しました')
+      notifications.show({ color: 'green', message: 'モニターを削除しました' })
       router.refresh()
     } catch {
-      toast.error('モニターの削除に失敗しました')
+      notifications.show({ color: 'red', message: 'モニターの削除に失敗しました' })
     } finally {
       deletingRef.current = false
       setDeleting(false)

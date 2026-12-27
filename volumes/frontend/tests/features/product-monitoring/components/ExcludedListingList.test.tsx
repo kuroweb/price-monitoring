@@ -1,6 +1,6 @@
+import { notifications } from '@mantine/notifications'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from 'react-toastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
@@ -9,7 +9,7 @@ import ExcludedListingList from '@/features/product-monitoring/components/Exclud
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({ destroyExcludedListing: vi.fn() }))
 
 const listing: DisplayedExcludedListing = {
@@ -55,12 +55,12 @@ describe('除外した出品', () => {
     expect(destroyExcludedListing).not.toHaveBeenCalled()
     await user.click(restore)
     expect(destroyExcludedListing).toHaveBeenCalledWith(1)
-    expect(toast.success).toHaveBeenCalledWith('除外を取り消しました')
+    expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: '除外を取り消しました' })
     expect(refresh).toHaveBeenCalledTimes(1)
 
     await user.click(screen.getByRole('button', { name: 'm2の除外を取り消す' }))
     expect(destroyExcludedListing).toHaveBeenLastCalledWith(2)
-    expect(toast.error).toHaveBeenCalledWith('除外の取り消しに失敗しました')
+    expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '除外の取り消しに失敗しました' })
     expect(refresh).toHaveBeenCalledTimes(1)
     confirm.mockRestore()
   })

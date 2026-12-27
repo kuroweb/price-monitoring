@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import {
   ScrollableModal,
@@ -115,7 +115,10 @@ export default function CrawlSettingFormModal({ onClose, setting, initial }: Pro
         setError(result.error?.message ?? '保存に失敗しました')
         return
       }
-      toast.success(setting ? '収集設定を更新しました' : '収集設定を登録しました')
+      notifications.show({
+        color: 'green',
+        message: setting ? '収集設定を更新しました' : '収集設定を登録しました',
+      })
       onClose()
       router.refresh()
     })

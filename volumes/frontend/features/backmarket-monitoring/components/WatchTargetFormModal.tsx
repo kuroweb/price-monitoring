@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
-import { toast } from 'react-toastify'
 
 import {
   ScrollableModal,
@@ -79,7 +79,10 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
           : await updateWatchTarget(target.id, data)
 
       if (res.status === 200) {
-        toast.success(mode === 'create' ? '収集設定を追加しました' : '収集設定を更新しました')
+        notifications.show({
+          color: 'green',
+          message: mode === 'create' ? '収集設定を追加しました' : '収集設定を更新しました',
+        })
         close()
       } else {
         setError(

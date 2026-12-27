@@ -1,7 +1,7 @@
+import { notifications } from '@mantine/notifications'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
-import { toast } from 'react-toastify'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import {
@@ -15,7 +15,7 @@ import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultSearch from '@/features/product-monitoring/components/CrawlResultSearch'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   searchCrawlResults: vi.fn(),
   createMonitor: vi.fn(),
@@ -366,22 +366,22 @@ it('除外と削除に失敗したときは検索をやり直さず、カード�
     expect(await screen.findByText('iPad Pro')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('除外に失敗しました'))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(createExcludedListing).toHaveBeenCalledWith({ platform: listing.platform, externalId: listing.externalId })
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('通信に失敗しました'))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '通信に失敗しました' }))
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
 
     await user.click(screen.getByRole('button', { name: '削除' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('削除に失敗しました'))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '削除に失敗しました' }))
     expect(destroyCrawlResult).toHaveBeenCalledWith(listing.id)
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
 
     await user.click(screen.getByRole('button', { name: '削除' }))
-    await waitFor(() => expect(toast.error).toHaveBeenLastCalledWith('通信に失敗しました'))
+    await waitFor(() => expect(notifications.show).toHaveBeenLastCalledWith({ color: 'red', message: '通信に失敗しました' }))
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
   } finally {
@@ -411,7 +411,7 @@ it('確認後に出品者を除外し、検索をやり直してその出品者�
     await waitFor(() => expect(screen.queryByText('対象の出品')).not.toBeInTheDocument())
     expect(createExcludedSeller).toHaveBeenCalledWith({ platform: 'mercari', sellerId: 'Seller_1' })
     expect(searchCrawlResults).toHaveBeenCalledTimes(2)
-    expect(toast.success).toHaveBeenCalledWith('出品者を除外しました')
+    expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: '出品者を除外しました' })
     expect(screen.getByText('残る出品')).toBeInTheDocument()
   } finally {
     confirm.mockRestore()
