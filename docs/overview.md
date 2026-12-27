@@ -1,5 +1,9 @@
 # 文書の索引
 
+## 用語
+
+- [GLOSSARY.md](GLOSSARY.md)
+
 ## 機能
 
 - [商品モニタリング](features/product-monitoring/overview.md)
