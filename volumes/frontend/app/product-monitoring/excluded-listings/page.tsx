@@ -1,3 +1,5 @@
+import { Card, Stack, Title } from '@mantine/core'
+
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
 import { getExcludedListings } from '@/features/product-monitoring/api/actions'
@@ -12,12 +14,12 @@ const Page = async () => {
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       <Tabs label='除外' items={exclusionTabs} variant='pills' />
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <h1 className='card-title'>除外した出品</h1>
+      <Card>
+        <Stack gap='xs'>
+          <Title order={1} size='h3'>除外した出品</Title>
           <ExcludedListingList excludedListings={response.data.excludedListings} />
-        </div>
-      </div>
+        </Stack>
+      </Card>
     </Layout>
   )
 }
