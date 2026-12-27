@@ -1,15 +1,15 @@
 'use client'
 
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import type { ReactNode } from 'react'
 
+import { NavLink } from '@mantine/core'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { matchesPath } from '@/lib/path'
 
 type Props = {
-  open: boolean
-  setOpen: Dispatch<SetStateAction<boolean>>
+  onNavigate: () => void
 }
 
 type MenuItem = {
@@ -57,50 +57,25 @@ const menuItems: MenuItem[] = [
   },
 ]
 
-const Sidebar = ({ open, setOpen }: Props) => {
+const Sidebar = ({ onNavigate }: Props) => {
   const pathname = usePathname()
 
-  return (
-    <>
-      <aside
-        className={`${
-          open ? 'flex' : 'hidden'
-        } transition-width fixed left-0 top-0 z-20 h-full w-64 shrink-0 flex-col pt-16 duration-75 md:flex`}
-      >
-        <div className='flex h-full min-h-0 flex-1 flex-col bg-base-300'>
-          <nav className='flex flex-1 flex-col overflow-y-auto pb-4 pt-5'>
-            <ul className='space-y-1'>
-              {menuItems.map((item) => {
-                const active = matchesPath(pathname, item.basePath)
+  return menuItems.map((item) => {
+    const active = matchesPath(pathname, item.basePath)
 
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-base font-normal hover:bg-base-200 ${
-                        active ? 'bg-base-200 font-semibold' : ''
-                      }`}
-                    >
-                      {item.icon}
-                      <span className='ml-3'>{item.label}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-        </div>
-      </aside>
-      <button
-        type='button'
-        aria-label='サイドバーを閉じる'
-        onClick={() => setOpen(!open)}
-        className={`${open ? '' : 'hidden'} fixed inset-0 z-10 bg-gray-900 opacity-50`}
+    return (
+      <NavLink
+        key={item.href}
+        component={Link}
+        href={item.href}
+        onClick={onNavigate}
+        active={active}
+        aria-current={active ? 'page' : undefined}
+        label={item.label}
+        leftSection={item.icon}
       />
-    </>
-  )
+    )
+  })
 }
 
 export default Sidebar

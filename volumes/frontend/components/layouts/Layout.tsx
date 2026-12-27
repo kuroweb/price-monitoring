@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import type { ReactNode } from 'react'
+
+import { AppShell } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 
 import Header from './Header'
 import Sidebar from './Sidebar'
@@ -11,20 +13,22 @@ type Props = {
 }
 
 const Layout = ({ children }: Props) => {
-  const [open, setOpen] = useState<boolean>(false)
+  const [opened, { toggle, close }] = useDisclosure()
 
   return (
-    <>
-      <div className='h-svh' data-theme='dark'>
-        <div className='flex h-full overflow-hidden'>
-          <Header open={open} setOpen={setOpen} />
-          <Sidebar open={open} setOpen={setOpen} />
-          <div className='size-full overflow-y-auto md:pl-64'>
-            <main className='p-4 pt-20'>{children}</main>
-          </div>
-        </div>
-      </div>
-    </>
+    <AppShell
+      padding='md'
+      header={{ height: 60 }}
+      navbar={{ width: 256, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+    >
+      <AppShell.Header>
+        <Header opened={opened} onToggle={toggle} />
+      </AppShell.Header>
+      <AppShell.Navbar p='md'>
+        <Sidebar onNavigate={close} />
+      </AppShell.Navbar>
+      <AppShell.Main>{children}</AppShell.Main>
+    </AppShell>
   )
 }
 

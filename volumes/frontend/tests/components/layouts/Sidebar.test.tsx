@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import Sidebar from '@/components/layouts/Sidebar'
+import { render } from '@/tests/render'
 
 const navigation = vi.hoisted(() => ({ pathname: '' }))
 
@@ -14,7 +15,7 @@ const activeLinks = () =>
 describe('Sidebar', () => {
   it('機能ごとに1項目だけを出し、機能の入口へリンクすること', () => {
     navigation.pathname = '/product-monitoring/monitors'
-    render(<Sidebar open setOpen={vi.fn()} />)
+    render(<Sidebar onNavigate={vi.fn()} />)
     expect(screen.getAllByRole('link').map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
       ['商品モニタリング', '/product-monitoring/monitors'],
       ['Backmarket モニタリング', '/backmarket-monitoring'],
@@ -28,7 +29,7 @@ describe('Sidebar', () => {
     '/product-monitoring/excluded-listings',
   ])('%s では商品モニタリングだけを強調すること', (pathname) => {
     navigation.pathname = pathname
-    render(<Sidebar open setOpen={vi.fn()} />)
+    render(<Sidebar onNavigate={vi.fn()} />)
     expect(activeLinks()).toEqual([screen.getByRole('link', { name: '商品モニタリング' })])
   })
 
@@ -36,7 +37,7 @@ describe('Sidebar', () => {
     '%s では Backmarket モニタリングだけを強調すること',
     (pathname) => {
       navigation.pathname = pathname
-      render(<Sidebar open setOpen={vi.fn()} />)
+      render(<Sidebar onNavigate={vi.fn()} />)
       expect(activeLinks()).toEqual([screen.getByRole('link', { name: 'Backmarket モニタリング' })])
     },
   )
@@ -45,8 +46,8 @@ describe('Sidebar', () => {
     navigation.pathname = '/product-monitoring/monitors'
     const close = vi.fn()
     const user = userEvent.setup()
-    render(<Sidebar open setOpen={close} />)
+    render(<Sidebar onNavigate={close} />)
     await user.click(screen.getByRole('link', { name: 'Backmarket モニタリング' }))
-    expect(close).toHaveBeenCalledWith(false)
+    expect(close).toHaveBeenCalled()
   })
 })
