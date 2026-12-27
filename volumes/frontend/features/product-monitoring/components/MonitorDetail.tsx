@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { Anchor, Badge, Breadcrumbs, Button, NativeSelect, Paper, SegmentedControl, Text, Title } from '@mantine/core'
 import Link from 'next/link'
 
 import { getMonitorCrawlResults } from '@/features/product-monitoring/api/actions'
@@ -125,83 +126,81 @@ export default function MonitorDetail({
 
   return (
     <div className='space-y-4'>
-      <nav className='breadcrumbs p-0 text-sm text-base-content/65' aria-label='パンくずリスト'>
-        <ul>
-          <li><Link href='/product-monitoring/monitors'>モニター</Link></li>
-          <li aria-current='page'>{monitor.name}</li>
-        </ul>
+      <nav aria-label='パンくずリスト'>
+        <Breadcrumbs>
+          <Anchor component={Link} href='/product-monitoring/monitors' size='sm'>モニター</Anchor>
+          <Text size='sm' c='dimmed' aria-current='page'>{monitor.name}</Text>
+        </Breadcrumbs>
       </nav>
 
       <header className='flex flex-wrap items-start justify-between gap-4'>
         <div className='min-w-0 space-y-2'>
-          <h1 className='card-title break-words'>{monitor.name}</h1>
+          <Title order={1} size='h3' className='break-words'>{monitor.name}</Title>
         </div>
-        <button type='button' className='btn btn-ghost btn-sm' onClick={() => setEditing(true)}>
+        <Button variant='subtle' size='xs' onClick={() => setEditing(true)}>
           設定を編集
-        </button>
+        </Button>
       </header>
 
-      <section className='rounded-box bg-base-200 p-4' aria-labelledby='watch-conditions'>
+      <Paper component='section' withBorder p='md' aria-labelledby='watch-conditions'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <h2 id='watch-conditions' className='font-semibold'>抽出条件</h2>
           <div className='flex flex-wrap gap-2'>
-            <span className={`badge badge-sm ${monitor.enabled ? 'badge-success' : 'badge-outline'}`}>
+            <Badge
+              size='sm'
+              color={monitor.enabled ? 'green' : 'gray'}
+              variant={monitor.enabled ? 'filled' : 'outline'}
+            >
               {monitor.enabled ? '最安値の通知評価：有効' : '最安値の通知評価：停止中'}
-            </span>
-            <span className={`badge badge-sm ${monitor.newestNotificationEnabled ? 'badge-success' : 'badge-outline'}`}>
+            </Badge>
+            <Badge
+              size='sm'
+              color={monitor.newestNotificationEnabled ? 'green' : 'gray'}
+              variant={monitor.newestNotificationEnabled ? 'filled' : 'outline'}
+            >
               {monitor.newestNotificationEnabled ? '新着の通知評価：有効' : '新着の通知評価：停止中'}
-            </span>
+            </Badge>
           </div>
         </div>
         <dl className='mt-4 grid gap-4 text-sm sm:grid-cols-3'>
-          <div><dt className='text-base-content/60'>必須語</dt><dd className='mt-1 break-words'>{monitor.requiredKeywords.join('、') || '指定なし'}</dd></div>
-          <div><dt className='text-base-content/60'>除外語</dt><dd className='mt-1 break-words'>{monitor.negativeKeywords.join('、') || '指定なし'}</dd></div>
-          <div><dt className='text-base-content/60'>価格帯</dt><dd className='mt-1 tabular-nums'>{priceRange}</dd></div>
+          <div><Text component='dt' inherit c='dimmed'>必須語</Text><dd className='mt-1 break-words'>{monitor.requiredKeywords.join('、') || '指定なし'}</dd></div>
+          <div><Text component='dt' inherit c='dimmed'>除外語</Text><dd className='mt-1 break-words'>{monitor.negativeKeywords.join('、') || '指定なし'}</dd></div>
+          <div><Text component='dt' inherit c='dimmed'>価格帯</Text><dd className='mt-1 tabular-nums'>{priceRange}</dd></div>
         </dl>
         {(monitor.enabled || monitor.newestNotificationEnabled) && !discordConfigured && (
-          <p className='mt-4 text-sm text-warning'>Discord通知は利用できません。送信先を確認してください。</p>
+          <Text size='sm' c='yellow' className='mt-4'>Discord通知は利用できません。送信先を確認してください。</Text>
         )}
-      </section>
+      </Paper>
 
-      <section className='space-y-4 rounded-box bg-base-200 p-4' aria-labelledby='watch-listings'>
+      <Paper component='section' withBorder p='md' className='space-y-4' aria-labelledby='watch-listings'>
         <h2 id='watch-listings' className='text-lg font-semibold'>収集結果</h2>
         {items === null ? (
-          <p role='alert' className='text-sm text-error'>収集結果を取得できませんでした。再読み込みしてください。</p>
+          <Text role='alert' size='sm' c='red'>収集結果を取得できませんでした。再読み込みしてください。</Text>
         ) : items.length === 0 && untouched ? (
-          <p className='rounded-box bg-base-200 px-4 py-8 text-center text-sm text-base-content/70'>条件に一致する収集結果はありません。</p>
+          <Text size='sm' c='dimmed' className='px-4 py-8 text-center'>条件に一致する収集結果はありません。</Text>
         ) : (
           <>
             <div className='flex flex-wrap items-center justify-between gap-2'>
-              <div className='join' role='group' aria-label='販売状態'>
-                {STATUS_FILTERS.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type='button'
-                    className={`btn join-item btn-sm ${statusFilter === value ? 'btn-primary' : 'btn-ghost'}`}
-                    aria-pressed={statusFilter === value}
-                    disabled={loading}
-                    onClick={() => changeStatus(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <select
-                className='select select-sm w-auto'
+              <SegmentedControl
+                size='xs'
+                aria-label='販売状態'
+                data={STATUS_FILTERS.map(([value, label]) => ({ value, label }))}
+                value={statusFilter}
+                // disabled にすると、矢印キーで切り替えた直後にフォーカスが外れる
+                readOnly={loading}
+                onChange={changeStatus}
+              />
+              <NativeSelect
+                size='xs'
                 aria-label='並び順'
+                data={SORTS.map(([value, label]) => ({ value, label }))}
                 value={sort}
                 disabled={loading}
-                onChange={(event) => changeSort(event.target.value as Sort)}
-              >
-                {SORTS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                onChange={(event) => changeSort(event.currentTarget.value as Sort)}
+              />
             </div>
             {failed && (
-              <p role='alert' className='text-sm text-error'>収集結果を取得できませんでした。もう一度試してください。</p>
+              <Text role='alert' size='sm' c='red'>収集結果を取得できませんでした。もう一度試してください。</Text>
             )}
             {!failed && items.length === 0 && (
               <p className='text-sm'>該当する収集結果はありません。</p>
@@ -218,13 +217,13 @@ export default function MonitorDetail({
             <ResultPagination label='収集結果のページ' page={page} hasMore={hasMore} disabled={loading} onChange={changePage} />
           </>
         )}
-      </section>
+      </Paper>
 
       {dailyMarketPrices === null ? (
-        <section className='rounded-box bg-base-200 p-4' aria-label='日次相場'>
+        <Paper component='section' withBorder p='md' aria-label='日次相場'>
           <h2 className='text-lg font-semibold'>日次相場</h2>
-          <p role='alert' className='mt-3 text-sm text-error'>日次相場を取得できませんでした。再読み込みしてください。</p>
-        </section>
+          <Text role='alert' size='sm' c='red' className='mt-3'>日次相場を取得できませんでした。再読み込みしてください。</Text>
+        </Paper>
       ) : (
         <DailyMarketPriceSection
           monitor={monitor}

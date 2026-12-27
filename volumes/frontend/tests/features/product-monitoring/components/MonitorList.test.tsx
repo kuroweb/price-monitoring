@@ -74,7 +74,7 @@ describe('商品モニタリング', () => {
     await user.type(screen.getByRole('textbox', { name: '名前' }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /必須語/ }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /除外語/ }), 'case')
-    await user.type(screen.getByRole('spinbutton', { name: '最高価格（円）' }), '1000')
+    await user.type(screen.getByRole('textbox', { name: '最高価格（円）' }), '1000')
     await user.click(screen.getByRole('checkbox', { name: '新着を通知する' }))
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() =>
