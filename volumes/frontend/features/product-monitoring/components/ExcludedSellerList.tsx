@@ -1,8 +1,9 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { Button, NativeSelect, Table, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -23,7 +24,6 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
   const [sellerId, setSellerId] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
-  const platformId = useId()
 
   const perform = async (action: () => Promise<boolean>) => {
     if (inFlightRef.current) return
@@ -74,69 +74,60 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
         サイトの出品者IDと完全に一致する出品を、表示・通知・集計から外します。出品者IDが分からない出品は外れません。
       </p>
       <form className='grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end' onSubmit={submit}>
-        <div>
-          <label className='block' htmlFor={platformId}>サイト</label>
-          <select
-            id={platformId}
-            className='select w-full'
-            value={platform}
-            disabled={busy}
-            onChange={(event) => setPlatform(event.target.value)}
-          >
-            {PLATFORMS.map((value) => (
-              <option key={value} value={value}>
-                {platformName(value)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <label className='block min-w-0'>
-          出品者ID
-          <input
-            className='input w-full'
-            value={sellerId}
-            disabled={busy}
-            maxLength={255}
-            required
-            onChange={(event) => setSellerId(event.target.value)}
-          />
-        </label>
-        <button type='submit' className='btn btn-primary' disabled={busy || sellerId.trim() === ''}>
+        <NativeSelect
+          label='サイト'
+          value={platform}
+          disabled={busy}
+          onChange={(event) => setPlatform(event.currentTarget.value)}
+          data={PLATFORMS.map((value) => ({ value, label: platformName(value) }))}
+        />
+        <TextInput
+          label='出品者ID'
+          className='min-w-0'
+          value={sellerId}
+          disabled={busy}
+          maxLength={255}
+          required
+          withAsterisk={false}
+          onChange={(event) => setSellerId(event.currentTarget.value)}
+        />
+        <Button type='submit' disabled={busy || sellerId.trim() === ''}>
           登録
-        </button>
+        </Button>
       </form>
       {excludedSellers.length === 0 ? (
         <div>除外する出品者はまだありません。</div>
       ) : (
         <div className='overflow-x-auto'>
-          <table className='table'>
-            <thead>
-              <tr>
-                <th>サイト</th>
-                <th>出品者ID</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>サイト</Table.Th>
+                <Table.Th>出品者ID</Table.Th>
+                <Table.Th>操作</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {excludedSellers.map((seller) => (
-                <tr key={seller.id}>
-                  <td className='whitespace-nowrap'>{platformName(seller.platform)}</td>
-                  <td className='break-all'>{seller.sellerId}</td>
-                  <td className='w-1/12'>
-                    <button
-                      type='button'
-                      className='btn btn-ghost btn-sm whitespace-nowrap'
+                <Table.Tr key={seller.id}>
+                  <Table.Td className='whitespace-nowrap'>{platformName(seller.platform)}</Table.Td>
+                  <Table.Td className='break-all'>{seller.sellerId}</Table.Td>
+                  <Table.Td className='w-1/12'>
+                    <Button
+                      variant='subtle'
+                      size='xs'
+                      className='whitespace-nowrap'
                       disabled={busy}
                       aria-label={`${platformName(seller.platform)}の出品者「${seller.sellerId}」の除外を解除する`}
                       onClick={() => release(seller)}
                     >
                       解除
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
-          </table>
+            </Table.Tbody>
+          </Table>
         </div>
       )}
     </div>
