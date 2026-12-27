@@ -332,7 +332,7 @@ export default function CrawlResultSearch() {
                 </Paper>
               ) : (
                 <SimpleGrid
-                  renderRoot={(props) => <ul {...props} />}
+                  component='ul'
                   cols={{ base: 2, sm: 3, lg: 4, xl: 6 }}
                   spacing='sm'
                   m={0}
