@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMonitorCrawlResults, createExcludedListing } from '@/features/product-monitoring/api/actions'
 import type { CrawlResult, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
+import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -128,7 +129,7 @@ describe('商品モニタリング詳細', () => {
     await user.click(screen.getByRole('button', { name: '2ページ' }))
     await waitFor(() => expect(screen.getAllByText(/^2ページ目 /)).toHaveLength(12))
 
-    await user.click(screen.getByRole('button', { name: '売り切れ' }))
+    await user.click(screen.getByRole('radio', { name: '売り切れ' }))
     await waitFor(() => expect(screen.getByText('売り切れの先頭')).toBeInTheDocument())
     expect(screen.queryByText(/^先頭 /)).not.toBeInTheDocument()
     expect(screen.queryByText(/^2ページ目 /)).not.toBeInTheDocument()

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +14,7 @@ import type {
   Monitor,
 } from '@/features/product-monitoring/api/types'
 import MonitorList from '@/features/product-monitoring/components/MonitorList'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -73,7 +74,7 @@ describe('商品モニタリング', () => {
     await user.type(screen.getByRole('textbox', { name: '名前' }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /必須語/ }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /除外語/ }), 'case')
-    await user.type(screen.getByRole('spinbutton', { name: '最高価格（円）' }), '1000')
+    await user.type(screen.getByRole('textbox', { name: '最高価格（円）' }), '1000')
     await user.click(screen.getByRole('checkbox', { name: '新着を通知する' }))
     await user.click(screen.getByRole('button', { name: '登録' }))
     await waitFor(() =>

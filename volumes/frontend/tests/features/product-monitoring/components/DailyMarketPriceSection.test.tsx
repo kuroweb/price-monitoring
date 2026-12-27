@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -8,6 +8,7 @@ import type {
   CrawlResult,
 } from '@/features/product-monitoring/api/types'
 import DailyMarketPriceSection from '@/features/product-monitoring/components/DailyMarketPriceSection'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
@@ -76,7 +77,7 @@ describe('日次相場', () => {
     )
     expect(screen.queryByText('期間内に取引がないため、グラフはありません。')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: '7日' }))
+    await user.click(screen.getByRole('radio', { name: '7日' }))
 
     expect(screen.getByText('期間内に取引がないため、グラフはありません。')).toBeInTheDocument()
     expect(screen.getByText('直近の平均取引価格').parentElement).toHaveTextContent('—')
@@ -117,7 +118,7 @@ describe('日次相場', () => {
     expect(screen.getByText('取引件数', { selector: 'p.text-xs' }).parentElement).toHaveTextContent(
       '2件',
     )
-    await user.click(screen.getByRole('button', { name: '表' }))
+    await user.click(screen.getByRole('radio', { name: '表' }))
     const rows = screen.getAllByRole('row')
     expect(rows[1]).toHaveTextContent('2026-11-02¥3002件')
     expect(rows[2]).toHaveTextContent('2026-11-01—0件')
@@ -148,7 +149,7 @@ describe('日次相場', () => {
     const heading = screen.getByRole('heading', { name: /取引/ })
     expect(heading).toHaveTextContent('直近30日・2件')
     expect(screen.getAllByRole('article')).toHaveLength(2)
-    await user.click(screen.getByRole('button', { name: '7日' }))
+    await user.click(screen.getByRole('radio', { name: '7日' }))
     expect(heading).toHaveTextContent('直近7日・1件')
     expect(screen.getByRole('article')).toHaveTextContent('phone 2')
   })
@@ -173,7 +174,7 @@ describe('日次相場', () => {
     const heading = screen.getByRole('heading', { name: /取引/ })
     expect(heading).toHaveTextContent('直近30日・1件')
 
-    await user.click(screen.getByRole('button', { name: '1年' }))
+    await user.click(screen.getByRole('radio', { name: '1年' }))
 
     expect(heading).toHaveTextContent('直近1年・2件')
     expect(screen.getByText('直近1年・取引件数で加重')).toBeInTheDocument()
@@ -199,12 +200,12 @@ describe('日次相場', () => {
       />,
     )
     expect(
-      within(screen.getByRole('group', { name: '表示期間' }))
-        .getAllByRole('button')
-        .map((button) => button.textContent),
+      within(screen.getByRole('radiogroup', { name: '表示期間' }))
+        .getAllByRole('radio')
+        .map((radio) => (radio as HTMLInputElement).labels?.[0]?.textContent),
     ).toEqual(['7日', '14日', '30日', '半年', '1年'])
 
-    await user.click(screen.getByRole('button', { name: '半年' }))
+    await user.click(screen.getByRole('radio', { name: '半年' }))
 
     expect(screen.getByRole('heading', { name: /取引/ })).toHaveTextContent('直近半年・2件')
     expect(screen.getByText('直近半年・取引件数で加重')).toBeInTheDocument()
@@ -241,7 +242,7 @@ describe('日次相場', () => {
     expect(pages.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument()
     await user.click(pages.getByRole('button', { name: '前へ' }))
     expectCards(12, 16)
-    await user.click(screen.getByRole('button', { name: '7日' }))
+    await user.click(screen.getByRole('radio', { name: '7日' }))
     expectCards(12, 28)
     expect(pages.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
   })

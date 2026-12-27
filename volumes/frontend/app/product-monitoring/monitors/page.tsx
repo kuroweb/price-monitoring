@@ -1,3 +1,5 @@
+import { Card } from '@mantine/core'
+
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
 import AuthenticationError from '@/features/auth/components/AuthenticationError'
@@ -36,11 +38,9 @@ const Page = async ({
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       {resolvedSearchParams.auth_error === '1' && <AuthenticationError />}
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <MonitorList sections={sections} />
-        </div>
-      </div>
+      <Card padding='lg'>
+        <MonitorList sections={sections} />
+      </Card>
     </Layout>
   )
 }

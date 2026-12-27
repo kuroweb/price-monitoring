@@ -1,7 +1,8 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 
+import { Anchor, Button, Divider, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -52,9 +53,9 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
       <div className='flex flex-wrap items-end justify-between gap-2'>
         <div className='min-w-0'>
           <h2 className='break-words text-lg font-semibold leading-tight'>
-            <Link className='link-hover' href={`/product-monitoring/monitors/${monitor.id}`}>
+            <Anchor component={Link} href={`/product-monitoring/monitors/${monitor.id}`}>
               {monitor.name}
-            </Link>
+            </Anchor>
           </h2>
         </div>
         <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => setModal({ monitor })}
@@ -80,7 +81,7 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
         </div>
       </dl>
       {crawlResults === null && (
-        <p role='alert' className='text-sm text-error'>収集結果を取得できませんでした。再読み込みしてください。</p>
+        <Text role='alert' size='sm' c='red'>収集結果を取得できませんでした。再読み込みしてください。</Text>
       )}
       {crawlResults && crawlResults.length > 0 && (
         <div className='min-w-0'>
@@ -103,15 +104,20 @@ export default function MonitorList({ sections }: Props) {
   return (
     <>
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h1 className='card-title'>モニター</h1>
-        <button type='button' className='btn' onClick={() => setAdding(true)}>モニターを追加</button>
+        <Title order={1} size='h3'>モニター</Title>
+        <Button onClick={() => setAdding(true)}>モニターを追加</Button>
       </div>
       {sections.length === 0 ? (
         <p className='pt-4'>モニターはまだありません。</p>
       ) : (
-        <div className='divide-y divide-base-200 pt-4 [&>section]:py-5 [&>section:first-child]:pt-0'>
-          {sections.map((section) => <WatchSection key={section.monitor.id} {...section} />)}
-        </div>
+        <Stack gap={0} pt='md'>
+          {sections.map((section, index) => (
+            <Fragment key={section.monitor.id}>
+              {index > 0 && <Divider my='lg' />}
+              <WatchSection {...section} />
+            </Fragment>
+          ))}
+        </Stack>
       )}
       {adding && <MonitorFormModal onClose={() => setAdding(false)} />}
     </>

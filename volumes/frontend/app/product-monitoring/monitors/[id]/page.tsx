@@ -1,3 +1,4 @@
+import { Card } from '@mantine/core'
 import { notFound } from 'next/navigation'
 
 import Layout from '@/components/layouts/Layout'
@@ -43,18 +44,16 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
   return (
     <Layout>
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
-          <MonitorDetail
-            monitor={monitor}
-            crawlResults={resultsResponse?.data?.crawlResults ?? null}
-            hasMore={resultsResponse?.data?.hasMore ?? false}
-            dailyMarketPrices={dailyMarketPrices}
-            transactions={dailyMarketPrices?.length ? (transactions?.data?.transactions ?? null) : []}
-            discordConfigured={settingsResponse.data.discordConfigured}
-          />
-        </div>
-      </div>
+      <Card padding='lg'>
+        <MonitorDetail
+          monitor={monitor}
+          crawlResults={resultsResponse?.data?.crawlResults ?? null}
+          hasMore={resultsResponse?.data?.hasMore ?? false}
+          dailyMarketPrices={dailyMarketPrices}
+          transactions={dailyMarketPrices?.length ? (transactions?.data?.transactions ?? null) : []}
+          discordConfigured={settingsResponse.data.discordConfigured}
+        />
+      </Card>
     </Layout>
   )
 }
