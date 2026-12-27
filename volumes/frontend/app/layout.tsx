@@ -1,10 +1,10 @@
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core'
+import { Notifications } from '@mantine/notifications'
 import { type Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
 import './globals.css'
 import { theme } from '@/lib/theme'
-import ToastProvider from '@/lib/toast-provider'
 
 const composeProjectName = process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME
 
@@ -23,9 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <MantineProvider forceColorScheme='dark' theme={theme}>
-          <NuqsAdapter>
-            <ToastProvider>{children}</ToastProvider>
-          </NuqsAdapter>
+          <Notifications />
+          <NuqsAdapter>{children}</NuqsAdapter>
         </MantineProvider>
       </body>
     </html>

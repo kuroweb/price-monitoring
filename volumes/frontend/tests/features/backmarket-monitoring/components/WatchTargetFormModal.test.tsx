@@ -6,14 +6,13 @@ import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-moni
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetFormModal from '@/features/backmarket-monitoring/components/WatchTargetFormModal'
 
-const { refresh, successToast, errorToast } = vi.hoisted(() => ({
+const { refresh, showNotification } = vi.hoisted(() => ({
   refresh: vi.fn(),
-  successToast: vi.fn(),
-  errorToast: vi.fn(),
+  showNotification: vi.fn(),
 }))
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: successToast, error: errorToast } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: showNotification } }))
 vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
   getWatchResults: vi.fn(),
   getWatchTargets: vi.fn(),
@@ -100,7 +99,7 @@ describe('WatchTargetFormModal', () => {
       crawlIntervalMinutes: 120,
     })
     expect(updateWatchTarget).not.toHaveBeenCalled()
-    expect(successToast).toHaveBeenCalledWith('収集設定を追加しました')
+    expect(showNotification).toHaveBeenCalledWith({ color: 'green', message: '収集設定を追加しました' })
     expect(refresh).toHaveBeenCalledOnce()
   })
 
@@ -126,7 +125,7 @@ describe('WatchTargetFormModal', () => {
       crawlIntervalMinutes: 60,
     })
     expect(createWatchTarget).not.toHaveBeenCalled()
-    expect(successToast).toHaveBeenCalledWith('収集設定を更新しました')
+    expect(showNotification).toHaveBeenCalledWith({ color: 'green', message: '収集設定を更新しました' })
     expect(refresh).toHaveBeenCalledOnce()
   })
 
@@ -143,9 +142,8 @@ describe('WatchTargetFormModal', () => {
     await user.click(screen.getByRole('button', { name: '更新' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('収集設定の更新に失敗しました')
-    expect(errorToast).not.toHaveBeenCalled()
+    expect(showNotification).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
-    expect(successToast).not.toHaveBeenCalled()
     expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()
     expect(refresh).toHaveBeenCalledOnce()
   })

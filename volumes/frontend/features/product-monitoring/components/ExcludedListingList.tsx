@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
 import type { DisplayedExcludedListing } from '@/features/product-monitoring/api/types'
@@ -30,13 +30,13 @@ export default function ExcludedListingList({ excludedListings }: Props) {
     try {
       const result = await destroyExcludedListing(listing.id)
       if (result.status !== 200) {
-        toast.error('除外の取り消しに失敗しました')
+        notifications.show({ color: 'red', message: '除外の取り消しに失敗しました' })
         return
       }
-      toast.success('除外を取り消しました')
+      notifications.show({ color: 'green', message: '除外を取り消しました' })
       router.refresh()
     } catch {
-      toast.error('通信に失敗しました')
+      notifications.show({ color: 'red', message: '通信に失敗しました' })
     } finally {
       inFlightRef.current = false
       setBusy(false)

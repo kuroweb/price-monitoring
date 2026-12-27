@@ -6,9 +6,9 @@ import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
 
-const { refresh, errorToast } = vi.hoisted(() => ({ refresh: vi.fn(), errorToast: vi.fn() }))
+const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: errorToast } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: showNotification } }))
 vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
   getWatchResults: vi.fn(),
   getWatchTargets: vi.fn(),
@@ -87,6 +87,6 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     expect(remove).toHaveBeenCalledExactlyOnceWith(1)
     await act(async () => reject(new Error('offline')))
     await waitFor(() => expect(button).toBeEnabled())
-    expect(errorToast).toHaveBeenCalled()
+    expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
   })
 })

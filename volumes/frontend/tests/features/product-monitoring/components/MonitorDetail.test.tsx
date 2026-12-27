@@ -6,9 +6,9 @@ import { getMonitorCrawlResults, createExcludedListing } from '@/features/produc
 import type { CrawlResult, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
 
-const { refresh, toastError } = vi.hoisted(() => ({ refresh: vi.fn(), toastError: vi.fn() }))
+const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { error: toastError, success: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: showNotification } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   createExcludedListing: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
@@ -154,7 +154,7 @@ describe('商品モニタリング詳細', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
     await user.click(screen.getByRole('button', { name: '除外' }))
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith('除外に失敗しました'))
+    await waitFor(() => expect(showNotification).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
   })
 })

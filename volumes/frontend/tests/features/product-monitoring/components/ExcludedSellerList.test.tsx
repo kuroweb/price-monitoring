@@ -1,6 +1,6 @@
+import { notifications } from '@mantine/notifications'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from 'react-toastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createExcludedSeller, destroyExcludedSeller } from '@/features/product-monitoring/api/actions'
@@ -9,7 +9,7 @@ import ExcludedSellerList from '@/features/product-monitoring/components/Exclude
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   createExcludedSeller: vi.fn(),
   destroyExcludedSeller: vi.fn(),
@@ -54,9 +54,9 @@ describe('除外する出品者', () => {
     render(<ExcludedSellerList excludedSellers={[]} />)
     await user.type(screen.getByLabelText('出品者ID'), 'Seller_1')
     await user.click(screen.getByRole('button', { name: '登録' }))
-    expect(toast.error).toHaveBeenLastCalledWith('この出品者は登録済みです')
+    expect(notifications.show).toHaveBeenLastCalledWith({ color: 'red', message: 'この出品者は登録済みです' })
     await user.click(screen.getByRole('button', { name: '登録' }))
-    expect(toast.error).toHaveBeenLastCalledWith('出品者IDは…')
+    expect(notifications.show).toHaveBeenLastCalledWith({ color: 'red', message: '出品者IDは…' })
     expect(screen.getByLabelText('出品者ID')).toHaveValue('Seller_1')
     expect(refresh).not.toHaveBeenCalled()
   })

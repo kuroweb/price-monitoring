@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import {
   aggregateDailyMarketPrices,
@@ -82,13 +82,13 @@ export default function DailyMarketPriceSection({
     try {
       const result = await aggregateDailyMarketPrices(monitor.id)
       if (result.status !== 200) {
-        toast.error('集計に失敗しました')
+        notifications.show({ color: 'red', message: '集計に失敗しました' })
         return
       }
-      toast.success('直近1年を集計しました')
+      notifications.show({ color: 'green', message: '直近1年を集計しました' })
       router.refresh()
     } catch {
-      toast.error('通信に失敗しました')
+      notifications.show({ color: 'red', message: '通信に失敗しました' })
     } finally {
       inFlightRef.current = false
       setBusy(false)

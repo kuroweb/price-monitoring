@@ -1,6 +1,6 @@
+import { notifications } from '@mantine/notifications'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { toast } from 'react-toastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -19,7 +19,7 @@ import CrawlSettingSection from '@/features/product-monitoring/components/CrawlS
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   createCrawlSetting: vi.fn(),
   updateCrawlSetting: vi.fn(),
@@ -154,7 +154,7 @@ describe('収集結果', () => {
     await user.click(screen.getByRole('button', { name: '削除' }))
     expect(destroyCrawlResult).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: '削除' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('削除に失敗しました'))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: '削除に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: '削除' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
@@ -189,9 +189,10 @@ describe('収集結果', () => {
     await user.click(screen.getByRole('button', { name: /^すべて/ }))
     await user.click(screen.getByRole('button', { name: '取得して保存' }))
     await waitFor(() => expect(syncCrawlSetting).toHaveBeenCalledWith(1))
-    expect(toast.success).toHaveBeenCalledWith(
-      '取得を開始しました。しばらくしてから再読み込みしてください',
-    )
+    expect(notifications.show).toHaveBeenCalledWith({
+      color: 'green',
+      message: '取得を開始しました。しばらくしてから再読み込みしてください',
+    })
     await user.click(screen.getByRole('button', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: 'item-1' }))
     expect(refresh).toHaveBeenCalledTimes(1)
@@ -207,8 +208,8 @@ describe('収集結果', () => {
 
     await user.click(screen.getByRole('button', { name: '除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
-    expect(toast.success).toHaveBeenCalledWith('この出品は除外済みです')
-    expect(toast.error).not.toHaveBeenCalled()
+    expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: 'この出品は除外済みです' })
+    expect(notifications.show).not.toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
   })
 })
 
@@ -248,12 +249,12 @@ describe('出品者の除外', () => {
     await user.click(screen.getByRole('button', { name: '出品者を除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
     expect(createExcludedSeller).toHaveBeenCalledWith({ platform: 'yahoo_auction', sellerId: 'seller-1' })
-    expect(toast.success).toHaveBeenCalledWith('出品者を除外しました')
+    expect(notifications.show).toHaveBeenCalledWith({ color: 'green', message: '出品者を除外しました' })
 
     await user.click(screen.getByRole('button', { name: '出品者を除外' }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2))
-    expect(toast.success).toHaveBeenLastCalledWith('この出品者は除外済みです')
-    expect(toast.error).not.toHaveBeenCalled()
+    expect(notifications.show).toHaveBeenLastCalledWith({ color: 'green', message: 'この出品者は除外済みです' })
+    expect(notifications.show).not.toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
     confirm.mockRestore()
   })
 
@@ -266,7 +267,7 @@ describe('出品者の除外', () => {
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={[sellerResult]} />)
 
     await user.click(screen.getByRole('button', { name: '出品者を除外' }))
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('サイトの指定が不正です'))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({ color: 'red', message: 'サイトの指定が不正です' }))
     expect(refresh).not.toHaveBeenCalled()
   })
 })

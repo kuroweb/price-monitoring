@@ -3,8 +3,8 @@
 import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import { createExcludedSeller, destroyExcludedSeller } from '@/features/product-monitoring/api/actions'
 import type { ExcludedSeller } from '@/features/product-monitoring/api/types'
@@ -32,7 +32,7 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
     try {
       if (await action()) router.refresh()
     } catch {
-      toast.error('通信に失敗しました')
+      notifications.show({ color: 'red', message: '通信に失敗しました' })
     } finally {
       inFlightRef.current = false
       setBusy(false)
@@ -44,11 +44,14 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
     return perform(async () => {
       const result = await createExcludedSeller({ platform, sellerId: sellerId.trim() })
       if (!result.data) {
-        toast.error(result.status === 409 ? 'この出品者は登録済みです' : (result.error?.message ?? '登録に失敗しました'))
+        notifications.show({
+          color: 'red',
+          message: result.status === 409 ? 'この出品者は登録済みです' : (result.error?.message ?? '登録に失敗しました'),
+        })
         return false
       }
       setSellerId('')
-      toast.success('出品者を除外しました')
+      notifications.show({ color: 'green', message: '出品者を除外しました' })
       return true
     })
   }
@@ -58,10 +61,10 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
       if (!window.confirm(`${platformName(seller.platform)}の出品者「${seller.sellerId}」の除外を解除しますか？`)) return false
       const result = await destroyExcludedSeller(seller.id)
       if (result.status !== 200) {
-        toast.error('解除に失敗しました')
+        notifications.show({ color: 'red', message: '解除に失敗しました' })
         return false
       }
-      toast.success('除外を解除しました')
+      notifications.show({ color: 'green', message: '除外を解除しました' })
       return true
     })
 

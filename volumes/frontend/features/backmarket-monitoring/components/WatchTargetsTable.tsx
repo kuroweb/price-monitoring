@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
 import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
@@ -36,13 +36,13 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
       const res = await destroyWatchTarget(target.id)
 
       if (res.status === 200) {
-        toast.success('収集設定を削除しました')
+        notifications.show({ color: 'green', message: '収集設定を削除しました' })
       } else {
-        toast.error('収集設定の削除に失敗しました')
+        notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
       }
       succeeded = res.status === 200
     } catch {
-      toast.error('収集設定の削除に失敗しました')
+      notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
     } finally {
       deletingRef.current = false
       setDeletingTargetId(undefined)

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from 'react'
 
+import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
-import { toast } from 'react-toastify'
 
 import {
   createExcludedListing,
@@ -29,7 +29,7 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
         else router.refresh()
       }
     } catch {
-      toast.error('通信に失敗しました')
+      notifications.show({ color: 'red', message: '通信に失敗しました' })
     } finally {
       inFlightRef.current = false
       setBusy(false)
@@ -39,10 +39,13 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
     perform(async () => {
       const result = await syncCrawlSetting(crawlSettingId)
       if (!result.data) {
-        toast.error(result.error?.message ?? '取得に失敗しました')
+        notifications.show({ color: 'red', message: result.error?.message ?? '取得に失敗しました' })
         return false
       }
-      toast.success('取得を開始しました。しばらくしてから再読み込みしてください')
+      notifications.show({
+        color: 'green',
+        message: '取得を開始しました。しばらくしてから再読み込みしてください',
+      })
       return false
     })
   const exclude = (item: CrawlResult) =>
@@ -51,11 +54,11 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
       const result = await createExcludedListing({ platform: item.platform, externalId: item.externalId })
       // 別の収集設定の同じ出品で除外済みなら目的の状態にはなっているので、画面だけ読み直す
       if (result.status === 409) {
-        toast.success('この出品は除外済みです')
+        notifications.show({ color: 'green', message: 'この出品は除外済みです' })
         return true
       }
       if (!result.data) {
-        toast.error('除外に失敗しました')
+        notifications.show({ color: 'red', message: '除外に失敗しました' })
         return false
       }
       return true
@@ -69,14 +72,17 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
       const result = await createExcludedSeller({ platform: item.platform, sellerId })
       // 登録済みなら目的の状態にはなっているので、画面だけ読み直す
       if (result.status === 409) {
-        toast.success('この出品者は除外済みです')
+        notifications.show({ color: 'green', message: 'この出品者は除外済みです' })
         return true
       }
       if (!result.data) {
-        toast.error(result.error?.message ?? '出品者の除外に失敗しました')
+        notifications.show({
+          color: 'red',
+          message: result.error?.message ?? '出品者の除外に失敗しました',
+        })
         return false
       }
-      toast.success('出品者を除外しました')
+      notifications.show({ color: 'green', message: '出品者を除外しました' })
       return true
     })
 
@@ -85,7 +91,7 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
       if (!window.confirm(`「${item.name}」を削除しますか？再取得時に再登録されることがあります。`)) return false
       const result = await destroyCrawlResult(item.id)
       if (result.status !== 200) {
-        toast.error('削除に失敗しました')
+        notifications.show({ color: 'red', message: '削除に失敗しました' })
         return false
       }
       return true
