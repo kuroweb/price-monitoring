@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { Button, NativeSelect, Table, TextInput } from '@mantine/core'
+import { Box, Button, Flex, NativeSelect, Stack, Table, Text, TextInput } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
@@ -69,36 +69,39 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
     })
 
   return (
-    <div className='space-y-4'>
-      <p className='text-sm opacity-80'>
+    <Stack gap='md'>
+      <Text size='sm' c='dimmed'>
         サイトの出品者IDと完全に一致する出品を、表示・通知・集計から外します。出品者IDが分からない出品は外れません。
-      </p>
-      <form className='grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-end' onSubmit={submit}>
-        <NativeSelect
-          label='サイト'
-          value={platform}
-          disabled={busy}
-          onChange={(event) => setPlatform(event.currentTarget.value)}
-          data={PLATFORMS.map((value) => ({ value, label: platformName(value) }))}
-        />
-        <TextInput
-          label='出品者ID'
-          className='min-w-0'
-          value={sellerId}
-          disabled={busy}
-          maxLength={255}
-          required
-          withAsterisk={false}
-          onChange={(event) => setSellerId(event.currentTarget.value)}
-        />
-        <Button type='submit' disabled={busy || sellerId.trim() === ''}>
-          登録
-        </Button>
+      </Text>
+      <form onSubmit={submit}>
+        <Flex direction={{ base: 'column', sm: 'row' }} align={{ base: 'stretch', sm: 'flex-end' }} gap='xs'>
+          <NativeSelect
+            label='サイト'
+            value={platform}
+            disabled={busy}
+            onChange={(event) => setPlatform(event.currentTarget.value)}
+            data={PLATFORMS.map((value) => ({ value, label: platformName(value) }))}
+          />
+          <TextInput
+            label='出品者ID'
+            flex={1}
+            miw={0}
+            value={sellerId}
+            disabled={busy}
+            maxLength={255}
+            required
+            withAsterisk={false}
+            onChange={(event) => setSellerId(event.currentTarget.value)}
+          />
+          <Button type='submit' disabled={busy || sellerId.trim() === ''}>
+            登録
+          </Button>
+        </Flex>
       </form>
       {excludedSellers.length === 0 ? (
-        <div>除外する出品者はまだありません。</div>
+        <Text>除外する出品者はまだありません。</Text>
       ) : (
-        <div className='overflow-x-auto'>
+        <Box style={{ overflowX: 'auto' }}>
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -110,13 +113,12 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
             <Table.Tbody>
               {excludedSellers.map((seller) => (
                 <Table.Tr key={seller.id}>
-                  <Table.Td className='whitespace-nowrap'>{platformName(seller.platform)}</Table.Td>
-                  <Table.Td className='break-all'>{seller.sellerId}</Table.Td>
-                  <Table.Td className='w-1/12'>
+                  <Table.Td style={{ whiteSpace: 'nowrap' }}>{platformName(seller.platform)}</Table.Td>
+                  <Table.Td style={{ wordBreak: 'break-all' }}>{seller.sellerId}</Table.Td>
+                  <Table.Td w='calc(100% / 12)'>
                     <Button
                       variant='subtle'
                       size='xs'
-                      className='whitespace-nowrap'
                       disabled={busy}
                       aria-label={`${platformName(seller.platform)}の出品者「${seller.sellerId}」の除外を解除する`}
                       onClick={() => release(seller)}
@@ -128,8 +130,8 @@ export default function ExcludedSellerList({ excludedSellers }: Props) {
               ))}
             </Table.Tbody>
           </Table>
-        </div>
+        </Box>
       )}
-    </div>
+    </Stack>
   )
 }
