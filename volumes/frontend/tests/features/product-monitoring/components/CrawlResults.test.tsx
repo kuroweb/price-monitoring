@@ -93,7 +93,7 @@ describe('収集結果', () => {
     expect(screen.getByText('出品 13')).toBeInTheDocument()
     expect(screen.queryByText('出品 1')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /^売り切れ/ }))
+    await user.click(screen.getByRole('radio', { name: /^売り切れ/ }))
     expect(screen.getAllByRole('article')).toHaveLength(12)
     expect(screen.getByText('出品 1')).toBeInTheDocument()
     expect(screen.queryByText('出品 2')).not.toBeInTheDocument()
@@ -132,14 +132,14 @@ describe('収集結果', () => {
     ]
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={listings} />)
 
-    const onSale = screen.getByRole('button', { name: /^販売中/ })
-    expect(onSale).toHaveTextContent('販売中1')
+    const onSale = screen.getByRole('radio', { name: /^販売中/ })
+    expect(onSale).toHaveAccessibleName('販売中1')
     await user.click(onSale)
     expect(screen.getAllByRole('article')).toHaveLength(1)
     expect(screen.getByText('在庫ありの出品')).toBeInTheDocument()
     expect(screen.queryByText('状態不明の出品')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /^すべて/ }))
+    await user.click(screen.getByRole('radio', { name: /^すべて/ }))
     expect(screen.getByText('状態不明の出品')).toBeInTheDocument()
     expect(screen.getByText('在庫ありの出品')).toBeInTheDocument()
   })
@@ -188,9 +188,9 @@ describe('収集結果', () => {
     expect(screen.getByText('有効・サイト0件・検索結果URL1件・1件')).toBeInTheDocument()
     const card = screen.getByRole('article')
     expect(within(card).getByText('売り切れ')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^販売中/ }))
+    await user.click(screen.getByRole('radio', { name: /^販売中/ }))
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /^すべて/ }))
+    await user.click(screen.getByRole('radio', { name: /^すべて/ }))
     await user.click(screen.getByRole('button', { name: '取得して保存' }))
     await waitFor(() => expect(syncCrawlSetting).toHaveBeenCalledWith(1))
     expect(notifications.show).toHaveBeenCalledWith({
@@ -350,6 +350,7 @@ it('取得が止まったサイトがある収集設定は、一覧で目立た�
   expect(screen.queryByText('取得が止まっています')).not.toBeInTheDocument()
 
   rerender(<CrawlSettingSection crawlSetting={{ ...setting, crawlStatuses }} crawlResults={[]} />)
-  expect(screen.getByText('取得が止まっています')).toHaveClass('badge-error')
+  const badge = screen.getByText('取得が止まっています').closest('.mantine-Badge-root') as HTMLElement
+  expect(badge.style.getPropertyValue('--badge-bg')).toBe('var(--mantine-color-red-filled)')
   expect(screen.getByRole('list', { name: '取得の状況' })).toHaveTextContent('最後の失敗 12/3 11:50')
 })
