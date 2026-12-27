@@ -1,3 +1,5 @@
+import { Card, Stack, Title } from '@mantine/core'
+
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
 import { getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
@@ -17,17 +19,17 @@ const Page = async () => {
   return (
     <Layout>
       <Tabs label='Backmarket モニタリング' items={backmarketMonitoringTabs} />
-      <div className='card w-full bg-base-300'>
-        <div className='card-body'>
+      <Card>
+        <Stack gap='xs'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
-            <h1 className='card-title'>収集設定</h1>
+            <Title order={1} size='h3'>収集設定</Title>
             <WatchTargetAddButton />
           </div>
           <div className='pt-4'>
             <WatchTargetsTable watchTargets={watchTargetsResponse.data.watchTargets ?? []} />
           </div>
-        </div>
-      </div>
+        </Stack>
+      </Card>
     </Layout>
   )
 }

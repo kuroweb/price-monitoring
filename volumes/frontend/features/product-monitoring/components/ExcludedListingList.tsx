@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import { Anchor, Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -54,36 +55,38 @@ export default function ExcludedListingList({ excludedListings }: Props) {
         <ul className='space-y-2'>
           {excludedListings.map((listing) => (
             <li key={listing.id} className='flex items-center gap-3'>
-              <span className={`relative size-10 shrink-0 overflow-hidden rounded ${listing.thumbnailUrl ? 'bg-white' : 'bg-base-200'}`}>
+              <span className={`relative size-10 shrink-0 overflow-hidden rounded ${listing.thumbnailUrl ? 'bg-white' : 'bg-(--mantine-color-dark-5)'}`}>
                 {listing.thumbnailUrl && (
                   <NextImage src={listing.thumbnailUrl} alt='' fill sizes='40px' className='object-contain' />
                 )}
               </span>
               <span className='min-w-0 flex-1'>
                 {listing.productUrl ? (
-                  <a
-                    className='link-hover line-clamp-1 text-sm'
+                  <Anchor
+                    size='sm'
+                    className='line-clamp-1'
                     href={listing.productUrl}
                     target='_blank'
                     rel='noopener noreferrer'
                     title={label(listing)}
                   >
                     {label(listing)}
-                  </a>
+                  </Anchor>
                 ) : (
                   <span className='line-clamp-1 break-all text-sm'>{label(listing)}</span>
                 )}
                 <span className='text-xs opacity-60'>{platformName(listing.platform)}</span>
               </span>
-              <button
-                type='button'
-                className='btn btn-ghost btn-sm shrink-0'
+              <Button
+                variant='subtle'
+                size='xs'
+                className='shrink-0'
                 disabled={busy}
                 aria-label={`${label(listing)}の除外を取り消す`}
                 onClick={() => restore(listing)}
               >
                 取り消す
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

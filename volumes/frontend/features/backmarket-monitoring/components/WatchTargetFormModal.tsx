@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import { Modal, Stack } from '@mantine/core'
+import { Button, Checkbox, Modal, NativeSelect, Stack, Text, TextInput, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -28,7 +28,6 @@ type Props = {
 
 const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
   const router = useRouter()
-  const modelsHelpId = useId()
   const {
     register,
     handleSubmit,
@@ -110,61 +109,36 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
         <Stack gap='md'>
           <fieldset disabled={isSubmitting} className='space-y-4 pt-4 max-sm:pt-0'>
-            <label className='block'>
-              名前
-              <input {...register('name', { required: true })} className='input w-full' />
-            </label>
-            <label className='block'>
-              出品者ページの URL
-              <input
-                {...register('sellerUrl', { required: true })}
-                placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
-                className='input w-full'
-              />
-            </label>
-            <div>
-              <label className='block'>
-                モデル
-                <textarea
-                  {...register('models', {
-                    validate: (value) => parseModels(value).length > 0,
-                  })}
-                  placeholder='Mac Studio, Mac mini'
-                  rows={2}
-                  aria-describedby={modelsHelpId}
-                  className='textarea w-full'
-                />
-              </label>
-              <p id={modelsHelpId} className='mt-1 text-sm text-base-content/70'>
-                出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる
-              </p>
-            </div>
-            <label className='block'>
-              取得間隔
-              <select
-                {...register('crawlIntervalMinutes', { valueAsNumber: true })}
-                className='select w-full'
-              >
-                {CRAWL_INTERVALS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className='flex items-center gap-2'>
-              <input type='checkbox' {...register('enabled')} className='checkbox checkbox-sm' />
-              有効
-            </label>
+            <TextInput label='名前' {...register('name', { required: true })} />
+            <TextInput
+              label='出品者ページの URL'
+              {...register('sellerUrl', { required: true })}
+              placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
+            />
+            <Textarea
+              label='モデル'
+              description='出品者ページの絞り込みの「モデル」と同じ名前を、カンマか改行で区切って入れる'
+              {...register('models', {
+                validate: (value) => parseModels(value).length > 0,
+              })}
+              placeholder='Mac Studio, Mac mini'
+              rows={2}
+            />
+            <NativeSelect
+              label='取得間隔'
+              {...register('crawlIntervalMinutes', { valueAsNumber: true })}
+              data={CRAWL_INTERVALS.map(([value, label]) => ({ value: String(value), label }))}
+            />
+            <Checkbox label='有効' {...register('enabled')} />
           </fieldset>
           {error && (
-            <p role='alert' className='text-error'>
+            <Text role='alert' c='red'>
               {error}
-            </p>
+            </Text>
           )}
-          <button disabled={isSubmitting} type='submit' className='btn btn-primary w-full'>
+          <Button disabled={isSubmitting} type='submit' fullWidth>
             {isSubmitting ? '保存中…' : mode === 'create' ? '登録' : '更新'}
-          </button>
+          </Button>
         </Stack>
       </form>
     </Modal>

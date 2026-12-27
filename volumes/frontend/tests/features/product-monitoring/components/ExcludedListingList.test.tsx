@@ -1,11 +1,12 @@
 import { notifications } from '@mantine/notifications'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
 import type { DisplayedExcludedListing } from '@/features/product-monitoring/api/types'
 import ExcludedListingList from '@/features/product-monitoring/components/ExcludedListingList'
+import { render } from '@/tests/render'
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))

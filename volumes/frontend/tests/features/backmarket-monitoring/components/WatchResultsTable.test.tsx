@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import type { WatchResult } from '@/features/backmarket-monitoring/api/types'
 import WatchResultsTable from '@/features/backmarket-monitoring/components/WatchResultsTable'
+import { render } from '@/tests/render'
 
 const result: WatchResult = {
   listingId: 1,

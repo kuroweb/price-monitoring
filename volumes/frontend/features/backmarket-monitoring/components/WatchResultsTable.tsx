@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Anchor, Card, Table, TableTbody, TableTd, TableTh, TableThead, TableTr } from '@mantine/core'
 
 import type { WatchResult } from '@/features/backmarket-monitoring/api/types'
 
@@ -19,9 +19,9 @@ const formatCrawledAt = (crawledAt: string) =>
   })
 
 const ProductLink = ({ result }: { result: WatchResult }) => (
-  <Link href={result.productUrl} target='_blank' rel='noopener noreferrer' className='link-hover link'>
+  <Anchor href={result.productUrl} target='_blank' rel='noopener noreferrer' inherit>
     {result.name}
-  </Link>
+  </Anchor>
 )
 
 const WatchResultsTable = ({ watchResults }: Props) => {
@@ -30,8 +30,8 @@ const WatchResultsTable = ({ watchResults }: Props) => {
       {/* スマホ幅では6列の表が横スクロールになり価格・在庫が隠れるので、行ごとのカードで出す */}
       <ul className='space-y-2 md:hidden'>
         {watchResults.map((result) => (
-          <li key={result.listingId} className='card bg-base-100 shadow-md'>
-            <div className='flex flex-col gap-1 p-3'>
+          <Card key={result.listingId} component='li' withBorder shadow='md' padding='sm'>
+            <div className='flex flex-col gap-1'>
               <p className='text-sm font-semibold wrap-break-word'>
                 <ProductLink result={result} />
               </p>
@@ -46,36 +46,36 @@ const WatchResultsTable = ({ watchResults }: Props) => {
               </div>
               <p className='text-xs opacity-60'>{formatCrawledAt(result.crawledAt)}</p>
             </div>
-          </li>
+          </Card>
         ))}
       </ul>
       <div className='hidden overflow-x-auto overflow-y-hidden md:block'>
-        <table className='table min-w-[980px]'>
-          <thead>
-            <tr>
-              <th>商品名</th>
-              <th>構成</th>
-              <th>グレード</th>
-              <th>価格</th>
-              <th>在庫</th>
-              <th>取得日時</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table miw={980}>
+          <TableThead>
+            <TableTr>
+              <TableTh>商品名</TableTh>
+              <TableTh>構成</TableTh>
+              <TableTh>グレード</TableTh>
+              <TableTh>価格</TableTh>
+              <TableTh>在庫</TableTh>
+              <TableTh>取得日時</TableTh>
+            </TableTr>
+          </TableThead>
+          <TableTbody>
             {watchResults.map((result) => (
-              <tr key={result.listingId}>
-                <td className='whitespace-normal wrap-break-word'>
+              <TableTr key={result.listingId}>
+                <TableTd className='whitespace-normal wrap-break-word'>
                   <ProductLink result={result} />
-                </td>
-                <td className='whitespace-normal wrap-break-word'>{result.description ?? '—'}</td>
-                <td>{result.grade ?? '—'}</td>
-                <td className='whitespace-nowrap'>{formatPrice(result.price)}</td>
-                <td>{result.stock}</td>
-                <td className='whitespace-nowrap'>{formatCrawledAt(result.crawledAt)}</td>
-              </tr>
+                </TableTd>
+                <TableTd className='whitespace-normal wrap-break-word'>{result.description ?? '—'}</TableTd>
+                <TableTd>{result.grade ?? '—'}</TableTd>
+                <TableTd className='whitespace-nowrap'>{formatPrice(result.price)}</TableTd>
+                <TableTd>{result.stock}</TableTd>
+                <TableTd className='whitespace-nowrap'>{formatCrawledAt(result.crawledAt)}</TableTd>
+              </TableTr>
             ))}
-          </tbody>
-        </table>
+          </TableTbody>
+        </Table>
       </div>
     </>
   )
