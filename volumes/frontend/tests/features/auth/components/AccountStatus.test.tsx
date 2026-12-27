@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getCurrentUser } from '@/features/auth/api/actions'
 import AccountStatus from '@/features/auth/components/AccountStatus'
+import { render } from '@/tests/render'
 
 vi.mock('@/features/auth/api/actions', () => ({ getCurrentUser: vi.fn(), logout: vi.fn() }))
 
@@ -38,8 +39,8 @@ describe('AccountStatus', () => {
     vi.mocked(getCurrentUser).mockResolvedValue({ data: { currentUser: { name: '会員', email: 'member@example.com' } }, error: null, status: 200 })
     render(<AccountStatus />)
     await userEvent.click(await screen.findByText('会員'))
-    expect(screen.getByRole('link', { name: 'マイページ' })).toHaveAttribute('href', '/mypage')
-    expect(screen.getByRole('button', { name: 'ログアウト' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'マイページ' })).toHaveAttribute('href', '/mypage')
+    expect(screen.getByRole('menuitem', { name: 'ログアウト' })).toBeInTheDocument()
   })
 
   it('ログイン状態を取得できなければログインの入口を表示すること', async () => {
