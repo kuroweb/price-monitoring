@@ -14,7 +14,7 @@ AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-
 
 - Next.js
 - TypeScript
-- TailwindCSS
+- Mantine
 
 ### backend・Provider
 
