@@ -2,7 +2,7 @@
 
 import { Fragment, useRef, useState } from 'react'
 
-import { Anchor, Button, Divider, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Box, Button, Divider, Flex, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -15,9 +15,13 @@ import MonitorFormModal from '@/features/product-monitoring/components/MonitorFo
 import { useCrawlResultActions } from '@/features/product-monitoring/hooks/useCrawlResultActions'
 import { formatYen } from '@/lib/format'
 
+import classes from './MonitorList.module.css'
+
 type Section = { monitor: Monitor; crawlResults: CrawlResult[] | null; summary: GetMonitorSummary | null }
 type Props = { sections: Section[] }
 const COPY_SUFFIX = '（コピー）'
+const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
+const breakWord = { overflowWrap: 'break-word' } as const
 
 function WatchSection({ monitor, crawlResults, summary }: Section) {
   const router = useRouter()
@@ -55,53 +59,60 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
   }
 
   return (
-    <section className='min-w-0 space-y-3' aria-label={monitor.name}>
-      <div className='flex flex-wrap items-end justify-between gap-2'>
-        <div className='min-w-0'>
-          <h2 className='break-words text-lg font-semibold leading-tight'>
+    <Flex component='section' direction='column' gap='sm' aria-label={monitor.name}>
+      <Group justify='space-between' align='flex-end' gap='xs'>
+        <Box miw={0}>
+          <Title order={2} size='h4' fw={600} lh={1.25} style={breakWord}>
             <Anchor component={Link} href={`/product-monitoring/monitors/${monitor.id}`}>
               {monitor.name}
             </Anchor>
-          </h2>
-        </div>
+          </Title>
+        </Box>
         <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => openModal({ monitor })}
           onDuplicate={() => openModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
           onDestroy={destroy} />
-      </div>
-      <dl className='grid grid-cols-2 gap-4'>
+      </Group>
+      <SimpleGrid component='dl' cols={2} spacing='md' m={0}>
         <div>
-          <dt className='text-xs opacity-60'>販売中の最安値</dt>
-          <dd className='mt-1 text-xl font-semibold tabular-nums'>
+          <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
+          <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
             {summary === null ? '取得失敗' : lowest != null ? formatYen(lowest) : '—'}
-          </dd>
+          </Text>
           {lowest == null && (
-            <p className='mt-1 text-xs opacity-55'>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</p>
+            <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</Text>
           )}
         </div>
         <div>
-          <dt className='text-xs opacity-60'>直近の平均取引価格</dt>
-          <dd className='mt-1 text-xl font-semibold tabular-nums'>
+          <Text component='dt' size='xs' c='dimmed'>直近の平均取引価格</Text>
+          <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
             {summary === null ? '取得失敗' : average != null ? formatYen(average) : '—'}
-          </dd>
-          {average == null && <p className='mt-1 text-xs opacity-55'>{summary === null ? '再読み込みしてください' : '集計データなし'}</p>}
+          </Text>
+          {average == null && <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '集計データなし'}</Text>}
         </div>
-      </dl>
+      </SimpleGrid>
       {crawlResults === null && (
         <Text role='alert' size='sm' c='red'>収集結果を取得できませんでした。再読み込みしてください。</Text>
       )}
       {crawlResults && crawlResults.length > 0 && (
-        <div className='min-w-0'>
-          <ol aria-label='収集結果を新着順に表示' className='flex w-full snap-x gap-3 overflow-x-auto pb-2'>
-            {crawlResults.map((item) => (
-              <li key={item.id} className='w-40 shrink-0 snap-start sm:w-44'>
-                <CrawlResultCard crawlResult={item} disabled={busy} onExclude={exclude} onExcludeSeller={excludeSeller} onDelete={remove} />
-              </li>
-            ))}
-          </ol>
-        </div>
+        <Flex
+          component='ol'
+          aria-label='収集結果を新着順に表示'
+          gap='sm'
+          w='100%'
+          m={0}
+          p={0}
+          pb={8}
+          style={{ listStyle: 'none', overflowX: 'auto', scrollSnapType: 'x proximity' }}
+        >
+          {crawlResults.map((item) => (
+            <li key={item.id} className={classes.item}>
+              <CrawlResultCard crawlResult={item} disabled={busy} onExclude={exclude} onExcludeSeller={excludeSeller} onDelete={remove} />
+            </li>
+          ))}
+        </Flex>
       )}
       <MonitorFormModal opened={modalOpened} monitor={modal.monitor} initial={modal.initial} onClose={() => setModalOpened(false)} />
-    </section>
+    </Flex>
   )
 }
 
@@ -109,12 +120,12 @@ export default function MonitorList({ sections }: Props) {
   const [adding, setAdding] = useState(false)
   return (
     <>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
+      <Group justify='space-between' gap='xs'>
         <Title order={1} size='h3'>モニター</Title>
         <Button onClick={() => setAdding(true)}>モニターを追加</Button>
-      </div>
+      </Group>
       {sections.length === 0 ? (
-        <p className='pt-4'>モニターはまだありません。</p>
+        <Text pt='md'>モニターはまだありません。</Text>
       ) : (
         <Stack gap={0} pt='md'>
           {sections.map((section, index) => (

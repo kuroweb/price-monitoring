@@ -1,6 +1,6 @@
 'use client'
 
-import { Paper } from '@mantine/core'
+import { Paper, Stack, Text } from '@mantine/core'
 import {
   Bar,
   BarChart,
@@ -37,13 +37,13 @@ const ChartTooltip = ({ active, payload }: TooltipProps) => {
   if (!active || !item) return null
 
   return (
-    <Paper withBorder className='px-3 py-2 text-xs shadow-lg'>
-      <p className='font-semibold'>{formatDate(item.date)}</p>
-      <p>
+    <Paper withBorder px='sm' py='xs' shadow='lg'>
+      <Text size='xs' fw={600}>{formatDate(item.date)}</Text>
+      <Text size='xs'>
         平均取引価格{' '}
         {item.averageTransactionPrice == null ? '—' : formatYen(item.averageTransactionPrice)}
-      </p>
-      <p>取引件数 {item.transactionCount}件</p>
+      </Text>
+      <Text size='xs'>取引件数 {item.transactionCount}件</Text>
     </Paper>
   )
 }
@@ -59,8 +59,8 @@ export default function DailyMarketPriceChart({
   const dotRadius = results.length > 60 ? 2 : 3.5
 
   return (
-    <div className='space-y-2'>
-      <p className='text-sm font-semibold'>平均取引価格</p>
+    <Stack gap='xs'>
+      <Text size='sm' fw={600}>平均取引価格</Text>
       <ResponsiveContainer width='100%' height={220}>
         <LineChart
           data={results}
@@ -97,7 +97,7 @@ export default function DailyMarketPriceChart({
           />
         </LineChart>
       </ResponsiveContainer>
-      <p className='text-sm font-semibold'>取引件数</p>
+      <Text size='sm' fw={600}>取引件数</Text>
       <ResponsiveContainer width='100%' height={120}>
         <BarChart data={results} syncId={syncId} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={GRID_COLOR} vertical={false} />
@@ -131,6 +131,6 @@ export default function DailyMarketPriceChart({
           />
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </Stack>
   )
 }
