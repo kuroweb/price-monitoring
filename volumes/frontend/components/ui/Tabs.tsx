@@ -37,7 +37,8 @@ const Tabs = ({ label, items, variant }: Props) => {
   const activeHref = findActiveHref(items, usePathname()) ?? null
 
   return (
-    <MantineTabs value={activeHref} variant={variant} mb='md'>
+    // 各タブは Link なので、矢印キーで隣のタブを選ぶと画面まで移ってしまう。矢印キーではフォーカスだけを移す
+    <MantineTabs value={activeHref} variant={variant} mb='md' activateTabWithKeyboard={false}>
       <MantineTabs.List aria-label={label}>
         {items.map((item) => (
           <MantineTabs.Tab

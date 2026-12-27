@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import Tabs from '@/components/ui/Tabs'
@@ -65,5 +66,17 @@ describe('Tabs', () => {
     navigation.pathname = '/mypage'
     render(<Tabs label='商品モニタリング' items={productMonitoringTabs} />)
     expect(activeLabels()).toEqual([])
+  })
+
+  it('矢印キーではフォーカスだけを隣のタブへ移し、そのタブを押さないこと', async () => {
+    navigation.pathname = '/product-monitoring/crawl-settings'
+    const user = userEvent.setup()
+    render(<Tabs label='商品モニタリング' items={productMonitoringTabs} />)
+    const click = vi.spyOn(HTMLElement.prototype, 'click')
+    screen.getByRole('tab', { name: '収集設定' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: '収集結果を検索' })).toHaveFocus()
+    expect(click).not.toHaveBeenCalled()
+    click.mockRestore()
   })
 })
