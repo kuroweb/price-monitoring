@@ -5,8 +5,8 @@ RSpec.describe ProductMonitoring::Search::MatchingCrawlResults do
     described_class.call(**)
   end
 
-  it "1ページは12件である" do
-    expect(described_class::PAGE_SIZE).to eq(12)
+  it "1ページは24件であること" do
+    expect(described_class::PAGE_SIZE).to eq(24)
   end
 
   it "新着順の recency_at と id の降順インデックスがある" do

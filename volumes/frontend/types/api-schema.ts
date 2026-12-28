@@ -585,7 +585,7 @@ export interface components {
       page: number
       /**
        * Format: int32
-       * @description 1ページの上限。12
+       * @description 1ページの上限。24
        */
       per_page: number
       /** @description 同じ条件の次のページがあるか */
@@ -934,7 +934,7 @@ export interface components {
     }
     /** @description モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧 */
     'ProductMonitoring.MonitorCrawlResultList': {
-      /** @description 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む */
+      /** @description 収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大24件で、売れた日が無い売り切れは新着順の末尾に含む */
       crawl_results: components['schemas']['ProductMonitoring.CrawlResult'][]
       /**
        * Format: int32
@@ -943,7 +943,7 @@ export interface components {
       page: number | null
       /**
        * Format: int32
-       * @description 詳細の1ページの件数。12。一覧のときは null
+       * @description 詳細の1ページの件数。24。一覧のときは null
        */
       per_page: number | null
       /** @description 詳細で、同じ条件の次のページがあるか。一覧のときは null */

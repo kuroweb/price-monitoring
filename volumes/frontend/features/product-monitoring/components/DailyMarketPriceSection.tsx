@@ -21,7 +21,7 @@ import CrawlResultCard from './CrawlResultCard'
 import DailyMarketPriceChart from './DailyMarketPriceChart'
 import ResultPagination from './ResultPagination'
 
-const TRANSACTIONS_PER_PAGE = 12
+const TRANSACTIONS_PER_PAGE = 24
 const PERIODS = [
   { days: 7, label: '7日' },
   { days: 14, label: '14日' },

@@ -232,7 +232,7 @@ model CrawlResultPage {
   @doc("指定したページ")
   page: int32;
 
-  @doc("1ページの上限。12")
+  @doc("1ページの上限。24")
   per_page: int32;
 
   @doc("同じ条件の次のページがあるか")
@@ -317,13 +317,13 @@ model MonitorRequest {
 @doc("モニターに合う収集結果。`sale_status`・`sort`・`page` のいずれかを指定したときは詳細の1ページ、どれも無いときは一覧")
 @extension("additionalProperties", false)
 model MonitorCrawlResultList {
-  @doc("収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大12件で、売れた日が無い売り切れは新着順の末尾に含む")
+  @doc("収集結果。同じ出品は1件。一覧は新着順の最大8件で、売れた日が無い売り切れを含まない。詳細は指定した並びの最大24件で、売れた日が無い売り切れは新着順の末尾に含む")
   crawl_results: CrawlResult[];
 
   @doc("詳細のページ。1から。一覧のときは null")
   page: int32 | null;
 
-  @doc("詳細の1ページの件数。12。一覧のときは null")
+  @doc("詳細の1ページの件数。24。一覧のときは null")
   per_page: int32 | null;
 
   @doc("詳細で、同じ条件の次のページがあるか。一覧のときは null")

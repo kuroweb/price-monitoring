@@ -17,7 +17,7 @@ import CrawlResultCard from './CrawlResultCard'
 import CrawlStatusList from './CrawlStatusList'
 import ResultPagination from './ResultPagination'
 
-const RESULTS_PER_PAGE = 12
+const RESULTS_PER_PAGE = 24
 
 const STATUS_FILTERS = [
   ['all', 'すべて'],
