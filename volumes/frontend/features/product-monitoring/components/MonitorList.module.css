@@ -7,3 +7,9 @@
     width: 11rem;
   }
 }
+
+.price {
+  @media (max-width: 24em) {
+    font-size: var(--mantine-font-size-md);
+  }
+}

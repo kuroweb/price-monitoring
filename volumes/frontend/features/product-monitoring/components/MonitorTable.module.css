@@ -1,0 +1,57 @@
+.table th {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+}
+
+.name {
+  width: 40%;
+}
+
+.lowest {
+  width: 25%;
+}
+
+.menu {
+  width: 3.5rem;
+}
+
+@media (max-width: 39.99em) {
+  .table,
+  .table thead,
+  .table tbody {
+    display: block;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--mantine-spacing-md);
+    align-items: start;
+    padding-block: var(--mantine-spacing-xs);
+
+    & > th,
+    & > td {
+      width: auto;
+      padding: 0;
+    }
+  }
+
+  th.name,
+  th.menu {
+    display: none;
+  }
+
+  td.name {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: center;
+    padding-right: 2.75rem;
+  }
+
+  td.menu {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+}

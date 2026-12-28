@@ -13,6 +13,12 @@ import {
 import type { Monitor } from '@/features/product-monitoring/api/types'
 import { render } from '@/tests/render'
 
+const { cookieValue } = vi.hoisted(() => ({ cookieValue: { current: undefined as string | undefined } }))
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) => (name === 'monitor-view' && cookieValue.current ? { name, value: cookieValue.current } : undefined),
+  }),
+}))
 vi.mock('@/components/layouts/Layout', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
 vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
@@ -22,8 +28,8 @@ vi.mock('@/features/product-monitoring/api/actions', () => ({
   getDailyMarketPrices: vi.fn(),
 }))
 vi.mock('@/features/product-monitoring/components/MonitorList', () => ({
-  default: ({ sections }: { sections: { crawlResults: unknown; summary: unknown }[] }) => (
-    <div>{sections.map((section) => `crawlResults:${JSON.stringify(section.crawlResults)};summary:${JSON.stringify(section.summary)}`)}</div>
+  default: ({ sections, initialView }: { sections: { crawlResults: unknown; summary: unknown }[]; initialView: string }) => (
+    <div data-testid='monitors' data-view={initialView}>{sections.map((section) => `crawlResults:${JSON.stringify(section.crawlResults)};summary:${JSON.stringify(section.summary)}`)}</div>
   ),
 }))
 
@@ -37,6 +43,7 @@ const summary = { lowestPrice: 30000, recentAverageTransactionPrice: 32000 }
 
 beforeEach(() => {
   vi.resetAllMocks()
+  cookieValue.current = undefined
   vi.mocked(getMonitors).mockResolvedValue({
     data: { monitors: [monitor], discordConfigured: false }, status: 200, error: null,
   })
@@ -65,6 +72,16 @@ describe('商品モニタリング一覧ページ', () => {
     vi.mocked(getMonitorCrawlResults).mockResolvedValueOnce({ data: null, status: 500, error: null })
     render(await Page())
     expect(screen.getByText(`crawlResults:null;summary:${JSON.stringify(summary)}`)).toBeInTheDocument()
+  })
+
+  it.each([
+    [undefined, 'cards'],
+    ['numbers', 'numbers'],
+    ['unknown', 'cards'],
+  ])('保存した表示が %s のとき、最初から %s で描くこと', async (saved, view) => {
+    cookieValue.current = saved
+    render(await Page())
+    expect(screen.getByTestId('monitors')).toHaveAttribute('data-view', view)
   })
 
   it('認証失敗のクエリではログイン失敗を表示すること', async () => {
