@@ -1,5 +1,6 @@
 import { Card } from '@mantine/core'
 import { notFound } from 'next/navigation'
+import { createLoader, type SearchParams } from 'nuqs/server'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -11,16 +12,25 @@ import {
 } from '@/features/product-monitoring/api/actions'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
 import { AGGREGATION_DAYS } from '@/features/product-monitoring/lib/aggregation'
+import { crawlResultListParsers } from '@/features/product-monitoring/lib/crawlResultListParsers'
 import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
-const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
+const loadCrawlResultListQuery = createLoader(crawlResultListParsers)
+
+type Props = {
+  params: Promise<{ id: string }>
+  searchParams: Promise<SearchParams>
+}
+
+const Page = async ({ params, searchParams }: Props) => {
   const rawId = (await params).id
   const id = Number(rawId)
   if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(id)) notFound()
+  const query = await loadCrawlResultListQuery(searchParams)
 
   const [settingsResponse, resultsResponse, aggregationResponse] = await Promise.all([
     getMonitors(),
-    getMonitorCrawlResults(id, { saleStatus: 'all', sort: 'newest', page: 1 }).catch(() => null),
+    getMonitorCrawlResults(id, { saleStatus: query.sale_status, sort: query.sort, page: query.page }).catch(() => null),
     getDailyMarketPrices().catch(() => null),
   ])
   if (!settingsResponse.data) throw new Error('モニターを取得できませんでした')
@@ -47,6 +57,7 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
       <Card>
         <MonitorDetail
           monitor={monitor}
+          query={query}
           crawlResults={resultsResponse?.data?.crawlResults ?? null}
           hasMore={resultsResponse?.data?.hasMore ?? false}
           dailyMarketPrices={dailyMarketPrices}

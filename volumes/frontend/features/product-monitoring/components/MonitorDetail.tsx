@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import {
   Anchor,
@@ -19,6 +19,7 @@ import {
   Title,
 } from '@mantine/core'
 import Link from 'next/link'
+import { useQueryStates } from 'nuqs'
 
 import { getMonitorCrawlResults } from '@/features/product-monitoring/api/actions'
 import type {
@@ -33,6 +34,10 @@ import DailyMarketPriceSection from '@/features/product-monitoring/components/Da
 import MonitorFormModal from '@/features/product-monitoring/components/MonitorFormModal'
 import ResultPagination from '@/features/product-monitoring/components/ResultPagination'
 import { useCrawlResultActions } from '@/features/product-monitoring/hooks/useCrawlResultActions'
+import {
+  crawlResultListParsers,
+  type CrawlResultListQuery,
+} from '@/features/product-monitoring/lib/crawlResultListParsers'
 import { formatYen } from '@/lib/format'
 
 const STATUS_FILTERS = [
@@ -54,6 +59,7 @@ const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 
 type Props = {
   monitor: Monitor
+  query: CrawlResultListQuery
   crawlResults: CrawlResult[] | null
   hasMore: boolean
   dailyMarketPrices: DailyMarketPrice[] | null
@@ -63,6 +69,7 @@ type Props = {
 
 export default function MonitorDetail({
   monitor,
+  query,
   crawlResults,
   hasMore: initialHasMore,
   dailyMarketPrices,
@@ -70,10 +77,11 @@ export default function MonitorDetail({
   discordConfigured,
 }: Props) {
   const [editing, setEditing] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [sort, setSort] = useState<Sort>('newest')
+  const [urlQuery, setUrlQuery] = useQueryStates(crawlResultListParsers)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(query.sale_status)
+  const [sort, setSort] = useState<Sort>(query.sort)
   const [items, setItems] = useState<CrawlResult[] | null>(crawlResults)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(query.page)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -84,10 +92,10 @@ export default function MonitorDetail({
   if (crawlResults !== serverPage.crawlResults || initialHasMore !== serverPage.hasMore) {
     requestSeqRef.current += 1
     setServerPage({ crawlResults, hasMore: initialHasMore })
-    setStatusFilter('all')
-    setSort('newest')
+    setStatusFilter(query.sale_status)
+    setSort(query.sort)
     setItems(crawlResults)
-    setPage(1)
+    setPage(query.page)
     setHasMore(initialHasMore)
     setLoading(false)
     setFailed(false)
@@ -114,6 +122,9 @@ export default function MonitorDetail({
       setSort(nextSort)
       setPage(nextPage)
       setHasMore(Boolean(data.hasMore))
+      void setUrlQuery({ sale_status: nextStatus, sort: nextSort, page: nextPage }).catch(() => {
+        // 結果は出ている。アドレスの更新失敗では切り替えを失敗にしない。
+      })
     } catch {
       if (seq !== requestSeqRef.current) return
       setFailed(true)
@@ -121,6 +132,20 @@ export default function MonitorDetail({
       if (seq === requestSeqRef.current) setLoading(false)
     }
   }
+
+  const reconcile = useEffectEvent(() => {
+    // ブラウザの「戻る」では、最初に開いたときの条件の結果が渡される
+    if (
+      urlQuery.sale_status !== query.sale_status ||
+      urlQuery.sort !== query.sort ||
+      urlQuery.page !== query.page
+    ) {
+      void fetchPage(urlQuery.sale_status, urlQuery.sort, urlQuery.page)
+    } else if (crawlResults?.length === 0 && query.page > 1) {
+      void fetchPage(query.sale_status, query.sort, query.page - 1)
+    }
+  })
+  useEffect(() => reconcile(), [crawlResults])
 
   const changeStatus = (value: StatusFilter) => {
     if (loading || value === statusFilter) return
@@ -238,7 +263,7 @@ export default function MonitorDetail({
                 <Text role='alert' size='sm' c='red'>収集結果を取得できませんでした。もう一度試してください。</Text>
               )}
               {!failed && items.length === 0 && (
-                <Text size='sm'>該当する収集結果はありません。</Text>
+                <Text size='sm' opacity={loading ? 0.5 : undefined}>該当する収集結果はありません。</Text>
               )}
               {items.length > 0 && (
                 <SimpleGrid
@@ -247,6 +272,8 @@ export default function MonitorDetail({
                   spacing='sm'
                   m={0}
                   p={0}
+                  opacity={loading ? 0.5 : undefined}
+                  aria-busy={loading}
                   style={{ listStyle: 'none' }}
                 >
                   {items.map((item) => (
