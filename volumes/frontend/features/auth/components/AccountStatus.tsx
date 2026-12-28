@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { Button, Menu } from '@mantine/core'
+import { Button, Menu, Text } from '@mantine/core'
 
 import { getCurrentUser, logout } from '@/features/auth/api/actions'
 import type { CurrentUser } from '@/features/auth/api/types'
@@ -31,7 +31,7 @@ const AccountStatus = () => {
             </svg>
           }
         >
-          {currentUser.name}
+          <Text inherit truncate lh={1.5}>{currentUser.name}</Text>
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
@@ -44,7 +44,7 @@ const AccountStatus = () => {
   )
 
   return (
-    <Button component='a' href='/auth/auth_provider' variant='subtle' size='sm'>
+    <Button component='a' href='/auth/auth_provider' variant='subtle' size='sm' px={{ base: 8, sm: 18 }} fz={{ base: 'xs', sm: 'sm' }}>
       ログイン・新規登録
     </Button>
   )

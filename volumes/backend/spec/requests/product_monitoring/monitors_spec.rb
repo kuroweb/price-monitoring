@@ -157,8 +157,8 @@ RSpec.describe "モニター", type: :request do
     end
   end
 
-  describe "最安値と直近の平均取引価格" do
-    it "収集結果の8件の外も含めた販売中の最安値と、平均取引価格のある最新の日の値を返すこと" do
+  describe "最安値と直近30日の平均取引価格" do
+    it "収集結果の8件の外も含めた販売中の最安値と、取引件数で重み付けした平均を返すこと" do
       setting = ProductMonitoring::Monitor.create!(settings)
       create(:product_monitoring_crawl_result, name: "phone", price: 300, sold: false)
       9.times { create(:product_monitoring_crawl_result, name: "phone", price: 900, sold: false) }
@@ -168,13 +168,13 @@ RSpec.describe "モニター", type: :request do
       setting.daily_market_prices.create!(date: Date.current - 2, average_transaction_price: 700,
                                           transaction_count: 1)
       setting.daily_market_prices.create!(date: Date.current - 1, average_transaction_price: 800,
-                                          transaction_count: 1)
+                                          transaction_count: 3)
       setting.daily_market_prices.create!(date: Date.current, transaction_count: 0)
 
       get "/api/v1/product_monitoring/monitors/#{setting.id}/summary"
 
       assert_schema_conform(200)
-      expect(response.parsed_body).to eq("lowest_price" => 300, "latest_average_transaction_price" => 800)
+      expect(response.parsed_body).to eq("lowest_price" => 300, "recent_average_transaction_price" => 775)
     end
 
     it "販売状態が不明の収集結果があっても、最安値と詳細の販売中の先頭の価格が一致し、不明なものはすべてに残ること" do
@@ -204,7 +204,7 @@ RSpec.describe "モニター", type: :request do
       get "/api/v1/product_monitoring/monitors/#{setting.id}/summary"
 
       assert_schema_conform(200)
-      expect(response.parsed_body).to eq("lowest_price" => nil, "latest_average_transaction_price" => nil)
+      expect(response.parsed_body).to eq("lowest_price" => nil, "recent_average_transaction_price" => nil)
     end
 
     it "存在しないモニターは 404 を返すこと" do

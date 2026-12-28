@@ -35,6 +35,9 @@ const monitor: Monitor = {
   ...timestamps,
 }
 
+const loadPage = (id: string, searchParams = {}) =>
+  Page({ params: Promise.resolve({ id }), searchParams: Promise.resolve(searchParams) })
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getMonitors).mockResolvedValue({
@@ -48,14 +51,14 @@ beforeEach(() => {
 
 describe('商品モニタリング詳細ページ', () => {
   it('不正なIDと存在しない設定を404にする', async () => {
-    await expect(Page({ params: Promise.resolve({ id: 'abc' }) })).rejects.toThrow('NOT_FOUND')
-    await expect(Page({ params: Promise.resolve({ id: '2' }) })).rejects.toThrow('NOT_FOUND')
+    await expect(loadPage('abc')).rejects.toThrow('NOT_FOUND')
+    await expect(loadPage('2')).rejects.toThrow('NOT_FOUND')
   })
 
   it('販売中の収集結果と相場の取得失敗を部分障害として表示する', async () => {
     vi.mocked(getMonitorCrawlResults).mockRejectedValueOnce(new Error('network'))
     vi.mocked(getDailyMarketPrices).mockResolvedValueOnce({ data: null, status: 500, error: null })
-    render(await Page({ params: Promise.resolve({ id: '1' }) }))
+    render(await loadPage('1'))
     expect(screen.getByText('crawlResults:null;dailyMarketPrices:null;transactions:[]')).toBeInTheDocument()
   })
 
@@ -65,7 +68,7 @@ describe('商品モニタリング詳細ページ', () => {
       status: 200, error: null,
     })
     vi.mocked(getMonitorTransactions).mockRejectedValueOnce(new Error('network'))
-    render(await Page({ params: Promise.resolve({ id: '1' }) }))
+    render(await loadPage('1'))
     expect(screen.getByText(/dailyMarketPrices:\[.*transactions:null/)).toBeInTheDocument()
     expect(getMonitorCrawlResults).toHaveBeenCalledWith(1, { saleStatus: 'all', sort: 'newest', page: 1 })
     expect(getMonitorTransactions).toHaveBeenCalledWith(1, { startDate: '2026-11-09', endDate: '2026-11-09' })
@@ -73,7 +76,7 @@ describe('商品モニタリング詳細ページ', () => {
 
   it('設定の取得自体に失敗した場合は404として扱わない', async () => {
     vi.mocked(getMonitors).mockResolvedValueOnce({ data: null, status: 500, error: null })
-    await expect(Page({ params: Promise.resolve({ id: '1' }) })).rejects.toThrow('モニターを取得できませんでした')
+    await expect(loadPage('1')).rejects.toThrow('モニターを取得できませんでした')
   })
 
   it('古い日次相場が残っていても直近1年だけの商品を取得する', async () => {
@@ -85,7 +88,15 @@ describe('商品モニタリング詳細ページ', () => {
       ] }, status: 200, error: null,
     })
     vi.mocked(getMonitorTransactions).mockResolvedValueOnce({ data: { transactions: [] }, status: 200, error: null })
-    render(await Page({ params: Promise.resolve({ id: '1' }) }))
+    render(await loadPage('1'))
     expect(getMonitorTransactions).toHaveBeenCalledWith(1, { startDate: '2025-11-10', endDate: '2026-11-09' })
+  })
+
+  it('アドレスの販売状態・並び・ページで収集結果を取得し、不正な値は初期値として扱う', async () => {
+    await loadPage('1', { sale_status: 'on_sale', sort: 'price_asc', page: '3' })
+    expect(getMonitorCrawlResults).toHaveBeenLastCalledWith(1, { saleStatus: 'on_sale', sort: 'price_asc', page: 3 })
+
+    await loadPage('1', { sale_status: 'nope', sort: 'nope', page: '0' })
+    expect(getMonitorCrawlResults).toHaveBeenLastCalledWith(1, { saleStatus: 'all', sort: 'newest', page: 1 })
   })
 })

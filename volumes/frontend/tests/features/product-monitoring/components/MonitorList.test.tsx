@@ -38,7 +38,7 @@ const monitor: Monitor = {
   createdAt: '2026-11-20T09:00:00.000+09:00',
   updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
-const summary: GetMonitorSummary = { lowestPrice: 700, latestAverageTransactionPrice: 900 }
+const summary: GetMonitorSummary = { lowestPrice: 700, recentAverageTransactionPrice: 900 }
 const result: CrawlResult = {
   id: 1,
   crawlSettingId: 1,
@@ -91,7 +91,7 @@ describe('商品モニタリング', () => {
     expect(refresh).toHaveBeenCalled()
   })
 
-  it('最安値と直近の平均取引価格を summary から表示し、確認後に設定を削除する', async () => {
+  it('最安値と直近30日の平均取引価格を summary から表示し、確認後に設定を削除する', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     vi.mocked(destroyMonitor).mockResolvedValue({
       data: null,
@@ -120,11 +120,32 @@ describe('商品モニタリング', () => {
     expect(screen.getByRole('list', { name: '収集結果を新着順に表示' })).toBeInTheDocument()
     rerender(
       <MonitorList
-        sections={[{ monitor, crawlResults: [], summary: { lowestPrice: null, latestAverageTransactionPrice: null } }]}
+        sections={[{ monitor, crawlResults: [], summary: { lowestPrice: null, recentAverageTransactionPrice: null } }]}
       />,
     )
     expect(screen.getByText('該当する収集結果なし')).toBeInTheDocument()
     expect(screen.getByText('集計データなし')).toBeInTheDocument()
+  })
+
+  it.each([
+    { lowest: 860, average: 1000, diff: '−14%' },
+    { lowest: 1050, average: 1000, diff: '+5%' },
+    { lowest: 999, average: 1000, diff: '0%' },
+  ])('最安値 $lowest と平均 $average の差を $diff と表示すること', ({ lowest, average, diff }) => {
+    render(
+      <MonitorList
+        sections={[{ monitor, crawlResults: [], summary: { lowestPrice: lowest, recentAverageTransactionPrice: average } }]}
+      />,
+    )
+    expect(screen.getByText(diff)).toBeInTheDocument()
+  })
+
+  it.each([
+    { lowestPrice: null, recentAverageTransactionPrice: 900 },
+    { lowestPrice: 700, recentAverageTransactionPrice: null },
+  ])('最安値か平均が無いときは差を表示しないこと（%o）', (values) => {
+    render(<MonitorList sections={[{ monitor, crawlResults: [], summary: values }]} />)
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument()
   })
 
   it('収集結果の取得失敗を示し、最安値と平均取引価格は表示する', () => {

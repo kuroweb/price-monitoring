@@ -1,12 +1,10 @@
-import { createParser, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs'
+import { createParser, parseAsString, useQueryStates } from 'nuqs'
 
 import type {
   MonitorCrawlResultSort,
   MonitorSaleStatus,
 } from '@/features/product-monitoring/api/types'
-
-const SALE_STATUSES = ['all', 'on_sale', 'sold'] as const
-const SORTS = ['newest', 'price_asc', 'price_desc'] as const
+import { crawlResultListParsers } from '@/features/product-monitoring/lib/crawlResultListParsers'
 
 // parseAsInteger は parseInt なので "10.5" を 10 として受けてしまう。円の入力はそのまま往復させる。
 const parseAsPrice = createParser({
@@ -20,25 +18,12 @@ const parseAsPrice = createParser({
   },
 })
 
-const parseAsPage = createParser({
-  parse(value: string) {
-    if (!/^[1-9]\d*$/.test(value)) return null
-    const page = Number(value)
-    return Number.isSafeInteger(page) ? page : null
-  },
-  serialize(value: number) {
-    return String(value)
-  },
-}).withDefault(1)
-
 export const crawlResultSearchParsers = {
   required: parseAsString.withDefault(''),
   excluded: parseAsString.withDefault(''),
   min_price: parseAsPrice,
   max_price: parseAsPrice,
-  sale_status: parseAsStringLiteral(SALE_STATUSES).withDefault('all'),
-  sort: parseAsStringLiteral(SORTS).withDefault('newest'),
-  page: parseAsPage,
+  ...crawlResultListParsers,
 }
 
 export type CrawlResultSearchQuery = {

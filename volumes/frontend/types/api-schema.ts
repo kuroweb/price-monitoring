@@ -326,7 +326,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** @description 販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す */
+    /** @description 販売中の最安値と、直近30日の平均取引価格を返す */
     get: operations['Monitors_summary']
     put?: never
     post?: never
@@ -991,7 +991,7 @@ export interface components {
        */
       max_price?: number | null
     }
-    /** @description 販売中の最安値と直近の平均取引価格 */
+    /** @description 販売中の最安値と直近30日の平均取引価格 */
     'ProductMonitoring.MonitorSummary': {
       /**
        * Format: int32
@@ -1000,9 +1000,9 @@ export interface components {
       lowest_price: number | null
       /**
        * Format: int32
-       * @description 平均取引価格のある最新の日の平均取引価格。該当がなければ null
+       * @description 保存した日次相場の最も新しい日までの30日間の平均取引価格。日ごとの平均を取引件数で重み付けする。該当がなければ null
        */
-      latest_average_transaction_price: number | null
+      recent_average_transaction_price: number | null
     }
     /**
      * @description 販売状態。`all`（すべて）、`on_sale`（販売中。`sold` が false）、`sold`（売り切れ。`sold` が true）

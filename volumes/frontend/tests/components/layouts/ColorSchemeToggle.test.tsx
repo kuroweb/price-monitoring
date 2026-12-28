@@ -1,3 +1,5 @@
+import { renderToString } from 'react-dom/server'
+
 import { MantineProvider } from '@mantine/core'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -7,14 +9,11 @@ import ColorSchemeToggle from '@/components/layouts/ColorSchemeToggle'
 
 const STORAGE_KEY = 'mantine-color-scheme-value'
 
-const renderToggle = () =>
-  render(
-    <MantineProvider defaultColorScheme='auto' env='test'>
-      <ColorSchemeToggle />
-    </MantineProvider>,
-  )
-
-const toggle = () => userEvent.click(screen.getByRole('button', { name: 'ダークモードとライトモードを切り替える' }))
+const toggle = (iconOnly = false) => (
+  <MantineProvider defaultColorScheme='auto' env='test'>
+    <ColorSchemeToggle iconOnly={iconOnly} />
+  </MantineProvider>
+)
 
 const stubOsColorScheme = (colorScheme: 'light' | 'dark') => {
   const matchMedia = window.matchMedia
@@ -24,29 +23,56 @@ const stubOsColorScheme = (colorScheme: 'light' | 'dark') => {
 describe('ColorSchemeToggle', () => {
   beforeEach(() => localStorage.clear())
 
-  it.each([
-    ['light', 'dark'],
-    ['dark', 'light'],
-  ] as const)('初回は OS の設定の %s に従い、押すと %s に変えて保存すること', async (os, next) => {
+  it.each(['light', 'dark'] as const)('保存した値が無ければ「OS の設定に従う」を選んだ状態にし、OS の設定の %s で表示すること', (os) => {
     stubOsColorScheme(os)
-    renderToggle()
+    render(toggle())
+
+    expect(screen.getByRole('radio', { name: 'OS の設定に従う' })).toBeChecked()
     expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', os)
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
-
-    await toggle()
-
-    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', next)
-    expect(localStorage.getItem(STORAGE_KEY)).toBe(next)
   })
 
-  it('保存した値があれば OS の設定より優先し、押すと元に戻せること', async () => {
-    stubOsColorScheme('light')
+  it.each([
+    ['ライト', 'light', 'dark'],
+    ['ダーク', 'dark', 'light'],
+  ] as const)('「%s」を選ぶと OS の設定より優先して保存し、「OS の設定に従う」で戻せること', async (label, colorScheme, os) => {
+    stubOsColorScheme(os)
+    render(toggle())
+
+    await userEvent.click(screen.getByRole('radio', { name: label }))
+
+    expect(screen.getByRole('radio', { name: label })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', colorScheme)
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(colorScheme)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'OS の設定に従う' }))
+
+    expect(screen.getByRole('radio', { name: 'OS の設定に従う' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', os)
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('auto')
+  })
+
+  it('保存した値を、開き直したときにも選んだ状態にすること', () => {
     localStorage.setItem(STORAGE_KEY, 'dark')
-    renderToggle()
-    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'dark')
+    render(toggle())
 
-    await toggle()
+    expect(screen.getByRole('radio', { name: 'ダーク' })).toBeChecked()
+  })
 
-    expect(localStorage.getItem(STORAGE_KEY)).toBe('light')
+  it('アイコンだけのときも、名前で選べること', async () => {
+    render(toggle(true))
+
+    await userEvent.click(screen.getByRole('radio', { name: 'ダーク' }))
+
+    expect(screen.getByRole('radio', { name: 'ダーク' })).toBeChecked()
+  })
+
+  it('hydration の前の HTML では、どれも選んだ状態にしないこと', () => {
+    localStorage.setItem(STORAGE_KEY, 'dark')
+
+    const html = renderToString(toggle())
+
+    expect(html).toContain('type="radio"')
+    expect(html).not.toContain('checked=""')
   })
 })
