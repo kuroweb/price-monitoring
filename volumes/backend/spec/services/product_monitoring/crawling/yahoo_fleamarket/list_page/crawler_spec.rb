@@ -37,11 +37,11 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Crawler d
     expect(page).to have_received(:goto).with("https://paypayfleamarket.yahoo.co.jp/search/iPad%20Pro?page=2")
   end
 
-  it "最大5ページで打ち切ったときは、一覧を最後まで取得できなかったとすること" do
+  it "最大5ページで打ち切っても、一覧から消えた出品を確かめられるとすること" do
     allow(page).to receive(:content)
       .and_return(%(#{html}<a href="/search/iPad%20Pro?page=2"><img alt="次へボタンアイコン"></a>))
     result = described_class.call(crawl_setting: setting)
-    expect(result[:complete]).to be false
+    expect(result[:complete]).to be true
     expect(page).to have_received(:goto).exactly(5).times
   end
 
