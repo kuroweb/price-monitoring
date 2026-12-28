@@ -135,17 +135,13 @@ export default function MonitorDetail({
   }
 
   const reconcile = useEffectEvent(async () => {
+    const { sale_status: urlStatus, sort: urlSort, page: urlPage } = urlQuery
     // ブラウザの「戻る」では、最初に開いたときの条件の結果が渡される
-    if (
-      urlQuery.sale_status !== query.sale_status ||
-      urlQuery.sort !== query.sort ||
-      urlQuery.page !== query.page
-    ) {
-      await fetchPage(urlQuery.sale_status, urlQuery.sort, urlQuery.page)
-    } else if (crawlResults?.length === 0 && query.page > 1) {
-      const previous = await fetchPage(query.sale_status, query.sort, query.page - 1)
-      if (previous?.crawlResults.length === 0 && query.page > 2) await fetchPage(query.sale_status, query.sort, 1)
-    }
+    const stale = urlStatus !== query.sale_status || urlSort !== query.sort || urlPage !== query.page
+    const shown = stale ? (await fetchPage(urlStatus, urlSort, urlPage))?.crawlResults : crawlResults
+    if (shown?.length !== 0 || urlPage === 1) return
+    const previous = await fetchPage(urlStatus, urlSort, urlPage - 1)
+    if (previous?.crawlResults.length === 0 && urlPage > 2) await fetchPage(urlStatus, urlSort, 1)
   })
   useEffect(() => {
     void reconcile()

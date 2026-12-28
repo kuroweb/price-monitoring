@@ -220,6 +220,20 @@ describe('商品モニタリング詳細', () => {
     expect(getMonitorCrawlResults).toHaveBeenCalledExactlyOnceWith(1, { saleStatus: 'sold', sort: 'newest', page: 1 })
   })
 
+  it('アドレスの条件で取得し直したページが空なら、1つ前のページへ戻る', async () => {
+    vi.mocked(getMonitorCrawlResults)
+      .mockResolvedValueOnce(result([], false, 3))
+      .mockResolvedValueOnce(result([{ ...listing, id: 8, name: '2ページ目の出品' }], false, 2))
+    const { onUrlUpdate } = renderDetail({ crawlResults: [listing] }, '?sale_status=on_sale&page=3')
+
+    expect(await screen.findByText('2ページ目の出品')).toBeInTheDocument()
+    expect(vi.mocked(getMonitorCrawlResults).mock.calls).toEqual([
+      [1, { saleStatus: 'on_sale', sort: 'newest', page: 3 }],
+      [1, { saleStatus: 'on_sale', sort: 'newest', page: 2 }],
+    ])
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&page=2'))
+  })
+
   it('画面を読み直しても条件とページを保ち、空のページになったら1つ前のページへ戻る', async () => {
     const query: CrawlResultListQuery = { sale_status: 'on_sale', sort: 'price_asc', page: 2 }
     vi.mocked(getMonitorCrawlResults).mockResolvedValueOnce(result([{ ...listing, id: 9, name: '1ページ目の出品' }], false))
