@@ -92,7 +92,7 @@ export default function DailyMarketPriceChart({
             dataKey='averageTransactionPrice'
             stroke='none'
             dot={{ r: dotRadius, fill: SERIES_COLOR, strokeWidth: 0 }}
-            activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--mantine-color-body)' }}
+            activeDot={{ r: 5, strokeWidth: 2, stroke: 'light-dark(var(--mantine-color-white), var(--mantine-color-body))' }}
             isAnimationActive={false}
           />
         </LineChart>

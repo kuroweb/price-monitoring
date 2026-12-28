@@ -5,3 +5,7 @@
 .checkbox:not(:checked, [data-error]) {
   border-color: var(--input-border-color);
 }
+
+[data-mantine-color-scheme='light'] .surface {
+  background-color: var(--mantine-color-white);
+}

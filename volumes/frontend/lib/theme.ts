@@ -1,6 +1,6 @@
 'use client'
 
-import { Badge, Checkbox, createTheme, type CSSVariablesResolver, Input } from '@mantine/core'
+import { Badge, Checkbox, createTheme, type CSSVariablesResolver, Input, Modal, Paper } from '@mantine/core'
 
 import classes from './theme.module.css'
 
@@ -53,12 +53,19 @@ export const theme = createTheme({
     Input: Input.extend({
       classNames: { wrapper: classes.inputWrapper },
     }),
+    Modal: Modal.extend({
+      classNames: { header: classes.surface },
+    }),
+    Paper: Paper.extend({
+      classNames: { root: classes.surface },
+    }),
   },
 })
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
+    '--mantine-color-body': 'var(--mantine-color-gray-1)',
     '--mantine-color-error': 'var(--mantine-color-red-9)',
     '--mantine-color-red-text': 'var(--mantine-color-red-9)',
     '--mantine-color-placeholder': 'var(--mantine-color-gray-6)',
