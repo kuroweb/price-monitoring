@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { AppShell } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
@@ -21,7 +21,7 @@ const readSavedDesktopOpened = () => !document.cookie.split('; ').includes(`${SI
 const LayoutShell = ({ children, initialDesktopOpened = true }: Props) => {
   const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] = useDisclosure()
   // 「戻る」では Next.js が前に受け取った initialDesktopOpened を使い回すので、ブラウザでは cookie を読み直す
-  const [desktopOpened, { toggle: toggleDesktop }] = useDisclosure(
+  const [desktopOpened, setDesktopOpened] = useState(() =>
     typeof document === 'undefined' ? initialDesktopOpened : readSavedDesktopOpened(),
   )
 
@@ -41,7 +41,7 @@ const LayoutShell = ({ children, initialDesktopOpened = true }: Props) => {
           mobileOpened={mobileOpened}
           onToggleMobile={toggleMobile}
           desktopOpened={desktopOpened}
-          onToggleDesktop={toggleDesktop}
+          onToggleDesktop={() => setDesktopOpened(!desktopOpened)}
         />
       </AppShell.Header>
       <AppShell.Navbar p='md' hiddenFrom={desktopOpened ? undefined : 'md'}>
