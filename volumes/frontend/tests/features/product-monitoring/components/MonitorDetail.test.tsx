@@ -1,10 +1,14 @@
-import { screen, waitFor } from '@testing-library/react'
+import type { ComponentProps } from 'react'
+
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMonitorCrawlResults, createExcludedListing } from '@/features/product-monitoring/api/actions'
-import type { CrawlResult, Monitor } from '@/features/product-monitoring/api/types'
+import type { CrawlResult, GetMonitorCrawlResults, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
+import type { CrawlResultListQuery } from '@/features/product-monitoring/lib/crawlResultListParsers'
 import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
@@ -43,11 +47,35 @@ const listing: CrawlResult = {
 }
 const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' }
 
-beforeEach(() => vi.clearAllMocks())
+const initialQuery: CrawlResultListQuery = { sale_status: 'all', sort: 'newest', page: 1 }
+
+const result = (items: CrawlResult[], hasMore: boolean, page = 1) => ({
+  data: { crawlResults: items, page, perPage: 12, hasMore } satisfies GetMonitorCrawlResults, status: 200 as const, error: null,
+})
+
+function renderDetail(props: Partial<ComponentProps<typeof MonitorDetail>> = {}, searchParams = '') {
+  const onUrlUpdate = vi.fn()
+  const detail = (patch: Partial<ComponentProps<typeof MonitorDetail>> = {}) => (
+    <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
+      <MonitorDetail monitor={monitor} query={initialQuery} crawlResults={[]} hasMore={false} dailyMarketPrices={[]}
+        transactions={[]} discordConfigured={false} {...props} {...patch} />
+    </NuqsTestingAdapter>
+  )
+  const view = render(detail())
+  return {
+    onUrlUpdate,
+    // router.refresh() で届く、読み直した結果
+    reread: (patch: Partial<ComponentProps<typeof MonitorDetail>>) => view.rerender(detail(patch)),
+  }
+}
+
+const latestUrl = (onUrlUpdate: ReturnType<typeof vi.fn>) => onUrlUpdate.mock.calls.at(-1)?.[0].queryString
+
+beforeEach(() => vi.resetAllMocks())
 
 describe('商品モニタリング詳細', () => {
   it('通知評価が停止中でも条件と相場を表示し、編集を開ける', async () => {
-    render(<MonitorDetail monitor={monitor} crawlResults={[]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />)
+    renderDetail()
 
     expect(screen.getByRole('heading', { name: 'iPad' })).toBeInTheDocument()
     expect(screen.getByText('最安値の通知評価：停止中')).toBeInTheDocument()
@@ -60,7 +88,7 @@ describe('商品モニタリング詳細', () => {
   })
 
   it('商品と相場の取得失敗を空データと区別する', () => {
-    render(<MonitorDetail monitor={monitor} crawlResults={null} hasMore={false} dailyMarketPrices={null} transactions={null} discordConfigured={false} />)
+    renderDetail({ crawlResults: null, dailyMarketPrices: null, transactions: null })
 
     expect(screen.getByText('収集結果を取得できませんでした。再読み込みしてください。')).toBeInTheDocument()
     expect(screen.getByText('日次相場を取得できませんでした。再読み込みしてください。')).toBeInTheDocument()
@@ -68,10 +96,7 @@ describe('商品モニタリング詳細', () => {
   })
 
   it('新着通知だけが有効でも、送信先が使えないことを示す', () => {
-    render(
-      <MonitorDetail monitor={{ ...monitor, newestNotificationEnabled: true }} crawlResults={[]} hasMore={false}
-        dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />,
-    )
+    renderDetail({ monitor: { ...monitor, newestNotificationEnabled: true } })
 
     expect(screen.getByText('新着の通知評価：有効')).toBeInTheDocument()
     expect(screen.getByText('Discord通知は利用できません。送信先を確認してください。')).toBeInTheDocument()
@@ -82,7 +107,7 @@ describe('商品モニタリング詳細', () => {
     vi.mocked(createExcludedListing).mockResolvedValueOnce({
       data: { ...excludedFields, platform: 'iosys', externalId: 'listing-1' }, status: 200, error: null,
     })
-    render(<MonitorDetail monitor={monitor} crawlResults={[listing]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />)
+    renderDetail({ crawlResults: [listing] })
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
@@ -92,9 +117,6 @@ describe('商品モニタリング詳細', () => {
   })
 
   it('指定のページだけに入れ替え、販売状態と並びを変えると1ページ目に戻る', async () => {
-    const result = (items: CrawlResult[], hasMore: boolean, page = 1) => ({
-      data: { crawlResults: items, page, perPage: 12, hasMore }, status: 200 as const, error: null,
-    })
     const first = Array.from({ length: 12 }, (_, i) => ({ ...listing, id: i + 10, name: `先頭 ${i}` }))
     const second = Array.from({ length: 12 }, (_, i) => ({ ...listing, id: i + 30, name: `2ページ目 ${i}` }))
     const soldFirst = { ...listing, id: 3, name: '売り切れの先頭', sold: true }
@@ -108,10 +130,7 @@ describe('商品モニタリング詳細', () => {
       .mockResolvedValueOnce(result([soldMore], false, 2))
       .mockResolvedValueOnce(result([pricey], false))
     const user = userEvent.setup()
-    render(
-      <MonitorDetail monitor={monitor} crawlResults={first} hasMore dailyMarketPrices={[]} transactions={[]}
-        discordConfigured={false} />,
-    )
+    renderDetail({ crawlResults: first, hasMore: true })
 
     expect(screen.getAllByText(/^先頭 /)).toHaveLength(12)
     expect(getMonitorCrawlResults).not.toHaveBeenCalled()
@@ -150,12 +169,131 @@ describe('商品モニタリング詳細', () => {
   it('除外に失敗した場合はエラーを示し画面を更新しない', async () => {
     vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
     vi.mocked(createExcludedListing).mockResolvedValueOnce({ data: null, status: 500, error: null })
-    render(<MonitorDetail monitor={monitor} crawlResults={[listing]} hasMore={false} dailyMarketPrices={[]} transactions={[]} discordConfigured={false} />)
+    renderDetail({ crawlResults: [listing] })
 
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'iPad 128GBの操作' }))
     await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(showNotification).toHaveBeenCalledWith({ color: 'red', message: '除外に失敗しました' }))
     expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('販売状態・並び・ページをアドレスに残し、初期値に戻すと消す', async () => {
+    vi.mocked(getMonitorCrawlResults).mockImplementation(async (_id, params) => (
+      result([listing], params?.page === 1, params?.page)
+    ))
+    const user = userEvent.setup()
+    const { onUrlUpdate } = renderDetail({ crawlResults: [listing], hasMore: true })
+
+    await user.click(screen.getByRole('radio', { name: '販売中' }))
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale'))
+    await user.selectOptions(screen.getByRole('combobox', { name: '並び順' }), 'price_asc')
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&sort=price_asc'))
+    await user.click(screen.getByRole('button', { name: '次へ' }))
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&sort=price_asc&page=2'))
+
+    await user.selectOptions(screen.getByRole('combobox', { name: '並び順' }), 'newest')
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale'))
+    await user.click(screen.getByRole('radio', { name: 'すべて' }))
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe(''))
+  })
+
+  it('アドレスの条件で開くと、その条件を選んだ状態で表示し、取得し直さない', async () => {
+    renderDetail(
+      { crawlResults: [listing], query: { sale_status: 'on_sale', sort: 'price_asc', page: 2 } },
+      '?sale_status=on_sale&sort=price_asc&page=2',
+    )
+    await act(async () => {})
+
+    expect(screen.getByRole('radio', { name: '販売中' })).toBeChecked()
+    expect(screen.getByRole('combobox', { name: '並び順' })).toHaveValue('price_asc')
+    expect(screen.getByRole('button', { name: '2ページ' })).toHaveAttribute('aria-current', 'page')
+    expect(getMonitorCrawlResults).not.toHaveBeenCalled()
+  })
+
+  it('渡された結果の条件がアドレスと違うときは、アドレスの条件で取得し直す', async () => {
+    vi.mocked(getMonitorCrawlResults).mockResolvedValueOnce(result([{ ...listing, id: 8, name: '売り切れの出品', sold: true }], false))
+    renderDetail({ crawlResults: [listing] }, '?sale_status=sold')
+
+    expect(await screen.findByText('売り切れの出品')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '売り切れ' })).toBeChecked()
+    expect(getMonitorCrawlResults).toHaveBeenCalledExactlyOnceWith(1, { saleStatus: 'sold', sort: 'newest', page: 1 })
+  })
+
+  it('アドレスの条件で取得し直したページが空なら、1つ前のページへ戻る', async () => {
+    vi.mocked(getMonitorCrawlResults)
+      .mockResolvedValueOnce(result([], false, 3))
+      .mockResolvedValueOnce(result([{ ...listing, id: 8, name: '2ページ目の出品' }], false, 2))
+    const { onUrlUpdate } = renderDetail({ crawlResults: [listing] }, '?sale_status=on_sale&page=3')
+
+    expect(await screen.findByText('2ページ目の出品')).toBeInTheDocument()
+    expect(vi.mocked(getMonitorCrawlResults).mock.calls).toEqual([
+      [1, { saleStatus: 'on_sale', sort: 'newest', page: 3 }],
+      [1, { saleStatus: 'on_sale', sort: 'newest', page: 2 }],
+    ])
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&page=2'))
+  })
+
+  it('画面を読み直しても条件とページを保ち、空のページになったら1つ前のページへ戻る', async () => {
+    const query: CrawlResultListQuery = { sale_status: 'on_sale', sort: 'price_asc', page: 2 }
+    vi.mocked(getMonitorCrawlResults).mockResolvedValueOnce(result([{ ...listing, id: 9, name: '1ページ目の出品' }], false))
+    const { onUrlUpdate, reread } = renderDetail(
+      { crawlResults: [listing, { ...listing, id: 8, name: '残る出品' }], query },
+      '?sale_status=on_sale&sort=price_asc&page=2',
+    )
+
+    reread({ crawlResults: [{ ...listing, id: 8, name: '残る出品' }] })
+    await act(async () => {})
+    expect(screen.queryByText('iPad 128GB')).not.toBeInTheDocument()
+    expect(screen.getByText('残る出品')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '販売中' })).toBeChecked()
+    expect(screen.getByRole('button', { name: '2ページ' })).toHaveAttribute('aria-current', 'page')
+    expect(getMonitorCrawlResults).not.toHaveBeenCalled()
+
+    reread({ crawlResults: [] })
+    expect(await screen.findByText('1ページ目の出品')).toBeInTheDocument()
+    expect(getMonitorCrawlResults).toHaveBeenCalledExactlyOnceWith(1, { saleStatus: 'on_sale', sort: 'price_asc', page: 1 })
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&sort=price_asc'))
+  })
+
+  it('アドレスのページと、その1つ前のページが空なら、1ページ目へ戻る', async () => {
+    vi.mocked(getMonitorCrawlResults)
+      .mockResolvedValueOnce(result([], false, 9))
+      .mockResolvedValueOnce(result([listing], true))
+    const { onUrlUpdate } = renderDetail(
+      { query: { sale_status: 'sold', sort: 'newest', page: 10 } },
+      '?sale_status=sold&page=10',
+    )
+
+    expect(await screen.findByText('iPad 128GB')).toBeInTheDocument()
+    expect(vi.mocked(getMonitorCrawlResults).mock.calls).toEqual([
+      [1, { saleStatus: 'sold', sort: 'newest', page: 9 }],
+      [1, { saleStatus: 'sold', sort: 'newest', page: 1 }],
+    ])
+    expect(screen.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=sold'))
+  })
+
+  it('切り替え中は一覧を薄くし、失敗したら表示とアドレスを変えずに知らせる', async () => {
+    let fail = () => {}
+    vi.mocked(getMonitorCrawlResults).mockReturnValueOnce(new Promise((_resolve, reject) => {
+      fail = () => reject(new Error('network'))
+    }))
+    const user = userEvent.setup()
+    const { onUrlUpdate } = renderDetail({ crawlResults: [listing] })
+    const list = screen.getByText('iPad 128GB').closest('ul')
+    expect(list).not.toHaveStyle({ opacity: 0.5 })
+
+    await user.click(screen.getByRole('radio', { name: '売り切れ' }))
+    expect(list).toHaveAttribute('aria-busy', 'true')
+    expect(list).toHaveStyle({ opacity: 0.5 })
+
+    await act(async () => fail())
+    expect(screen.getByRole('alert')).toHaveTextContent('収集結果を取得できませんでした。もう一度試してください。')
+    expect(list).toHaveAttribute('aria-busy', 'false')
+    expect(list).not.toHaveStyle({ opacity: 0.5 })
+    expect(screen.getByText('iPad 128GB')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'すべて' })).toBeChecked()
+    expect(onUrlUpdate).not.toHaveBeenCalled()
   })
 })
