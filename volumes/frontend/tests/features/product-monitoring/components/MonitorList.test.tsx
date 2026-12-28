@@ -228,6 +228,21 @@ describe('商品モニタリング', () => {
     })))
   })
 
+  it.each(['カードあり', '数字だけ'])('%s で、最安値の数字だけが販売中・価格の安い順の詳細へのリンクになること', async (view) => {
+    const user = userEvent.setup()
+    const { rerender } = render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [], summary }]} />)
+    await user.click(screen.getByRole('radio', { name: view }))
+    expect(screen.getByRole('link', { name: '¥700' })).toHaveAttribute(
+      'href', '/product-monitoring/monitors/1?sale_status=on_sale&sort=price_asc',
+    )
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['phone', '¥700'])
+
+    for (const empty of [null, { lowestPrice: null, recentAverageTransactionPrice: 900 }]) {
+      rerender(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [], summary: empty }]} />)
+      expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['phone'])
+    }
+  })
+
   describe('表示形式', () => {
     const renderList = (values: { crawlResults?: CrawlResult[] | null; summary?: GetMonitorSummary | null } = {}) =>
       render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [result], summary, ...values }]} />)

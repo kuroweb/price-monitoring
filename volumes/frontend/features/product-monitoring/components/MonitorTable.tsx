@@ -29,10 +29,10 @@ export default function MonitorTable({ sections }: Props) {
               </Anchor>
             </Table.Td>
             <Table.Td>
-              <MonitorPrice summary={summary} kind='lowest' />
+              <MonitorPrice monitorId={monitor.id} summary={summary} kind='lowest' />
             </Table.Td>
             <Table.Td>
-              <MonitorPrice summary={summary} kind='average' />
+              <MonitorPrice monitorId={monitor.id} summary={summary} kind='average' />
             </Table.Td>
             <Table.Td className={classes.menu}>
               <MonitorMenu monitor={monitor} />

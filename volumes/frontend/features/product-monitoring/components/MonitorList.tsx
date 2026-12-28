@@ -38,11 +38,11 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
       <SimpleGrid component='dl' cols={2} spacing='md' m={0} maw={400}>
         <div>
           <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
-          <MonitorPrice component='dd' size='xl' mt={4} className={classes.price} summary={summary} kind='lowest' />
+          <MonitorPrice component='dd' monitorId={monitor.id} size='xl' mt={4} className={classes.price} summary={summary} kind='lowest' />
         </div>
         <div>
           <Text component='dt' size='xs' c='dimmed'>直近30日の平均取引価格</Text>
-          <MonitorPrice component='dd' size='xl' mt={4} className={classes.price} summary={summary} kind='average' />
+          <MonitorPrice component='dd' monitorId={monitor.id} size='xl' mt={4} className={classes.price} summary={summary} kind='average' />
         </div>
       </SimpleGrid>
       {crawlResults === null && (
