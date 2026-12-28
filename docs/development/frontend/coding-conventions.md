@@ -122,6 +122,20 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 - `size` は responsive にできないので、文字の大きさを変えるときは `fz` を使う。
 - 一覧の行のように数の多い要素には、responsive な style props を付けず CSS Modules に書く。Mantine の公式は、多い要素では遅くなるとしている。
 
+### 配色
+
+ダークとライトの両方で表示する。初回は OS の設定に従い、`components/layouts/ColorSchemeToggle.tsx` で選んだ値を Mantine がブラウザの localStorage に保存する。背景・面・枠線・文字の色は `lib/theme.ts` の `white`・`black`・`gray`・`dark` で決め、モードごとに変える CSS 変数は同じファイルの `cssVariablesResolver` に書く。
+
+| 書きたいこと | 書き方 |
+| --- | --- |
+| 補足の文字・アイコン | `c='dimmed'` |
+| エラーの文字 | `c='red'` |
+| 枠線 | `withBorder`、CSS Modules では `var(--mantine-color-default-border)` |
+| 画像が無いときの背景 | `bg='var(--thumbnail-placeholder-color)'` |
+
+- `dark.5`・`gray.6` のような段階を指定した色は、片方のモードで背景に沈むので使わない。
+- サーバーは保存した値を読めないので、モードで表示を変えるときは `colorScheme` で分岐せず、部品の `lightHidden`・`darkHidden` を使う。
+
 ### 文字
 
 | 書きたいこと | 書き方 |
@@ -142,7 +156,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 | --- | --- |
 | 画面には出さず、読み上げだけに残す | `<VisuallyHidden>` |
 | 縦横の比を保つ | `style={{ aspectRatio: 1 }}`。`AspectRatio` は要素が 1 つ増え、親が flex だと幅が縮む |
-| svg の大きさと色 | 属性の `width={20} height={20}`。色も付けるなら `<Box component='svg' w={20} h={20} c='gray.6'>` |
+| svg の大きさと色 | 属性の `width={20} height={20}`。色も付けるなら `<Box component='svg' w={20} h={20} c='dimmed'>` |
 | `next/image` を枠に収める | `<Image component={NextImage} fit='contain'>` |
 | 子要素へのセレクター、表の行を狭い幅でカードに組み替える | CSS Modules |
 
@@ -164,7 +178,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
   }
   ```
 
-- `postcss-preset-mantine` と `postcss-simple-vars` は入れない。公式でも任意とされ、breakpoint の変数は theme とつながらない静的な値なので、上の表の値を直接書くのと変わらない。色はダーク固定で `light-dark()` も使わない。
+- `postcss-preset-mantine` と `postcss-simple-vars` は入れない。公式でも任意とされ、breakpoint の変数は theme とつながらない静的な値なので、上の表の値を直接書くのと変わらない。
 
 ### 素のタグ
 
