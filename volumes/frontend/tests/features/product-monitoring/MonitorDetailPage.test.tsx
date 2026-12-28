@@ -44,7 +44,7 @@ beforeEach(() => {
     data: { monitors: [monitor], discordConfigured: false }, status: 200, error: null,
   })
   vi.mocked(getMonitorCrawlResults).mockResolvedValue({
-    data: { crawlResults: [], page: 1, perPage: 12, hasMore: false }, status: 200, error: null,
+    data: { crawlResults: [], page: 1, perPage: 24, hasMore: false }, status: 200, error: null,
   })
   vi.mocked(getDailyMarketPrices).mockResolvedValue({ data: { dailyMarketPrices: [] }, status: 200, error: null })
 })

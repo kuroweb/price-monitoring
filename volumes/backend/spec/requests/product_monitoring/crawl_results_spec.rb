@@ -64,14 +64,14 @@ RSpec.describe "商品クロール結果", type: :request do
   it "設定を横断して抽出条件に一致する保存済みの出品だけをページ単位で返すこと" do
     path = "/api/v1/product_monitoring/crawl_results/search"
     filters = { required_keywords: %w[iPad Pro], negative_keywords: ["ケース"],
-                min_price: 100, max_price: 120, sort: "price_asc" }
-    results = (100..112).map do |price|
+                min_price: 100, max_price: 130, sort: "price_asc" }
+    results = (100..124).map do |price|
       create(:product_monitoring_crawl_result, name: "ｉＰａｄ Ｐｒｏ", price:, sold: price.even?)
     end
-    create(:product_monitoring_crawl_result, name: "iPad Pro", price: 120,
+    create(:product_monitoring_crawl_result, name: "iPad Pro", price: 130,
                                              platform: results.first.platform, external_id: results.first.external_id)
     create(:product_monitoring_crawl_result, name: "iPad Pro", price: 99)
-    create(:product_monitoring_crawl_result, name: "iPad Pro", price: 121)
+    create(:product_monitoring_crawl_result, name: "iPad Pro", price: 131)
     create(:product_monitoring_crawl_result, name: "iPad", price: 100)
     create(:product_monitoring_crawl_result, name: "iPad Pro ケース", price: 100)
     create(:product_monitoring_crawl_result, :excluded, name: "iPad Pro", price: 100)
@@ -80,8 +80,8 @@ RSpec.describe "商品クロール結果", type: :request do
       post path, params: filters, as: :json
     end.not_to change(ProductMonitoring::Monitor, :count)
     assert_schema_conform(200)
-    expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => true)
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.first(12).map(&:id))
+    expect(response.parsed_body).to include("page" => 1, "per_page" => 24, "has_more" => true)
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(results.first(24).map(&:id))
 
     post path, params: filters.merge(page: 2), as: :json
 
@@ -100,7 +100,7 @@ RSpec.describe "商品クロール結果", type: :request do
 
     post path, params: filters.merge(sale_status: "sold", page: 1), as: :json
     assert_schema_conform(200)
-    expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => false)
+    expect(response.parsed_body).to include("page" => 1, "per_page" => 24, "has_more" => false)
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq([sold.id])
 
     post path, params: filters.merge(sale_status: "on_sale", page: 1), as: :json

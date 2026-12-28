@@ -9,7 +9,7 @@ module ProductMonitoring
       class InvalidQuery < ArgumentError; end
 
       BATCH_SIZE = 100
-      PAGE_SIZE = 12
+      PAGE_SIZE = 24
       SALE_STATUSES = %w[all on_sale sold].freeze
       SORTS = %w[newest price_asc price_desc].freeze
       Page = Struct.new(:listings, :page, :per_page, :has_more, keyword_init: true)

@@ -64,13 +64,13 @@ it('Enter で検索し、結果の操作と新規登録に表示中の検索条�
   const user = userEvent.setup()
   vi.mocked(searchCrawlResults)
     .mockResolvedValueOnce({
-      data: { crawlResults: [listing], page: 1, perPage: 12, hasMore: true }, error: null, status: 200,
+      data: { crawlResults: [listing], page: 1, perPage: 24, hasMore: true }, error: null, status: 200,
     })
     .mockResolvedValueOnce({
-      data: { crawlResults: [listing], page: 1, perPage: 12, hasMore: true }, error: null, status: 200,
+      data: { crawlResults: [listing], page: 1, perPage: 24, hasMore: true }, error: null, status: 200,
     })
     .mockResolvedValueOnce({
-      data: { crawlResults: [{ ...listing, id: 2, name: 'iPad Pro 2' }], page: 2, perPage: 12, hasMore: false },
+      data: { crawlResults: [{ ...listing, id: 2, name: 'iPad Pro 2' }], page: 2, perPage: 24, hasMore: false },
       error: null,
       status: 200,
     })
@@ -128,7 +128,7 @@ it('検索前、失敗、0件を区別し、結果が0件でも条件を引き�
   vi.mocked(searchCrawlResults)
     .mockResolvedValueOnce({ data: null, error: null, status: 503 })
     .mockResolvedValueOnce({
-      data: { crawlResults: [], page: 1, perPage: 12, hasMore: false }, error: null, status: 200,
+      data: { crawlResults: [], page: 1, perPage: 24, hasMore: false }, error: null, status: 200,
     })
   renderSearch()
 
@@ -149,7 +149,7 @@ it('検索前、失敗、0件を区別し、結果が0件でも条件を引き�
 it('必須語が空でも、閉じた絞り込みを検索に使える', async () => {
   const user = userEvent.setup()
   vi.mocked(searchCrawlResults).mockResolvedValue({
-    data: { crawlResults: [], page: 1, perPage: 12, hasMore: false },
+    data: { crawlResults: [], page: 1, perPage: 24, hasMore: false },
     error: null,
     status: 200,
   })
@@ -185,7 +185,7 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
   const sold = { ...listing, id: 3, name: '売り切れの出品', sold: true }
   const soldNext = { ...listing, id: 4, name: '売り切れの2ページ目', sold: true }
   const page = (items: CrawlResult[], current: number, hasMore: boolean) => ({
-    data: { crawlResults: items, page: current, perPage: 12, hasMore }, error: null, status: 200,
+    data: { crawlResults: items, page: current, perPage: 24, hasMore }, error: null, status: 200,
   })
   vi.mocked(searchCrawlResults)
     .mockResolvedValueOnce(page([onSale, unknown, sold], 1, true))
@@ -242,7 +242,7 @@ it('販売状態を切り替えると、売り切れ・販売中・すべての�
 })
 
 const resultPage = (items: CrawlResult[], current: number, hasMore: boolean) => ({
-  data: { crawlResults: items, page: current, perPage: 12, hasMore }, error: null, status: 200,
+  data: { crawlResults: items, page: current, perPage: 24, hasMore }, error: null, status: 200,
 })
 
 const appliedQuery = {

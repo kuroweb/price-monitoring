@@ -210,9 +210,9 @@ describe('日次相場', () => {
     expect(screen.getByText('直近半年の合計').parentElement).toHaveTextContent('取引件数182件')
   })
 
-  it('取引を新しい順に12件ずつ切り替え、表示期間を変えると1ページ目に戻る', async () => {
+  it('取引を新しい順に24件ずつ切り替え、表示期間を変えると1ページ目に戻ること', async () => {
     const user = userEvent.setup()
-    const dates = Array.from({ length: 14 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`)
+    const dates = Array.from({ length: 28 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`)
     render(
       <DailyMarketPriceSection
         monitor={setting}
@@ -220,8 +220,8 @@ describe('日次相場', () => {
           id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...timestamps,
         }))}
         transactions={dates.slice().reverse().flatMap((date, i) => [
-          purchase(28 - i * 2, `${date}T12:00:00.000+09:00`),
-          purchase(27 - i * 2, `${date}T11:00:00.000+09:00`),
+          purchase(56 - i * 2, `${date}T12:00:00.000+09:00`),
+          purchase(55 - i * 2, `${date}T11:00:00.000+09:00`),
         ])}
       />,
     )
@@ -232,16 +232,16 @@ describe('日次相場', () => {
       expect(cards).toHaveLength(count)
       cards.forEach((card, i) => expect(within(card).getByText(`phone ${firstId - i}`)).toBeInTheDocument())
     }
-    expectCards(12, 28)
+    expectCards(24, 56)
     await user.click(pages.getByRole('button', { name: '次へ' }))
-    expectCards(12, 16)
+    expectCards(24, 32)
     await user.click(pages.getByRole('button', { name: '3ページ' }))
-    expectCards(4, 4)
+    expectCards(8, 8)
     expect(pages.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument()
     await user.click(pages.getByRole('button', { name: '前へ' }))
-    expectCards(12, 16)
-    await user.click(screen.getByRole('radio', { name: '7日' }))
-    expectCards(12, 28)
+    expectCards(24, 32)
+    await user.click(screen.getByRole('radio', { name: '14日' }))
+    expectCards(24, 56)
     expect(pages.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
   })
 

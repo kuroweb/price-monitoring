@@ -50,7 +50,7 @@ const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2
 const initialQuery: CrawlResultListQuery = { sale_status: 'all', sort: 'newest', page: 1 }
 
 const result = (items: CrawlResult[], hasMore: boolean, page = 1) => ({
-  data: { crawlResults: items, page, perPage: 12, hasMore } satisfies GetMonitorCrawlResults, status: 200 as const, error: null,
+  data: { crawlResults: items, page, perPage: 24, hasMore } satisfies GetMonitorCrawlResults, status: 200 as const, error: null,
 })
 
 function renderDetail(props: Partial<ComponentProps<typeof MonitorDetail>> = {}, searchParams = '') {
@@ -117,8 +117,8 @@ describe('商品モニタリング詳細', () => {
   })
 
   it('指定のページだけに入れ替え、販売状態と並びを変えると1ページ目に戻る', async () => {
-    const first = Array.from({ length: 12 }, (_, i) => ({ ...listing, id: i + 10, name: `先頭 ${i}` }))
-    const second = Array.from({ length: 12 }, (_, i) => ({ ...listing, id: i + 30, name: `2ページ目 ${i}` }))
+    const first = Array.from({ length: 24 }, (_, i) => ({ ...listing, id: i + 10, name: `先頭 ${i}` }))
+    const second = Array.from({ length: 24 }, (_, i) => ({ ...listing, id: i + 30, name: `2ページ目 ${i}` }))
     const soldFirst = { ...listing, id: 3, name: '売り切れの先頭', sold: true }
     const soldMore = { ...listing, id: 4, name: '売り切れの続き', sold: true }
     const pricey = { ...listing, id: 5, name: '高い順の先頭', price: 90_000, sold: true }
@@ -132,21 +132,21 @@ describe('商品モニタリング詳細', () => {
     const user = userEvent.setup()
     renderDetail({ crawlResults: first, hasMore: true })
 
-    expect(screen.getAllByText(/^先頭 /)).toHaveLength(12)
+    expect(screen.getAllByText(/^先頭 /)).toHaveLength(24)
     expect(getMonitorCrawlResults).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('button', { name: '次へ' }))
-    await waitFor(() => expect(screen.getAllByText(/^2ページ目 /)).toHaveLength(12))
+    await waitFor(() => expect(screen.getAllByText(/^2ページ目 /)).toHaveLength(24))
     expect(screen.queryByText(/^先頭 /)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '2ページ' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('button', { name: '次へ' })).not.toBeInTheDocument()
     expect(getMonitorCrawlResults).toHaveBeenLastCalledWith(1, { saleStatus: 'all', sort: 'newest', page: 2 })
 
     await user.click(screen.getByRole('button', { name: '前へ' }))
-    await waitFor(() => expect(screen.getAllByText(/^先頭 /)).toHaveLength(12))
+    await waitFor(() => expect(screen.getAllByText(/^先頭 /)).toHaveLength(24))
     expect(screen.queryByText(/^2ページ目 /)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: '2ページ' }))
-    await waitFor(() => expect(screen.getAllByText(/^2ページ目 /)).toHaveLength(12))
+    await waitFor(() => expect(screen.getAllByText(/^2ページ目 /)).toHaveLength(24))
 
     await user.click(screen.getByRole('radio', { name: '売り切れ' }))
     await waitFor(() => expect(screen.getByText('売り切れの先頭')).toBeInTheDocument())

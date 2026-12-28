@@ -91,10 +91,10 @@ RSpec.describe "モニター", type: :request do
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected.reverse.map(&:id))
   end
 
-  it "詳細は出品をページ間でも重複させずに12件ずつ返す" do
+  it "詳細は出品をページ間でも重複させずに24件ずつ返すこと" do
     setting = ProductMonitoring::Monitor.create!(settings)
     undated = create(:product_monitoring_crawl_result, name: "phone", price: 10, sold: true, external_id: "undated")
-    items = Array.new(23) do |index|
+    items = Array.new(35) do |index|
       create(:product_monitoring_crawl_result, name: "phone", price: 100 + index, sold: false,
                                                external_id: "item-#{index}",
                                                recency_at: Time.zone.parse("2026-11-01 09:00:00") + index.hours)
@@ -107,12 +107,12 @@ RSpec.describe "モニター", type: :request do
 
     get path, params: { sale_status: "all", sort: "newest", page: 1 }
     assert_schema_conform(200)
-    expect(response.parsed_body).to include("page" => 1, "per_page" => 12, "has_more" => true)
-    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(items.last(12).reverse.map(&:id))
+    expect(response.parsed_body).to include("page" => 1, "per_page" => 24, "has_more" => true)
+    expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(items.last(24).reverse.map(&:id))
 
     get path, params: { sale_status: "all", sort: "newest", page: 2 }
     assert_schema_conform(200)
-    expect(response.parsed_body).to include("page" => 2, "per_page" => 12, "has_more" => false)
+    expect(response.parsed_body).to include("page" => 2, "per_page" => 24, "has_more" => false)
     expected = items.first(11).reverse.map(&:id) + [undated.id]
     expect(response.parsed_body.fetch("crawl_results").pluck("id")).to eq(expected)
 
