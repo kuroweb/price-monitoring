@@ -135,7 +135,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 | 画像が無いときの背景 | `bg='var(--thumbnail-placeholder-color)'` |
 
 - `dark.5`・`gray.6` のような段階を指定した色は、片方のモードで背景に沈むので使わない。
-- サーバーは保存した値を読めないので、モードで表示を変えるときは `colorScheme` で分岐せず、部品の `lightHidden`・`darkHidden` を使う。選んだ値そのものを出すときは、`useMounted` で hydration の後に出す。
+- サーバーは保存した値を読めないので、モードで表示を変えるときは `colorScheme` で分岐せず、部品の `lightHidden`・`darkHidden` を使う。選んだ値そのものを出すときは、`ColorSchemeToggle.tsx` のように hydration の後に出す。
 
 ### 文字
 

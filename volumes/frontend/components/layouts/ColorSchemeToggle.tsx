@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { Box, type BoxProps, Center, type MantineColorScheme, SegmentedControl, Tooltip, useMantineColorScheme, VisuallyHidden } from '@mantine/core'
-import { useMounted } from '@mantine/hooks'
+import { useIsomorphicEffect } from '@mantine/hooks'
 
 type Props = BoxProps & {
   iconOnly?: boolean
@@ -37,7 +37,10 @@ const colorSchemes: { value: MantineColorScheme, label: string, icon: ReactNode 
 
 const ColorSchemeToggle = ({ iconOnly, ...props }: Props) => {
   const { colorScheme, setColorScheme } = useMantineColorScheme()
-  const mounted = useMounted()
+  const [mounted, setMounted] = useState(false)
+
+  // useMounted だと更新の優先度が下がり、通信中の server action が終わるまで選択中の表示が出ない
+  useIsomorphicEffect(() => setMounted(true), [])
 
   return (
     <SegmentedControl<MantineColorScheme | ''>
