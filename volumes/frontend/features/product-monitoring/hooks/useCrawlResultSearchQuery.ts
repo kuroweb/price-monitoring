@@ -6,12 +6,12 @@ import type {
 } from '@/features/product-monitoring/api/types'
 import { crawlResultListParsers } from '@/features/product-monitoring/lib/crawlResultListParsers'
 
-// parseAsInteger は parseInt なので "10.5" を 10 として受けてしまう。円の入力はそのまま往復させる。
+// parseAsInteger は parseInt なので "10.5" を 10 として受けてしまう。入力欄で表せない値は条件にしない。
 const parseAsPrice = createParser({
   parse(value: string) {
-    if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)) return null
+    if (!/^(?:0|[1-9]\d*)$/.test(value)) return null
     const price = Number(value)
-    return Number.isFinite(price) ? price : null
+    return Number.isSafeInteger(price) ? price : null
   },
   serialize(value: number) {
     return String(value)
