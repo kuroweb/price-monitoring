@@ -20,7 +20,7 @@ const Layout = ({ children }: Props) => {
     <AppShell
       padding='md'
       header={{ height: 60 }}
-      navbar={{ width: 256, breakpoint: 'md', collapsed: { mobile: !opened } }}
+      navbar={{ width: 280, breakpoint: 'md', collapsed: { mobile: !opened } }}
     >
       <AppShell.Header>
         <Header opened={opened} onToggle={toggle} />
