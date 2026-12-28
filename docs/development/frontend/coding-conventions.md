@@ -54,6 +54,13 @@ page と component は、api のうち server action と型だけを使う。HTT
 - page で API の取得に失敗したら例外を投げ、`app/error.tsx` の画面で再試行を案内する。
 - 取得できて対象が0件のときは、取得の失敗と区別して、0件であることを表示する。
 
+## サイドバーの開閉
+
+- サイドバーは、ヘッダーの左端のボタンで開閉する。PC の幅（`md` 以上）とスマホの幅（`md` 未満）で、開閉の状態を別々に持つ。
+- PC の幅では、最初は開いていて、閉じるとサイドバーを丸ごと隠し、本文を広げる。状態はブラウザの cookie に残し、再読み込みや画面の移動の後も同じ状態にする。`components/layouts/Layout.tsx` がサーバーで cookie を読んで最初からその状態で描くので、読み込み中に逆の状態は見えない。
+- スマホの幅では、開くと本文に重なり、項目を選ぶと閉じる。状態は残さない。
+- 画面は `Layout` で囲む。`Layout` は Server Component なので、Client Component の `app/error.tsx` だけは `LayoutShell` で囲む。
+
 ## 読み込み中とモーダル
 
 - 画面の読み込み中は、機能ごとの `app/<機能>/loading.tsx` で、Layout・タブと `components/ui/PageLoading.tsx` を出す。
