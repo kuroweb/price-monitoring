@@ -82,7 +82,7 @@ export default function CrawlResultCard({
           {platformName(item.platform)}
         </Badge>
         {item.sold && (
-          <Badge size='sm' color='gray' pos='absolute' bottom={8} left={8}>
+          <Badge size='sm' color='gray' bg='var(--sold-badge-color)' pos='absolute' bottom={8} left={8}>
             売り切れ
           </Badge>
         )}
