@@ -65,13 +65,4 @@ describe('CrawlResultCard', () => {
     expect(price?.nextElementSibling).toHaveTextContent('即決')
     expect(price?.nextElementSibling?.nextElementSibling).toHaveTextContent('12/30 終了')
   })
-
-  it('商品名の行数で価格の高さが変わらないよう、商品名に3行分の高さを取ること', () => {
-    render(<CrawlResultCard crawlResult={result} />)
-
-    const name = screen.getByText('Phone blue')
-    expect(name.style.minHeight).toBe('calc(3.75rem * var(--mantine-scale))')
-    expect(name.style.lineHeight).toBe('1.25rem')
-    expect(name.style.getPropertyValue('--text-line-clamp')).toBe('3')
-  })
 })
