@@ -10,7 +10,7 @@
 | Pod の状態、再起動直前のログ、Event、Argo CD の同期状態 | MCP `ai-k8s-viewer`（[Pod の状態の確認](#pod-の状態の確認)） |
 | DB の中身 | MCP `ai-db-viewer`（[DB の中身の確認](#db-の中身の確認)） |
 
-どれも内部ネットワークからのみ到達できる。MCP の登録と接続の確認は [本番を参照する MCP のセットアップ](mcp-setup.md) に従う。ログの収集仕様・制約の正本は、k8s リポジトリの [ログ収集と AI による調査](https://github.com/kuroweb/k8s/blob/master/docs/logging.md)。
+どれも内部ネットワークからのみ到達できる。MCP の登録と接続の確認は [本番を参照する MCP のセットアップ](mcp-setup.md) に従う。ログの収集仕様・制約の正本は、infra リポジトリの [本番ログの検索](https://github.com/kuroweb/infra/blob/master/docs/operations/logging-search.md)。
 
 ## 調査の進め方
 
