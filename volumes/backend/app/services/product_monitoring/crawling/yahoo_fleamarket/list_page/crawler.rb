@@ -21,7 +21,7 @@ module ProductMonitoring
           end
 
           # 設定の検索結果URLのうちYahoo!フリマの分を、ページを送りながら取得する。全URLが失敗したらジョブを失敗にして再試行する。
-          # 一覧から消えた出品を詳細で確かめるため、全URLを最後のページまで取得できたかも返す
+          # 一覧から消えた出品を詳細で確かめるため、取得した全URLのページを欠けなく読めたかも返す。ページ数の上限で止めても、外れた出品は詳細で確かめるので欠けとしない
           def call
             succeeded = UrlRouter.call(crawl_setting:).fetch(YahooFleamarket, []).map { |url| crawl(url) }
             raise "All search URLs failed" if succeeded.present? && succeeded.none?
@@ -56,7 +56,6 @@ module ProductMonitoring
                 uri = next_url(uri, page)
                 return results if uri.nil?
               end
-              @truncated = true
             end
             results
           end

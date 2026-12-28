@@ -112,7 +112,7 @@ module ProductMonitoring
             selected.each { |external_id| DetailPage::SyncJob.perform_async(external_id) }
           end
 
-          # 売れた日が不明な出品は常に確かめる。一覧から消えた出品は、一覧をすべて取得できたときだけ確かめる
+          # 売れた日が不明な出品は常に確かめる。一覧から消えた出品は、取得した一覧を欠けなく読めたときだけ確かめる
           def detail_candidates(crawled, newly_sold_ids)
             undated = listings.where(sold: true, sold_at: nil)
             targets = undated.merge(due).or(undated.where(external_id: newly_sold_ids))

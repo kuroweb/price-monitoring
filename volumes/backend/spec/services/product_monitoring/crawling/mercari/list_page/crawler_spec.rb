@@ -65,12 +65,12 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Crawler do
     expect(page).to have_received(:goto).with("https://jp.mercari.com/search?keyword=phone&sort=price&page_token=v1%3A1")
   end
 
-  it "メルカリの1ページ120件はすべて取得し、最大5ページで止めたら一覧を最後まで取得できなかったとすること" do
+  it "メルカリの1ページ120件はすべて取得し、最大5ページで止めても、一覧から消えた出品を確かめられるとすること" do
     contents = Array.new(5) { |page_number| "#{Array.new(120) { |n| item("#{page_number}-#{n}") }.join}#{next_button}" }
     allow(page).to receive(:content).and_return(*contents)
     result = described_class.call(crawl_setting: setting)
     expect(result[:listings].size).to eq(600)
-    expect(result[:complete]).to be false
+    expect(result[:complete]).to be true
     expect(page).to have_received(:goto).exactly(5).times
   end
 
