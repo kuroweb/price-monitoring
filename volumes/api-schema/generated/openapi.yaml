@@ -717,7 +717,7 @@ paths:
   /api/v1/product_monitoring/monitors/{id}/summary:
     get:
       operationId: Monitors_summary
-      description: 販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す
+      description: 販売中の最安値と、直近30日の平均取引価格を返す
       parameters:
         - name: id
           in: path
@@ -1761,19 +1761,19 @@ components:
       type: object
       required:
         - lowest_price
-        - latest_average_transaction_price
+        - recent_average_transaction_price
       properties:
         lowest_price:
           type: integer
           format: int32
           nullable: true
           description: 一覧の8件の外も含めた販売中の最安値。該当がなければ null
-        latest_average_transaction_price:
+        recent_average_transaction_price:
           type: integer
           format: int32
           nullable: true
-          description: 平均取引価格のある最新の日の平均取引価格。該当がなければ null
-      description: 販売中の最安値と直近の平均取引価格
+          description: 保存した日次相場の最も新しい日までの30日間の平均取引価格。日ごとの平均を取引件数で重み付けする。該当がなければ null
+      description: 販売中の最安値と直近30日の平均取引価格
       additionalProperties: false
     ProductMonitoring.SaleStatus:
       type: string

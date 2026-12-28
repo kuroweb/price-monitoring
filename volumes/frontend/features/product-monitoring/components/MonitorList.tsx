@@ -13,7 +13,7 @@ import type { CrawlResult, GetMonitorSummary, Monitor, MonitorInput } from '@/fe
 import CrawlResultCard from '@/features/product-monitoring/components/CrawlResultCard'
 import MonitorFormModal from '@/features/product-monitoring/components/MonitorFormModal'
 import { useCrawlResultActions } from '@/features/product-monitoring/hooks/useCrawlResultActions'
-import { formatYen } from '@/lib/format'
+import { formatPercentDiff, formatYen } from '@/lib/format'
 
 import classes from './MonitorList.module.css'
 
@@ -31,7 +31,7 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
   const deletingRef = useRef(false)
   const { busy, exclude, excludeSeller, remove } = useCrawlResultActions()
   const lowest = summary?.lowestPrice
-  const average = summary?.latestAverageTransactionPrice
+  const average = summary?.recentAverageTransactionPrice
 
   const destroy = async () => {
     if (deletingRef.current || !window.confirm(`モニター「${monitor.name}」を削除しますか？`)) return
@@ -72,18 +72,24 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
           onDuplicate={() => openModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
           onDestroy={destroy} />
       </Group>
-      <SimpleGrid component='dl' cols={2} spacing='md' m={0}>
+      <SimpleGrid component='dl' cols={2} spacing='md' m={0} maw={400}>
         <div>
           <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
           <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
             {summary === null ? '取得失敗' : lowest != null ? formatYen(lowest) : '—'}
+            {lowest != null && average != null && (
+              <>
+                {' '}
+                <Text span size='xs' fw={600} textWrap='nowrap'>{formatPercentDiff(lowest, average)}</Text>
+              </>
+            )}
           </Text>
           {lowest == null && (
             <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</Text>
           )}
         </div>
         <div>
-          <Text component='dt' size='xs' c='dimmed'>直近の平均取引価格</Text>
+          <Text component='dt' size='xs' c='dimmed'>直近30日の平均取引価格</Text>
           <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
             {summary === null ? '取得失敗' : average != null ? formatYen(average) : '—'}
           </Text>

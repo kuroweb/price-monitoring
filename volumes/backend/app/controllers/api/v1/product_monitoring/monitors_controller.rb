@@ -39,9 +39,8 @@ module Api
 
         def summary
           lowest = ::ProductMonitoring::Search::LowestCrawlResults.call(monitor: @monitor).first
-          latest = @monitor.daily_market_prices.where.not(average_transaction_price: nil).order(:date).last
-          render json: { lowest_price: lowest&.price,
-                         latest_average_transaction_price: latest&.average_transaction_price }, status: :ok
+          average = ::ProductMonitoring::Aggregation::RecentAverageTransactionPrice.call(monitor: @monitor)
+          render json: { lowest_price: lowest&.price, recent_average_transaction_price: average }, status: :ok
         end
 
         def aggregate_daily_market_prices

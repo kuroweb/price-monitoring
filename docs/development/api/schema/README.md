@@ -421,7 +421,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | 404 | 対象が無い | **application/json**: [Common.ErrorResponse](#commonerrorresponse-schema)<br> |
 
 ### [GET] /api/v1/product_monitoring/monitors/{id}/summary
-販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す
+販売中の最安値と、直近30日の平均取引価格を返す
 
 #### Parameters
 
@@ -838,12 +838,12 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 
 #### ProductMonitoring.MonitorSummary Schema
 
-販売中の最安値と直近の平均取引価格
+販売中の最安値と直近30日の平均取引価格
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | lowest_price | integer or null | 一覧の8件の外も含めた販売中の最安値。該当がなければ null | Yes |
-| latest_average_transaction_price | integer or null | 平均取引価格のある最新の日の平均取引価格。該当がなければ null | Yes |
+| recent_average_transaction_price | integer or null | 保存した日次相場の最も新しい日までの30日間の平均取引価格。日ごとの平均を取引件数で重み付けする。該当がなければ null | Yes |
 
 #### ProductMonitoring.SaleStatus Schema
 
