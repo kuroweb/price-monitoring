@@ -10,6 +10,16 @@ export const formatDate = (value: string) => {
   return `${Number(month)}/${Number(day)}`
 }
 
+// サーバーとブラウザで表示がずれないよう、タイムゾーンを固定する
+export const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
 export const platformNames: Record<string, string> = {
   mercari: 'メルカリ',
   yahoo_auction: 'ヤフオク',

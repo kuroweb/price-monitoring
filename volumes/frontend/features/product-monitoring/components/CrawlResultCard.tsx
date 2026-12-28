@@ -1,12 +1,14 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
+
 import { ActionIcon, Badge, Box, Card, Center, Flex, Image, Menu, Text } from '@mantine/core'
 import NextImage from 'next/image'
 
 import MoreIcon from '@/components/ui/MoreIcon'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
-import { formatDate, formatYen, platformColors } from '@/lib/format'
+import { formatDate, formatDateTime, formatYen, platformColors } from '@/lib/format'
 
 interface Props {
   crawlResult: CrawlResult
@@ -20,10 +22,17 @@ const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 
 const dateLabel = (item: CrawlResult) => {
   if (item.soldAt) return `${formatDate(item.soldAt)} に売れた`
-  if (item.endsAt) return `${formatDate(item.endsAt)} 終了`
+  if (item.endsAt) return `${formatDateTime(item.endsAt)} 終了`
   if (item.sold) return '売れた日は未取得'
   return null
 }
+
+const NEW_ARRIVAL_MS = 24 * 60 * 60 * 1000
+
+const isNewArrival = (item: CrawlResult) =>
+  item.sold === false && Date.now() - Date.parse(item.createdAt) < NEW_ARRIVAL_MS
+
+const subscribe = () => () => {}
 
 export default function CrawlResultCard({
   crawlResult: item,
@@ -33,6 +42,8 @@ export default function CrawlResultCard({
   onDelete,
 }: Props) {
   const date = dateLabel(item)
+  // 現在時刻で変わる判定なので、サーバーの HTML には出さず、ブラウザだけで判定する
+  const newArrival = useSyncExternalStore(subscribe, () => isNewArrival(item), () => false)
   // 出品者IDが取れていない出品は出品者を照合できないので、項目を出さない
   const excludeSeller = item.sellerId ? onExcludeSeller : undefined
 
@@ -81,6 +92,11 @@ export default function CrawlResultCard({
         {item.sold && (
           <Badge size='sm' color='gray' bg='var(--sold-badge-color)' pos='absolute' bottom={8} left={8}>
             売り切れ
+          </Badge>
+        )}
+        {newArrival && (
+          <Badge size='sm' color='grape' pos='absolute' bottom={8} left={8}>
+            新着
           </Badge>
         )}
         {(onExclude || excludeSeller || onDelete) && (
