@@ -5,3 +5,8 @@
 .checkbox:not(:checked, [data-error]) {
   border-color: var(--input-border-color);
 }
+
+/* Card も Paper としてこのクラスを持ち、ダークの地の色が Paper と違うため、ライトだけに当てる */
+[data-mantine-color-scheme='light'] .surface {
+  background-color: var(--surface-color);
+}

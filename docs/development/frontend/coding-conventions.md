@@ -130,6 +130,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 | --- | --- |
 | 補足の文字・アイコン | `c='dimmed'` |
 | エラーの文字 | `c='red'` |
+| カードなどの面 | `Card`・`Paper`。ライトでは、画面の背景（`gray` の段階1）より明るい `white` になる |
 | 枠線 | `withBorder`、CSS Modules では `var(--mantine-color-default-border)` |
 | 画像が無いときの背景 | `bg='var(--thumbnail-placeholder-color)'` |
 
