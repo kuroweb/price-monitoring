@@ -330,6 +330,7 @@ export default function MonitorDetail({
           monitor={monitor}
           dailyMarketPrices={dailyMarketPrices}
           transactions={transactions}
+          lowestPrice={lowest ?? null}
         />
       )}
       <MonitorFormModal opened={editing} monitor={monitor} onClose={() => setEditing(false)} />

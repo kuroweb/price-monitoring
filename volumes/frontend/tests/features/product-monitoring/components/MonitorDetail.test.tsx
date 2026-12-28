@@ -22,7 +22,7 @@ vi.mock('@/features/product-monitoring/components/MonitorFormModal', () => ({
   default: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>編集を閉じる</button>,
 }))
 vi.mock('@/features/product-monitoring/components/DailyMarketPriceSection', () => ({
-  default: () => <div>相場グラフ</div>,
+  default: ({ lowestPrice }: { lowestPrice: number | null }) => <><div>相場グラフ</div><div>グラフの最安値:{JSON.stringify(lowestPrice)}</div></>,
 }))
 
 const monitor: Monitor = {
@@ -97,6 +97,7 @@ describe('商品モニタリング詳細', () => {
     expect(
       lowest.compareDocumentPosition(screen.getByRole('heading', { name: '抽出条件' })) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+    expect(screen.getByText('グラフの最安値:28000')).toBeInTheDocument()
   })
 
   it.each([
@@ -109,6 +110,7 @@ describe('商品モニタリング詳細', () => {
     expect(screen.getByText('販売中の最安値').parentElement?.textContent).toBe(`販売中の最安値${lowest}`)
     expect(screen.getByText('直近30日の平均取引価格').parentElement?.textContent).toBe(`直近30日の平均取引価格${average}`)
     expect(screen.getByRole('heading', { name: '収集結果' })).toBeInTheDocument()
+    expect(screen.getByText(`グラフの最安値:${values?.lowestPrice ?? null}`)).toBeInTheDocument()
   })
 
   it('商品と相場の取得失敗を空データと区別する', () => {

@@ -39,6 +39,7 @@ interface Props {
   monitor: Monitor
   dailyMarketPrices: DailyMarketPrice[]
   transactions: CrawlResult[] | null
+  lowestPrice: number | null
 }
 
 const summarize = (results: DailyMarketPrice[]) => {
@@ -59,6 +60,7 @@ export default function DailyMarketPriceSection({
   monitor,
   dailyMarketPrices,
   transactions,
+  lowestPrice,
 }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -174,6 +176,7 @@ export default function DailyMarketPriceSection({
                   <DailyMarketPriceChart
                     syncId={`aggregation-${monitor.id}`}
                     results={results}
+                    lowestPrice={lowestPrice}
                   />
                 )}
               </Paper>
