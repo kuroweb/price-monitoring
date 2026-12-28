@@ -4,9 +4,11 @@ import Link from 'next/link'
 import type { GetMonitorSummary } from '@/features/product-monitoring/api/types'
 import { formatPercentDiff, formatYen } from '@/lib/format'
 
+import classes from './MonitorPrice.module.css'
+
 interface Props extends TextProps {
   component?: 'dd'
-  monitorId: number
+  monitorId?: number
   summary: GetMonitorSummary | null
   kind: 'lowest' | 'average'
 }
@@ -22,8 +24,8 @@ export default function MonitorPrice({ component, monitorId, summary, kind, ...p
 
   return (
     <>
-      <Text component={component ?? 'div'} fw={600} style={tabularNums} {...props}>
-        {summary === null ? '取得失敗' : kind === 'lowest' && lowest != null ? (
+      <Text component={component ?? 'div'} fw={600} className={classes.price} style={tabularNums} {...props}>
+        {summary === null ? '取得失敗' : kind === 'lowest' && lowest != null && monitorId != null ? (
           <Anchor component={Link} inherit href={`/product-monitoring/monitors/${monitorId}?sale_status=on_sale&sort=price_asc`}>
             {priceText}
           </Anchor>
