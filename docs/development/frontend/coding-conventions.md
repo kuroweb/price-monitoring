@@ -124,7 +124,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 
 ### 配色
 
-ダークとライトの両方で表示する。初回は OS の設定に従い、`components/layouts/ColorSchemeToggle.tsx` で選んだ値を Mantine がブラウザの localStorage に保存する。背景・面・枠線・文字の色は `lib/theme.ts` の `white`・`black`・`gray`・`dark` で決め、モードごとに変える CSS 変数は同じファイルの `cssVariablesResolver` に書く。
+ダークとライトの両方で表示する。`components/layouts/ColorSchemeToggle.tsx` で「ライト」「ダーク」「OS の設定に従う」の3つから選び、選んだ値を Mantine がブラウザの localStorage に保存する。初回は OS の設定に従う。背景・面・枠線・文字の色は `lib/theme.ts` の `white`・`black`・`gray`・`dark` で決め、モードごとに変える CSS 変数は同じファイルの `cssVariablesResolver` に書く。
 
 | 書きたいこと | 書き方 |
 | --- | --- |
@@ -134,7 +134,7 @@ Mantine の CSS は `app/layout.tsx` で `@mantine/core/styles.layer.css` と `@
 | 画像が無いときの背景 | `bg='var(--thumbnail-placeholder-color)'` |
 
 - `dark.5`・`gray.6` のような段階を指定した色は、片方のモードで背景に沈むので使わない。
-- サーバーは保存した値を読めないので、モードで表示を変えるときは `colorScheme` で分岐せず、部品の `lightHidden`・`darkHidden` を使う。
+- サーバーは保存した値を読めないので、モードで表示を変えるときは `colorScheme` で分岐せず、部品の `lightHidden`・`darkHidden` を使う。選んだ値そのものを出すときは、`useMounted` で hydration の後に出す。
 
 ### 文字
 

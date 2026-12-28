@@ -33,7 +33,7 @@ const Header = ({ opened, onToggle }: Props) => {
           </Badge>
         )}
         <AccountStatus />
-        <ColorSchemeToggle visibleFrom='md' />
+        <ColorSchemeToggle iconOnly visibleFrom='md' />
       </Group>
     </Group>
   )
