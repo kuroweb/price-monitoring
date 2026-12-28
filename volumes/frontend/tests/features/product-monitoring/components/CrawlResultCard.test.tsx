@@ -1,3 +1,6 @@
+import { renderToString } from 'react-dom/server'
+
+import { MantineProvider } from '@mantine/core'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -63,6 +66,43 @@ describe('CrawlResultCard', () => {
     expect(price).toHaveTextContent('1,200')
     expect(price).not.toHaveStyle({ marginTop: 'auto' })
     expect(price?.nextElementSibling).toHaveTextContent('即決')
-    expect(price?.nextElementSibling?.nextElementSibling).toHaveTextContent('12/30 終了')
+    expect(price?.nextElementSibling?.nextElementSibling).toHaveTextContent('12/30 21:00 終了')
+  })
+
+  it('終了の日時を、日本時間の日付と時刻で出すこと', () => {
+    render(<CrawlResultCard crawlResult={{ ...result, endsAt: '2026-12-29T15:05:00.000Z' }} />)
+
+    expect(screen.getByText('12/30 00:05 終了')).toBeInTheDocument()
+  })
+
+  describe('新着の印', () => {
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
+
+    it('24時間以内に見つけた販売中の出品に付けること', () => {
+      render(<CrawlResultCard crawlResult={{ ...result, createdAt: hoursAgo(23) }} />)
+
+      expect(screen.getByText('新着')).toBeInTheDocument()
+    })
+
+    it.each([
+      ['見つけてから24時間を過ぎた出品', { createdAt: hoursAgo(25) }],
+      ['売り切れの出品', { createdAt: hoursAgo(1), sold: true }],
+      ['販売状態が不明な出品', { createdAt: hoursAgo(1), sold: null }],
+    ])('%sには付けないこと', (_, attributes) => {
+      render(<CrawlResultCard crawlResult={{ ...result, ...attributes }} />)
+
+      expect(screen.queryByText('新着')).not.toBeInTheDocument()
+    })
+
+    it('サーバーの HTML には出さないこと', () => {
+      const html = renderToString(
+        <MantineProvider env='test'>
+          <CrawlResultCard crawlResult={{ ...result, createdAt: hoursAgo(1) }} />
+        </MantineProvider>,
+      )
+
+      expect(html).toContain('Phone blue')
+      expect(html).not.toContain('新着')
+    })
   })
 })

@@ -2,16 +2,7 @@ import { Badge, Flex, Text } from '@mantine/core'
 
 import type { CrawlStatus } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
-
-// サーバーとブラウザで表示がずれないよう、タイムゾーンを固定する
-const formatDateTime = (value: string) =>
-  new Date(value).toLocaleString('ja-JP', {
-    timeZone: 'Asia/Tokyo',
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+import { formatDateTime } from '@/lib/format'
 
 const statusBadge = (status: CrawlStatus) => {
   if (status.stalled) return ['red', '長く成功していません']
