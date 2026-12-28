@@ -1,37 +1,19 @@
-'use client'
-
 import type { ReactNode } from 'react'
 
-import { AppShell } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { cookies } from 'next/headers'
 
-import ColorSchemeToggle from './ColorSchemeToggle'
-import Header from './Header'
-import Sidebar from './Sidebar'
+import { SIDEBAR_COOKIE } from '@/lib/sidebar'
+
+import LayoutShell from './LayoutShell'
 
 type Props = {
   children?: ReactNode
 }
 
-const Layout = ({ children }: Props) => {
-  const [opened, { toggle, close }] = useDisclosure()
+const Layout = async ({ children }: Props) => {
+  const initialDesktopOpened = (await cookies()).get(SIDEBAR_COOKIE)?.value !== 'closed'
 
-  return (
-    <AppShell
-      padding='md'
-      header={{ height: 60 }}
-      navbar={{ width: 260, breakpoint: 'md', collapsed: { mobile: !opened } }}
-    >
-      <AppShell.Header>
-        <Header opened={opened} onToggle={toggle} />
-      </AppShell.Header>
-      <AppShell.Navbar p='md'>
-        <Sidebar onNavigate={close} />
-        <ColorSchemeToggle hiddenFrom='md' mt='md' />
-      </AppShell.Navbar>
-      <AppShell.Main>{children}</AppShell.Main>
-    </AppShell>
-  )
+  return <LayoutShell initialDesktopOpened={initialDesktopOpened}>{children}</LayoutShell>
 }
 
 export default Layout

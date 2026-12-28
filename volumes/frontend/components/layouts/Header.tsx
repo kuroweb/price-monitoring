@@ -6,21 +6,31 @@ import AccountStatus from '@/features/auth/components/AccountStatus'
 import ColorSchemeToggle from './ColorSchemeToggle'
 
 type Props = {
-  opened: boolean
-  onToggle: () => void
+  mobileOpened: boolean
+  onToggleMobile: () => void
+  desktopOpened: boolean
+  onToggleDesktop: () => void
 }
 
-const Header = ({ opened, onToggle }: Props) => {
+const Header = ({ mobileOpened, onToggleMobile, desktopOpened, onToggleDesktop }: Props) => {
   return (
     <Group h='100%' px='md' gap={0} justify='space-between' wrap='nowrap'>
       <Group gap='sm' wrap='nowrap'>
         <Burger
-          opened={opened}
-          onClick={onToggle}
+          opened={mobileOpened}
+          onClick={onToggleMobile}
           hiddenFrom='md'
           size='sm'
-          aria-label={opened ? 'メニューを閉じる' : 'メニューを開く'}
-          aria-expanded={opened}
+          aria-label={mobileOpened ? 'メニューを閉じる' : 'メニューを開く'}
+          aria-expanded={mobileOpened}
+        />
+        <Burger
+          opened={desktopOpened}
+          onClick={onToggleDesktop}
+          visibleFrom='md'
+          size='sm'
+          aria-label={desktopOpened ? 'メニューを閉じる' : 'メニューを開く'}
+          aria-expanded={desktopOpened}
         />
         <Anchor component={Link} href='/product-monitoring/monitors' c='bright' underline='never' fz={{ base: 'md', sm: 'xl' }} textWrap='nowrap'>
           Price Monitoring
