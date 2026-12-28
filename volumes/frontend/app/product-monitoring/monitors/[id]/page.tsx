@@ -8,6 +8,7 @@ import {
   getDailyMarketPrices,
   getMonitorTransactions,
   getMonitorCrawlResults,
+  getMonitorSummary,
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
@@ -28,8 +29,9 @@ const Page = async ({ params, searchParams }: Props) => {
   if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(id)) notFound()
   const query = await loadCrawlResultListQuery(searchParams)
 
-  const [settingsResponse, resultsResponse, aggregationResponse] = await Promise.all([
+  const [settingsResponse, summaryResponse, resultsResponse, aggregationResponse] = await Promise.all([
     getMonitors(),
+    getMonitorSummary(id).catch(() => null),
     getMonitorCrawlResults(id, { saleStatus: query.sale_status, sort: query.sort, page: query.page }).catch(() => null),
     getDailyMarketPrices().catch(() => null),
   ])
@@ -58,6 +60,7 @@ const Page = async ({ params, searchParams }: Props) => {
         <MonitorDetail
           monitor={monitor}
           query={query}
+          summary={summaryResponse?.data ?? null}
           crawlResults={resultsResponse?.data?.crawlResults ?? null}
           hasMore={resultsResponse?.data?.hasMore ?? false}
           dailyMarketPrices={dailyMarketPrices}
