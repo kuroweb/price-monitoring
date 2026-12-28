@@ -133,7 +133,7 @@ describe('収集結果', () => {
     render(<CrawlSettingDetail crawlSetting={setting} crawlResults={listings} />)
 
     const onSale = screen.getByRole('radio', { name: /^販売中/ })
-    expect(onSale).toHaveAccessibleName('販売中1')
+    expect(onSale).toHaveAccessibleName('販売中 1')
     await user.click(onSale)
     expect(screen.getAllByRole('article')).toHaveLength(1)
     expect(screen.getByText('在庫ありの出品')).toBeInTheDocument()

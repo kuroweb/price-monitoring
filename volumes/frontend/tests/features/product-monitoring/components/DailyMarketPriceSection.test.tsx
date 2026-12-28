@@ -53,6 +53,8 @@ const purchase = (id: number, soldAt: string): CrawlResult => ({
   recencyAt: soldAt,
 })
 
+const priceLineY = (container: HTMLElement) => container.querySelector('.recharts-reference-line-line')?.getAttribute('y1')
+
 beforeEach(() => vi.clearAllMocks())
 
 describe('日次相場', () => {
@@ -61,6 +63,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={[
           { id: 1, monitorId: 1, date: '2026-11-01', averageTransactionPrice: 300, transactionCount: 1, ...timestamps },
           ...Array.from({ length: 7 }, (_, index) => ({
@@ -93,6 +96,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={[
           {
             id: 1,
@@ -130,6 +134,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={Array.from({ length: 8 }, (_, index) => ({
           id: index + 1,
           monitorId: 1,
@@ -160,6 +165,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={dates.map((date, index) => ({
           id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
         }))}
@@ -187,6 +193,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={dates.map((date, index) => ({
           id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
         }))}
@@ -216,6 +223,7 @@ describe('日次相場', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={dates.map((date, i) => ({
           id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...timestamps,
         }))}
@@ -245,10 +253,51 @@ describe('日次相場', () => {
     expect(pages.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
   })
 
+  describe('グラフの販売中の最安値', () => {
+    const renderChart = (lowestPrice: number | null) => {
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(600)
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(220)
+      return render(
+        <DailyMarketPriceSection
+          monitor={setting}
+          lowestPrice={lowestPrice}
+          dailyMarketPrices={[300, 320].map((averageTransactionPrice, index) => ({
+            id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice, transactionCount: 1, ...timestamps,
+          }))}
+          transactions={[]}
+        />,
+      )
+    }
+
+    it.each([
+      { position: '範囲の下', lowestPrice: 100 },
+      { position: '範囲の中', lowestPrice: 310 },
+      { position: '範囲の上', lowestPrice: 900 },
+    ])('最安値が取引価格の $position にあっても、グラフの中に横線を引き、何の線かを示すこと', ({ lowestPrice }) => {
+      const { container } = renderChart(lowestPrice)
+
+      const grid = [...container.querySelectorAll('.recharts-cartesian-grid-horizontal line')]
+        .map((line) => Number(line.getAttribute('y1')))
+      const y = Number(priceLineY(container))
+      expect(y).toBeGreaterThanOrEqual(Math.min(...grid))
+      expect(y).toBeLessThanOrEqual(Math.max(...grid))
+      expect(screen.getByText(`販売中の最安値 ¥${lowestPrice}`)).toBeInTheDocument()
+    })
+
+    it('最安値が無いときは、横線も説明も出さないこと', () => {
+      const { container } = renderChart(null)
+
+      expect(container.querySelector('.recharts-cartesian-grid-horizontal')).toBeInTheDocument()
+      expect(priceLineY(container)).toBeUndefined()
+      expect(screen.queryByText(/販売中の最安値/)).not.toBeInTheDocument()
+    })
+  })
+
   it('取引を取得できなかったときも日次相場を表示し、取得失敗を伝えること', () => {
     render(
       <DailyMarketPriceSection
         monitor={setting}
+        lowestPrice={null}
         dailyMarketPrices={[
           {
             id: 1,

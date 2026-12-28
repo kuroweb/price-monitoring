@@ -25,6 +25,7 @@ import { getMonitorCrawlResults } from '@/features/product-monitoring/api/action
 import type {
   CrawlResult,
   DailyMarketPrice,
+  GetMonitorSummary,
   Monitor,
   MonitorCrawlResultSort,
   MonitorSaleStatus,
@@ -38,7 +39,7 @@ import {
   crawlResultListParsers,
   type CrawlResultListQuery,
 } from '@/features/product-monitoring/lib/crawlResultListParsers'
-import { formatYen } from '@/lib/format'
+import { formatPercentDiff, formatYen } from '@/lib/format'
 
 const STATUS_FILTERS = [
   ['all', 'すべて'],
@@ -60,6 +61,7 @@ const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
 type Props = {
   monitor: Monitor
   query: CrawlResultListQuery
+  summary: GetMonitorSummary | null
   crawlResults: CrawlResult[] | null
   hasMore: boolean
   dailyMarketPrices: DailyMarketPrice[] | null
@@ -70,6 +72,7 @@ type Props = {
 export default function MonitorDetail({
   monitor,
   query,
+  summary,
   crawlResults,
   hasMore: initialHasMore,
   dailyMarketPrices,
@@ -170,6 +173,8 @@ export default function MonitorDetail({
     ['除外語', monitor.negativeKeywords.join('、') || '指定なし', breakWord],
     ['価格帯', priceRange, tabularNums],
   ] as const
+  const lowest = summary?.lowestPrice
+  const average = summary?.recentAverageTransactionPrice
   const untouched = statusFilter === 'all' && sort === 'newest' && page === 1 && !failed
 
   return (
@@ -181,14 +186,40 @@ export default function MonitorDetail({
         </Breadcrumbs>
       </nav>
 
-      <Flex component='header' wrap={{ base: 'nowrap', sm: 'wrap' }} align='flex-start' justify='space-between' gap='md'>
-        <Box miw={0}>
-          <Title order={1} size='h3' style={breakWord}>{monitor.name}</Title>
-        </Box>
-        <Button variant='subtle' size='xs' flex='none' onClick={() => setEditing(true)}>
-          設定を編集
-        </Button>
-      </Flex>
+      <Stack gap='xs'>
+        <Flex component='header' wrap={{ base: 'nowrap', sm: 'wrap' }} align='flex-start' justify='space-between' gap='md'>
+          <Box miw={0}>
+            <Title order={1} size='h3' style={breakWord}>{monitor.name}</Title>
+          </Box>
+          <Button variant='subtle' size='xs' flex='none' onClick={() => setEditing(true)}>
+            設定を編集
+          </Button>
+        </Flex>
+        <SimpleGrid component='dl' cols={2} spacing='md' m={0} maw={400}>
+          <div>
+            <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
+            <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
+              {summary === null ? '取得失敗' : lowest != null ? formatYen(lowest) : '—'}
+              {lowest != null && average != null && (
+                <>
+                  {' '}
+                  <Text span size='xs' fw={600} textWrap='nowrap'>{formatPercentDiff(lowest, average)}</Text>
+                </>
+              )}
+            </Text>
+            {lowest == null && (
+              <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</Text>
+            )}
+          </div>
+          <div>
+            <Text component='dt' size='xs' c='dimmed'>直近30日の平均取引価格</Text>
+            <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
+              {summary === null ? '取得失敗' : average != null ? formatYen(average) : '—'}
+            </Text>
+            {average == null && <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '集計データなし'}</Text>}
+          </div>
+        </SimpleGrid>
+      </Stack>
 
       <Paper component='section' withBorder p='md' aria-labelledby='watch-conditions'>
         <Group justify='space-between' gap='xs'>
@@ -299,6 +330,7 @@ export default function MonitorDetail({
           monitor={monitor}
           dailyMarketPrices={dailyMarketPrices}
           transactions={transactions}
+          lowestPrice={lowest ?? null}
         />
       )}
       <MonitorFormModal opened={editing} monitor={monitor} onClose={() => setEditing(false)} />

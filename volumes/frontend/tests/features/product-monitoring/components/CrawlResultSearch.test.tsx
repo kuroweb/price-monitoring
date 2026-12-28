@@ -442,8 +442,8 @@ it('初期状態の検索ではアドレスにクエリを付けない', async (
   await waitFor(() => expect(latestParams(onUrlUpdate).toString()).toBe(''))
 })
 
-it('不正なクエリは初期値として扱い、検索しない', async () => {
-  renderSearch('?sale_status=nope&sort=nope&page=0&min_price=10abc')
+it.each(['10abc', '10.5', '-5'])('不正なクエリは初期値として扱い、検索しない（価格：%s）', async (price) => {
+  renderSearch(`?sale_status=nope&sort=nope&page=0&min_price=${price}`)
   await act(async () => {})
   expect(searchCrawlResults).not.toHaveBeenCalled()
   expect(screen.queryByRole('region', { name: '検索結果' })).not.toBeInTheDocument()
@@ -506,7 +506,7 @@ it('検索条件とページをアドレスに残し、再読み込み後も同�
   expect(await screen.findByText('iPad Pro')).toBeInTheDocument()
   expect(screen.getByLabelText(/必須語/)).toHaveValue(required)
   expect(screen.getByLabelText('除外語')).toHaveValue('ジャンク')
-  expect(screen.getByLabelText(/最低価格/)).toHaveValue('1000')
+  expect(screen.getByLabelText(/最低価格/)).toHaveValue('1,000')
   expect(screen.getByLabelText(/最高価格/)).toHaveValue('')
   const restoredResults = within(screen.getByRole('region', { name: '検索結果' }))
   expect(restoredResults.getByText('必須："iPad Pro" 64GB')).toBeInTheDocument()
@@ -552,4 +552,72 @@ it('価格 0 とページは初期値ではないので再読み込みで同じ�
   })
   expect(screen.getByLabelText(/最低価格/)).toHaveValue('0')
   expect(screen.getByRole('button', { name: '3ページ' })).toHaveAttribute('aria-current', 'page')
+})
+
+it('適用中の条件を1つずつ外して検索し直し、アドレスと入力欄をその条件に揃える', async () => {
+  const user = userEvent.setup()
+  vi.mocked(searchCrawlResults).mockImplementation(async (query) => resultPage([listing], query.page, false))
+  const { onUrlUpdate } = renderSearch(
+    '?required=iPad&excluded=ジャンク&min_price=1000&max_price=200000&sale_status=sold&sort=price_desc&page=2',
+  )
+  const results = within(await screen.findByRole('region', { name: '検索結果' }))
+  const removeButton = (text: string) => results.findByRole('button', { name: `「${text}」の条件を外す` })
+  const searched = { requiredKeywords: ['iPad'], saleStatus: 'sold', sort: 'price_desc', page: 1 }
+
+  await user.clear(screen.getByLabelText(/必須語/))
+  await user.type(screen.getByLabelText(/必須語/), '未実行の入力')
+  await user.click(await removeButton('除外：ジャンク'))
+  await waitFor(() => expect(results.queryByText('除外：ジャンク')).not.toBeInTheDocument())
+  expect(searchCrawlResults).toHaveBeenLastCalledWith({ ...searched, negativeKeywords: [], minPrice: 1000, maxPrice: 200000 })
+  expect(screen.getByLabelText(/必須語/)).toHaveValue('iPad')
+  expect(screen.getByLabelText('除外語')).toHaveValue('')
+  expect(screen.getByLabelText(/最低価格/)).toHaveValue('1,000')
+  expect(screen.getByLabelText(/最高価格/)).toHaveValue('200,000')
+  expect(results.getByRole('heading', { name: '検索結果' })).toHaveFocus()
+  await waitFor(() => {
+    expect(latestParams(onUrlUpdate).toString()).toBe('required=iPad&min_price=1000&max_price=200000&sale_status=sold&sort=price_desc')
+  })
+
+  await user.click(await removeButton('価格：¥1,000〜¥200,000'))
+  await waitFor(() => expect(results.queryByText(/^価格：/)).not.toBeInTheDocument())
+  expect(searchCrawlResults).toHaveBeenLastCalledWith({ ...searched, negativeKeywords: [], minPrice: null, maxPrice: null })
+  expect(screen.getByLabelText(/最低価格/)).toHaveValue('')
+  expect(screen.getByLabelText(/最高価格/)).toHaveValue('')
+
+  await user.click(await removeButton('必須：iPad'))
+  await waitFor(() => expect(results.queryByText('適用中')).not.toBeInTheDocument())
+  expect(searchCrawlResults).toHaveBeenLastCalledWith({
+    ...searched, requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
+  })
+  expect(screen.getByLabelText(/必須語/)).toHaveValue('')
+  await waitFor(() => expect(latestParams(onUrlUpdate).toString()).toBe('sale_status=sold&sort=price_desc'))
+})
+
+it('条件を外した検索に失敗したら、条件と入力を残す', async () => {
+  const user = userEvent.setup()
+  vi.mocked(searchCrawlResults)
+    .mockResolvedValueOnce(resultPage([listing], 1, false))
+    .mockResolvedValueOnce({ data: null, error: null, status: 503 })
+  renderSearch('?required=iPad&excluded=ジャンク')
+
+  await user.click(await screen.findByRole('button', { name: '「除外：ジャンク」の条件を外す' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('収集結果を取得できませんでした。')
+  expect(screen.getByRole('button', { name: '「除外：ジャンク」の条件を外す' })).toBeEnabled()
+  expect(screen.getByLabelText('除外語')).toHaveValue('ジャンク')
+  expect(screen.getByText('iPad Pro')).toBeInTheDocument()
+})
+
+it('価格を桁区切りで表示し、検索とアドレスには数値を使う', async () => {
+  const user = userEvent.setup()
+  vi.mocked(searchCrawlResults).mockResolvedValue(resultPage([listing], 1, false))
+  const { onUrlUpdate } = renderSearch()
+
+  await user.click(screen.getByRole('button', { name: '絞り込み' }))
+  await user.type(screen.getByLabelText(/最高価格/), '2,200,000')
+  expect(screen.getByLabelText(/最高価格/)).toHaveValue('2,200,000')
+  await user.click(screen.getByRole('button', { name: '絞り込んで検索' }))
+
+  expect(await screen.findByText('iPad Pro')).toBeInTheDocument()
+  expect(searchCrawlResults).toHaveBeenCalledWith(expect.objectContaining({ minPrice: null, maxPrice: 2200000 }))
+  await waitFor(() => expect(latestParams(onUrlUpdate).toString()).toBe('max_price=2200000'))
 })
