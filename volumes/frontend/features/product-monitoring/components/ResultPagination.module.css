@@ -1,0 +1,3 @@
+:has(+ .pagination) {
+  scroll-margin-top: calc(var(--app-shell-header-offset) + var(--mantine-spacing-xs));
+}

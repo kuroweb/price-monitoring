@@ -2,13 +2,13 @@
 
 ## 前提
 
-AI クライアントから本番を見るための MCP を、URL で登録する。3つとも本番のクラスタ内で動いているので、手元へのインストールは要らない。参照できる範囲・制約の正本は、k8s リポジトリの各文書。サーバー側の導入の正本は、infra リポジトリの [AI 用の MCP サーバー構築](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md)。
+AI クライアントから本番を見るための MCP を、URL で登録する。3つとも本番のクラスタ内で動いているので、手元へのインストールは要らない。参照できる範囲・制約と、サーバー側の導入の正本は、infra リポジトリの [AI 用の MCP サーバー構築](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md)。
 
-| MCP | 見るもの | URL | k8s リポジトリの文書 |
+| MCP | 見るもの | URL | 参照できる範囲・制約 |
 | --- | --- | --- | --- |
-| `ai-k8s-viewer` | Pod、直前のログ、Event、Argo CD の同期状態 | `https://ai-k8s-viewer.kuroweb.net/mcp` | [ai-k8s-viewer.md](https://github.com/kuroweb/k8s/blob/master/docs/ai-k8s-viewer.md) |
-| `ai-logs-viewer` | VictoriaLogs にある過去のログ | `https://ai-logs-viewer.kuroweb.net/mcp` | [ai-logs-viewer.md](https://github.com/kuroweb/k8s/blob/master/docs/ai-logs-viewer.md) |
-| `ai-db-viewer` | 本番 DB の中身 | `https://ai-db-viewer.kuroweb.net/mcp` | [ai-db-viewer.md](https://github.com/kuroweb/k8s/blob/master/docs/ai-db-viewer.md) |
+| `ai-k8s-viewer` | Pod、直前のログ、Event、Argo CD の同期状態 | `https://ai-k8s-viewer.kuroweb.net/mcp` | [ai-k8s-viewer](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md#ai-k8s-viewer) |
+| `ai-logs-viewer` | VictoriaLogs にある過去のログ | `https://ai-logs-viewer.kuroweb.net/mcp` | [ai-logs-viewer](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md#ai-logs-viewer) |
+| `ai-db-viewer` | 本番 DB の中身 | `https://ai-db-viewer.kuroweb.net/mcp` | [ai-db-viewer](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md#ai-db-viewer) |
 
 内部ネットワークに接続できる端末で、使うクライアントごとに一度だけ登録する。コマンドはホストで実行し、作業ディレクトリは問わない。登録先はユーザー設定なので、どの worktree やプロジェクトからも使える。
 
