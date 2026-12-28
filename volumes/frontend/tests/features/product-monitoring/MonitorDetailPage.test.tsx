@@ -8,6 +8,7 @@ import {
   getDailyMarketPrices,
   getMonitorTransactions,
   getMonitorCrawlResults,
+  getMonitorSummary,
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import type { Monitor } from '@/features/product-monitoring/api/types'
@@ -19,12 +20,13 @@ vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
   getMonitors: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
+  getMonitorSummary: vi.fn(),
   getDailyMarketPrices: vi.fn(),
   getMonitorTransactions: vi.fn(),
 }))
 vi.mock('@/features/product-monitoring/components/MonitorDetail', () => ({
-  default: ({ crawlResults, dailyMarketPrices, transactions }: { crawlResults: unknown; dailyMarketPrices: unknown; transactions: unknown }) => (
-    <div>crawlResults:{JSON.stringify(crawlResults)};dailyMarketPrices:{JSON.stringify(dailyMarketPrices)};transactions:{JSON.stringify(transactions)}</div>
+  default: ({ summary, crawlResults, dailyMarketPrices, transactions }: { summary: unknown; crawlResults: unknown; dailyMarketPrices: unknown; transactions: unknown }) => (
+    <div>summary:{JSON.stringify(summary)};crawlResults:{JSON.stringify(crawlResults)};dailyMarketPrices:{JSON.stringify(dailyMarketPrices)};transactions:{JSON.stringify(transactions)}</div>
   ),
 }))
 
@@ -34,6 +36,7 @@ const monitor: Monitor = {
   requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
   ...timestamps,
 }
+const summary = { lowestPrice: 28000, recentAverageTransactionPrice: 30000 }
 
 const loadPage = (id: string, searchParams = {}) =>
   Page({ params: Promise.resolve({ id }), searchParams: Promise.resolve(searchParams) })
@@ -46,6 +49,7 @@ beforeEach(() => {
   vi.mocked(getMonitorCrawlResults).mockResolvedValue({
     data: { crawlResults: [], page: 1, perPage: 12, hasMore: false }, status: 200, error: null,
   })
+  vi.mocked(getMonitorSummary).mockResolvedValue({ data: summary, status: 200, error: null })
   vi.mocked(getDailyMarketPrices).mockResolvedValue({ data: { dailyMarketPrices: [] }, status: 200, error: null })
 })
 
@@ -59,7 +63,14 @@ describe('商品モニタリング詳細ページ', () => {
     vi.mocked(getMonitorCrawlResults).mockRejectedValueOnce(new Error('network'))
     vi.mocked(getDailyMarketPrices).mockResolvedValueOnce({ data: null, status: 500, error: null })
     render(await loadPage('1'))
-    expect(screen.getByText('crawlResults:null;dailyMarketPrices:null;transactions:[]')).toBeInTheDocument()
+    expect(screen.getByText(`summary:${JSON.stringify(summary)};crawlResults:null;dailyMarketPrices:null;transactions:[]`)).toBeInTheDocument()
+  })
+
+  it('最安値と平均取引価格の取得に失敗しても、収集結果と日次相場を表示すること', async () => {
+    vi.mocked(getMonitorSummary).mockRejectedValueOnce(new Error('network'))
+    render(await loadPage('1'))
+    expect(getMonitorSummary).toHaveBeenCalledWith(1)
+    expect(screen.getByText('summary:null;crawlResults:[];dailyMarketPrices:[];transactions:[]')).toBeInTheDocument()
   })
 
   it('取引商品の取得に失敗しても日次相場を表示する', async () => {

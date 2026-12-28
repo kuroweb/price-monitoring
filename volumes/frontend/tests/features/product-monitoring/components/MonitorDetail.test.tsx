@@ -6,7 +6,7 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMonitorCrawlResults, createExcludedListing } from '@/features/product-monitoring/api/actions'
-import type { CrawlResult, GetMonitorCrawlResults, Monitor } from '@/features/product-monitoring/api/types'
+import type { CrawlResult, GetMonitorCrawlResults, GetMonitorSummary, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
 import type { CrawlResultListQuery } from '@/features/product-monitoring/lib/crawlResultListParsers'
 import { render } from '@/tests/render'
@@ -45,6 +45,7 @@ const listing: CrawlResult = {
   updatedAt: '2026-11-20T09:00:00.000+09:00',
   recencyAt: null,
 }
+const summary: GetMonitorSummary = { lowestPrice: 28000, recentAverageTransactionPrice: 30000 }
 const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' }
 
 const initialQuery: CrawlResultListQuery = { sale_status: 'all', sort: 'newest', page: 1 }
@@ -57,7 +58,7 @@ function renderDetail(props: Partial<ComponentProps<typeof MonitorDetail>> = {},
   const onUrlUpdate = vi.fn()
   const detail = (patch: Partial<ComponentProps<typeof MonitorDetail>> = {}) => (
     <NuqsTestingAdapter searchParams={searchParams} onUrlUpdate={onUrlUpdate} hasMemory>
-      <MonitorDetail monitor={monitor} query={initialQuery} crawlResults={[]} hasMore={false} dailyMarketPrices={[]}
+      <MonitorDetail monitor={monitor} query={initialQuery} summary={summary} crawlResults={[]} hasMore={false} dailyMarketPrices={[]}
         transactions={[]} discordConfigured={false} {...props} {...patch} />
     </NuqsTestingAdapter>
   )
@@ -85,6 +86,29 @@ describe('商品モニタリング詳細', () => {
     expect(screen.getByText('相場グラフ')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '設定を編集' }))
     expect(screen.getByRole('button', { name: '編集を閉じる' })).toBeInTheDocument()
+  })
+
+  it('最安値と直近30日の平均取引価格を、抽出条件より前に表示すること', () => {
+    renderDetail()
+
+    const lowest = screen.getByText('販売中の最安値')
+    expect(lowest.parentElement).toHaveTextContent('¥28,000 −7%')
+    expect(screen.getByText('直近30日の平均取引価格').parentElement).toHaveTextContent('¥30,000')
+    expect(
+      lowest.compareDocumentPosition(screen.getByRole('heading', { name: '抽出条件' })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it.each([
+    { values: { lowestPrice: null, recentAverageTransactionPrice: 30000 }, lowest: '—該当する収集結果なし', average: '¥30,000' },
+    { values: { lowestPrice: 28000, recentAverageTransactionPrice: null }, lowest: '¥28,000', average: '—集計データなし' },
+    { values: null, lowest: '取得失敗再読み込みしてください', average: '取得失敗再読み込みしてください' },
+  ])('最安値か平均が無いときと取得に失敗したときは、差を出さずに理由を示すこと（%o）', ({ values, lowest, average }) => {
+    renderDetail({ summary: values })
+
+    expect(screen.getByText('販売中の最安値').parentElement?.textContent).toBe(`販売中の最安値${lowest}`)
+    expect(screen.getByText('直近30日の平均取引価格').parentElement?.textContent).toBe(`直近30日の平均取引価格${average}`)
+    expect(screen.getByRole('heading', { name: '収集結果' })).toBeInTheDocument()
   })
 
   it('商品と相場の取得失敗を空データと区別する', () => {
