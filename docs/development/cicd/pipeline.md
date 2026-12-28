@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## 本番への反映の確認
 
-MCP `ai-viewer`（[導入](https://github.com/kuroweb/k8s/blob/master/docs/ai-viewer.md)）で、次の順に見る。
+MCP `ai-k8s-viewer`（[登録](../operations/mcp-setup.md)）で、次の順に見る。
 
 1. **同期**: namespace `argocd` の Application `price-monitoring-production` が `Synced` / `Healthy` で、`Revision` がイメージタグを更新した k8s リポジトリのコミットか、それより新しい。
 2. **migration**: namespace `price-monitoring-production` で、次の表のとおりに成功している。

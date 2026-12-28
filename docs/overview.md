@@ -57,7 +57,7 @@
 - [依存関係の更新・調査](development/operations/dependencies.md)
 - [Rails バージョンアップ](development/operations/rails-upgrade.md)
 - [本番ログの調査](development/operations/production-logs.md)
-- [本番ログ調査用 MCP のセットアップ](development/operations/mcp-setup.md)
+- [本番を参照する MCP のセットアップ](development/operations/mcp-setup.md)
 
 ## Orca
 
