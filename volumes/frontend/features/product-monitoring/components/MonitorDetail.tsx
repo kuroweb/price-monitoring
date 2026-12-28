@@ -125,6 +125,7 @@ export default function MonitorDetail({
       void setUrlQuery({ sale_status: nextStatus, sort: nextSort, page: nextPage }).catch(() => {
         // 結果は出ている。アドレスの更新失敗では切り替えを失敗にしない。
       })
+      return data
     } catch {
       if (seq !== requestSeqRef.current) return
       setFailed(true)
@@ -133,19 +134,22 @@ export default function MonitorDetail({
     }
   }
 
-  const reconcile = useEffectEvent(() => {
+  const reconcile = useEffectEvent(async () => {
     // ブラウザの「戻る」では、最初に開いたときの条件の結果が渡される
     if (
       urlQuery.sale_status !== query.sale_status ||
       urlQuery.sort !== query.sort ||
       urlQuery.page !== query.page
     ) {
-      void fetchPage(urlQuery.sale_status, urlQuery.sort, urlQuery.page)
+      await fetchPage(urlQuery.sale_status, urlQuery.sort, urlQuery.page)
     } else if (crawlResults?.length === 0 && query.page > 1) {
-      void fetchPage(query.sale_status, query.sort, query.page - 1)
+      const previous = await fetchPage(query.sale_status, query.sort, query.page - 1)
+      if (previous?.crawlResults.length === 0 && query.page > 2) await fetchPage(query.sale_status, query.sort, 1)
     }
   })
-  useEffect(() => reconcile(), [crawlResults])
+  useEffect(() => {
+    void reconcile()
+  }, [crawlResults])
 
   const changeStatus = (value: StatusFilter) => {
     if (loading || value === statusFilter) return

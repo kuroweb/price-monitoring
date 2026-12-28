@@ -242,6 +242,24 @@ describe('商品モニタリング詳細', () => {
     await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=on_sale&sort=price_asc'))
   })
 
+  it('アドレスのページと、その1つ前のページが空なら、1ページ目へ戻る', async () => {
+    vi.mocked(getMonitorCrawlResults)
+      .mockResolvedValueOnce(result([], false, 9))
+      .mockResolvedValueOnce(result([listing], true))
+    const { onUrlUpdate } = renderDetail(
+      { query: { sale_status: 'sold', sort: 'newest', page: 10 } },
+      '?sale_status=sold&page=10',
+    )
+
+    expect(await screen.findByText('iPad 128GB')).toBeInTheDocument()
+    expect(vi.mocked(getMonitorCrawlResults).mock.calls).toEqual([
+      [1, { saleStatus: 'sold', sort: 'newest', page: 9 }],
+      [1, { saleStatus: 'sold', sort: 'newest', page: 1 }],
+    ])
+    expect(screen.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
+    await waitFor(() => expect(latestUrl(onUrlUpdate)).toBe('?sale_status=sold'))
+  })
+
   it('切り替え中は一覧を薄くし、失敗したら表示とアドレスを変えずに知らせる', async () => {
     let fail = () => {}
     vi.mocked(getMonitorCrawlResults).mockReturnValueOnce(new Promise((_resolve, reject) => {
