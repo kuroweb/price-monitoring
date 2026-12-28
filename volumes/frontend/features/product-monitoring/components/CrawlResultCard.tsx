@@ -10,7 +10,6 @@ import { formatDate, formatYen, platformColors } from '@/lib/format'
 
 interface Props {
   crawlResult: CrawlResult
-  variant?: 'search'
   disabled?: boolean
   onExclude?: (item: CrawlResult) => void
   onExcludeSeller?: (item: CrawlResult) => void
@@ -28,7 +27,6 @@ const dateLabel = (item: CrawlResult) => {
 
 export default function CrawlResultCard({
   crawlResult: item,
-  variant,
   disabled,
   onExclude,
   onExcludeSeller,
@@ -37,7 +35,6 @@ export default function CrawlResultCard({
   const date = dateLabel(item)
   // 出品者IDが取れていない出品は出品者を照合できないので、項目を出さない
   const excludeSeller = item.sellerId ? onExcludeSeller : undefined
-  const search = variant === 'search'
 
   return (
     <Card component='article' shadow='sm' padding={0} h='100%' withBorder>
@@ -125,10 +122,10 @@ export default function CrawlResultCard({
         c='inherit'
         td='none'
       >
-        <Text size='sm' lh='1.25rem' lineClamp={3} mih={60} flex={search ? 'none' : undefined}>
+        <Text size='sm' lh='1.25rem' lineClamp={3} mih={60}>
           {item.name}
         </Text>
-        <Text size='lg' fw={700} mt={search ? undefined : 'auto'} flex={search ? 'none' : undefined} style={tabularNums}>
+        <Text size='lg' fw={700} style={tabularNums}>
           {formatYen(item.price)}
         </Text>
         {item.buyoutPrice != null && (

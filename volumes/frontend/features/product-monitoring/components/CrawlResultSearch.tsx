@@ -343,7 +343,6 @@ export default function CrawlResultSearch() {
                     <Box component='li' key={item.id} miw={0}>
                       <CrawlResultCard
                         crawlResult={item}
-                        variant='search'
                         disabled={pending}
                         onExclude={exclude}
                         onExcludeSeller={excludeSeller}
