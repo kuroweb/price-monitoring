@@ -14,22 +14,24 @@ type Props = {
 
 export default function ResultPagination({ label, page, hasMore, disabled, onChange }: Props) {
   const navRef = useRef<HTMLElement>(null)
-  const pressedRef = useRef(false)
+  const pressedPageRef = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!pressedRef.current) return
-    pressedRef.current = false
+    if (disabled) return
+    const pressedPage = pressedPageRef.current
+    pressedPageRef.current = null
+    if (pressedPage !== page) return
 
     const list = navRef.current?.previousElementSibling
     if (!list) return
     const hiddenHeight = parseFloat(getComputedStyle(list).scrollMarginTop)
     if (list.getBoundingClientRect().top < hiddenHeight) list.scrollIntoView()
-  }, [page])
+  }, [page, disabled])
 
   if (page === 1 && !hasMore) return null
 
   const move = (nextPage: number) => {
-    pressedRef.current = true
+    pressedPageRef.current = nextPage
     onChange(nextPage)
   }
 

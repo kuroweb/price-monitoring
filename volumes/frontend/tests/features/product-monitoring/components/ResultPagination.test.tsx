@@ -73,4 +73,41 @@ describe('ResultPagination', () => {
     expect(screen.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
+
+  describe('読み込みを挟んでページが変わるとき', () => {
+    const list = (page: number, disabled: boolean) => (
+      <>
+        <ul aria-label='一覧' style={{ scrollMarginTop: '76px' }} />
+        <ResultPagination label='収集結果のページ' page={page} hasMore disabled={disabled} onChange={vi.fn()} />
+      </>
+    )
+
+    const pressFirstPage = async () => {
+      const { rerender } = render(list(2, false))
+      const element = screen.getByRole('list', { name: '一覧' })
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -1337, 0, 0))
+      const scrollIntoView = vi.spyOn(element, 'scrollIntoView')
+      await userEvent.click(screen.getByRole('button', { name: '1ページ' }))
+      rerender(list(2, true))
+      return { rerender, scrollIntoView }
+    }
+
+    it('読み込みが終わって表示が入れ替わったら、一覧の先頭まで戻すこと', async () => {
+      const { rerender, scrollIntoView } = await pressFirstPage()
+      expect(scrollIntoView).not.toHaveBeenCalled()
+
+      rerender(list(1, false))
+
+      expect(scrollIntoView).toHaveBeenCalledOnce()
+    })
+
+    it('読み込みに失敗したら、後でページの操作以外で同じページに変わっても動かさないこと', async () => {
+      const { rerender, scrollIntoView } = await pressFirstPage()
+
+      rerender(list(2, false))
+      rerender(list(1, false))
+
+      expect(scrollIntoView).not.toHaveBeenCalled()
+    })
+  })
 })
