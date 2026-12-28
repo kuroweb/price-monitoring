@@ -90,7 +90,7 @@ export default function CrawlSettingDetail({
       <Paper
         component='section'
         withBorder
-        p='md'
+        p={{ base: 'sm', sm: 'md' }}
         aria-label={crawlSetting.name}
       >
         <Stack gap='md'>
@@ -117,15 +117,16 @@ export default function CrawlSettingDetail({
             <Text size='sm'>収集結果はありません。「取得して保存」で取得してください。</Text>
           ) : (
             <>
-              <Group justify='space-between' gap='xs'>
+              <Group justify='space-between' gap={4}>
                 <SegmentedControl
+                  size='xs'
                   aria-label='販売状態'
                   data={STATUS_FILTERS.map(([value, label]) => ({
                     value,
                     label: (
                       <>
                         {label}
-                        <Text span inherit fw={400} ml={6} style={{ fontVariantNumeric: 'tabular-nums' }}>{counts[value]}</Text>
+                        <Text span inherit display={{ base: 'block', sm: 'inline' }} fw={400} ml={{ base: 0, sm: 6 }} style={{ fontVariantNumeric: 'tabular-nums' }}>{counts[value]}</Text>
                       </>
                     ),
                   }))}
@@ -136,6 +137,7 @@ export default function CrawlSettingDetail({
                   }}
                 />
                 <NativeSelect
+                  size='xs'
                   aria-label='並び順'
                   data={SORTS.map(([value, label]) => ({ value, label }))}
                   value={sort}

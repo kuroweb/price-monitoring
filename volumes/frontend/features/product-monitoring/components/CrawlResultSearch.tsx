@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import {
   Box,
   Button,
+  CloseButton,
   Divider,
   Fieldset,
   Flex,
@@ -60,6 +61,11 @@ type SearchInput = Pick<ExtractionCriteria, 'minPrice' | 'maxPrice'> & {
   excluded: string
 }
 
+type Criterion = {
+  text: string
+  cleared: Partial<SearchInput>
+}
+
 type DisplayedSearch = {
   input: SearchInput
   saleStatus: MonitorSaleStatus
@@ -71,23 +77,46 @@ function extractionCriteria({ required, excluded, minPrice, maxPrice }: SearchIn
   return { requiredKeywords: words(required), negativeKeywords: words(excluded), minPrice, maxPrice }
 }
 
-function filterLabels({ negativeKeywords, minPrice, maxPrice }: ExtractionCriteria) {
-  const labels = []
-  if (negativeKeywords.length) labels.push(`除外：${formatWords(negativeKeywords)}`)
-  if (minPrice != null || maxPrice != null) {
-    labels.push(`価格：${minPrice == null ? '下限なし' : formatYen(minPrice)}〜${maxPrice == null ? '上限なし' : formatYen(maxPrice)}`)
+const toPrice = (value: number | string) => (value === '' ? null : Number(value))
+
+function filterCriteria({ negativeKeywords, minPrice, maxPrice }: ExtractionCriteria): Criterion[] {
+  const criteria: Criterion[] = []
+  if (negativeKeywords.length) {
+    criteria.push({ text: `除外：${formatWords(negativeKeywords)}`, cleared: { excluded: '' } })
   }
-  return labels
+  if (minPrice != null || maxPrice != null) {
+    criteria.push({
+      text: `価格：${minPrice == null ? '下限なし' : formatYen(minPrice)}〜${maxPrice == null ? '上限なし' : formatYen(maxPrice)}`,
+      cleared: { minPrice: null, maxPrice: null },
+    })
+  }
+  return criteria
 }
 
-function CriteriaSummary({ label, values }: { label: string; values: string[] }) {
+type CriteriaSummaryProps = {
+  label: string
+  criteria: Criterion[]
+  disabled?: boolean
+  onRemove?: (cleared: Partial<SearchInput>) => void
+}
+
+function CriteriaSummary({ label, criteria, disabled, onRemove }: CriteriaSummaryProps) {
   return (
     <Flex wrap='wrap' align='center' columnGap='xs' rowGap={6} fz='sm'>
       <Text span inherit c='dimmed'>{label}</Text>
       <Flex component='ul' wrap='wrap' gap={6} miw={0} m={0} p={0} style={{ listStyle: 'none' }}>
-        {values.map((value) => (
-          <Paper key={value} component='li' withBorder px='xs' py={4} fz='xs' maw='100%' style={{ overflowWrap: 'anywhere' }}>
-            {value}
+        {criteria.map(({ text, cleared }) => (
+          <Paper key={text} component='li' withBorder pl='xs' pr={onRemove ? 0 : 'xs'} fz='xs' maw='100%'>
+            <Group gap={4} wrap='nowrap'>
+              <Text span inherit miw={0} py={4} style={{ overflowWrap: 'anywhere' }}>{text}</Text>
+              {onRemove && (
+                <CloseButton
+                  aria-label={`「${text}」の条件を外す`}
+                  disabled={disabled}
+                  onClick={() => onRemove(cleared)}
+                />
+              )}
+            </Group>
           </Paper>
         ))}
       </Flex>
@@ -107,11 +136,14 @@ export default function CrawlResultSearch() {
   const [error, setError] = useState('')
   const inFlightRef = useRef(false)
   const filterToggleRef = useRef<HTMLButtonElement>(null)
-  const draftFilters = filterLabels(extractionCriteria(input))
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+  const draftFilters = filterCriteria(extractionCriteria(input))
   const appliedCriteria = displayed && extractionCriteria(displayed.input)
-  const appliedLabels = appliedCriteria
-    ? [...(appliedCriteria.requiredKeywords.length ? [`必須：${formatWords(appliedCriteria.requiredKeywords)}`] : []),
-      ...filterLabels(appliedCriteria)]
+  const appliedFilters = appliedCriteria
+    ? [...(appliedCriteria.requiredKeywords.length
+        ? [{ text: `必須：${formatWords(appliedCriteria.requiredKeywords)}`, cleared: { required: '' } }]
+        : []),
+      ...filterCriteria(appliedCriteria)]
     : []
   const showDraftFilters = !filtersOpen && draftFilters.length > 0 &&
     (!displayed || input.excluded !== displayed.input.excluded ||
@@ -160,6 +192,15 @@ export default function CrawlResultSearch() {
       setLoading(false)
       inFlightRef.current = false
     }
+  }
+
+  const removeCriterion = async (cleared: Partial<SearchInput>) => {
+    if (!displayed) return
+
+    // 押したボタンは検索中の無効化と再表示で消えるので、先にフォーカスを移す
+    resultsHeadingRef.current?.focus({ preventScroll: true })
+    const next = { ...displayed.input, ...cleared }
+    if (await search(next, displayed.saleStatus, displayed.sort, 1)) setInput(next)
   }
 
   const restoreQueryRef = useRef(query)
@@ -258,10 +299,13 @@ export default function CrawlResultSearch() {
                           <NumberInput
                             size='md'
                             label={label}
+                            thousandSeparator
+                            hideControls
                             min={0}
-                            step={1}
+                            allowNegative={false}
+                            allowDecimal={false}
                             value={input[field] ?? ''}
-                            onChange={(value) => change({ [field]: typeof value === 'number' ? value : null })}
+                            onChange={(value) => change({ [field]: toPrice(value) })}
                             onKeyDown={dismissFilters}
                           />
                         </Grid.Col>
@@ -282,13 +326,13 @@ export default function CrawlResultSearch() {
             </Stack>
           </Fieldset>
         </form>
-        {showDraftFilters && <CriteriaSummary label='未送信の絞り込み' values={draftFilters} />}
+        {showDraftFilters && <CriteriaSummary label='未送信の絞り込み' criteria={draftFilters} />}
       </Stack>
       {(displayed || loading || error) && <Divider />}
       {(displayed || loading || error) && (
         <Flex component='section' direction='column' gap='sm' aria-label='検索結果'>
           <Flex component='header' wrap='wrap' align='center' justify='space-between' gap='sm'>
-            <Title order={2} size='h4'>検索結果</Title>
+            <Title ref={resultsHeadingRef} order={2} size='h4' tabIndex={-1}>検索結果</Title>
             {displayed && (
               <Button
                 variant='outline'
@@ -301,10 +345,18 @@ export default function CrawlResultSearch() {
           </Flex>
           {loading && <Text role='status' size='sm' c='dimmed'>検索中…</Text>}
           {error && <Text role='alert' size='sm' c='red'>{error}</Text>}
-          {displayed && appliedLabels.length > 0 && <CriteriaSummary label='適用中' values={appliedLabels} />}
+          {displayed && appliedFilters.length > 0 && (
+            <CriteriaSummary
+              label='適用中'
+              criteria={appliedFilters}
+              disabled={pending}
+              onRemove={(cleared) => void removeCriterion(cleared)}
+            />
+          )}
           {displayed && (
             <Group justify='space-between' gap='xs'>
               <SegmentedControl
+                size='xs'
                 aria-label='販売状態'
                 data={STATUS_FILTERS.map(([value, label]) => ({ value, label }))}
                 value={displayed.saleStatus}
@@ -312,6 +364,7 @@ export default function CrawlResultSearch() {
                 onChange={(value) => void search(displayed.input, value, displayed.sort, 1)}
               />
               <NativeSelect
+                size='xs'
                 aria-label='並び順'
                 data={SORTS.map(([value, label]) => ({ value, label }))}
                 value={displayed.sort}
