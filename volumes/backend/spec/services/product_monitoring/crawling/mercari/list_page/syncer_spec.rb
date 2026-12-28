@@ -92,6 +92,16 @@ RSpec.describe ProductMonitoring::Crawling::Mercari::ListPage::Syncer do
     expect(detail_job).to have_received(:perform_async).with("changed")
   end
 
+  it "一覧から消えた出品が上限を超えても、一覧で初めて売り切れになった出品を先に確かめること" do
+    stub_const("#{described_class}::MAX_DETAIL_JOBS", 1)
+    listing("missing", sold: false, updated_at: 4.hours.ago)
+    listings << { external_id: "sold", price: 100, name: "Phone", product_url: "https://jp.mercari.com/item/sold",
+                  sold: true }
+    described_class.call(crawl_setting: setting)
+    expect(detail_job).to have_received(:perform_async).once
+    expect(detail_job).to have_received(:perform_async).with("sold")
+  end
+
   it "詳細確認は古い順に上限まで積むこと" do
     stub_const("#{described_class}::MAX_DETAIL_JOBS", 2)
     allow(Rails.logger).to receive(:info).and_call_original

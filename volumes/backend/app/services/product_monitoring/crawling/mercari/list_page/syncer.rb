@@ -117,7 +117,8 @@ module ProductMonitoring
             undated = listings.where(sold: true, sold_at: nil)
             targets = undated.merge(due).or(undated.where(external_id: newly_sold_ids))
             targets = missing(crawled[:listings].pluck(:external_id)).or(targets) if crawled[:complete]
-            targets.order(:updated_at).pluck(:external_id)
+            ids = targets.order(:updated_at).pluck(:external_id)
+            (ids & newly_sold_ids) + (ids - newly_sold_ids)
           end
 
           def due

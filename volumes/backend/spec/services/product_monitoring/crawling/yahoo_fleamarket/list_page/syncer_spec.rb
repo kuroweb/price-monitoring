@@ -26,6 +26,16 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Syncer do
     expect(detail_job).to have_received(:perform_async).with("sold-yahoo")
   end
 
+  it "一覧から消えた出品が上限を超えても、一覧で初めて売り切れになった出品を先に確かめること" do
+    stub_const("#{described_class}::MAX_DETAIL_JOBS", 1)
+    listing("missing-yahoo", sold: false, updated_at: 4.hours.ago)
+    listings << { external_id: "sold-yahoo", price: 100, name: "Phone",
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/sold-yahoo", sold: true }
+    described_class.call(crawl_setting: setting)
+    expect(detail_job).to have_received(:perform_async).once
+    expect(detail_job).to have_received(:perform_async).with("sold-yahoo")
+  end
+
   it "詳細確認の上限を他サイトと別に数えること" do
     stub_const("#{described_class}::MAX_DETAIL_JOBS", 1)
     listing("old-yahoo", sold: false, updated_at: 6.days.ago)
