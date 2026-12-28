@@ -243,7 +243,7 @@ export default function CrawlResultSearch() {
                 <Paper withBorder p={{ base: 'sm', sm: 'md' }}>
                   <Stack gap='sm'>
                     <Grid gap='sm'>
-                      <Grid.Col span={{ base: 12, sm: 6 }}>
+                      <Grid.Col span={{ base: 12, lg: 6 }}>
                         <TextInput
                           size='md'
                           label='除外語'
@@ -254,7 +254,7 @@ export default function CrawlResultSearch() {
                         />
                       </Grid.Col>
                       {PRICE_FIELDS.map(([field, label]) => (
-                        <Grid.Col key={field} span={{ base: 6, sm: 3 }}>
+                        <Grid.Col key={field} span={{ base: 6, lg: 3 }}>
                           <NumberInput
                             size='md'
                             label={label}
