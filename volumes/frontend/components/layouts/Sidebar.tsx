@@ -20,14 +20,14 @@ type MenuItem = {
 }
 
 const settingsIcon = (
-  <Box component='svg' w={24} h={24} c='gray.6' fill='currentColor' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'>
+  <Box component='svg' w={24} h={24} c='dimmed' fill='currentColor' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'>
     <path d='M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z' />
     <path d='M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z' />
   </Box>
 )
 
 const listIcon = (
-  <Box component='svg' w={24} h={24} c='gray.6' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
+  <Box component='svg' w={24} h={24} c='dimmed' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
     <path
       fill='currentColor'
       d='M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3H3zm0 5h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm4 3v2h10v-2zm0 4v2h7v-2z'

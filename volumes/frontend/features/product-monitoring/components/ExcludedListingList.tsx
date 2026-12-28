@@ -62,7 +62,7 @@ export default function ExcludedListingList({ excludedListings }: Props) {
                 h={40}
                 flex='none'
                 radius='sm'
-                bg={listing.thumbnailUrl ? 'white' : 'dark.5'}
+                bg={listing.thumbnailUrl ? 'white' : 'var(--thumbnail-placeholder-color)'}
                 style={{ overflow: 'hidden' }}
               >
                 {listing.thumbnailUrl && (

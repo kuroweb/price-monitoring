@@ -5,7 +5,7 @@ import { Notifications } from '@mantine/notifications'
 import { type Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
-import { theme } from '@/lib/theme'
+import { cssVariablesResolver, theme } from '@/lib/theme'
 
 const composeProjectName = process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME
 
@@ -20,10 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang='ja' {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript forceColorScheme='dark' />
+        <ColorSchemeScript defaultColorScheme='auto' />
       </head>
       <body>
-        <MantineProvider forceColorScheme='dark' theme={theme}>
+        <MantineProvider defaultColorScheme='auto' theme={theme} cssVariablesResolver={cssVariablesResolver}>
           <Notifications />
           <NuqsAdapter>{children}</NuqsAdapter>
         </MantineProvider>
