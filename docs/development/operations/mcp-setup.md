@@ -2,9 +2,9 @@
 
 ## 前提
 
-AI クライアントから本番を見るための MCP を、URL で登録する。3つとも本番のクラスタ内で動いているので、手元へのインストールは要らない。参照できる範囲・制約・サーバー側の導入の正本は、k8s リポジトリの各手順書。
+AI クライアントから本番を見るための MCP を、URL で登録する。3つとも本番のクラスタ内で動いているので、手元へのインストールは要らない。参照できる範囲・制約の正本は、k8s リポジトリの各文書。サーバー側の導入の正本は、infra リポジトリの [AI 用の MCP サーバー構築](https://github.com/kuroweb/infra/blob/master/docs/setup/ai-viewers.md)。
 
-| MCP | 見るもの | URL | k8s リポジトリの手順書 |
+| MCP | 見るもの | URL | k8s リポジトリの文書 |
 | --- | --- | --- | --- |
 | `ai-k8s-viewer` | Pod、直前のログ、Event、Argo CD の同期状態 | `https://ai-k8s-viewer.kuroweb.net/mcp` | [ai-k8s-viewer.md](https://github.com/kuroweb/k8s/blob/master/docs/ai-k8s-viewer.md) |
 | `ai-logs-viewer` | VictoriaLogs にある過去のログ | `https://ai-logs-viewer.kuroweb.net/mcp` | [ai-logs-viewer.md](https://github.com/kuroweb/k8s/blob/master/docs/ai-logs-viewer.md) |
