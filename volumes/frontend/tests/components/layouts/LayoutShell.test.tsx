@@ -46,6 +46,18 @@ describe('LayoutShell', () => {
     expect(document.cookie).toContain('sidebar=opened')
   })
 
+  it('PC の幅のボタンは開閉しても「≡」のままで、スマホの幅のボタンは開くと「✕」になること', async () => {
+    const user = userEvent.setup()
+    render(<LayoutShell />)
+    expect(desktopButton().firstElementChild).not.toHaveAttribute('data-opened')
+    expect(mobileButton().firstElementChild).not.toHaveAttribute('data-opened')
+
+    await user.click(desktopButton())
+    await user.click(mobileButton())
+    expect(desktopButton().firstElementChild).not.toHaveAttribute('data-opened')
+    expect(mobileButton().firstElementChild).toHaveAttribute('data-opened', 'true')
+  })
+
   it('スマホの幅の開閉は、PC の幅の開閉と別に持ち、残さないこと', async () => {
     const user = userEvent.setup()
     const { unmount } = render(<LayoutShell />)

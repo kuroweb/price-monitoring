@@ -25,7 +25,6 @@ const Header = ({ mobileOpened, onToggleMobile, desktopOpened, onToggleDesktop }
           aria-expanded={mobileOpened}
         />
         <Burger
-          opened={desktopOpened}
           onClick={onToggleDesktop}
           visibleFrom='md'
           size='sm'
