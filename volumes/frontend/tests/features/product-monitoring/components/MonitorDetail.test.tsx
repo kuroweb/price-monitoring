@@ -93,6 +93,7 @@ describe('商品モニタリング詳細', () => {
 
     const lowest = screen.getByText('販売中の最安値')
     expect(lowest.parentElement).toHaveTextContent('¥28,000 −7%')
+    expect(screen.queryByRole('link', { name: '¥28,000' })).not.toBeInTheDocument()
     expect(screen.getByText('直近30日の平均取引価格').parentElement).toHaveTextContent('¥30,000')
     expect(
       lowest.compareDocumentPosition(screen.getByRole('heading', { name: '抽出条件' })) & Node.DOCUMENT_POSITION_FOLLOWING,

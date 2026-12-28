@@ -33,13 +33,14 @@ import type {
 import CrawlResultCard from '@/features/product-monitoring/components/CrawlResultCard'
 import DailyMarketPriceSection from '@/features/product-monitoring/components/DailyMarketPriceSection'
 import MonitorFormModal from '@/features/product-monitoring/components/MonitorFormModal'
+import MonitorPrice from '@/features/product-monitoring/components/MonitorPrice'
 import ResultPagination from '@/features/product-monitoring/components/ResultPagination'
 import { useCrawlResultActions } from '@/features/product-monitoring/hooks/useCrawlResultActions'
 import {
   crawlResultListParsers,
   type CrawlResultListQuery,
 } from '@/features/product-monitoring/lib/crawlResultListParsers'
-import { formatPercentDiff, formatYen } from '@/lib/format'
+import { formatYen } from '@/lib/format'
 
 const STATUS_FILTERS = [
   ['all', 'すべて'],
@@ -173,8 +174,6 @@ export default function MonitorDetail({
     ['除外語', monitor.negativeKeywords.join('、') || '指定なし', breakWord],
     ['価格帯', priceRange, tabularNums],
   ] as const
-  const lowest = summary?.lowestPrice
-  const average = summary?.recentAverageTransactionPrice
   const untouched = statusFilter === 'all' && sort === 'newest' && page === 1 && !failed
 
   return (
@@ -198,25 +197,11 @@ export default function MonitorDetail({
         <SimpleGrid component='dl' cols={2} spacing='md' m={0} maw={400}>
           <div>
             <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
-            <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
-              {summary === null ? '取得失敗' : lowest != null ? formatYen(lowest) : '—'}
-              {lowest != null && average != null && (
-                <>
-                  {' '}
-                  <Text span size='xs' fw={600} textWrap='nowrap'>{formatPercentDiff(lowest, average)}</Text>
-                </>
-              )}
-            </Text>
-            {lowest == null && (
-              <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</Text>
-            )}
+            <MonitorPrice component='dd' size='xl' mt={4} summary={summary} kind='lowest' />
           </div>
           <div>
             <Text component='dt' size='xs' c='dimmed'>直近30日の平均取引価格</Text>
-            <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
-              {summary === null ? '取得失敗' : average != null ? formatYen(average) : '—'}
-            </Text>
-            {average == null && <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '集計データなし'}</Text>}
+            <MonitorPrice component='dd' size='xl' mt={4} summary={summary} kind='average' />
           </div>
         </SimpleGrid>
       </Stack>
@@ -271,7 +256,8 @@ export default function MonitorDetail({
             <Text size='sm' c='dimmed' px='md' py='xl' ta='center'>条件に一致する収集結果はありません。</Text>
           ) : (
             <>
-              <Group justify='space-between' gap='xs'>
+              {/* 幅360pxで2段に折れないよう、足りない分だけ左右の余白へ広げる */}
+              <Group justify='space-between' gap={4} mx='clamp(-4px, (100% - 270px) / 2, 0px)'>
                 <SegmentedControl
                   size='xs'
                   aria-label='販売状態'
@@ -330,7 +316,7 @@ export default function MonitorDetail({
           monitor={monitor}
           dailyMarketPrices={dailyMarketPrices}
           transactions={transactions}
-          lowestPrice={lowest ?? null}
+          lowestPrice={summary?.lowestPrice ?? null}
         />
       )}
       <MonitorFormModal opened={editing} monitor={monitor} onClose={() => setEditing(false)} />
