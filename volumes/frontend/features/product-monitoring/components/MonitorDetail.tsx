@@ -140,6 +140,11 @@ export default function MonitorDetail({
   const priceRange = monitor.minPrice != null || monitor.maxPrice != null
     ? `${monitor.minPrice != null ? formatYen(monitor.minPrice) : '下限なし'} 〜 ${monitor.maxPrice != null ? formatYen(monitor.maxPrice) : '上限なし'}`
     : '指定なし'
+  const criteria = [
+    ['必須語', monitor.requiredKeywords.join('、') || '指定なし', breakWord],
+    ['除外語', monitor.negativeKeywords.join('、') || '指定なし', breakWord],
+    ['価格帯', priceRange, tabularNums],
+  ] as const
   const untouched = statusFilter === 'all' && sort === 'newest' && page === 1 && !failed
 
   return (
@@ -151,11 +156,11 @@ export default function MonitorDetail({
         </Breadcrumbs>
       </nav>
 
-      <Flex component='header' wrap='wrap' align='flex-start' justify='space-between' gap='md'>
+      <Flex component='header' wrap={{ base: 'nowrap', sm: 'wrap' }} align='flex-start' justify='space-between' gap='md'>
         <Box miw={0}>
           <Title order={1} size='h3' style={breakWord}>{monitor.name}</Title>
         </Box>
-        <Button variant='subtle' size='xs' onClick={() => setEditing(true)}>
+        <Button variant='subtle' size='xs' flex='none' onClick={() => setEditing(true)}>
           設定を編集
         </Button>
       </Flex>
@@ -180,10 +185,21 @@ export default function MonitorDetail({
             </Badge>
           </Group>
         </Group>
-        <SimpleGrid component='dl' cols={{ base: 1, sm: 3 }} spacing='md' mt='md' mb={0} fz='sm'>
-          <div><Text component='dt' inherit c='dimmed'>必須語</Text><Text component='dd' inherit mt={4} style={breakWord}>{monitor.requiredKeywords.join('、') || '指定なし'}</Text></div>
-          <div><Text component='dt' inherit c='dimmed'>除外語</Text><Text component='dd' inherit mt={4} style={breakWord}>{monitor.negativeKeywords.join('、') || '指定なし'}</Text></div>
-          <div><Text component='dt' inherit c='dimmed'>価格帯</Text><Text component='dd' inherit mt={4} style={tabularNums}>{priceRange}</Text></div>
+        <SimpleGrid
+          component='dl'
+          cols={{ base: 1, sm: 3 }}
+          spacing='md'
+          verticalSpacing={{ base: 4, sm: 'md' }}
+          mt={{ base: 'sm', sm: 'md' }}
+          mb={0}
+          fz='sm'
+        >
+          {criteria.map(([label, value, style]) => (
+            <Flex key={label} direction={{ base: 'row', sm: 'column' }} gap={{ base: 'sm', sm: 4 }}>
+              <Text component='dt' inherit c='dimmed' flex='none'>{label}</Text>
+              <Text component='dd' inherit miw={0} style={style}>{value}</Text>
+            </Flex>
+          ))}
         </SimpleGrid>
         {(monitor.enabled || monitor.newestNotificationEnabled) && !discordConfigured && (
           <Text size='sm' c='yellow' mt='md'>Discord通知は利用できません。送信先を確認してください。</Text>
