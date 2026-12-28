@@ -21,6 +21,9 @@ export async function logout() {
     method: 'DELETE',
     headers: { Cookie: cookie, 'X-CSRF-Token': token.data.csrfToken, Accept: 'application/json' },
   })
-  // BFF のセッションが既に失効していると CSRF 検証で失敗するが、終了すべきセッションは無いのでトップへ戻す
+  if (response.error) {
+    const { data } = await Api.getCurrentUser(cookie)
+    if (data?.currentUser !== null) throw new Error('ログアウトできませんでした')
+  }
   redirect(response.data?.logoutUrl ?? '/')
 }
