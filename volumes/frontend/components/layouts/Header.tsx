@@ -3,6 +3,8 @@ import Link from 'next/link'
 
 import AccountStatus from '@/features/auth/components/AccountStatus'
 
+import ColorSchemeToggle from './ColorSchemeToggle'
+
 type Props = {
   opened: boolean
   onToggle: () => void
@@ -31,6 +33,7 @@ const Header = ({ opened, onToggle }: Props) => {
           </Badge>
         )}
         <AccountStatus />
+        <ColorSchemeToggle visibleFrom='md' />
       </Group>
     </Group>
   )

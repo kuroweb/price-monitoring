@@ -23,7 +23,7 @@ export default function SettingRowMenu({ name, deleting, onEdit, onDuplicate, on
       <Menu.Dropdown>
         <Menu.Item onClick={onEdit}>編集</Menu.Item>
         {onDuplicate && <Menu.Item onClick={onDuplicate}>複製</Menu.Item>}
-        <Menu.Item color='red' disabled={deleting} onClick={onDestroy}>
+        <Menu.Item color='red' c='red' disabled={deleting} onClick={onDestroy}>
           削除
         </Menu.Item>
       </Menu.Dropdown>

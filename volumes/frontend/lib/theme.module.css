@@ -1,0 +1,7 @@
+.inputWrapper:not([data-error]) {
+  --input-bd: var(--input-border-color);
+}
+
+.checkbox:not(:checked, [data-error]) {
+  border-color: var(--input-border-color);
+}

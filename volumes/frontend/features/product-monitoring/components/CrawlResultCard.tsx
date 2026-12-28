@@ -45,7 +45,7 @@ export default function CrawlResultCard({
         component='figure'
         pos='relative'
         m={0}
-        bg={search && !item.thumbnailUrl ? 'dark.5' : 'white'}
+        bg={item.thumbnailUrl ? 'white' : 'var(--thumbnail-placeholder-color)'}
         style={{ aspectRatio: 1 }}
       >
         <Box
@@ -73,7 +73,7 @@ export default function CrawlResultCard({
               opacity={item.sold ? 0.5 : undefined}
             />
           ) : (
-            <Center h='100%' fz='xs' c='dimmed' bg={search ? undefined : 'dark.6'}>
+            <Center h='100%' fz='xs' c='dimmed'>
               画像なし
             </Center>
           )}
@@ -105,7 +105,7 @@ export default function CrawlResultCard({
                 </Menu.Item>
               )}
               {onDelete && (
-                <Menu.Item color='red' disabled={disabled} onClick={() => onDelete(item)}>
+                <Menu.Item color='red' c='red' disabled={disabled} onClick={() => onDelete(item)}>
                   削除
                 </Menu.Item>
               )}

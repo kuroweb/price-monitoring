@@ -20,7 +20,7 @@ import { formatDate, formatYen } from '@/lib/format'
 const SERIES_COLOR = 'var(--mantine-primary-color-filled)'
 const GRID_COLOR = 'color-mix(in oklab, var(--mantine-color-text) 12%, transparent)'
 const AXIS_TICK = {
-  fill: 'color-mix(in oklab, var(--mantine-color-text) 60%, transparent)',
+  fill: 'var(--mantine-color-dimmed)',
   fontSize: 12,
 }
 
