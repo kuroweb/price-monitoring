@@ -59,7 +59,10 @@ const result: CrawlResult = {
 }
 const excludedFields = { id: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  document.cookie = 'monitor-view=; max-age=0; path=/'
+})
 
 describe('商品モニタリング', () => {
   it('設定した条件と通知の指定を登録する', async () => {
@@ -69,7 +72,7 @@ describe('商品モニタリング', () => {
       status: 200,
     })
     const user = userEvent.setup()
-    render(<MonitorList sections={[]} />)
+    render(<MonitorList initialView='cards' sections={[]} />)
     await user.click(screen.getByRole('button', { name: 'モニターを追加' }))
     await user.type(screen.getByRole('textbox', { name: '名前' }), 'phone')
     await user.type(screen.getByRole('textbox', { name: /必須語/ }), 'phone')
@@ -101,6 +104,7 @@ describe('商品モニタリング', () => {
     const user = userEvent.setup()
     render(
       <MonitorList
+        initialView='cards'
         sections={[{ monitor, crawlResults: [result], summary }]}
       />,
     )
@@ -114,12 +118,13 @@ describe('商品モニタリング', () => {
 
   it('summary の取得失敗と該当なしを区別する', () => {
     const { rerender } = render(
-      <MonitorList sections={[{ monitor, crawlResults: [result], summary: null }]} />,
+      <MonitorList initialView='cards' sections={[{ monitor, crawlResults: [result], summary: null }]} />,
     )
     expect(screen.getAllByText('取得失敗')).toHaveLength(2)
     expect(screen.getByRole('list', { name: '収集結果を新着順に表示' })).toBeInTheDocument()
     rerender(
       <MonitorList
+        initialView='cards'
         sections={[{ monitor, crawlResults: [], summary: { lowestPrice: null, recentAverageTransactionPrice: null } }]}
       />,
     )
@@ -134,6 +139,7 @@ describe('商品モニタリング', () => {
   ])('最安値 $lowest と平均 $average の差を $diff と表示すること', ({ lowest, average, diff }) => {
     render(
       <MonitorList
+        initialView='cards'
         sections={[{ monitor, crawlResults: [], summary: { lowestPrice: lowest, recentAverageTransactionPrice: average } }]}
       />,
     )
@@ -144,12 +150,12 @@ describe('商品モニタリング', () => {
     { lowestPrice: null, recentAverageTransactionPrice: 900 },
     { lowestPrice: 700, recentAverageTransactionPrice: null },
   ])('最安値か平均が無いときは差を表示しないこと（%o）', (values) => {
-    render(<MonitorList sections={[{ monitor, crawlResults: [], summary: values }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [], summary: values }]} />)
     expect(screen.queryByText(/%/)).not.toBeInTheDocument()
   })
 
   it('収集結果の取得失敗を示し、最安値と平均取引価格は表示する', () => {
-    render(<MonitorList sections={[{ monitor, crawlResults: null, summary }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: null, summary }]} />)
     expect(screen.getByRole('alert')).toHaveTextContent('収集結果を取得できませんでした。再読み込みしてください。')
     expect(screen.getByText('¥700')).toBeInTheDocument()
     expect(screen.getByText('¥900')).toBeInTheDocument()
@@ -157,7 +163,7 @@ describe('商品モニタリング', () => {
 
   it('売り切れを含む収集結果を新着順のプレビューで表示し、詳細へ移動できる', () => {
     const second = { ...result, id: 2, name: 'phone second', price: 900, sold: true }
-    render(<MonitorList sections={[{ monitor, crawlResults: [second, result], summary }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [second, result], summary }]} />)
     const items = within(screen.getByRole('list', { name: '収集結果を新着順に表示' })).getAllByRole('listitem').filter((item) => item.querySelector('a'))
     expect(items[0]).toHaveTextContent('phone second')
     expect(items[1]).toHaveTextContent('phone listing')
@@ -170,7 +176,7 @@ describe('商品モニタリング', () => {
       data: { ...excludedFields, platform: 'iosys', externalId: '1' }, error: null, status: 200,
     })
     const user = userEvent.setup()
-    render(<MonitorList sections={[{ monitor, crawlResults: [result], summary }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [result], summary }]} />)
     await user.click(screen.getByRole('button', { name: 'phone listingの操作' }))
     await user.click(screen.getByRole('menuitem', { name: '除外' }))
     await waitFor(() => expect(createExcludedListing).toHaveBeenCalledWith({ platform: 'iosys', externalId: '1' }))
@@ -187,7 +193,7 @@ describe('商品モニタリング', () => {
     vi.mocked(updateMonitor).mockResolvedValue({ data: newest, error: null, status: 200 })
     vi.mocked(createMonitor).mockResolvedValue({ data: newest, error: null, status: 200 })
     const user = userEvent.setup()
-    render(<MonitorList sections={[{ monitor: newest, crawlResults: [], summary }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor: newest, crawlResults: [], summary }]} />)
 
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
     await user.click(screen.getByRole('menuitem', { name: '編集' }))
@@ -211,7 +217,7 @@ describe('商品モニタリング', () => {
    it('既存の条件を引き継いで新しい設定を複製する', async () => {
     vi.mocked(createMonitor).mockResolvedValue({ data: monitor, error: null, status: 200 })
     const user = userEvent.setup()
-    render(<MonitorList sections={[{ monitor, crawlResults: [], summary }]} />)
+    render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [], summary }]} />)
     await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
     await user.click(screen.getByRole('menuitem', { name: '複製' }))
     expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone（コピー）')
@@ -220,5 +226,78 @@ describe('商品モニタリング', () => {
     await waitFor(() => expect(createMonitor).toHaveBeenCalledWith(expect.objectContaining({
       name: 'phone（コピー）', requiredKeywords: ['phone'], negativeKeywords: ['case'], maxPrice: 1000,
     })))
+  })
+
+  describe('表示形式', () => {
+    const renderList = (values: { crawlResults?: CrawlResult[] | null; summary?: GetMonitorSummary | null } = {}) =>
+      render(<MonitorList initialView='cards' sections={[{ monitor, crawlResults: [result], summary, ...values }]} />)
+    const selectNumbers = (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole('radio', { name: '数字だけ' }))
+
+    it('初回はカードありで、数字だけにするとカードを隠して価格と差を1行に並べること', async () => {
+      const user = userEvent.setup()
+      renderList()
+      expect(screen.getByRole('radio', { name: 'カードあり' })).toBeChecked()
+      expect(screen.getByText('phone listing')).toBeInTheDocument()
+
+      await selectNumbers(user)
+
+      expect(screen.queryByText('phone listing')).not.toBeInTheDocument()
+      const row = screen.getByRole('row', { name: /phone/ })
+      expect(within(row).getByRole('link', { name: 'phone' })).toHaveAttribute('href', '/product-monitoring/monitors/1')
+      expect(within(row).getByText('¥700')).toBeInTheDocument()
+      expect(within(row).getByText('−22%')).toBeInTheDocument()
+      expect(within(row).getByText('¥900')).toBeInTheDocument()
+    })
+
+    it('選んだ表示を残し、次に開いたときも同じ表示にすること', async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderList()
+      await selectNumbers(user)
+      unmount()
+
+      renderList()
+      expect(screen.getByRole('radio', { name: '数字だけ' })).toBeChecked()
+      expect(screen.getByRole('table')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('radio', { name: 'カードあり' }))
+      expect(screen.queryByRole('table')).not.toBeInTheDocument()
+      expect(document.cookie).toContain('monitor-view=cards')
+    })
+
+    it('数字だけでも、取得失敗と該当なしを区別すること', async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderList({ summary: null })
+      await selectNumbers(user)
+      expect(screen.getAllByText('取得失敗')).toHaveLength(2)
+      unmount()
+
+      renderList({ summary: { lowestPrice: null, recentAverageTransactionPrice: null } })
+      expect(screen.getAllByText('—')).toHaveLength(2)
+      expect(screen.getByText('該当する収集結果なし')).toBeInTheDocument()
+      expect(screen.getByText('集計データなし')).toBeInTheDocument()
+    })
+
+    it('数字だけでも、行のメニューから編集・複製・削除ができること', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+      vi.mocked(destroyMonitor).mockResolvedValue({ data: null, error: null, status: 200 })
+      const user = userEvent.setup()
+      renderList()
+      await selectNumbers(user)
+
+      await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+      await user.click(screen.getByRole('menuitem', { name: '編集' }))
+      expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone')
+      await user.click(screen.getByRole('button', { name: '閉じる' }))
+
+      await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+      await user.click(screen.getByRole('menuitem', { name: '複製' }))
+      expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('phone（コピー）')
+      await user.click(screen.getByRole('button', { name: '閉じる' }))
+
+      await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+      await user.click(screen.getByRole('menuitem', { name: '削除' }))
+      await waitFor(() => expect(destroyMonitor).toHaveBeenCalledWith(1))
+    })
   })
 })

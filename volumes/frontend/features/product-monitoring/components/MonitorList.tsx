@@ -1,62 +1,27 @@
 'use client'
 
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
-import { Anchor, Box, Button, Divider, Flex, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
+import { Anchor, Box, Button, Divider, Flex, Group, SegmentedControl, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 
-import SettingRowMenu from '@/components/ui/SettingRowMenu'
-import { destroyMonitor } from '@/features/product-monitoring/api/actions'
-import type { CrawlResult, GetMonitorSummary, Monitor, MonitorInput } from '@/features/product-monitoring/api/types'
+import type { CrawlResult, GetMonitorSummary, Monitor } from '@/features/product-monitoring/api/types'
 import CrawlResultCard from '@/features/product-monitoring/components/CrawlResultCard'
 import MonitorFormModal from '@/features/product-monitoring/components/MonitorFormModal'
+import MonitorMenu from '@/features/product-monitoring/components/MonitorMenu'
+import MonitorPrice from '@/features/product-monitoring/components/MonitorPrice'
+import MonitorTable from '@/features/product-monitoring/components/MonitorTable'
 import { useCrawlResultActions } from '@/features/product-monitoring/hooks/useCrawlResultActions'
-import { formatPercentDiff, formatYen } from '@/lib/format'
+import { MONITOR_VIEW_COOKIE, MONITOR_VIEWS, parseMonitorView, type MonitorView } from '@/features/product-monitoring/lib/monitorView'
 
 import classes from './MonitorList.module.css'
 
 type Section = { monitor: Monitor; crawlResults: CrawlResult[] | null; summary: GetMonitorSummary | null }
-type Props = { sections: Section[] }
-const COPY_SUFFIX = '（コピー）'
-const tabularNums = { fontVariantNumeric: 'tabular-nums' } as const
+type Props = { sections: Section[]; initialView: MonitorView }
 const breakWord = { overflowWrap: 'break-word' } as const
 
 function WatchSection({ monitor, crawlResults, summary }: Section) {
-  const router = useRouter()
-  const [modal, setModal] = useState<{ monitor?: Monitor; initial?: MonitorInput }>({})
-  const [modalOpened, setModalOpened] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const deletingRef = useRef(false)
   const { busy, exclude, excludeSeller, remove } = useCrawlResultActions()
-  const lowest = summary?.lowestPrice
-  const average = summary?.recentAverageTransactionPrice
-
-  const destroy = async () => {
-    if (deletingRef.current || !window.confirm(`モニター「${monitor.name}」を削除しますか？`)) return
-    deletingRef.current = true
-    setDeleting(true)
-    try {
-      const result = await destroyMonitor(monitor.id)
-      if (result.status !== 200) {
-        notifications.show({ color: 'red', message: 'モニターの削除に失敗しました' })
-        return
-      }
-      notifications.show({ color: 'green', message: 'モニターを削除しました' })
-      router.refresh()
-    } catch {
-      notifications.show({ color: 'red', message: 'モニターの削除に失敗しました' })
-    } finally {
-      deletingRef.current = false
-      setDeleting(false)
-    }
-  }
-
-  const openModal = (value: { monitor?: Monitor; initial?: MonitorInput }) => {
-    setModal(value)
-    setModalOpened(true)
-  }
 
   return (
     <Flex component='section' direction='column' gap='sm' aria-label={monitor.name}>
@@ -68,32 +33,16 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
             </Anchor>
           </Title>
         </Box>
-        <SettingRowMenu name={monitor.name} deleting={deleting} onEdit={() => openModal({ monitor })}
-          onDuplicate={() => openModal({ initial: { ...monitor, name: `${monitor.name.slice(0, 255 - COPY_SUFFIX.length)}${COPY_SUFFIX}` } })}
-          onDestroy={destroy} />
+        <MonitorMenu monitor={monitor} />
       </Group>
       <SimpleGrid component='dl' cols={2} spacing='md' m={0} maw={400}>
         <div>
           <Text component='dt' size='xs' c='dimmed'>販売中の最安値</Text>
-          <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
-            {summary === null ? '取得失敗' : lowest != null ? formatYen(lowest) : '—'}
-            {lowest != null && average != null && (
-              <>
-                {' '}
-                <Text span size='xs' fw={600} textWrap='nowrap'>{formatPercentDiff(lowest, average)}</Text>
-              </>
-            )}
-          </Text>
-          {lowest == null && (
-            <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '該当する収集結果なし'}</Text>
-          )}
+          <MonitorPrice component='dd' size='xl' mt={4} className={classes.price} summary={summary} kind='lowest' />
         </div>
         <div>
           <Text component='dt' size='xs' c='dimmed'>直近30日の平均取引価格</Text>
-          <Text component='dd' size='xl' fw={600} mt={4} style={tabularNums}>
-            {summary === null ? '取得失敗' : average != null ? formatYen(average) : '—'}
-          </Text>
-          {average == null && <Text size='xs' c='dimmed' mt={4}>{summary === null ? '再読み込みしてください' : '集計データなし'}</Text>}
+          <MonitorPrice component='dd' size='xl' mt={4} className={classes.price} summary={summary} kind='average' />
         </div>
       </SimpleGrid>
       {crawlResults === null && (
@@ -117,13 +66,23 @@ function WatchSection({ monitor, crawlResults, summary }: Section) {
           ))}
         </Flex>
       )}
-      <MonitorFormModal opened={modalOpened} monitor={modal.monitor} initial={modal.initial} onClose={() => setModalOpened(false)} />
     </Flex>
   )
 }
 
-export default function MonitorList({ sections }: Props) {
+const readSavedView = () =>
+  parseMonitorView(document.cookie.match(new RegExp(`(?:^|; )${MONITOR_VIEW_COOKIE}=([^;]*)`))?.[1])
+
+export default function MonitorList({ sections, initialView }: Props) {
   const [adding, setAdding] = useState(false)
+  // 「戻る」では Next.js が前に受け取った initialView を使い回すので、ブラウザでは cookie を読み直す
+  const [view, setView] = useState(() => (typeof document === 'undefined' ? initialView : readSavedView()))
+
+  // Safari はスクリプトで書いた cookie を7日で消すので、変えたときだけでなく開くたびに書く
+  useEffect(() => {
+    document.cookie = `${MONITOR_VIEW_COOKIE}=${view}; path=/; max-age=31536000; samesite=lax`
+  }, [view])
+
   return (
     <>
       <Group justify='space-between' gap='xs'>
@@ -133,13 +92,20 @@ export default function MonitorList({ sections }: Props) {
       {sections.length === 0 ? (
         <Text pt='md'>モニターはまだありません。</Text>
       ) : (
-        <Stack gap={0} pt='md'>
-          {sections.map((section, index) => (
-            <Fragment key={section.monitor.id}>
-              {index > 0 && <Divider my='lg' />}
-              <WatchSection {...section} />
-            </Fragment>
-          ))}
+        <Stack align='flex-start' gap='md' pt='md'>
+          <SegmentedControl size='xs' aria-label='表示形式' data={[...MONITOR_VIEWS]} value={view} onChange={setView} />
+          {view === 'numbers' ? (
+            <MonitorTable sections={sections} />
+          ) : (
+            <Box w='100%'>
+              {sections.map((section, index) => (
+                <Fragment key={section.monitor.id}>
+                  {index > 0 && <Divider my='lg' />}
+                  <WatchSection {...section} />
+                </Fragment>
+              ))}
+            </Box>
+          )}
         </Stack>
       )}
       <MonitorFormModal opened={adding} onClose={() => setAdding(false)} />

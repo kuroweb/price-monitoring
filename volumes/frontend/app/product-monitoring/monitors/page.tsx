@@ -1,4 +1,5 @@
 import { Card } from '@mantine/core'
+import { cookies } from 'next/headers'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
@@ -9,6 +10,7 @@ import {
   getMonitors,
 } from '@/features/product-monitoring/api/actions'
 import MonitorList from '@/features/product-monitoring/components/MonitorList'
+import { MONITOR_VIEW_COOKIE, parseMonitorView } from '@/features/product-monitoring/lib/monitorView'
 import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
 const Page = async ({
@@ -17,6 +19,7 @@ const Page = async ({
   searchParams?: Promise<{ auth_error?: string | string[] }>
 } = {}) => {
   const resolvedSearchParams = searchParams ? await searchParams : {}
+  const initialView = parseMonitorView((await cookies()).get(MONITOR_VIEW_COOKIE)?.value)
   const response = await getMonitors()
   if (!response.data) throw new Error('モニターを取得できませんでした')
 
@@ -39,7 +42,7 @@ const Page = async ({
       <Tabs label='商品モニタリング' items={productMonitoringTabs} />
       {resolvedSearchParams.auth_error === '1' && <AuthenticationError />}
       <Card>
-        <MonitorList sections={sections} />
+        <MonitorList sections={sections} initialView={initialView} />
       </Card>
     </Layout>
   )
