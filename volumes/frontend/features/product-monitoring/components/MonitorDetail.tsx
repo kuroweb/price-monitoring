@@ -271,7 +271,8 @@ export default function MonitorDetail({
             <Text size='sm' c='dimmed' px='md' py='xl' ta='center'>条件に一致する収集結果はありません。</Text>
           ) : (
             <>
-              <Group justify='space-between' gap='xs'>
+              {/* 幅360pxで2段に折れないよう、足りない分だけ左右の余白へ広げる */}
+              <Group justify='space-between' gap={4} mx='clamp(-4px, (100% - 270px) / 2, 0px)'>
                 <SegmentedControl
                   size='xs'
                   aria-label='販売状態'
