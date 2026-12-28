@@ -38,6 +38,7 @@ import {
   isInitialCrawlResultSearchQuery,
   useCrawlResultSearchQuery,
 } from '@/features/product-monitoring/hooks/useCrawlResultSearchQuery'
+import { toPrice } from '@/features/product-monitoring/lib/price'
 import { formatWords, words } from '@/features/product-monitoring/lib/words'
 import { formatYen } from '@/lib/format'
 
@@ -76,8 +77,6 @@ type DisplayedSearch = {
 function extractionCriteria({ required, excluded, minPrice, maxPrice }: SearchInput): ExtractionCriteria {
   return { requiredKeywords: words(required), negativeKeywords: words(excluded), minPrice, maxPrice }
 }
-
-const toPrice = (value: number | string) => (value === '' ? null : Number(value))
 
 function filterCriteria({ negativeKeywords, minPrice, maxPrice }: ExtractionCriteria): Criterion[] {
   const criteria: Criterion[] = []

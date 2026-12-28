@@ -1,5 +1,7 @@
 import { NumberInput, SimpleGrid, TextInput } from '@mantine/core'
 
+import { toPrice } from '@/features/product-monitoring/lib/price'
+
 type Props = {
   required: string
   excluded: string
@@ -42,7 +44,7 @@ export default function RetentionCriteriaFields({
           allowDecimal={false}
           step={1}
           value={minPrice ?? ''}
-          onChange={(value) => onPriceChange({ minPrice: value === '' ? null : Number(value) })}
+          onChange={(value) => onPriceChange({ minPrice: toPrice(value) })}
         />
         <NumberInput
           label='最高価格（円）'
@@ -52,7 +54,7 @@ export default function RetentionCriteriaFields({
           allowDecimal={false}
           step={1}
           value={maxPrice ?? ''}
-          onChange={(value) => onPriceChange({ maxPrice: value === '' ? null : Number(value) })}
+          onChange={(value) => onPriceChange({ maxPrice: toPrice(value) })}
         />
       </SimpleGrid>
     </>

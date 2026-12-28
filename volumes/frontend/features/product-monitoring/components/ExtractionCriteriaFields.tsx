@@ -1,5 +1,7 @@
 import { NumberInput, SimpleGrid, Stack, TextInput } from '@mantine/core'
 
+import { toPrice } from '@/features/product-monitoring/lib/price'
+
 type Props = {
   required: string
   excluded: string
@@ -9,8 +11,6 @@ type Props = {
   onExcludedChange: (value: string) => void
   onPriceChange: (patch: { minPrice?: number | null; maxPrice?: number | null }) => void
 }
-
-const toPrice = (value: number | string) => (value === '' ? null : Number(value))
 
 export default function ExtractionCriteriaFields({
   required,
