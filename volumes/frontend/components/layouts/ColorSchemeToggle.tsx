@@ -43,6 +43,7 @@ const ColorSchemeToggle = ({ iconOnly, ...props }: Props) => {
     <SegmentedControl<MantineColorScheme | ''>
       {...props}
       aria-label='配色'
+      bd='1px solid var(--mantine-color-default-border)'
       data={colorSchemes.map(({ value, label, icon }) => ({
         value,
         label: iconOnly
