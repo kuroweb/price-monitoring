@@ -1,5 +1,10 @@
 export const formatYen = (value: number) => `¥${value.toLocaleString()}`
 
+const percentDiffFormat = new Intl.NumberFormat('ja-JP', { style: 'percent', signDisplay: 'exceptZero' })
+
+export const formatPercentDiff = (value: number, base: number) =>
+  percentDiffFormat.format(value / base - 1).replace('-', '−')
+
 export const formatDate = (value: string) => {
   const [, month, day] = value.substring(0, 10).split('-')
   return `${Number(month)}/${Number(day)}`

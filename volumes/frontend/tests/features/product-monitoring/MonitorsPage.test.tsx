@@ -33,7 +33,7 @@ const monitor: Monitor = {
   requiredKeywords: [], negativeKeywords: [], minPrice: null, maxPrice: null,
   ...timestamps,
 }
-const summary = { lowestPrice: 30000, latestAverageTransactionPrice: 32000 }
+const summary = { lowestPrice: 30000, recentAverageTransactionPrice: 32000 }
 
 beforeEach(() => {
   vi.resetAllMocks()

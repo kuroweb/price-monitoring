@@ -330,14 +330,14 @@ model MonitorCrawlResultList {
   has_more: boolean | null;
 }
 
-@doc("販売中の最安値と直近の平均取引価格")
+@doc("販売中の最安値と直近30日の平均取引価格")
 @extension("additionalProperties", false)
 model MonitorSummary {
   @doc("一覧の8件の外も含めた販売中の最安値。該当がなければ null")
   lowest_price: int32 | null;
 
-  @doc("平均取引価格のある最新の日の平均取引価格。該当がなければ null")
-  latest_average_transaction_price: int32 | null;
+  @doc("保存した日次相場の最も新しい日までの30日間の平均取引価格。日ごとの平均を取引件数で重み付けする。該当がなければ null")
+  recent_average_transaction_price: int32 | null;
 }
 
 @doc("取引の一覧")
@@ -584,7 +584,7 @@ interface Monitors {
     page?: int32,
   ): MonitorCrawlResultList | Common.BadRequestResponse | Common.NotFoundResponse;
 
-  @doc("販売中の最安値と、平均取引価格のある最新の日の平均取引価格を返す")
+  @doc("販売中の最安値と、直近30日の平均取引価格を返す")
   @get
   @route("{id}/summary")
   summary(@doc("モニターの id") @path id: int64):
