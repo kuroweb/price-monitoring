@@ -12,7 +12,7 @@ type Props = {
 
 const Header = ({ opened, onToggle }: Props) => {
   return (
-    <Group h='100%' px='md' justify='space-between' wrap='nowrap'>
+    <Group h='100%' px='md' gap={0} justify='space-between' wrap='nowrap'>
       <Group gap='sm' wrap='nowrap'>
         <Burger
           opened={opened}
@@ -22,11 +22,11 @@ const Header = ({ opened, onToggle }: Props) => {
           aria-label={opened ? 'メニューを閉じる' : 'メニューを開く'}
           aria-expanded={opened}
         />
-        <Anchor component={Link} href='/product-monitoring/monitors' c='bright' underline='never' size='xl'>
+        <Anchor component={Link} href='/product-monitoring/monitors' c='bright' underline='never' fz={{ base: 'md', sm: 'xl' }} textWrap='nowrap'>
           Price Monitoring
         </Anchor>
       </Group>
-      <Group gap='md' wrap='nowrap'>
+      <Group gap='md' wrap='nowrap' miw={0}>
         {process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME && (
           <Badge variant='outline' visibleFrom='lg'>
             {process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME}
