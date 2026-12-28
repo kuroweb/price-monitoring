@@ -164,6 +164,22 @@ describe('収集設定', () => {
     }))
   })
 
+  it('価格を桁区切りで表示し、数値と空欄の null で更新すること', async () => {
+    vi.mocked(updateCrawlSetting).mockResolvedValue({ data: setting, error: null, status: 200 })
+    const user = userEvent.setup()
+    render(<CrawlSettingSection crawlSetting={{ ...setting, minPrice: 200000 }} crawlResults={[]} />)
+    await user.click(screen.getByRole('button', { name: 'phoneの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '編集' }))
+    const minPrice = screen.getByRole('textbox', { name: '最低価格（円）' })
+    const maxPrice = screen.getByRole('textbox', { name: '最高価格（円）' })
+    expect(minPrice).toHaveValue('200,000')
+    await user.clear(minPrice)
+    await user.type(maxPrice, '2,200,000')
+    expect(maxPrice).toHaveValue('2,200,000')
+    await user.click(screen.getByRole('button', { name: '更新' }))
+    expect(updateCrawlSetting).toHaveBeenCalledWith(1, expect.objectContaining({ minPrice: null, maxPrice: 2200000 }))
+  })
+
   it('複製した名前を255文字以内に収めること', async () => {
     const user = userEvent.setup()
     render(

@@ -36,14 +36,20 @@ export default function RetentionCriteriaFields({
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='sm'>
         <NumberInput
           label='最低価格（円）'
+          thousandSeparator
+          hideControls
           min={0}
+          allowDecimal={false}
           step={1}
           value={minPrice ?? ''}
           onChange={(value) => onPriceChange({ minPrice: value === '' ? null : Number(value) })}
         />
         <NumberInput
           label='最高価格（円）'
+          thousandSeparator
+          hideControls
           min={0}
+          allowDecimal={false}
           step={1}
           value={maxPrice ?? ''}
           onChange={(value) => onPriceChange({ maxPrice: value === '' ? null : Number(value) })}

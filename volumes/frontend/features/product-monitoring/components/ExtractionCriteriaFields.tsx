@@ -38,6 +38,8 @@ export default function ExtractionCriteriaFields({
       <SimpleGrid cols={2} spacing='sm' style={{ alignItems: 'end' }}>
         <NumberInput
           label='最低価格（円）'
+          thousandSeparator
+          hideControls
           min={0}
           allowNegative={false}
           allowDecimal={false}
@@ -46,6 +48,8 @@ export default function ExtractionCriteriaFields({
         />
         <NumberInput
           label='最高価格（円）'
+          thousandSeparator
+          hideControls
           min={0}
           allowNegative={false}
           allowDecimal={false}
