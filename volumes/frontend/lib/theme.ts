@@ -73,6 +73,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--thumbnail-placeholder-color': 'var(--mantine-color-gray-2)',
   },
   dark: {
+    '--mantine-color-gray-filled': 'var(--mantine-color-gray-6)',
     '--mantine-color-error': 'var(--mantine-color-red-5)',
     '--mantine-color-placeholder': 'var(--mantine-color-dark-2)',
     '--input-border-color': 'var(--mantine-color-dark-3)',
