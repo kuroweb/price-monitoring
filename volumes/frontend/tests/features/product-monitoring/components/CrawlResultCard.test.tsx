@@ -54,4 +54,15 @@ describe('CrawlResultCard', () => {
     expect(screen.getByRole('menuitem', { name: '削除' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: '出品者を除外' })).toBeInTheDocument()
   })
+
+  it('価格を商品名のすぐ下に詰めて置き、即決と日付をその下に並べること', () => {
+    render(<CrawlResultCard crawlResult={{ ...result, buyoutPrice: 1500, endsAt: '2026-12-30T21:00:00.000+09:00' }} />)
+
+    const name = screen.getByText('Phone blue')
+    const price = name.nextElementSibling
+    expect(price).toHaveTextContent('1,200')
+    expect(price).not.toHaveStyle({ marginTop: 'auto' })
+    expect(price?.nextElementSibling).toHaveTextContent('即決')
+    expect(price?.nextElementSibling?.nextElementSibling).toHaveTextContent('12/30 終了')
+  })
 })
