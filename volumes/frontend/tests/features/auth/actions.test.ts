@@ -34,8 +34,27 @@ describe('ログアウト', () => {
     vi.mocked(http)
       .mockResolvedValueOnce({ data: { csrfToken: 'token' }, error: null, status: 200 })
       .mockResolvedValueOnce({ data: null, error: { code: 422, message: 'Request failed.', details: [] }, status: 422 })
+      .mockResolvedValueOnce({ data: { currentUser: null }, error: null, status: 200 })
     await logout()
     expect(redirect).toHaveBeenCalledWith('/')
+  })
+
+  it('ログアウトが拒否されてログインが残っていれば、失敗にすること', async () => {
+    vi.mocked(http)
+      .mockResolvedValueOnce({ data: { csrfToken: 'token' }, error: null, status: 200 })
+      .mockResolvedValueOnce({ data: null, error: { code: 422, message: 'Request failed.', details: [] }, status: 422 })
+      .mockResolvedValueOnce({ data: { currentUser: { name: '会員', email: 'member@example.com' } }, error: null, status: 200 })
+    await expect(logout()).rejects.toThrow('ログアウトできませんでした')
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  it('ログアウトが拒否されてログイン状態も確かめられなければ、失敗にすること', async () => {
+    vi.mocked(http)
+      .mockResolvedValueOnce({ data: { csrfToken: 'token' }, error: null, status: 200 })
+      .mockResolvedValueOnce({ data: null, error: { code: 422, message: 'Request failed.', details: [] }, status: 422 })
+      .mockResolvedValueOnce({ data: null, error: { code: 503, message: 'error', details: [] }, status: 503 })
+    await expect(logout()).rejects.toThrow('ログアウトできませんでした')
+    expect(redirect).not.toHaveBeenCalled()
   })
 
   it('CSRF トークンを取得できなければログアウトを送信しないこと', async () => {
