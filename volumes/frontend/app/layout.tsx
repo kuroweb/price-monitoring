@@ -7,10 +7,8 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
 import { cssVariablesResolver, theme } from '@/lib/theme'
 
-const composeProjectName = process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME
-
 export const metadata: Metadata = {
-  title: composeProjectName ? `[${composeProjectName}] Price Monitoring` : 'Price Monitoring',
+  title: 'Price Monitoring',
   description: 'Price Monitoring',
 }
 
