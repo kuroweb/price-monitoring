@@ -10,9 +10,6 @@
 *.pem
 .env
 
-# just setup がコピーの途中で使う
-/.setup-tmp/
-
 # BEGIN AI-DLC:gitignore
 # AI-DLC: local working files
 aidlc/active-space

@@ -32,8 +32,6 @@ setup:
 
 	# gitignore されているファイルをメインからコピーする
 	main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-	rm -rf .setup-tmp
-	mkdir .setup-tmp
 	# .env は最後にコピーする。先に置いて途中で止まると、メインの project 名のまま残る
 	for file in \
 		volumes/auth-provider/.env \
@@ -48,12 +46,9 @@ setup:
 		# worktree で変えた鍵や設定、入れ直した依存関係を、再実行で消さない
 		if [ ! -e "$file" ] && [ -e "$main/$file" ]; then
 			mkdir -p "$(dirname "$file")"
-			# 途中で止まったコピーを、次の実行でコピー済みとみなさない
-			cp -Rc "$main/$file" .setup-tmp/
-			mv ".setup-tmp/$(basename "$file")" "$file"
+			cp -Rc "$main/$file" "$file"
 		fi
 	done
-	rmdir .setup-tmp
 
 	# メインの .env からコピーした値があっても、Compose は後に書いた値を使う
 	name=$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9_-')
