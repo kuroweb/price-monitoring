@@ -132,17 +132,33 @@ describe('http（ブラウザー）', () => {
     })
   })
 
-  it.each(['<html>Bad Gateway</html>', '', '{}'])(
+  it.each(['<html>Internal Server Error</html>', '', '{}'])(
     'エラー本文 %j に詳細がなくても HTTP ステータスを返すことこと',
     async (body) => {
-      fetchMock.mockResolvedValue(new Response(body, { status: 502 }))
+      fetchMock.mockResolvedValue(new Response(body, { status: 500 }))
       expect(await http('/products')).toEqual({
         data: null,
-        status: 502,
-        error: { code: 502, message: 'Request failed.', details: [] },
+        status: 500,
+        error: { code: 500, message: 'Request failed.', details: [] },
       })
     },
   )
+
+  it.each([502, 503, 504])('nginx / Ingress が BFF に届かず %i の HTML を返したときも例外にすること', async (status) => {
+    fetchMock.mockResolvedValue(new Response('<html></html>', { status }))
+    await expect(http('/products')).rejects.toThrow('API に接続できませんでした')
+  })
+
+  it('BFF が JSON で返した 503 は、error に入れて返すこと', async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ error: { code: 503, message: 'Internal Server Error.' } }, { status: 503 }),
+    )
+    expect(await http('/products')).toEqual({
+      data: null,
+      status: 503,
+      error: { code: 503, message: 'Internal Server Error.', details: [] },
+    })
+  })
 
   it('接続できないときは例外にすること', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))

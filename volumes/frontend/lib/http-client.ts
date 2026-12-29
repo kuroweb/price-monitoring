@@ -71,6 +71,10 @@ function processResponse<T>(status: number, data: unknown): ApiResponse<T> {
   if (status >= 200 && status < 300) {
     return { data: normalizeResponseData(data) as T, error: null, status }
   }
+  // nginx / Ingress が BFF に届かないと、JSON でない 502〜504 を返す。接続できないときと同じ扱いにする
+  if (status >= 502 && status <= 504 && !isErrorData(data)) {
+    throw new Error('API に接続できませんでした')
+  }
 
   return handleErrorResponse<T>(status, data)
 }

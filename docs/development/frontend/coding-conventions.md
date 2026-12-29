@@ -47,7 +47,7 @@ page はサーバーから、component と hook はブラウザから、同じ a
 - component・hook からは、リソースごとのファイルの関数を直接呼ぶ。`lib/http-client.ts` は直接呼ばない。
 - 最初の表示に使うデータは、page がサーバーで取得する。ブラウザから取得するのは、画面を開いた後に条件やログイン状態で変わるものにする。
 - Cookie が要る API の関数は、Cookie を省略できる引数で受ける。ブラウザは Cookie を自動で送るので、サーバーから呼ぶときだけ渡す。例は `features/auth/api/currentUser.ts` である。
-- `http` は、API がエラーを返したときは `error` に入れて返し、API に接続できないときは例外を投げる。component・hook では両方を扱う。
+- `http` は、API がエラーを返したときは `error` に入れて返し、API に接続できないとき（nginx / Ingress が BFF に届かず 502〜504 を返したときも含む）は例外を投げる。component・hook では両方を扱う。
 - ブラウザから更新した後は、`router.refresh()` で画面を取り直す。
 - request・response の型は、`features/<機能>/api/types.ts` で、OpenAPI から生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
 - クエリパラメータの型は、`ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。
