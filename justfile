@@ -100,7 +100,9 @@ archive:
 down-orphans:
 	#!/usr/bin/env sh
 	set -eu
-	docker ps -a --format '{{{{.Label "com.docker.compose.project"}}	{{{{.Label "com.docker.compose.project.working_dir"}}' \
+	# パイプの先頭に置くと、docker ps の失敗が終了コードに出ない
+	containers=$(docker ps -a --format '{{{{.Label "com.docker.compose.project"}}	{{{{.Label "com.docker.compose.project.working_dir"}}')
+	printf '%s\n' "$containers" \
 		| sort -u \
 		| while IFS='	' read -r project dir; do
 			case "$project" in price-monitoring-*) ;; *) continue ;; esac
