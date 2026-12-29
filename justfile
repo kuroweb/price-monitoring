@@ -89,7 +89,7 @@ archive:
 		echo "archive: setup をした worktree ではないので、何も消さない" >&2
 		exit 1
 	fi
-	docker compose -p "$project" down -v --remove-orphans
+	docker compose -p "$project" down -v --rmi local --remove-orphans
 
 down-orphans:
 	#!/usr/bin/env sh
