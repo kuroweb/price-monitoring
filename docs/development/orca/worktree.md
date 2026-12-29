@@ -50,7 +50,7 @@ project 名が `price-monitoring-<ディレクトリ名>` で、URL にポート
 
 setup は、他の worktree の `.env` にある番号と、その時点で使われているポートを避ける。あとから起動した別のアプリや、[後片付け](#worktree-削除時の後片付け) をせずに消した worktree のコンテナが同じポートを使うと、`just up` が衝突する。
 
-消した worktree のコンテナが原因なら、`just down-orphans` で、チェックアウトが無くなった worktree の Compose project を `docker compose down` する。ボリュームは削除しない。
+消した worktree のコンテナが原因なら、`just down-orphans` で、チェックアウトが無くなった worktree の Compose project を `docker compose down` する。ボリュームとイメージは削除しない。
 
 `down-orphans` は全 Compose project のうち、名前が `price-monitoring-` で始まり、作業ディレクトリに `docker-compose.yml` が無いものを、project 名を指定して停止する。実行前に、次の一覧で project 名と作業ディレクトリを確認する。同じ project 名が存在する別の worktree と共有されている場合、そのコンテナも停止するため実行しない。停止してよい対象か判断できない場合も実行しない。
 
@@ -66,8 +66,20 @@ worktree の削除・再作成と並行して実行しない。停止後は `jus
 
 ## worktree 削除時の後片付け
 
-Orca で worktree を削除すると、`orca.yaml` の archive が対象の worktree で `just archive` を実行し、その Compose project のコンテナ・ネットワーク・ボリューム（DB・bundle・Redis）を削除する。削除時の確認画面で archive の実行を許可する。Orca を使わずに削除するときは、先に自分で `just archive` を実行する。
+Orca で worktree を削除すると、`orca.yaml` の archive が対象の worktree で `just archive` を実行し、その Compose project の環境を片付ける。削除時の確認画面で archive の実行を許可する。Orca を使わずに削除するときは、先に自分で `just archive` を実行する。
 
-`just archive` は、メインと、setup をしていない worktree では、何も削除せずに失敗する。環境は project 名だけで見分けるので、同じディレクトリ名の worktree を別の場所に作ると、DB を共有し、`just archive` で両方の DB が消える。
+| 対象 | `just archive` | `just down-orphans` |
+| --- | --- | --- |
+| コンテナ・ネットワーク | 消す | 消す |
+| ボリューム（DB・bundle・Redis） | 消す | 残す |
+| その worktree でビルドしたイメージ（`api-schema` と tbls を含む） | 消す | 残す |
+| 取得したイメージ（MySQL・Redis・nginx）とビルドキャッシュ | 残す。メインや他の worktree と共有する | 残す |
 
-`just archive` を通さずに worktree を削除した場合は、[ポートの衝突](#ポートの衝突) の `just down-orphans` でコンテナを消す。残ったボリュームは `docker volume ls` で探し、`docker volume rm` で消す。
+`just archive` は、メインと、setup をしていない worktree では、何も削除せずに失敗する。環境は project 名だけで見分けるので、同じディレクトリ名の worktree を別の場所に作ると、DB とイメージを共有し、`just archive` で両方の分が消える。
+
+`just archive` を通さずに worktree を削除した場合は、[ポートの衝突](#ポートの衝突) の `just down-orphans` でコンテナを消す。残ったボリュームとイメージは次で探し、`docker volume rm` と `docker image rm` で消す。名前の先頭で探すと、`foo` を片付けるときに `foo-bar` の DB も一覧に出るので、project のラベルで絞る。
+
+```bash
+docker volume ls --filter label=com.docker.compose.project=price-monitoring-<ディレクトリ名>
+docker image ls --filter label=com.docker.compose.project=price-monitoring-<ディレクトリ名>
+```
