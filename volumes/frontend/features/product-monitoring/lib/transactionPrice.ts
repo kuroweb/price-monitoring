@@ -27,6 +27,9 @@ export const summarizeTransactions = (transactions: CrawlResult[]): TransactionP
 }
 
 export const summarizeTransactionsByPlatform = (transactions: CrawlResult[]) =>
-  [...Map.groupBy(transactions, (item) => item.platform)]
-    .map(([platform, items]) => ({ platform, ...summarizeTransactions(items)! }))
+  [...new Set(transactions.map((item) => item.platform))]
+    .map((platform) => ({
+      platform,
+      ...summarizeTransactions(transactions.filter((item) => item.platform === platform))!,
+    }))
     .sort((a, b) => a.median - b.median)
