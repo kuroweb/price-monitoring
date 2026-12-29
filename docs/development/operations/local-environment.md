@@ -17,7 +17,7 @@ just attach backend
 just down
 ```
 
-- `url` は、実行したディレクトリの環境の project 名と、frontend・BFF と Provider の URL を表示する。画面のタブのタイトルとヘッダーにも project 名が出るので、メインと worktree のどちらを開いているかを見分けられる。
+- `url` は、実行したディレクトリの環境の project 名と、frontend・BFF と Provider の URL を表示する。
 - `logs` はログをフォローするので、終了は Ctrl-C で行う。
 - `attach` はコンテナのメインプロセスに接続する。シェルを開く用途には使わない。
 

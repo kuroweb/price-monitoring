@@ -1,4 +1,4 @@
-import { Anchor, Badge, Burger, Group } from '@mantine/core'
+import { Anchor, Burger, Group } from '@mantine/core'
 import Link from 'next/link'
 
 import AccountStatus from '@/features/auth/components/AccountStatus'
@@ -36,11 +36,6 @@ const Header = ({ mobileOpened, onToggleMobile, desktopOpened, onToggleDesktop }
         </Anchor>
       </Group>
       <Group gap='md' wrap='nowrap' miw={0}>
-        {process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME && (
-          <Badge variant='outline' visibleFrom='lg'>
-            {process.env.NEXT_PUBLIC_COMPOSE_PROJECT_NAME}
-          </Badge>
-        )}
         <AccountStatus />
         <ColorSchemeToggle iconOnly visibleFrom='md' />
       </Group>
