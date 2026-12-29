@@ -2,11 +2,11 @@
 
 ## 前提
 
-以下はホストのリポジトリルートで、上から順に実行する。Orca の worktree では、証明書・環境変数・署名鍵を setup がメインからコピーするので、[新規 worktree の初期化](orca/worktree.md#新規-worktree-の初期化) に従う。
+以下はホストのリポジトリルートで、上から順に実行する。worktree では、証明書・環境変数・署名鍵を setup がメインからコピーするので、[新規 worktree の初期化](orca/worktree.md#新規-worktree-の初期化) に従う。
 
 ## ホストの準備
 
-Docker Compose v2.24.4 以降、just、mkcert を準備する。Compose のバージョンは、任意の `env_file` と、worktree 用の設定の `!override` を使うために必要。macOS で mkcert を導入する場合は、ホストで次を実行する。
+Docker Compose v2.24.0 以降、just 1.29.0 以降、mkcert を準備する。Compose のバージョンは任意の `env_file` を、just のバージョンは `unexport` を使うために必要。macOS で mkcert を導入する場合は、ホストで次を実行する。
 
 ```bash
 brew install mkcert

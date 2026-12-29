@@ -106,7 +106,7 @@ Backmarket の出品者が出している出品のうち、指定したモデル
 | --- | --- | --- |
 | ホスト | host | Docker を動かしているマシン。コンテナの外側 |
 | メイン | main | リポジトリの元のチェックアウト。worktree の setup のコピー元 |
-| worktree | worktree | Orca が作る、メインとは別のチェックアウト。Compose project もメインと分かれる |
+| worktree | worktree | Orca か `git worktree add` で作る、メインとは別のチェックアウト。Compose project もメインと分かれる |
 | 開発ホスト | development host | 別の Mac から使うときの、環境を動かしているマシン |
 | 実行場所 | execution location | コマンドを実行するマシンとコンテナ。アプリのコマンドの実行場所は [AGENTS.md](../AGENTS.md#コマンドの実行場所) の表で決める |
 

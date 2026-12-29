@@ -1,7 +1,8 @@
+# メインと worktree を同時に起動できるよう、URL・Cookie 名・公開ポートは WORKTREE_HTTPS_PORT で分ける。メインでは未設定にする
 x-oidc-client: &oidc-client
   OIDC_CLIENT_ID: "price-monitoring-development"
   OIDC_CLIENT_SECRET: "price-monitoring-development-secret"
-  OIDC_REDIRECT_URI: "https://dev.price-monitoring.com/auth/auth_provider/callback"
+  OIDC_REDIRECT_URI: "https://dev.price-monitoring.com${WORKTREE_HTTPS_PORT:+:${WORKTREE_HTTPS_PORT}}/auth/auth_provider/callback"
 
 x-backend-db-connection: &backend-db-connection
   DB_HOST_NAME: "backend-db"
@@ -109,7 +110,9 @@ services:
     <<: *backend
     environment:
       <<: [*backend-environment, *oidc-client]
-      OIDC_ISSUER: "https://dev.auth-provider.com"
+      OIDC_ISSUER: "https://dev.auth-provider.com${WORKTREE_HTTPS_PORT:+:${WORKTREE_HTTPS_PORT}}"
+      # ブラウザの Cookie はポートで区別されないので、名前で分ける
+      SESSION_COOKIE_SUFFIX: "${WORKTREE_HTTPS_PORT:+_${WORKTREE_HTTPS_PORT}}"
 
   backend-batch-1:
     <<: *backend
@@ -151,7 +154,8 @@ services:
       <<: [*oidc-client, *auth-provider-db-connection]
       REDIS_URL: "redis://auth-provider-redis:6379"
       ALLOWED_ORIGINS: "nginx,dev.auth-provider.com"
-      DOMAIN_NAME: "dev.auth-provider.com"
+      DOMAIN_NAME: "dev.auth-provider.com${WORKTREE_HTTPS_PORT:+:${WORKTREE_HTTPS_PORT}}"
+      SESSION_COOKIE_SUFFIX: "${WORKTREE_HTTPS_PORT:+_${WORKTREE_HTTPS_PORT}}"
     stdin_open: true
     tty: true
     depends_on:
@@ -178,10 +182,10 @@ services:
   nginx:
     image: nginx:latest
     ports:
-      - "127.0.0.1:443:443"
+      - "127.0.0.1:${WORKTREE_HTTPS_PORT:-443}:${WORKTREE_HTTPS_PORT:-443}"
     environment:
-      # nginx が listen するポート。公式イメージが起動時に templates へ埋め込む。worktree では WORKTREE_HTTPS_PORT で上書きする
-      NGINX_HTTPS_PORT: "443"
+      # nginx が listen するポート。公式イメージが起動時に templates へ埋め込む
+      NGINX_HTTPS_PORT: "${WORKTREE_HTTPS_PORT:-443}"
     volumes:
       - ./volumes/nginx/templates:/etc/nginx/templates:ro
       - ./volumes/nginx/certs:/etc/nginx/certs:ro
