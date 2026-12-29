@@ -4,10 +4,11 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Syncer do
   let(:detail_job) { ProductMonitoring::Crawling::YahooFleamarket::DetailPage::SyncJob }
   let(:setting) { create(:product_monitoring_crawl_setting) }
   let(:listings) { [] }
+  let(:complete) { true }
 
   before do
     allow(ProductMonitoring::Crawling::YahooFleamarket::ListPage::Crawler).to receive(:call) do
-      { listings: listings.map { |listing| listing.merge(platform: "yahoo_fleamarket") }, complete: true }
+      { listings: listings.map { |listing| listing.merge(platform: "yahoo_fleamarket") }, complete: }
     end
     allow(detail_job).to receive(:perform_async)
   end
@@ -79,5 +80,51 @@ RSpec.describe ProductMonitoring::Crawling::YahooFleamarket::ListPage::Syncer do
     listings[-1] = found.merge(seller_id: nil)
     described_class.call(crawl_setting: setting)
     expect(saved.reload.seller_id).to eq("Seller_1")
+  end
+
+  it "保存条件に合い価格のある出品だけを、一覧の内容で保存すること" do
+    setting.update!(required_keywords: ["phone"])
+    listings << { external_id: "a", name: "Phone blue", price: 100, sold: false,
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/a",
+                  thumbnail_url: "https://auctions.c.yimg.jp/a.jpg", seller_id: "Seller_1" }
+    listings << { external_id: "unmatched", name: "Case", price: 100, sold: false,
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/unmatched" }
+    listings << { external_id: "unpriced", name: "Phone", price: nil, sold: false,
+                  product_url: "https://paypayfleamarket.yahoo.co.jp/item/unpriced" }
+
+    described_class.call(crawl_setting: setting)
+
+    expect(setting.crawl_results.sole).to have_attributes(
+      platform: "yahoo_fleamarket", external_id: "a", name: "Phone blue", price: 100,
+      product_url: "https://paypayfleamarket.yahoo.co.jp/item/a", thumbnail_url: "https://auctions.c.yimg.jp/a.jpg",
+      sold: false, sold_at: nil, ends_at: nil, buyout_price: nil, seller_id: "Seller_1"
+    )
+  end
+
+  it "一覧から消えた出品と売れた日のない出品は、3時間待ってから確かめ、販売状態は変えないこと" do
+    recent = [listing("recent-missing", sold: false, updated_at: 2.hours.ago),
+              listing("recent-undated", sold: true, updated_at: 2.hours.ago)]
+    old = [listing("old-missing", sold: false, updated_at: 4.hours.ago),
+           listing("old-undated", sold: true, updated_at: 4.hours.ago)]
+
+    expect { described_class.call(crawl_setting: setting) }
+      .not_to(change { (recent + old).map { |result| result.reload.attributes } })
+
+    expect(detail_job).to have_received(:perform_async).twice
+    expect(detail_job).to have_received(:perform_async).with("old-missing")
+    expect(detail_job).to have_received(:perform_async).with("old-undated")
+  end
+
+  context "一覧の取得に失敗したURLがあるとき" do
+    let(:complete) { false }
+
+    it "一覧から消えた出品は確かめず、売れた日のない出品だけを確かめること" do
+      listing("missing", sold: false, updated_at: 4.hours.ago)
+      listing("undated", sold: true, updated_at: 4.hours.ago)
+
+      described_class.call(crawl_setting: setting)
+
+      expect(detail_job).to have_received(:perform_async).once.with("undated")
+    end
   end
 end

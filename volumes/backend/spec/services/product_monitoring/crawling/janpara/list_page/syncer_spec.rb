@@ -19,6 +19,26 @@ RSpec.describe ProductMonitoring::Crawling::Janpara::ListPage::Syncer do
                                              **attributes)
   end
 
+  it "保存条件に合い価格のある出品だけを、一覧の内容で保存すること" do
+    setting.update!(required_keywords: ["phone"])
+    listings << { external_id: "a", name: "Phone blue", price: 100, sold: false,
+                  product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=1",
+                  thumbnail_url: "https://www.janpara.co.jp/a.jpg" }
+    listings << { external_id: "unmatched", name: "Case", price: 100, sold: false,
+                  product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=2" }
+    listings << { external_id: "unpriced", name: "Phone", price: nil, sold: false,
+                  product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=3" }
+
+    described_class.call(crawl_setting: setting)
+
+    expect(setting.crawl_results.sole).to have_attributes(
+      platform: "janpara", external_id: "a", name: "Phone blue", price: 100,
+      product_url: "https://www.janpara.co.jp/sale/search/detail/?ITMCODE=1",
+      thumbnail_url: "https://www.janpara.co.jp/a.jpg",
+      sold: false, sold_at: nil, ends_at: nil, buyout_price: nil, seller_id: nil
+    )
+  end
+
   it "一覧で価格のない売り切れの出品をすぐ売り切れにし、日時と他サイトは変えないこと" do
     updated_at = 1.hour.ago.change(usec: 0)
     saved = listing("ITMCODE=313448", sold: false, updated_at:)
