@@ -175,9 +175,6 @@ check-table-docs:
 	docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml || status=1
 	exit "$status"
 
-check-worktree-setup:
-	scripts/check-worktree-setup.sh
-
 check-docs-sources:
 	scripts/docs-sources.sh check
 

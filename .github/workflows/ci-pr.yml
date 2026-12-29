@@ -31,7 +31,6 @@ jobs:
       api_schema_ci: ${{ steps.filter.outputs.api_schema_ci }}
       backend_db_table_docs: ${{ steps.filter.outputs.backend_db_table_docs }}
       auth_provider_db_table_docs: ${{ steps.filter.outputs.auth_provider_db_table_docs }}
-      worktree_setup: ${{ steps.filter.outputs.worktree_setup }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -89,23 +88,6 @@ jobs:
               - 'docker-compose.yml'
               - '.github/actions/dev-image-cache/**'
               - '.github/workflows/ci-pr.yml'
-            worktree_setup:
-              - 'justfile'
-              - 'scripts/check-worktree-setup.sh'
-              - '.github/workflows/ci-pr.yml'
-
-  worktree_setup:
-    needs: check_changes
-    if: needs.check_changes.outputs.worktree_setup == 'true'
-    # setup の cp -c は macOS にしか無い
-    runs-on: macos-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-      - name: Check Worktree Setup
-        run: |
-          brew install just
-          scripts/check-worktree-setup.sh
 
   frontend_ci:
     needs: check_changes

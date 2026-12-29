@@ -22,8 +22,6 @@ Orca が worktree を作るときに、[orca.yaml](../../../orca.yaml) の setup
 
 setup が使うのは、作った worktree にある `orca.yaml` と `justfile`、つまり作成元のブランチにコミットされた内容になる。変更は、作成元のブランチにコミットするまで新しい worktree に反映されない。`orca.yaml` を初めて使うときと変更した後は、Orca の確認画面で setup の実行を許可する。
 
-setup の変更は `just check-worktree-setup` で確かめる。使い捨てのリポジトリで `just setup` を動かすので、メインや他の worktree には影響しない。
-
 公開 URL と確認方法は [接続先](../environment.md#接続先) を参照する。
 
 ## 新規 worktree の初期化
