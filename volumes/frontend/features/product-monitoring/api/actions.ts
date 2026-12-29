@@ -13,7 +13,6 @@ import type {
   GetMonitorTransactionsParams,
   GetMonitorCrawlResultsParams,
   GetCrawlResultsParams,
-  SearchCrawlResultsParams,
   CrawlSettingInput,
   ExcludedListingInput,
   ExcludedSellerInput,
@@ -63,10 +62,6 @@ export async function getCrawlSetting(id: number) {
 
 export async function getCrawlResults(params?: GetCrawlResultsParams) {
   return CrawlResultApi.getCrawlResults(params)
-}
-
-export async function searchCrawlResults(params: SearchCrawlResultsParams) {
-  return CrawlResultApi.searchCrawlResults(params)
 }
 
 const revalidateAggregation = () => revalidatePaths([['/product-monitoring', 'layout']])

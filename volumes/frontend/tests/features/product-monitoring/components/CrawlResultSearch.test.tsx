@@ -9,16 +9,16 @@ import {
   createExcludedSeller,
   createMonitor,
   destroyCrawlResult,
-  searchCrawlResults,
 } from '@/features/product-monitoring/api/actions'
+import { searchCrawlResults } from '@/features/product-monitoring/api/crawlResults'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultSearch from '@/features/product-monitoring/components/CrawlResultSearch'
 import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
+vi.mock('@/features/product-monitoring/api/crawlResults', () => ({ searchCrawlResults: vi.fn() }))
 vi.mock('@/features/product-monitoring/api/actions', () => ({
-  searchCrawlResults: vi.fn(),
   createMonitor: vi.fn(),
   createExcludedListing: vi.fn(),
   destroyCrawlResult: vi.fn(),

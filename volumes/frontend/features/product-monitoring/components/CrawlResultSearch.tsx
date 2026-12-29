@@ -23,7 +23,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core'
 
-import { searchCrawlResults } from '@/features/product-monitoring/api/actions'
+import { searchCrawlResults } from '@/features/product-monitoring/api/crawlResults'
 import type {
   ExtractionCriteria,
   MonitorCrawlResultSort,
