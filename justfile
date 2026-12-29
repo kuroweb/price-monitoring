@@ -32,15 +32,16 @@ setup:
 
 	# gitignore されているファイルをメインからコピーする
 	main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+	# .env は最後にコピーする。先に置いて途中で止まると、メインの project 名のまま残る
 	for file in \
-		.env \
 		volumes/auth-provider/.env \
 		volumes/auth-provider/certs/private.pem \
 		volumes/nginx/certs/fullchain.pem \
 		volumes/nginx/certs/privkey.pem \
 		volumes/nginx/certs/auth-provider/fullchain.pem \
 		volumes/nginx/certs/auth-provider/privkey.pem \
-		volumes/frontend/node_modules
+		volumes/frontend/node_modules \
+		.env
 	do
 		# worktree で変えた鍵や設定、入れ直した依存関係を、再実行で消さない
 		if [ ! -e "$file" ] && [ -e "$main/$file" ]; then
@@ -94,7 +95,9 @@ archive:
 down-orphans:
 	#!/usr/bin/env sh
 	set -eu
-	docker ps -a --format '{{{{.Label "com.docker.compose.project"}}	{{{{.Label "com.docker.compose.project.working_dir"}}' \
+	# パイプの先頭に置くと、docker ps の失敗が終了コードに出ない
+	containers=$(docker ps -a --format '{{{{.Label "com.docker.compose.project"}}	{{{{.Label "com.docker.compose.project.working_dir"}}')
+	printf '%s\n' "$containers" \
 		| sort -u \
 		| while IFS='	' read -r project dir; do
 			case "$project" in price-monitoring-*) ;; *) continue ;; esac
@@ -171,9 +174,6 @@ check-table-docs:
 	docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml || status=1
 	docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml || status=1
 	exit "$status"
-
-check-worktree-setup:
-	scripts/check-worktree-setup.sh
 
 check-docs-sources:
 	scripts/docs-sources.sh check

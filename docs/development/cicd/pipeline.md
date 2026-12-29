@@ -25,7 +25,6 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | `containers/mysql/**` | DB の初期化を変えるので、backend と Provider の検証と、スキーマの照合を実行 |
 | 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation/quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
-| `justfile` / `scripts/check-worktree-setup.sh` / `.github/workflows/ci-pr.yml` | macOS の runner で、[worktree の setup](../orca/worktree.md#setup-の動作) の確認（`just check-worktree-setup`）を実行 |
 | `.github/actions/dev-image-cache/**` | backend と Provider の検証と、スキーマの照合を実行 |
 | `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
 

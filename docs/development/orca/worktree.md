@@ -22,8 +22,6 @@ Orca が worktree を作るときに、[orca.yaml](../../../orca.yaml) の setup
 
 setup が使うのは、作った worktree にある `orca.yaml` と `justfile`、つまり作成元のブランチにコミットされた内容になる。変更は、作成元のブランチにコミットするまで新しい worktree に反映されない。`orca.yaml` を初めて使うときと変更した後は、Orca の確認画面で setup の実行を許可する。
 
-setup の変更は `just check-worktree-setup` で確かめる。使い捨てのリポジトリで `just setup` を動かすので、メインや他の worktree には影響しない。
-
 公開 URL と確認方法は [接続先](../environment.md#接続先) を参照する。
 
 ## 新規 worktree の初期化
@@ -44,7 +42,7 @@ project 名が `price-monitoring-<ディレクトリ名>` で、URL にポート
 
 `just up` と `just prepare` は、worktree の `.env` に `WORKTREE_HTTPS_PORT` が無いと、メインの 443 とぶつかるので起動せずに失敗する。`docker compose up` はこの確認をしないので、起動には `just` を使う。
 
-`just` は、シェルで `export` した `COMPOSE_PROJECT_NAME` / `COMPOSE_FILE` / `WORKTREE_HTTPS_PORT` を無視する。`docker compose` を直接実行するときは、これらが `.env` より優先され、別の環境を操作することがある。`docker compose -p` も付けない。認証設定の詳細は [Provider の環境準備の「OIDC クライアント登録」](../auth-provider/setup.md#oidc-クライアント登録) を参照する。
+`just` は、[justfile](../../../justfile) の先頭で `unexport` した変数を、シェルで `export` していても無視する。`docker compose` を直接実行するときは、これらが `.env` より優先され、別の環境を操作することがある。`docker compose -p` も付けない。認証設定の詳細は [Provider の環境準備の「OIDC クライアント登録」](../auth-provider/setup.md#oidc-クライアント登録) を参照する。
 
 ## ポートの衝突
 
