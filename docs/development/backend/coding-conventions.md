@@ -35,7 +35,7 @@ controller・job が service を呼び、service が model を読み書きする
 | 入力の検証と保存 | `app/services/<機能>/<モデル>/` | `<機能>::<モデル>::Writer` |
 | 条件の判定 | `app/services/<機能>/<モデル>/` | `<機能>::<モデル>::Matcher` |
 | 複数の条件を組み合わせる読み取り | `app/services/<機能>/search/` | `<機能>::Search::<読み取るもの>` |
-| 外部サイトからの取得と保存 | `app/services/<機能>/crawling/` | `<機能>::Crawling::` の下で、取得を `Crawler`、応答の解析を `Parser`、保存を `Syncer`、接続を `Client`・`Proxy` に分ける |
+| 外部サイトからの取得と保存 | `app/services/<機能>/crawling/` | `<機能>::Crawling::` の下で、取得を `Crawler`、応答の解析を `Parser`、保存を `Syncer`、接続を `Client`・`Proxy` に分ける。商品モニタリングでは、一覧の出品の保存を `CrawlResultSaver`、詳細で確かめた販売状態の反映を `CrawlResultDetailSaver` に置いて全サイトで使い、サイトの `Syncer` には、保存の前後の手順（一覧から消えた出品の扱いなど）を書く |
 | 通知の送信 | `app/services/<機能>/notification/` | `<機能>::Notification::<通知するもの>Notifier`。送信先への接続は `DiscordWebhook` に分ける |
 | 集計 | `app/services/<機能>/aggregation/` | `<機能>::Aggregation::<集計するもの>` |
 | job | `app/sidekiq/<機能>/` | 呼ぶ service と同じ名前空間に `<処理>Job` で置く。定期起動で対象ごとの job を積む job は `Enqueue<積む job>` にする |
