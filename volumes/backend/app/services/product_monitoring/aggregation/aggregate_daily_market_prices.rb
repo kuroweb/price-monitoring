@@ -15,7 +15,7 @@ module ProductMonitoring
 
       def call
         monitor.with_lock do
-          rows = (start_date..end_date).map { |date| row(date, purchases_by_date.fetch(date, []).map(&:price)) }
+          rows = (start_date..end_date).map { |date| row(date, purchases_by_date.fetch(date, []).map(&:price).sort) }
           # 日次相場は検証の対象になる入力ではないので、モデルの検証は通さない
           ProductMonitoring::DailyMarketPrice.upsert_all(rows, record_timestamps: true) # rubocop:disable Rails/SkipsModelValidations
         end
@@ -23,13 +23,25 @@ module ProductMonitoring
 
       private
 
-      def row(date, prices)
+      def row(date, sorted_prices)
         {
           monitor_id: monitor.id,
           date:,
-          average_transaction_price: prices.empty? ? nil : (prices.sum.to_f / prices.size).round,
-          transaction_count: prices.size
+          average_transaction_price: sorted_prices.empty? ? nil : (sorted_prices.sum.to_f / sorted_prices.size).round,
+          median_transaction_price: median(sorted_prices),
+          lowest_transaction_price: sorted_prices.first,
+          highest_transaction_price: sorted_prices.last,
+          transaction_count: sorted_prices.size
         }
+      end
+
+      def median(sorted_prices)
+        return if sorted_prices.empty?
+
+        middle = sorted_prices.size / 2
+        return sorted_prices[middle] if sorted_prices.size.odd?
+
+        (sorted_prices[middle - 1] + sorted_prices[middle]).fdiv(2).round
       end
 
       attr_reader :monitor, :start_date, :end_date

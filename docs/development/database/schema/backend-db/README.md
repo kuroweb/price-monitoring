@@ -9,7 +9,7 @@
 | [product_monitoring_crawl_results](product_monitoring_crawl_results.md) | 16 | 商品モニタリングの収集結果を持つ。収集設定がサイトから集めた出品ごとの、名前・価格・販売状態など。 | BASE TABLE |
 | [product_monitoring_crawl_settings](product_monitoring_crawl_settings.md) | 14 | 商品モニタリングの収集設定を持つ。検索ワードとサイト、または検索結果URLで取得先を決め、保存条件（必須語・除外語・価格帯）に合う出品だけを収集結果に保存する。 | BASE TABLE |
 | [product_monitoring_crawl_statuses](product_monitoring_crawl_statuses.md) | 7 | 商品モニタリングの取得の状況を持つ。収集設定とサイトごとの、一覧の取得の状況。失敗の原因は持たない。 | BASE TABLE |
-| [product_monitoring_daily_market_prices](product_monitoring_daily_market_prices.md) | 7 | 商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。 | BASE TABLE |
+| [product_monitoring_daily_market_prices](product_monitoring_daily_market_prices.md) | 10 | 商品モニタリングの日次相場を持つ。モニターごと・日ごとの、取引価格の平均・中央値・最安・最高と取引件数。 | BASE TABLE |
 | [product_monitoring_excluded_listings](product_monitoring_excluded_listings.md) | 5 | 利用者が収集結果のカードから除外した出品を持つ。サイトと出品ID（`platform` と `external_id`）で出品を表し、どの収集設定にも属さない。 | BASE TABLE |
 | [product_monitoring_excluded_sellers](product_monitoring_excluded_sellers.md) | 5 | 利用者が登録した、除外する出品者を持つ。サイトと出品者ID（`platform` と `seller_id`）で出品者を表し、どの設定にも属さない。 | BASE TABLE |
 | [product_monitoring_monitors](product_monitoring_monitors.md) | 12 | モニターを持つ。抽出条件（必須語・除外語・価格帯）で、全収集設定の収集結果から見たい商品を選ぶ。最安値通知・新着通知を評価するかと、それぞれの評価の基準（前回の最安値、評価済みの範囲）もここに持つ。 | BASE TABLE |

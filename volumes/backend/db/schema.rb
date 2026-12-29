@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000001) do
   create_table "backmarket_monitoring_watch_results", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "Backmarket モニタリングの収集結果を持つ。収集設定と出品（`listing_id`）の組ごとの履歴で、取得した値が前回から変わったときだけ行を足す。", force: :cascade do |t|
     t.bigint "watch_target_id", null: false, comment: "取得した収集設定"
     t.bigint "listing_id", null: false, comment: "Backmarket の出品ID"
@@ -93,9 +93,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000002) do
     t.index ["crawl_setting_id", "platform"], name: "idx_on_crawl_setting_id_platform_04625c9807", unique: true
   end
 
-  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。", force: :cascade do |t|
+  create_table "product_monitoring_daily_market_prices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", comment: "商品モニタリングの日次相場を持つ。モニターごと・日ごとの、取引価格の平均・中央値・最安・最高と取引件数。", force: :cascade do |t|
     t.date "date", null: false, comment: "日付"
     t.integer "average_transaction_price", comment: "平均取引価格。取引が無い日は NULL"
+    t.integer "median_transaction_price", comment: "取引価格の中央値。取引が無い日と、この列を足す前の集計のままの日は NULL"
+    t.integer "lowest_transaction_price", comment: "最安取引価格。NULL の意味は `median_transaction_price` と同じ"
+    t.integer "highest_transaction_price", comment: "最高取引価格。NULL の意味は `median_transaction_price` と同じ"
     t.integer "transaction_count", default: 0, null: false, comment: "取引件数"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
