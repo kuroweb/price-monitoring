@@ -1,34 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { http } from '@/lib/http-client'
 
 const fetchMock = vi.fn<typeof fetch>()
 
 beforeEach(() => {
-  vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://public.example.test')
-  vi.stubEnv('NEXT_PRIVATE_API_URL', 'https://private.example.test')
   vi.stubGlobal('fetch', fetchMock)
+  vi.stubGlobal('location', new URL('https://dev.price-monitoring.com:8443/products'))
   fetchMock.mockReset()
 })
 
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
-
 describe('http（ブラウザー）', () => {
-  it.each([undefined, ''])('公開URLが %j のときはページのoriginとポートを使うこと', async (baseUrl) => {
-    vi.stubEnv('NEXT_PUBLIC_API_URL', baseUrl)
-    vi.stubGlobal('location', new URL('https://dev.price-monitoring.com:8443/products'))
-    fetchMock.mockResolvedValue(new Response('{}'))
-
-    await http('/api/v1/products', { params: { categoryId: 3 } })
-
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      'https://dev.price-monitoring.com:8443/api/v1/products?category_id=3',
-    )
-  })
-
-  it('公開 URL に GET し、未指定・null の検索条件を除いて snake_case にすること', async () => {
+  it('ページと同じ origin に GET し、未指定・null の検索条件を除いて snake_case にすること', async () => {
     fetchMock.mockResolvedValue(new Response('{}'))
 
     await http('/api/v1/products', {
@@ -44,7 +27,7 @@ describe('http（ブラウザー）', () => {
 
     const [url, config] = fetchMock.mock.calls[0]
     expect(String(url)).toBe(
-      'https://public.example.test/api/v1/products?category_id=3&enabled=false&min_price=0&name=Mac+Book',
+      'https://dev.price-monitoring.com:8443/api/v1/products?category_id=3&enabled=false&min_price=0&name=Mac+Book',
     )
     expect(config).toEqual({
       method: 'GET',
@@ -66,7 +49,7 @@ describe('http（ブラウザー）', () => {
       data,
     })
 
-    expect(fetchMock).toHaveBeenCalledWith('https://public.example.test/api/v1/products', {
+    expect(fetchMock).toHaveBeenCalledWith('https://dev.price-monitoring.com:8443/api/v1/products', {
       method: 'POST',
       headers: { Authorization: 'Bearer test', 'Content-Type': 'application/custom+json' },
       body: JSON.stringify({
@@ -161,33 +144,8 @@ describe('http（ブラウザー）', () => {
     },
   )
 
-  it('接続失敗を呼び出し元が処理できるエラーレスポンスにすること', async () => {
-    fetchMock.mockRejectedValue(new Error('Failed to fetch'))
-    expect(await http('/products')).toEqual({
-      data: null,
-      status: 500,
-      error: { code: 500, message: 'Failed to fetch', details: [] },
-    })
-  })
-
-  it('HTTP エラーに付与されたステータスと詳細を保持すること', async () => {
-    fetchMock.mockRejectedValue(
-      Object.assign(new Error('Unauthorized'), {
-        status: 401,
-        responseData: { code: 40101, message: 'ログインが必要です', details: [] },
-      }),
-    )
-    expect(await http('/products')).toEqual({
-      data: null,
-      status: 401,
-      error: { code: 40101, message: 'ログインが必要です', details: [] },
-    })
-  })
-
-  it('Error 以外の例外は記録して再送出すること', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    fetchMock.mockRejectedValue('unexpected')
-    await expect(http('/products')).rejects.toThrow('Unexpected error occurred.')
-    expect(log).toHaveBeenCalledWith('Error: Unexpected error occurred.')
+  it('接続できないときは例外にすること', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    await expect(http('/products')).rejects.toThrow('Failed to fetch')
   })
 })

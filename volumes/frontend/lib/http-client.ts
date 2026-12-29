@@ -1,15 +1,8 @@
-import httpModule from 'http'
-import https from 'https'
-import { URL, URLSearchParams } from 'url'
-
 import camelcaseKeys from 'camelcase-keys'
 import snakecaseKeys from 'snakecase-keys'
 
 function getApiBaseUrl(): string {
-  if (typeof window === 'undefined') return process.env.NEXT_PRIVATE_API_URL!
-
-  // 公開 URL をビルド時に固定すると、worktree ごとに違うポートとずれる
-  return process.env.NEXT_PUBLIC_API_URL || window.location.origin
+  return typeof window === 'undefined' ? process.env.NEXT_PRIVATE_API_URL! : window.location.origin
 }
 
 export interface ApiResponse<T> {
@@ -35,32 +28,17 @@ export async function http<T>(
   path: string,
   config: HttpRequestConfig = {},
 ): Promise<ApiResponse<T>> {
-  try {
-    const response = typeof window === 'undefined'
-      ? await requestOnServer(path, config)
-      : await requestOnClient(path, config)
-
-    return processResponse<T>(response)
-  } catch (error) {
-    return isHttpError(error) ? handleHttpError<T>(error) : handleUnexpectedError<T>()
-  }
-}
-
-interface HttpResponse {
-  status: number
-  data: unknown
-}
-
-function buildRequest(config: HttpRequestConfig) {
-  return {
+  const data = normalizeRequestData(config.data)
+  const response = await fetch(buildUrl(path, normalizeRequestData(config.params)), {
     method: config.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
       ...config.headers,
     },
-    params: normalizeRequestData(config.params),
-    data: normalizeRequestData(config.data),
-  }
+    body: data ? JSON.stringify(data) : undefined,
+  })
+
+  return processResponse<T>(response.status, parseRawBody(await response.text()))
 }
 
 function buildUrl(path: string, params?: unknown): string {
@@ -78,64 +56,6 @@ function buildUrl(path: string, params?: unknown): string {
   return url.toString()
 }
 
-async function requestOnClient(path: string, config: HttpRequestConfig): Promise<HttpResponse> {
-  const request = buildRequest(config)
-  const response = await fetch(buildUrl(path, request.params), {
-    method: request.method,
-    headers: request.headers,
-    body: request.data ? JSON.stringify(request.data) : undefined,
-  })
-
-  return {
-    status: response.status,
-    data: await parseResponseBody(response),
-  }
-}
-
-async function requestOnServer(path: string, config: HttpRequestConfig): Promise<HttpResponse> {
-  const request = buildRequest(config)
-  const url = new URL(buildUrl(path, request.params))
-  const transport = url.protocol === 'https:' ? https : httpModule
-
-  return new Promise((resolve, reject) => {
-    const req = transport.request(
-      url,
-      {
-        method: request.method,
-        headers: request.headers,
-        rejectUnauthorized: false,
-      },
-      (res) => {
-        let body = ''
-
-        res.setEncoding('utf8')
-        res.on('data', (chunk) => {
-          body += chunk
-        })
-        res.on('end', () => {
-          resolve({
-            status: res.statusCode ?? 500,
-            data: parseRawBody(body),
-          })
-        })
-      },
-    )
-
-    req.on('error', (error) => reject(error))
-
-    if (request.data) {
-      req.write(JSON.stringify(request.data))
-    }
-
-    req.end()
-  })
-}
-
-async function parseResponseBody(response: Response) {
-  const text = await response.text()
-  return parseRawBody(text)
-}
-
 function parseRawBody(body: string) {
   if (body.length === 0) return null
 
@@ -146,36 +66,13 @@ function parseRawBody(body: string) {
   }
 }
 
-function processResponse<T>(response: HttpResponse): ApiResponse<T> {
-  const { status, data } = response
-
+function processResponse<T>(status: number, data: unknown): ApiResponse<T> {
   if (status === 204) return { data: null, error: null, status }
   if (status >= 200 && status < 300) {
     return { data: normalizeResponseData(data) as T, error: null, status }
   }
 
   return handleErrorResponse<T>(status, data)
-}
-
-interface HttpError extends Error {
-  status?: number
-  responseData?: Partial<ErrorData>
-}
-
-function isHttpError(error: unknown): error is HttpError {
-  return error instanceof Error
-}
-
-function handleHttpError<T>(error: HttpError): ApiResponse<T> {
-  return {
-    data: null,
-    error: {
-      code: error.responseData?.code || error.status || 500,
-      message: error.responseData?.message || error.message || 'Request failed.',
-      details: error.responseData?.details || [],
-    },
-    status: error.status || 500,
-  }
 }
 
 function handleErrorResponse<T>(status: number, data: unknown): ApiResponse<T> {
@@ -223,15 +120,4 @@ function isCamelCaseConvertible(
   }
 
   return typeof data === 'object' && data !== null
-}
-
-function handleUnexpectedError<T>(): ApiResponse<T> {
-  const message = 'Unexpected error occurred.'
-  notifyError(message)
-  throw new Error(message)
-}
-
-// TODO: BugSnag通知にする
-function notifyError(message: string) {
-  console.error(`Error: ${message}`)
 }
