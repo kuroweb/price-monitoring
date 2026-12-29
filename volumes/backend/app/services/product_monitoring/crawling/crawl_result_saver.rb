@@ -24,6 +24,7 @@ module ProductMonitoring
       attr_reader :crawl_setting, :platform, :listings
 
       # 出品者IDの補完で個別確認の間隔が変わらないよう、更新日時を進める比較に seller_id を含めない
+      # ヤフオクの落札相場からは即決価格を読まないので、出品中に保存した値を空で上書きしない
       # 一覧の全件を1文で書き込むので、モデルの検証は通さない
       def upsert_rows(priced)
         rows = priced.map { |listing| row(listing) }
