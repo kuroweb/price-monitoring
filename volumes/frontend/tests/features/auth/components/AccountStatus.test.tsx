@@ -2,11 +2,12 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getCurrentUser } from '@/features/auth/api/actions'
+import { getCurrentUser } from '@/features/auth/api/currentUser'
 import AccountStatus from '@/features/auth/components/AccountStatus'
 import { render } from '@/tests/render'
 
-vi.mock('@/features/auth/api/actions', () => ({ getCurrentUser: vi.fn(), logout: vi.fn() }))
+vi.mock('@/features/auth/api/actions', () => ({ logout: vi.fn() }))
+vi.mock('@/features/auth/api/currentUser', () => ({ getCurrentUser: vi.fn() }))
 
 beforeEach(() => {
   vi.mocked(getCurrentUser).mockReset()
@@ -44,7 +45,7 @@ describe('AccountStatus', () => {
   })
 
   it('ログイン状態を取得できなければログインの入口を表示すること', async () => {
-    vi.mocked(getCurrentUser).mockRejectedValue(new Error('Unexpected error occurred.'))
+    vi.mocked(getCurrentUser).mockRejectedValue(new Error('Failed to fetch'))
     render(<AccountStatus />)
 
     expect(await screen.findByRole('link', { name: 'ログイン・新規登録' })).toBeInTheDocument()

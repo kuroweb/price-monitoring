@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 
 import { Button, Menu, Text } from '@mantine/core'
 
-import { getCurrentUser, logout } from '@/features/auth/api/actions'
+import { logout } from '@/features/auth/api/actions'
+import { getCurrentUser } from '@/features/auth/api/currentUser'
 import type { CurrentUser } from '@/features/auth/api/types'
 
 const AccountStatus = () => {
