@@ -774,6 +774,21 @@ export interface components {
       average_transaction_price: number | null
       /**
        * Format: int32
+       * @description 取引価格の中央値。件数が偶数なら中央の2件の平均を四捨五入する。取引がないか、この項目を足す前の集計のままなら null
+       */
+      median_transaction_price: number | null
+      /**
+       * Format: int32
+       * @description 最安取引価格。null の意味は `median_transaction_price` と同じ
+       */
+      lowest_transaction_price: number | null
+      /**
+       * Format: int32
+       * @description 最高取引価格。null の意味は `median_transaction_price` と同じ
+       */
+      highest_transaction_price: number | null
+      /**
+       * Format: int32
        * @description 取引件数
        */
       transaction_count: number

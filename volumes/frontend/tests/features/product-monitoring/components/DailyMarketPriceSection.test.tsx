@@ -20,7 +20,13 @@ vi.mock('@/features/product-monitoring/api/actions', () => ({
   aggregateDailyMarketPrices: vi.fn(),
 }))
 
-const timestamps = { createdAt: '2026-11-20T09:00:00.000+09:00', updatedAt: '2026-11-20T09:00:00.000+09:00' }
+const unusedFields = {
+  medianTransactionPrice: null,
+  lowestTransactionPrice: null,
+  highestTransactionPrice: null,
+  createdAt: '2026-11-20T09:00:00.000+09:00',
+  updatedAt: '2026-11-20T09:00:00.000+09:00',
+}
 
 const setting: Monitor = {
   id: 1,
@@ -34,7 +40,7 @@ const setting: Monitor = {
   updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
 
-const purchase = (id: number, soldAt: string): CrawlResult => ({
+const purchase = (id: number, soldAt: string, attributes: Partial<CrawlResult> = {}): CrawlResult => ({
   id,
   crawlSettingId: 1,
   platform: 'mercari',
@@ -51,6 +57,7 @@ const purchase = (id: number, soldAt: string): CrawlResult => ({
   createdAt: '2026-11-20T09:00:00.000+09:00',
   updatedAt: '2026-11-20T09:00:00.000+09:00',
   recencyAt: soldAt,
+  ...attributes,
 })
 
 const priceLineY = (container: HTMLElement) => container.querySelector('.recharts-reference-line-line')?.getAttribute('y1')
@@ -65,14 +72,14 @@ describe('日次相場', () => {
         monitor={setting}
         lowestPrice={null}
         dailyMarketPrices={[
-          { id: 1, monitorId: 1, date: '2026-11-01', averageTransactionPrice: 300, transactionCount: 1, ...timestamps },
+          { id: 1, monitorId: 1, date: '2026-11-01', averageTransactionPrice: 300, transactionCount: 1, ...unusedFields },
           ...Array.from({ length: 7 }, (_, index) => ({
             id: index + 2,
             monitorId: 1,
             date: `2026-11-${String(index + 2).padStart(2, '0')}`,
             averageTransactionPrice: null,
             transactionCount: 0,
-            ...timestamps,
+            ...unusedFields,
           })),
         ]}
         transactions={[]}
@@ -104,7 +111,7 @@ describe('日次相場', () => {
             date: '2026-11-01',
             averageTransactionPrice: null,
             transactionCount: 0,
-            ...timestamps,
+            ...unusedFields,
           },
           {
             id: 2,
@@ -112,7 +119,10 @@ describe('日次相場', () => {
             date: '2026-11-02',
             averageTransactionPrice: 300,
             transactionCount: 2,
-            ...timestamps,
+            ...unusedFields,
+            medianTransactionPrice: 280,
+            lowestTransactionPrice: 200,
+            highestTransactionPrice: 420,
           },
         ]}
         transactions={[]}
@@ -122,8 +132,8 @@ describe('日次相場', () => {
     expect(screen.getByText('直近30日の合計').parentElement).toHaveTextContent('取引件数2件')
     await user.click(screen.getByRole('radio', { name: '表' }))
     const rows = screen.getAllByRole('row')
-    expect(rows[1]).toHaveTextContent('2026-11-02¥3002件')
-    expect(rows[2]).toHaveTextContent('2026-11-01—0件')
+    expect(rows[1]).toHaveTextContent('2026-11-02¥280¥300¥200¥4202件')
+    expect(rows[2]).toHaveTextContent('2026-11-01————0件')
     await user.click(screen.getByRole('button', { name: '直近1年を集計' }))
     await waitFor(() => expect(aggregateDailyMarketPrices).toHaveBeenCalledWith(1))
     expect(refresh).toHaveBeenCalled()
@@ -141,7 +151,7 @@ describe('日次相場', () => {
           date: `2026-11-0${index + 1}`,
           averageTransactionPrice: 300,
           transactionCount: 1,
-          ...timestamps,
+          ...unusedFields,
         }))}
         transactions={[
           purchase(2, '2026-11-08T12:00:00.000+09:00'),
@@ -157,6 +167,65 @@ describe('日次相場', () => {
     expect(screen.getByRole('article')).toHaveTextContent('phone 2')
   })
 
+  it('期間の中央値・最安・最高を、日ごとの値でなく表示期間の取引から求めること', async () => {
+    const user = userEvent.setup()
+    render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        lowestPrice={null}
+        dailyMarketPrices={Array.from({ length: 8 }, (_, index) => ({
+          ...unusedFields,
+          id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice: 300, transactionCount: 1,
+          medianTransactionPrice: 300, lowestTransactionPrice: 300, highestTransactionPrice: 300,
+        }))}
+        transactions={[
+          purchase(4, '2026-11-08T12:00:00.000+09:00', { price: 101 }),
+          purchase(3, '2026-11-08T11:00:00.000+09:00', { price: 500 }),
+          purchase(2, '2026-11-07T12:00:00.000+09:00', { price: 200 }),
+          purchase(1, '2026-11-01T12:00:00.000+09:00', { price: 50 }),
+        ]}
+      />,
+    )
+    expect(screen.getByText('取引価格の中央値').parentElement).toHaveTextContent('¥151直近30日の取引')
+    expect(screen.getByText('最安取引価格').parentElement).toHaveTextContent('¥50')
+    expect(screen.getByText('最高取引価格').parentElement).toHaveTextContent('¥500')
+
+    await user.click(screen.getByRole('radio', { name: '7日' }))
+
+    expect(screen.getByText('取引価格の中央値').parentElement).toHaveTextContent('¥200直近7日の取引')
+    expect(screen.getByText('最安取引価格').parentElement).toHaveTextContent('¥101')
+  })
+
+  it('サイト別の相場を、表示期間に取引のあるサイトだけ中央値の安い順に表示すること', async () => {
+    const user = userEvent.setup()
+    render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        lowestPrice={null}
+        dailyMarketPrices={Array.from({ length: 8 }, (_, index) => ({
+          id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
+        }))}
+        transactions={[
+          purchase(5, '2026-11-08T12:00:00.000+09:00', { price: 400 }),
+          purchase(4, '2026-11-08T11:00:00.000+09:00', { price: 300 }),
+          purchase(3, '2026-11-08T10:00:00.000+09:00', { price: 1_100 }),
+          purchase(2, '2026-11-08T09:00:00.000+09:00', { price: 350, platform: 'yahoo_auction' }),
+          purchase(1, '2026-11-01T12:00:00.000+09:00', { price: 900, platform: 'yahoo_fleamarket' }),
+        ]}
+      />,
+    )
+    const siteRows = () => within(screen.getByRole('table', { name: 'サイト別の相場' })).getAllByRole('row').slice(1).map((row) => row.textContent)
+    expect(siteRows()).toEqual([
+      'ヤフオク¥350¥350¥350¥3501件',
+      'メルカリ¥400¥600¥300¥1,1003件',
+      'Yahoo!フリマ¥900¥900¥900¥9001件',
+    ])
+
+    await user.click(screen.getByRole('radio', { name: '7日' }))
+
+    expect(siteRows()).toHaveLength(2)
+  })
+
   it('1年を選ぶと30日より前の日次相場と取引も表示すること', async () => {
     const user = userEvent.setup()
     const dates = Array.from({ length: 31 }, (_, i) =>
@@ -167,7 +236,7 @@ describe('日次相場', () => {
         monitor={setting}
         lowestPrice={null}
         dailyMarketPrices={dates.map((date, index) => ({
-          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
+          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
         }))}
         transactions={[
           purchase(2, `${dates[30]}T12:00:00.000+09:00`),
@@ -195,7 +264,7 @@ describe('日次相場', () => {
         monitor={setting}
         lowestPrice={null}
         dailyMarketPrices={dates.map((date, index) => ({
-          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...timestamps,
+          id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
         }))}
         transactions={[
           purchase(3, `${dates[182]}T12:00:00.000+09:00`),
@@ -225,7 +294,7 @@ describe('日次相場', () => {
         monitor={setting}
         lowestPrice={null}
         dailyMarketPrices={dates.map((date, i) => ({
-          id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...timestamps,
+          id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...unusedFields,
         }))}
         transactions={dates.slice().reverse().flatMap((date, i) => [
           purchase(56 - i * 2, `${date}T12:00:00.000+09:00`),
@@ -253,6 +322,30 @@ describe('日次相場', () => {
     expect(pages.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('グラフに、中央値の点と、最安から最高までの範囲を描き、まだ値の無い日は平均だけを描くこと', () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(600)
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(220)
+    const { container } = render(
+      <DailyMarketPriceSection
+        monitor={setting}
+        lowestPrice={null}
+        dailyMarketPrices={[
+          { id: 1, monitorId: 1, date: '2026-11-01', averageTransactionPrice: 300, transactionCount: 1, ...unusedFields },
+          {
+            ...unusedFields, id: 2, monitorId: 1, date: '2026-11-02', averageTransactionPrice: 400, transactionCount: 3,
+            medianTransactionPrice: 300, lowestTransactionPrice: 200, highestTransactionPrice: 700,
+          },
+        ]}
+        transactions={[]}
+      />,
+    )
+    const [averageDots, medianDots] = [...container.querySelectorAll('.recharts-line-dots')]
+    expect(averageDots.querySelectorAll('.recharts-line-dot')).toHaveLength(2)
+    expect(medianDots.querySelectorAll('.recharts-line-dot')).toHaveLength(1)
+    const priceChart = container.querySelector('.recharts-wrapper')!
+    expect(priceChart.querySelectorAll('.recharts-bar-rectangle path')).toHaveLength(1)
+  })
+
   describe('グラフの販売中の最安値', () => {
     const renderChart = (lowestPrice: number | null) => {
       vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(600)
@@ -262,7 +355,7 @@ describe('日次相場', () => {
           monitor={setting}
           lowestPrice={lowestPrice}
           dailyMarketPrices={[300, 320].map((averageTransactionPrice, index) => ({
-            id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice, transactionCount: 1, ...timestamps,
+            id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice, transactionCount: 1, ...unusedFields,
           }))}
           transactions={[]}
         />,
@@ -305,7 +398,7 @@ describe('日次相場', () => {
             date: '2026-11-01',
             averageTransactionPrice: 300,
             transactionCount: 1,
-            ...timestamps,
+            ...unusedFields,
           },
         ]}
         transactions={null}
@@ -316,5 +409,7 @@ describe('日次相場', () => {
       screen.getByText('取引を取得できませんでした。再読み込みしてください。'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(screen.getByText('取引価格の中央値').parentElement).toHaveTextContent('—取引を取得できませんでした')
+    expect(screen.queryByRole('table', { name: 'サイト別の相場' })).not.toBeInTheDocument()
   })
 })
