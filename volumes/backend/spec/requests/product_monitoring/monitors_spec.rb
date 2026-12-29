@@ -226,7 +226,8 @@ RSpec.describe "モニター", type: :request do
       results = response.parsed_body.fetch("daily_market_prices")
       expect(results.size).to eq(365)
       expect(results.last).to include("date" => Time.zone.today.to_s, "average_transaction_price" => 500,
-                                      "transaction_count" => 1)
+                                      "median_transaction_price" => 500, "lowest_transaction_price" => 500,
+                                      "highest_transaction_price" => 500, "transaction_count" => 1)
     end
 
     it "期間内の集計対象になる取引を売れた日の新しい順に返すこと" do

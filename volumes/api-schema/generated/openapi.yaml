@@ -1407,6 +1407,9 @@ components:
         - id
         - date
         - average_transaction_price
+        - median_transaction_price
+        - lowest_transaction_price
+        - highest_transaction_price
         - transaction_count
         - created_at
         - updated_at
@@ -1425,6 +1428,21 @@ components:
           format: int32
           nullable: true
           description: 平均取引価格。取引がなければ null
+        median_transaction_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 取引価格の中央値。件数が偶数なら中央の2件の平均を四捨五入する。取引がないか、この項目を足す前の集計のままなら null
+        lowest_transaction_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 最安取引価格。null の意味は `median_transaction_price` と同じ
+        highest_transaction_price:
+          type: integer
+          format: int32
+          nullable: true
+          description: 最高取引価格。null の意味は `median_transaction_price` と同じ
         transaction_count:
           type: integer
           format: int32

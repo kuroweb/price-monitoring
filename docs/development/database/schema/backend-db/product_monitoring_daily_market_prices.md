@@ -2,7 +2,7 @@
 
 ## Description
 
-商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。
+商品モニタリングの日次相場を持つ。モニターごと・日ごとの、取引価格の平均・中央値・最安・最高と取引件数。
 
 <details>
 <summary><strong>Table Definition</strong></summary>
@@ -12,6 +12,9 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `date` date NOT NULL COMMENT '日付',
   `average_transaction_price` int DEFAULT NULL COMMENT '平均取引価格。取引が無い日は NULL',
+  `median_transaction_price` int DEFAULT NULL COMMENT '取引価格の中央値。取引が無い日と、この列を足す前の集計のままの日は NULL',
+  `lowest_transaction_price` int DEFAULT NULL COMMENT '最安取引価格。NULL の意味は `median_transaction_price` と同じ',
+  `highest_transaction_price` int DEFAULT NULL COMMENT '最高取引価格。NULL の意味は `median_transaction_price` と同じ',
   `transaction_count` int NOT NULL DEFAULT '0' COMMENT '取引件数',
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
@@ -20,7 +23,7 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
   UNIQUE KEY `idx_on_monitor_id_date_df939332ac` (`monitor_id`,`date`),
   KEY `index_product_monitoring_daily_market_prices_on_monitor_id` (`monitor_id`),
   CONSTRAINT `fk_rails_06e0aa351f` FOREIGN KEY (`monitor_id`) REFERENCES `product_monitoring_monitors` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの日次相場を持つ。モニターごと・日ごとの平均取引価格と取引件数。'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品モニタリングの日次相場を持つ。モニターごと・日ごとの、取引価格の平均・中央値・最安・最高と取引件数。'
 ```
 
 </details>
@@ -32,6 +35,9 @@ CREATE TABLE `product_monitoring_daily_market_prices` (
 | id | bigint |  | false | auto_increment |  |  |
 | date | date |  | false |  |  | 日付 |
 | average_transaction_price | int |  | true |  |  | 平均取引価格。取引が無い日は NULL |
+| median_transaction_price | int |  | true |  |  | 取引価格の中央値。取引が無い日と、この列を足す前の集計のままの日は NULL |
+| lowest_transaction_price | int |  | true |  |  | 最安取引価格。NULL の意味は `median_transaction_price` と同じ |
+| highest_transaction_price | int |  | true |  |  | 最高取引価格。NULL の意味は `median_transaction_price` と同じ |
 | transaction_count | int | 0 | false |  |  | 取引件数 |
 | created_at | datetime(6) |  | false |  |  |  |
 | updated_at | datetime(6) |  | false |  |  |  |

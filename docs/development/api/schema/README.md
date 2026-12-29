@@ -699,6 +699,9 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | id | long | 日次相場の id | Yes |
 | date | date | 日付 | Yes |
 | average_transaction_price | integer or null | 平均取引価格。取引がなければ null | Yes |
+| median_transaction_price | integer or null | 取引価格の中央値。件数が偶数なら中央の2件の平均を四捨五入する。取引がないか、この項目を足す前の集計のままなら null | Yes |
+| lowest_transaction_price | integer or null | 最安取引価格。null の意味は `median_transaction_price` と同じ | Yes |
+| highest_transaction_price | integer or null | 最高取引価格。null の意味は `median_transaction_price` と同じ | Yes |
 | transaction_count | integer | 取引件数 | Yes |
 | created_at | dateTime | 作成日時 | Yes |
 | updated_at | dateTime | 更新日時 | Yes |
