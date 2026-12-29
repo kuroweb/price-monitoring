@@ -55,10 +55,14 @@
 
 | 用語 | 英語 | 定義 |
 | --- | --- | --- |
-| 日次相場 | daily market price | モニターごと・日ごとの、平均取引価格と取引件数 |
+| 日次相場 | daily market price | モニターごと・日ごとの、平均取引価格、取引価格の中央値、最安取引価格、最高取引価格、取引件数 |
 | 取引 | transaction | 抽出条件に一致し、売れた日が分かる収集結果。サイト上で成立した取引を表す |
 | 平均取引価格 | average transaction price | 取引の価格の平均 |
+| 取引価格の中央値 | median transaction price | 取引を価格の順に並べたときの中央の価格。件数が偶数なら中央の2件の平均。画面の表とグラフでは「中央値」と出す |
+| 最安取引価格 | lowest transaction price | 取引の最も安い価格。販売中の収集結果から求める最安値とは別のもの。画面の表とグラフでは「最安」と出す |
+| 最高取引価格 | highest transaction price | 取引の最も高い価格。画面の表とグラフでは「最高」と出す |
 | 取引件数 | transaction count | 取引の件数 |
+| サイト別の相場 | transaction prices by platform | 表示期間の取引をサイトごとに分けて求めた、取引価格の中央値・平均・最安・最高と取引件数 |
 | 日次相場の集計 | daily market price aggregation | モニターの取引から、日次相場を作り直すこと |
 
 ## Backmarket モニタリング
