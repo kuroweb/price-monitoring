@@ -77,4 +77,9 @@ Orca で worktree を削除すると、`orca.yaml` の archive が対象の work
 
 `just archive` は、メインと、setup をしていない worktree では、何も削除せずに失敗する。環境は project 名だけで見分けるので、同じディレクトリ名の worktree を別の場所に作ると、DB とイメージを共有し、`just archive` で両方の分が消える。
 
-`just archive` を通さずに worktree を削除した場合は、[ポートの衝突](#ポートの衝突) の `just down-orphans` でコンテナを消す。残ったボリュームとイメージは `docker volume ls` と `docker image ls` で `price-monitoring-<ディレクトリ名>` から始まるものを探し、`docker volume rm` と `docker image rm` で消す。
+`just archive` を通さずに worktree を削除した場合は、[ポートの衝突](#ポートの衝突) の `just down-orphans` でコンテナを消す。残ったボリュームとイメージは次で探し、`docker volume rm` と `docker image rm` で消す。名前の先頭で探すと、`foo` を片付けるときに `foo-bar` の DB も一覧に出るので、project のラベルで絞る。
+
+```bash
+docker volume ls --filter label=com.docker.compose.project=price-monitoring-<ディレクトリ名>
+docker image ls --filter label=com.docker.compose.project=price-monitoring-<ディレクトリ名>
+```
