@@ -57,7 +57,7 @@ page はサーバーから、component と hook はブラウザから、同じ a
 `api/actions.ts` の server action は、ブラウザから API を直接呼ぶ形へ順に移し、最後に消す。それまでは次のとおりにする。
 
 - 新しい呼び出しは、上の決まりのとおり直接呼ぶ。`actions.ts` に関数を足さない。
-- 残っているのは、page の取得だけである。移すまで `actions.ts` の server action を使う。
+- 残っているのは、商品モニタリングと Backmarket の page の取得だけである。移すまで `actions.ts` の server action を使う。
 - 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action を同じ変更で消す。
 
 ## エラー表示
