@@ -1,12 +1,14 @@
-import { platformName as sharedPlatformName } from '@/lib/format'
-
 const platformNames: Record<string, string> = {
-  yahoo_fleamarket: 'Yahoo!フリマ',
+  mercari: 'メルカリ',
   yahoo_auction: 'ヤフオク',
+  yahoo_fleamarket: 'Yahoo!フリマ',
+  janpara: 'じゃんぱら',
+  iosys: 'イオシス',
+  treasure_factory: 'トレファク',
 }
 
 export const platformName = (platform: string | null) =>
-  (platform && platformNames[platform]) || sharedPlatformName(platform)
+  platform ? (platformNames[platform] ?? platform) : '未対応'
 
 // 表示用の対応表で、取得可否の判定はバックエンドが行う
 const searchUrlHosts: Record<string, string> = {

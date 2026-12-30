@@ -20,18 +20,6 @@ export const formatDateTime = (value: string) =>
     minute: '2-digit',
   })
 
-export const platformNames: Record<string, string> = {
-  mercari: 'メルカリ',
-  yahoo_auction: 'ヤフオク',
-  yahoo_fleamarket: 'ヤフーフリマ',
-  janpara: 'じゃんぱら',
-  iosys: 'イオシス',
-  treasure_factory: 'トレファク',
-}
-
-export const platformName = (platform: string | null) =>
-  platform ? (platformNames[platform] ?? platform) : '未対応'
-
 export const platformColors: Record<string, string> = {
   mercari: 'red',
   yahoo_auction: 'yellow',
