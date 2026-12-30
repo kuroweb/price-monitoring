@@ -15,7 +15,7 @@ module ProductMonitoring
 
       def call
         monitor.with_lock do
-          rows = (start_date..end_date).map { |date| row(date, purchases_by_date.fetch(date, []).map(&:price).sort) }
+          rows = (start_date..end_date).map { |date| row(date, transactions_by_date.fetch(date, []).map(&:price).sort) }
           # 日次相場は検証の対象になる入力ではないので、モデルの検証は通さない
           ProductMonitoring::DailyMarketPrice.upsert_all(rows, record_timestamps: true) # rubocop:disable Rails/SkipsModelValidations
         end
@@ -46,8 +46,8 @@ module ProductMonitoring
 
       attr_reader :monitor, :start_date, :end_date
 
-      def purchases_by_date
-        @purchases_by_date ||=
+      def transactions_by_date
+        @transactions_by_date ||=
           Transactions
           .call(monitor:, start_date:, end_date:)
           .group_by { |result| result.sold_at.in_time_zone.to_date }

@@ -43,14 +43,14 @@ interface Props {
 }
 
 const summarize = (results: DailyMarketPrice[]) => {
-  const purchased = results.filter((item) => item.averageTransactionPrice != null)
-  const count = purchased.reduce((sum, item) => sum + item.transactionCount, 0)
-  const total = purchased.reduce(
+  const daysWithTransactions = results.filter((item) => item.averageTransactionPrice != null)
+  const count = daysWithTransactions.reduce((sum, item) => sum + item.transactionCount, 0)
+  const total = daysWithTransactions.reduce(
     (sum, item) => sum + item.averageTransactionPrice! * item.transactionCount,
     0,
   )
   return {
-    latest: purchased.at(-1) ?? null,
+    latest: daysWithTransactions.at(-1) ?? null,
     average: count > 0 ? Math.round(total / count) : null,
     count,
   }
@@ -80,13 +80,13 @@ export default function DailyMarketPriceSection({
   const results = dailyMarketPrices.slice(-period)
   const summary = summarize(results)
   // sold_at は日本時間の ISO 文字列なので、先頭の日付で表示期間と比べる
-  const purchases = transactions?.filter(
+  const periodTransactions = transactions?.filter(
     (item) => item.soldAt != null && item.soldAt.substring(0, 10) >= results[0]?.date,
   )
-  const priceSummary = purchases ? summarizeTransactions(purchases) : null
-  const priceNote = purchases ? `直近${periodLabel}の取引` : '取引を取得できませんでした'
+  const priceSummary = periodTransactions ? summarizeTransactions(periodTransactions) : null
+  const priceNote = periodTransactions ? `直近${periodLabel}の取引` : '取引を取得できませんでした'
 
-  const lastPage = Math.max(1, Math.ceil((purchases?.length ?? 0) / TRANSACTIONS_PER_PAGE))
+  const lastPage = Math.max(1, Math.ceil((periodTransactions?.length ?? 0) / TRANSACTIONS_PER_PAGE))
   const page = Math.min(transactionPage, lastPage)
   const start = (page - 1) * TRANSACTIONS_PER_PAGE
 
@@ -214,30 +214,30 @@ export default function DailyMarketPriceSection({
               </Paper>
             )}
 
-            {purchases && purchases.length > 0 && (
+            {periodTransactions && periodTransactions.length > 0 && (
               <Stack gap='xs'>
                 <Title order={3} size='h5' fw={600}>
                   サイト別の相場
                   <Text span size='xs' fw={400} c='dimmed' ml={8}>直近{periodLabel}・中央値の安い順</Text>
                 </Title>
-                <PlatformTransactionPriceTable transactions={purchases} />
+                <PlatformTransactionPriceTable transactions={periodTransactions} />
               </Stack>
             )}
 
             <Stack gap='xs'>
               <Title order={3} size='h5' fw={600}>
                 取引
-                {purchases && (
+                {periodTransactions && (
                   <Text span size='xs' fw={400} c='dimmed' ml={8}>
-                    直近{periodLabel}・{purchases.length}件
+                    直近{periodLabel}・{periodTransactions.length}件
                   </Text>
                 )}
               </Title>
-              {!purchases ? (
+              {!periodTransactions ? (
                 <Text size='sm' c='dimmed'>
                   取引を取得できませんでした。再読み込みしてください。
                 </Text>
-              ) : purchases.length === 0 ? (
+              ) : periodTransactions.length === 0 ? (
                 <Text size='sm' c='dimmed'>期間内に取引はありません。</Text>
               ) : (
                 <>
@@ -249,7 +249,7 @@ export default function DailyMarketPriceSection({
                     p={0}
                     style={{ listStyle: 'none' }}
                   >
-                    {purchases.slice(start, start + TRANSACTIONS_PER_PAGE).map((item) => (
+                    {periodTransactions.slice(start, start + TRANSACTIONS_PER_PAGE).map((item) => (
                       <li key={item.id}>
                         <CrawlResultCard crawlResult={item} />
                       </li>
