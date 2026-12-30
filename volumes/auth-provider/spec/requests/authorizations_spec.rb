@@ -112,6 +112,13 @@ RSpec.describe "認可", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("認可が必要です")
     end
+
+    it "アカウントの選択を求められると、redirect URI に error=account_selection_required を返すこと" do
+      get oauth_authorization_path, params: authorization_params.merge(prompt: "select_account")
+
+      expect(response).to redirect_to(start_with(redirect_uri))
+      expect(redirect_query).to include("error" => "account_selection_required", "state" => "state-value")
+    end
   end
 
   describe "POST /oauth/authorize" do
