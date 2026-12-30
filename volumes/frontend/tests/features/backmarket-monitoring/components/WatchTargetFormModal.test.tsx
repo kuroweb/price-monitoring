@@ -55,6 +55,18 @@ describe('WatchTargetFormModal', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
+  it('名前と出品者ページの URL は255文字までしか入力できないこと', async () => {
+    const user = userEvent.setup()
+    render(<WatchTargetFormModal isOpen mode='create' onClose={vi.fn()} />)
+
+    for (const label of ['名前', '出品者ページの URL']) {
+      const input = screen.getByRole('textbox', { name: label })
+      await user.click(input)
+      await user.paste('a'.repeat(256))
+      expect(input).toHaveValue('a'.repeat(255))
+    }
+  })
+
   it('モデルが区切り文字だけなら、モデルの入力を求めて送信しないこと', async () => {
     const user = userEvent.setup()
     render(<WatchTargetFormModal isOpen mode='create' onClose={vi.fn()} />)

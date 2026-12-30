@@ -361,7 +361,7 @@ export interface components {
     'BackmarketMonitoring.CreateWatchTargetRequest': {
       /** @description 名前。空白だけは不可 */
       name: string
-      /** @description 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない */
+      /** @description 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない。保存する部分は255文字以内 */
       seller_url: string
       /** @description モデル。各100文字以内、`"` と `\` は不可。小文字にし、重複を除いて保存する */
       models: string[]
@@ -381,7 +381,7 @@ export interface components {
     'BackmarketMonitoring.UpdateWatchTargetRequest': {
       /** @description 名前。空白だけは不可 */
       name?: string
-      /** @description 出品者ページの URL。登録と同じ形式 */
+      /** @description 出品者ページの URL。登録と同じ制約 */
       seller_url?: string
       /** @description モデル。登録と同じ制約 */
       models?: string[]

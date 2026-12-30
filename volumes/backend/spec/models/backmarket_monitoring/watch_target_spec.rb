@@ -18,6 +18,17 @@ RSpec.describe BackmarketMonitoring::WatchTarget do
     expect(build(:backmarket_monitoring_watch_target, models: ["mac\\"])).not_to be_valid
   end
 
+  it "名前と、# 以降を除いた出品者ページの URL は255文字まで受け付けること" do
+    longest_url = seller_url.sub("likewize-japan-k-k", "s" * 181)
+    too_long_url = seller_url.sub("likewize-japan-k-k", "s" * 182)
+
+    expect(longest_url.length).to eq(255)
+    expect(build(:backmarket_monitoring_watch_target, name: "a" * 255)).to be_valid
+    expect(build(:backmarket_monitoring_watch_target, seller_url: "#{longest_url}#model=999%20Mac")).to be_valid
+    expect(build(:backmarket_monitoring_watch_target, name: "a" * 256)).not_to be_valid
+    expect(build(:backmarket_monitoring_watch_target, seller_url: too_long_url)).not_to be_valid
+  end
+
   it "取得間隔は既定で1時間とし、10分の倍数の選択肢だけを受け付けること" do
     expect(described_class.new.crawl_interval_minutes).to eq(60)
     expect(build(:backmarket_monitoring_watch_target, crawl_interval_minutes: 1440)).to be_valid

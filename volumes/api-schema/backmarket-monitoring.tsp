@@ -53,9 +53,10 @@ model WatchTargetList {
 model CreateWatchTargetRequest {
   @doc("名前。空白だけは不可")
   @minLength(1)
+  @maxLength(255)
   name: string;
 
-  @doc("出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない")
+  @doc("出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない。保存する部分は255文字以内")
   seller_url: string;
 
   @doc("モデル。各100文字以内、`\"` と `\\` は不可。小文字にし、重複を除いて保存する")
@@ -75,9 +76,10 @@ model CreateWatchTargetRequest {
 model UpdateWatchTargetRequest {
   @doc("名前。空白だけは不可")
   @minLength(1)
+  @maxLength(255)
   name?: string;
 
-  @doc("出品者ページの URL。登録と同じ形式")
+  @doc("出品者ページの URL。登録と同じ制約")
   seller_url?: string;
 
   @doc("モデル。登録と同じ制約")

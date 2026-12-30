@@ -802,10 +802,11 @@ components:
         name:
           type: string
           minLength: 1
+          maxLength: 255
           description: 名前。空白だけは不可
         seller_url:
           type: string
-          description: 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない
+          description: 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない。保存する部分は255文字以内
         models:
           type: array
           items:
@@ -830,10 +831,11 @@ components:
         name:
           type: string
           minLength: 1
+          maxLength: 255
           description: 名前。空白だけは不可
         seller_url:
           type: string
-          description: 出品者ページの URL。登録と同じ形式
+          description: 出品者ページの URL。登録と同じ制約
         models:
           type: array
           items:
