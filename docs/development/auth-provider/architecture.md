@@ -8,6 +8,12 @@
 
 現状はメールアドレスの確認なしで登録でき、BFF の管理 API に会員ごとの権限分離はない。公開運用にはメール配送・確認と管理操作の認可方針を決める必要がある。
 
+メールの送信が未設定で、パスワードの再設定のメールが届かないので、再設定を止めている。Provider の `User` から Devise の `:recoverable` を外してあり、ログイン画面のリンクも `/users/password` の経路も無い。画面・文言・DB の列は残してある。再開するときは、次の順に戻す。
+
+1. 使う環境の `config/environments/<環境>.rb` で、`action_mailer` の `default_url_options` を Provider のホストに直し、`smtp_settings` を設定する。
+2. `config/initializers/devise.rb` の `mailer_sender` を、実際の送信元のアドレスに直す。
+3. `User` の `devise` に `:recoverable` を足し、止めていることを確かめる `spec/requests/passwords_spec.rb` を、再設定できることを確かめる spec に直す。
+
 | 用途 | 配置 / Compose service |
 | --- | --- |
 | Client / BFF | `volumes/backend` / `backend` |
