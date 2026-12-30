@@ -56,4 +56,49 @@ describe('EditWatchTargetButton', () => {
       crawlIntervalMinutes: 60,
     })
   })
+
+  it('保存に失敗した後に一覧を取り直しても、入力した値と理由の文を残すこと', async () => {
+    const user = userEvent.setup()
+    vi.mocked(updateWatchTarget).mockResolvedValue({
+      data: null,
+      error: { code: 400, message: '出品者ページの URL の形式で入力してください', details: [] },
+      status: 400,
+    })
+    const { rerender } = render(<EditWatchTargetButton target={target} />)
+    await user.click(screen.getByRole('button', { name: '編集' }))
+    const fill = async (label: string, value: string) => {
+      const input = screen.getByRole('textbox', { name: label })
+      await user.clear(input)
+      await user.type(input, value)
+    }
+    await fill('名前', '入力中の名前')
+    await fill('出品者ページの URL', 'https://example.com/x')
+    await fill('モデル', 'Mac mini')
+    await user.selectOptions(screen.getByRole('combobox', { name: '取得間隔' }), '2時間')
+    await user.click(screen.getByRole('checkbox', { name: '有効' }))
+    await user.click(screen.getByRole('button', { name: '更新' }))
+    await screen.findByRole('alert')
+
+    rerender(<EditWatchTargetButton target={{ ...target }} />)
+
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('入力中の名前')
+    expect(screen.getByRole('textbox', { name: '出品者ページの URL' })).toHaveValue('https://example.com/x')
+    expect(screen.getByRole('textbox', { name: 'モデル' })).toHaveValue('Mac mini')
+    expect(screen.getByRole('combobox', { name: '取得間隔' })).toHaveValue('120')
+    expect(screen.getByRole('checkbox', { name: '有効' })).not.toBeChecked()
+    expect(screen.getByRole('alert')).toHaveTextContent('出品者ページの URL の形式で入力してください')
+  })
+
+  it('閉じている間に一覧を取り直したら、次に開いたときは新しい値から始めること', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<EditWatchTargetButton target={target} />)
+    await user.click(screen.getByRole('button', { name: '編集' }))
+    await user.type(screen.getByRole('textbox', { name: '名前' }), ' Pro')
+    await user.click(screen.getByRole('button', { name: '閉じる' }))
+
+    rerender(<EditWatchTargetButton target={{ ...target, name: 'MacBook Air' }} />)
+    await user.click(screen.getByRole('button', { name: '編集' }))
+
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('MacBook Air')
+  })
 })

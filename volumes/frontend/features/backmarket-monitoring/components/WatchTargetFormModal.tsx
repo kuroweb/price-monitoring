@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import { Button, Checkbox, Fieldset, Modal, NativeSelect, Stack, Text, TextInput, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -43,9 +43,8 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
     },
   })
 
-  // 閉じる transition の間も中身が見えるので、入力は閉じたときでなく開いたときに戻す
-  useEffect(() => {
-    if (!isOpen) return
+  // 保存に失敗した後の取り直しでも target は新しくなるので、target の変化では入力を戻さない
+  const resetToTarget = useEffectEvent(() => {
     reset({
       name: target?.name || '',
       sellerUrl: target?.sellerUrl || '',
@@ -53,7 +52,12 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
       enabled: target?.enabled ?? true,
       crawlIntervalMinutes: target?.crawlIntervalMinutes ?? DEFAULT_CRAWL_INTERVAL_MINUTES,
     })
-  }, [isOpen, reset, target])
+  })
+
+  // 閉じる transition の間も中身が見えるので、入力は閉じたときでなく開いたときに戻す
+  useEffect(() => {
+    if (isOpen) resetToTarget()
+  }, [isOpen])
 
   const [error, setError] = useState('')
 
