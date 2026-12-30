@@ -2,7 +2,8 @@ import { Anchor, Card, Divider, Flex, Group, Stack, Text, Title } from '@mantine
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
-import { getWatchResults, getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
+import { getWatchResults } from '@/features/backmarket-monitoring/api/watchResults'
+import { getWatchTargets } from '@/features/backmarket-monitoring/api/watchTargets'
 import EditWatchTargetButton from '@/features/backmarket-monitoring/components/EditWatchTargetButton'
 import WatchResultsTable from '@/features/backmarket-monitoring/components/WatchResultsTable'
 import { backmarketMonitoringTabs } from '@/features/backmarket-monitoring/lib/tabs'

@@ -8,7 +8,7 @@
 | Provider | `volumes/auth-provider/Gemfile` / `Gemfile.lock` |
 | frontend | `volumes/frontend/package.json` / `package-lock.json` |
 | API スキーマ（TypeSpec・swagger-markdown） | `volumes/api-schema/package.json` / `package-lock.json` |
-| GitHub Actions | `.github/workflows/*.yml` |
+| GitHub Actions | `.github/workflows/*.yml` / `.github/actions/*/action.yml` |
 | tbls（スキーマの生成） | `containers/tbls/Dockerfile` の `FROM` |
 
 マイナー・パッチ更新は対象ごとに一つの Pull Request にまとめ、メジャー更新は個別に作成する。通常のバージョン更新で同時に開く Pull Request は、各対象で最大 5 件とする。この上限と週次スケジュールはセキュリティ更新の実行頻度・件数を制御するものではない。
@@ -66,7 +66,7 @@ Socket Security の GitHub App をリポジトリにインストールすると�
 | --- | --- | --- |
 | backend・Provider | `Gemfile.lock` | 対象 |
 | frontend・API スキーマ（TypeSpec） | `package-lock.json` | 対象 |
-| GitHub Actions | `.github/workflows/*.yml` | 対象外（有料プランの機能） |
+| GitHub Actions | `.github/workflows/*.yml` / `.github/actions/*/action.yml` | 対象外（有料プランの機能） |
 
 無料プランは公開・非公開のリポジトリを問わず使え、スキャンは月 1,000 回、開発者の席は 1 人までである。席は直近 90 日に対象リポジトリへコミットした人で数える。上限は [Socket の料金表](https://socket.dev/pricing) を参照する。
 

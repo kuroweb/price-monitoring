@@ -70,6 +70,14 @@ Compose の開発用イメージをビルドする。
 docker compose build
 ```
 
+## frontend の依存関係
+
+frontend はソースを `/app` にマウントしてイメージ内の `node_modules` を隠すので、起動前に、依存関係を lockfile のとおりにインストールする。
+
+```bash
+docker compose run --rm frontend npm ci
+```
+
 ## アプリの初期化と起動
 
 状態を確認し、開発環境を準備する。

@@ -4,13 +4,13 @@ import { createLoader, type SearchParams } from 'nuqs/server'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
+import { getDailyMarketPrices } from '@/features/product-monitoring/api/dailyMarketPrices'
 import {
-  getDailyMarketPrices,
   getMonitorTransactions,
   getMonitorCrawlResults,
   getMonitorSummary,
   getMonitors,
-} from '@/features/product-monitoring/api/actions'
+} from '@/features/product-monitoring/api/monitors'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
 import { AGGREGATION_DAYS } from '@/features/product-monitoring/lib/aggregation'
 import { crawlResultListParsers } from '@/features/product-monitoring/lib/crawlResultListParsers'

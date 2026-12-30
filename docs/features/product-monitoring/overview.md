@@ -63,7 +63,7 @@ flowchart LR
 | 画面 | パス | 役割 |
 | --- | --- | --- |
 | モニターの一覧 | `/product-monitoring/monitors` | モニターごとに、新着の収集結果・販売中の最安値・直近30日の平均取引価格を見る。収集結果のカードを隠し、数字だけの表示に切り替えられる。モニターを追加・編集・複製・削除する |
-| モニターの詳細 | `/product-monitoring/monitors/<id>` | 1つのモニターの抽出条件・収集結果・日次相場を見る |
+| モニターの詳細 | `/product-monitoring/monitors/<id>` | 1つのモニターの販売中の最安値・直近30日の平均取引価格・抽出条件・収集結果・日次相場を見る |
 | 収集設定の一覧 | `/product-monitoring/crawl-settings` | 収集設定ごとに、取得の状況と新着の収集結果を見る。収集設定を追加・編集・複製・削除する |
 | 収集設定の詳細 | `/product-monitoring/crawl-settings/<id>` | 1つの収集設定の取得の状況と収集結果を見る。すぐに取得する |
 | 収集結果を検索 | `/product-monitoring/crawl-results/search` | 全収集設定の収集結果を条件で探し、その条件からモニターを登録する |
@@ -133,7 +133,7 @@ flowchart LR
 ### 販売状態
 
 - 販売状態は「すべて」「販売中」「売り切れ」で切り替える。販売中は販売中と分かっているもので、販売状態が不明なものは「すべて」にだけ含める。売れた日が無い売り切れも、「売り切れ」と「すべて」に含める。
-- 最安値（モニターの一覧の最安値と最安値通知）と新着通知も、「販売中」と同じく、販売状態が不明なものを含めない。
+- 最安値（モニターの一覧と詳細の最安値と、最安値通知）と新着通知も、「販売中」と同じく、販売状態が不明なものを含めない。
 - 販売状態と売れた日の決め方は、[サイトごとに違う](crawling.md#販売状態の確認)。
 
 ## API一覧
@@ -154,7 +154,7 @@ flowchart LR
 | [`PUT /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#put-apiv1product_monitoringmonitorsid) | モニターの管理で、編集のときに呼ぶ |
 | [`DELETE /api/v1/product_monitoring/monitors/{id}`](../../development/api/schema/README.md#delete-apiv1product_monitoringmonitorsid) | モニターの管理で、削除のときに呼ぶ |
 | [`GET /api/v1/product_monitoring/monitors/{id}/crawl_results`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidcrawl_results) | 収集結果の表示で、モニターの一覧の新着と、モニターの詳細の1ページを読むために呼ぶ |
-| [`GET /api/v1/product_monitoring/monitors/{id}/summary`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidsummary) | 収集結果の表示で、モニターの一覧の最安値と直近30日の平均取引価格を読むために呼ぶ |
+| [`GET /api/v1/product_monitoring/monitors/{id}/summary`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidsummary) | 収集結果の表示で、モニターの一覧と詳細の、最安値と直近30日の平均取引価格を読むために呼ぶ |
 | [`POST /api/v1/product_monitoring/monitors/{id}/aggregate_daily_market_prices`](../../development/api/schema/README.md#post-apiv1product_monitoringmonitorsidaggregate_daily_market_prices) | 日次相場の集計で、「直近1年を集計」のときに呼ぶ |
 | [`GET /api/v1/product_monitoring/daily_market_prices`](../../development/api/schema/README.md#get-apiv1product_monitoringdaily_market_prices) | 日次相場の表示で、モニターの詳細のグラフを組み立てるために呼ぶ |
 | [`GET /api/v1/product_monitoring/monitors/{id}/transactions`](../../development/api/schema/README.md#get-apiv1product_monitoringmonitorsidtransactions) | 日次相場の表示で、取引のカードを読み、期間の中央値・最安・最高とサイト別の相場を求めるために呼ぶ |
@@ -173,7 +173,7 @@ flowchart LR
 | [`product_monitoring_crawl_statuses`](../../development/database/schema/backend-db/product_monitoring_crawl_statuses.md) | 出品の取得が、成功と失敗の時刻を書く。取得の状況の表示が判定のために読む。収集設定の管理が、外したサイトの行と、削除した収集設定の行を消す |
 | [`product_monitoring_crawl_results`](../../development/database/schema/backend-db/product_monitoring_crawl_results.md) | 出品の取得が書き、保存条件に合わない行と、個別ページが無くなった出品の行を消す。収集結果の表示と検索、通知、日次相場の集計と表示、除外した出品の一覧が読む。収集結果の表示の「削除」と収集設定の削除で消える |
 | [`product_monitoring_monitors`](../../development/database/schema/backend-db/product_monitoring_monitors.md) | モニターの管理が読み書きする。最安値通知と新着通知が評価の基準を読み書きし、評価と日次相場の集計の間ロックする |
-| [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md) | 日次相場の集計が書き、日次相場の表示と、モニターの一覧の直近30日の平均取引価格が読む。モニターの管理が、抽出条件を変えたときと削除で消す |
+| [`product_monitoring_daily_market_prices`](../../development/database/schema/backend-db/product_monitoring_daily_market_prices.md) | 日次相場の集計が書き、日次相場の表示と、モニターの一覧と詳細の直近30日の平均取引価格が読む。モニターの管理が、抽出条件を変えたときと削除で消す |
 | [`product_monitoring_excluded_sellers`](../../development/database/schema/backend-db/product_monitoring_excluded_sellers.md) | 出品者の除外が読み書きする。収集結果を読むすべての処理が、外す出品を決めるために読む |
 | [`product_monitoring_excluded_listings`](../../development/database/schema/backend-db/product_monitoring_excluded_listings.md) | 出品の除外が読み書きする。収集結果を読むすべての処理が、外す出品を決めるために読む |
 

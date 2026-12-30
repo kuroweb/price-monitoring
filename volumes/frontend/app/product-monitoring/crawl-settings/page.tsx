@@ -4,10 +4,8 @@ import { Card, Divider, Group, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
-import {
-  getCrawlResults,
-  getCrawlSettings,
-} from '@/features/product-monitoring/api/actions'
+import { getCrawlResults } from '@/features/product-monitoring/api/crawlResults'
+import { getCrawlSettings } from '@/features/product-monitoring/api/crawlSettings'
 import CrawlSettingAddButton from '@/features/product-monitoring/components/CrawlSettingAddButton'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
 import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'

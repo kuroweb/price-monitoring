@@ -8,7 +8,7 @@ import {
   getMonitorCrawlResults,
   getMonitorSummary,
   getMonitors,
-} from '@/features/product-monitoring/api/actions'
+} from '@/features/product-monitoring/api/monitors'
 import MonitorList from '@/features/product-monitoring/components/MonitorList'
 import { MONITOR_VIEW_COOKIE, parseMonitorView } from '@/features/product-monitoring/lib/monitorView'
 import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
