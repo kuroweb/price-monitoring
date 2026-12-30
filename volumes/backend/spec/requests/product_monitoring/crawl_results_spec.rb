@@ -117,7 +117,8 @@ RSpec.describe "商品クロール結果", type: :request do
     [
       { required_keywords: "phone" }, { negative_keywords: ["x" * 256] },
       { min_price: -1 }, { min_price: 2, max_price: 1 }, { page: 0 }, { sort: "unknown" },
-      { sale_status: "other" }
+      { sale_status: "other" }, { page: ["2"] }, { page: { value: "2" } }, { page: nil },
+      { sort: ["newest"] }, { sort: { value: "newest" } }, { sort: nil }
     ].each do |filters|
       post path, params: filters, as: :json
       assert_response_schema_confirm(400)

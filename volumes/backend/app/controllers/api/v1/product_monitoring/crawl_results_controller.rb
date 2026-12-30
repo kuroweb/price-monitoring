@@ -41,11 +41,9 @@ module Api
         end
 
         def search_query
-          {
-            sale_status: params[:sale_status].presence || "all",
-            sort: params.fetch(:sort, "newest"),
-            page: params.fetch(:page, 1)
-          }
+          # 配列などの不正な値は permit が落として nil になり、MatchingCrawlResults が 400 にする
+          query = params.with_defaults(sort: "newest", page: 1).permit(:sort, :page)
+          { sale_status: params[:sale_status].presence || "all", sort: query[:sort], page: query[:page] }
         end
 
         def filtered_results
