@@ -100,7 +100,7 @@ module Api
         end
 
         def set_monitor
-          @monitor = ::ProductMonitoring::Monitor.find(params.expect(:id))
+          @monitor = ::ProductMonitoring::Monitor.find(params.permit(:id)[:id])
         end
 
         def invalid_settings(error)

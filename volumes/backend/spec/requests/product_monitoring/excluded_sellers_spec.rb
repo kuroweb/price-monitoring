@@ -34,6 +34,11 @@ RSpec.describe "除外する出品者", type: :request do
     assert_schema_conform(404)
   end
 
+  it "空白だけの id の解除は 404 を返すこと" do
+    delete "#{path}/%20"
+    assert_response_schema_confirm(404)
+  end
+
   it "登録すると収集結果の一覧・監視の表示・取引から外し、元の収集結果は消さず、解除すると戻すこと" do
     monitor = create(:product_monitoring_monitor)
     sold_at = Time.current.change(usec: 0)

@@ -26,6 +26,18 @@ RSpec.describe "モニター", type: :request do
     assert_schema_conform(404)
   end
 
+  it "空白だけの id は、どの API でも 404 を返すこと" do
+    path = "/api/v1/product_monitoring/monitors/%20"
+    [
+      -> { put path, params: settings, as: :json }, -> { delete path }, -> { get "#{path}/crawl_results" },
+      -> { get "#{path}/summary" }, -> { get "#{path}/transactions" },
+      -> { post "#{path}/aggregate_daily_market_prices" }
+    ].each do |request|
+      request.call
+      assert_response_schema_confirm(404)
+    end
+  end
+
   it "全計測から条件に一致する商品を売り切れも含めて新着順に重複なく返す" do
     setting = ProductMonitoring::Monitor.create!(settings)
     create(:product_monitoring_crawl_result, name: "phone", price: 500, sold: false, platform: "iosys",

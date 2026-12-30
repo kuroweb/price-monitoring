@@ -15,7 +15,7 @@ module Api
         end
 
         def destroy
-          ::ProductMonitoring::ExcludedSeller.find(params.expect(:id)).destroy!
+          ::ProductMonitoring::ExcludedSeller.find(params.permit(:id)[:id]).destroy!
           render json: {}, status: :ok
         end
 
