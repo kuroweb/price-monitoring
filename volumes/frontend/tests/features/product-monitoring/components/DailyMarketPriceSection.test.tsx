@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { aggregateDailyMarketPrices } from '@/features/product-monitoring/api/actions'
+import { aggregateDailyMarketPrices } from '@/features/product-monitoring/api/monitors'
 import type {
   Monitor,
   CrawlResult,
@@ -13,7 +13,7 @@ import { render } from '@/tests/render'
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/monitors', () => ({
   createMonitor: vi.fn(),
   updateMonitor: vi.fn(),
   destroyMonitor: vi.fn(),

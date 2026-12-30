@@ -6,10 +6,7 @@ import { Button, Checkbox, Fieldset, Modal, Stack, Text, TextInput } from '@mant
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  createMonitor,
-  updateMonitor,
-} from '@/features/product-monitoring/api/actions'
+import { createMonitor, updateMonitor } from '@/features/product-monitoring/api/monitors'
 import type {
   Monitor,
   MonitorInput,

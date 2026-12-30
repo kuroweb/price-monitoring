@@ -6,7 +6,7 @@ import { Badge, Button, Checkbox, Fieldset, Group, Modal, NativeSelect, Stack, T
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/actions'
+import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
 import type { CrawlSetting, CrawlSettingInput } from '@/features/product-monitoring/api/types'
 import RetentionCriteriaFields from '@/features/product-monitoring/components/RetentionCriteriaFields'
 import { platformName, searchUrlPlatform } from '@/features/product-monitoring/lib/platform'

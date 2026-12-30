@@ -3,12 +3,10 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  createExcludedListing,
-  createExcludedSeller,
-  destroyCrawlResult,
-  syncCrawlSetting,
-} from '@/features/product-monitoring/api/actions'
+import { destroyCrawlResult } from '@/features/product-monitoring/api/crawlResults'
+import { syncCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
+import { createExcludedListing } from '@/features/product-monitoring/api/excludedListings'
+import { createExcludedSeller } from '@/features/product-monitoring/api/excludedSellers'
 import type {
   CrawlResult,
   CrawlSetting,
@@ -21,15 +19,15 @@ import { render } from '@/tests/render'
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/crawlResults', () => ({ destroyCrawlResult: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/crawlSettings', () => ({
   createCrawlSetting: vi.fn(),
   updateCrawlSetting: vi.fn(),
   destroyCrawlSetting: vi.fn(),
-  destroyCrawlResult: vi.fn(),
   syncCrawlSetting: vi.fn(),
-  createExcludedListing: vi.fn(),
-  createExcludedSeller: vi.fn(),
 }))
+vi.mock('@/features/product-monitoring/api/excludedListings', () => ({ createExcludedListing: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/excludedSellers', () => ({ createExcludedSeller: vi.fn() }))
 
 const setting: CrawlSetting = {
   id: 1,

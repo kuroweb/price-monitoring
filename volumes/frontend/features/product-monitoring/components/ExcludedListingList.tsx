@@ -7,7 +7,7 @@ import { notifications } from '@mantine/notifications'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
 
-import { destroyExcludedListing } from '@/features/product-monitoring/api/actions'
+import { destroyExcludedListing } from '@/features/product-monitoring/api/excludedListings'
 import type { DisplayedExcludedListing } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
 
