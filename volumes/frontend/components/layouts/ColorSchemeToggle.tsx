@@ -38,7 +38,6 @@ const subscribe = () => () => {}
 
 const ColorSchemeToggle = ({ iconOnly, ...props }: Props) => {
   const { colorScheme, setColorScheme } = useMantineColorScheme()
-  // Mantine の useMounted だと更新の優先度が下がり、通信中の server action が終わるまで選択中の表示が出ない
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
 
   return (
