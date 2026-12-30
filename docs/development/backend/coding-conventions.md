@@ -45,7 +45,7 @@ controller・job が service を呼び、service が model を読み書きする
 
 ## controller
 
-- パラメータは `params.permit`・`params.expect` で受け取る。
+- パラメータは `params.permit`・`params.expect` で受け取る。ただし、不正な型を 400 で拒む検索・絞り込みの条件は、`params` から直接読んでよい。`permit` は不正な型の値を黙って落とし、条件なしの 200 になるためである。
 - 応答は `render json:` に、model や service の結果を `as_json` で組み立てて渡す。jbuilder のビューは使わない。
 
 ## job

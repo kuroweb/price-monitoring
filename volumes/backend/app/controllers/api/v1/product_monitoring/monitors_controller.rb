@@ -73,7 +73,8 @@ module Api
             monitor: @monitor,
             sale_status: params[:sale_status].presence || "all",
             sort: params[:sort].presence || "newest",
-            page: params.fetch(:page, 1)
+            # 配列などの不正な値は permit が落として nil になり、MatchingCrawlResults が 400 にする
+            page: params.with_defaults(page: 1).permit(:page)[:page]
           )
           { crawl_results: result.listings.as_json, page: result.page, per_page: result.per_page,
             has_more: result.has_more }
