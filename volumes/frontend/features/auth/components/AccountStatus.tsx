@@ -1,15 +1,28 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 
 import { Button, Menu, Text } from '@mantine/core'
 
-import { logout } from '@/features/auth/api/actions'
 import { getCurrentUser } from '@/features/auth/api/currentUser'
+import { destroySession, getCsrfToken } from '@/features/auth/api/session'
 import type { CurrentUser } from '@/features/auth/api/types'
+
+const logout = async () => {
+  const token = await getCsrfToken()
+  if (!token.data) throw new Error('ログアウトできませんでした')
+
+  const response = await destroySession(token.data.csrfToken)
+  if (!response.data) throw new Error('ログアウトできませんでした')
+
+  // Provider のセッションも終了するため、BFF が返した Provider のログアウトへ移る
+  window.location.assign(response.data.logoutUrl)
+}
 
 const AccountStatus = () => {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>()
+  // transition の中の例外は app/error.tsx の画面に出る。form の action だと、メニューが閉じて form が消えた後の例外が出ない
+  const [, startTransition] = useTransition()
 
   useEffect(() => {
     getCurrentUser()
@@ -37,9 +50,7 @@ const AccountStatus = () => {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Item component='a' href='/mypage'>マイページ</Menu.Item>
-        <form action={logout}>
-          <Menu.Item type='submit'>ログアウト</Menu.Item>
-        </form>
+        <Menu.Item onClick={() => startTransition(logout)}>ログアウト</Menu.Item>
       </Menu.Dropdown>
     </Menu>
   )

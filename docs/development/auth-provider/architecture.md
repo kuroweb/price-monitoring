@@ -4,7 +4,7 @@
 
 ## 会員登録とログイン
 
-アプリのヘッダーの「ログイン・新規登録」から BFF の OIDC 認証を開始し、Provider のログイン画面で新規登録を選ぶ。名前・メールアドレス・パスワードは Provider が受け取り、登録後に認可を続行する。認可では、下の [同意画面](#同意画面) の規則で同意を求める。BFF は認証成功時に Provider の識別子に対応するユーザーを作成し、アプリのトップへ戻す。ログイン中はヘッダーの名前からマイページとログアウトを選べる。マイページには名前とメールアドレスを表示する。ログアウトは BFF のセッションを終了したあと、Provider の `/oauth/logout`（OIDC の RP-Initiated Logout）で Provider のセッションも終了し、トップへ戻す。Provider は自分が発行した ID トークンがあるときだけセッションを終了し、戻り先はそのクライアントの redirect URI と同じオリジンに限る。ログアウトは frontend のサーバーがクラスタ内の HTTP で BFF を呼ぶ。本番のセッション Cookie は `secure` で、HTTP の要求ではセッションが保存されないため、BFF は `assume_ssl` ですべての要求を HTTPS とみなす。パスワードは BFF や frontend に渡さない。BFF が Provider へ送る redirect URI と OmniAuth が組み立てるコールバック URL は、`OIDC_REDIRECT_URI` のオリジンから作り、偽装できるリクエストの Host・X-Forwarded-Host は使わない。
+アプリのヘッダーの「ログイン・新規登録」から BFF の OIDC 認証を開始し、Provider のログイン画面で新規登録を選ぶ。名前・メールアドレス・パスワードは Provider が受け取り、登録後に認可を続行する。認可では、下の [同意画面](#同意画面) の規則で同意を求める。BFF は認証成功時に Provider の識別子に対応するユーザーを作成し、アプリのトップへ戻す。ログイン中はヘッダーの名前からマイページとログアウトを選べる。マイページには名前とメールアドレスを表示する。ログアウトは BFF のセッションを終了したあと、Provider の `/oauth/logout`（OIDC の RP-Initiated Logout）で Provider のセッションも終了し、トップへ戻す。Provider は自分が発行した ID トークンがあるときだけセッションを終了し、戻り先はそのクライアントの redirect URI と同じオリジンに限る。ログアウトは、ブラウザが同じオリジンの `/auth/csrf_token` で CSRF トークンを取り、`/logout` を呼ぶ。本番の BFF は Ingress から HTTP で要求を受けるが、`assume_ssl` ですべての要求を HTTPS とみなすので、`secure` のセッション Cookie が保存され、CSRF の `Origin` の検査も通る。パスワードは BFF や frontend に渡さない。BFF が Provider へ送る redirect URI と OmniAuth が組み立てるコールバック URL は、`OIDC_REDIRECT_URI` のオリジンから作り、偽装できるリクエストの Host・X-Forwarded-Host は使わない。
 
 現状はメールアドレスの確認なしで登録でき、BFF の管理 API に会員ごとの権限分離はない。公開運用にはメール配送・確認と管理操作の認可方針を決める必要がある。
 
