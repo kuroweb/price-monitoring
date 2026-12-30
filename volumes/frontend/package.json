@@ -54,9 +54,6 @@
     "vitest": "5.1.2"
   },
   "overrides": {
-    "eslint-plugin-jsx-a11y-x@0.2.0": {
-      "minimatch": "11.0.9"
-    },
     "openapi-typescript": {
       "typescript": "$typescript"
     }
