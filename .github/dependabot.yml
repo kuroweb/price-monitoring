@@ -50,7 +50,10 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
-    directory: /
+    # `/` が見るのは .github/workflows とルートの action.yml だけなので、composite action の場所を足す。
+    directories:
+      - /
+      - /.github/actions/*
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
