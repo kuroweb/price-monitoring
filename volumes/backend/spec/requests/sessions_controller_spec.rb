@@ -64,8 +64,9 @@ RSpec.describe SessionsController, type: :request do
       end
 
       it "JSON を求められたら、ブラウザを移す先を返すこと" do
-        delete "/logout", headers: { "Accept" => "application/json" }
+        delete "/logout", headers: { "Accept" => "application/json", "X-CSRF-Token" => "token" }
 
+        assert_schema_conform(200)
         expect(response.parsed_body).to eq("logout_url" => provider_logout_url)
       end
     end
@@ -158,6 +159,13 @@ RSpec.describe SessionsController, type: :request do
         expect(stub_revoke).not_to have_been_requested
         expect(response).to redirect_to("/")
       end
+
+      it "JSON を求められたら、アプリのトップを移す先として返すこと" do
+        delete "/logout", headers: { "Accept" => "application/json", "X-CSRF-Token" => "token" }
+
+        assert_schema_conform(200)
+        expect(response.parsed_body).to eq("logout_url" => "/")
+      end
     end
   end
 
@@ -177,6 +185,7 @@ RSpec.describe SessionsController, type: :request do
 
     it "同じセッションのトークンでログアウトできること" do
       get "/auth/csrf_token"
+      assert_schema_conform(200)
       token = response.parsed_body.fetch("csrf_token")
       expect(response.headers["Cache-Control"]).to include("no-store")
       delete "/logout", headers: { "X-CSRF-Token" => token }

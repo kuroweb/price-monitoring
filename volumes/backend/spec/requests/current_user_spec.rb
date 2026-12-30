@@ -7,7 +7,7 @@ RSpec.describe "ログイン中のユーザー", type: :request do
     it "名前とメールアドレスを返すこと" do
       get "/api/v1/current_user"
 
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       expect(response.parsed_body).to eq("current_user" => { "name" => "会員", "email" => "member@example.com" })
     end
   end
@@ -16,7 +16,7 @@ RSpec.describe "ログイン中のユーザー", type: :request do
     it "ユーザーを返さないこと" do
       get "/api/v1/current_user"
 
-      expect(response).to have_http_status(:ok)
+      assert_schema_conform(200)
       expect(response.parsed_body).to eq("current_user" => nil)
     end
   end

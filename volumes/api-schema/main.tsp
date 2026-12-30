@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./common.tsp";
+import "./auth.tsp";
 import "./backmarket-monitoring.tsp";
 import "./product-monitoring.tsp";
 
