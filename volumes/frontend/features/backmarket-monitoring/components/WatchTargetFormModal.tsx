@@ -81,8 +81,11 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
         })
         close()
       } else {
+        // 利用者に見せる理由の文が付くのは 400 だけで、503 などには英語の定型文が付く
+        const reason = res.status === 400 ? res.error?.message : undefined
         setError(
-          mode === 'create' ? '収集設定の追加に失敗しました' : '収集設定の更新に失敗しました',
+          reason ??
+            (mode === 'create' ? '収集設定の追加に失敗しました' : '収集設定の更新に失敗しました'),
         )
       }
       router.refresh()
