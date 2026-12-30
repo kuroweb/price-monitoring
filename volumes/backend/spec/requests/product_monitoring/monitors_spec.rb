@@ -265,11 +265,18 @@ RSpec.describe "モニター", type: :request do
                                                                                               "yahoo_auction")
     end
 
-    it "期間の日付が不正なとき 400 を返すこと" do
-      monitor = create(:product_monitoring_monitor)
-      get "/api/v1/product_monitoring/monitors/#{monitor.id}/transactions",
-          params: { start_date: "invalid", end_date: "2026-11-01" }
-      assert_response_schema_confirm(400)
+    it "期間の日付が無いか不正なとき、直し方の文言を付けて 400 を返すこと" do
+      url = "/api/v1/product_monitoring/monitors/#{create(:product_monitoring_monitor).id}/transactions"
+      valid = { start_date: "2026-11-01", end_date: "2026-11-01" }
+      invalid_values = [nil, "", "invalid", "mon", "2026-02-30", "2026-11-01" * 20, ["2026-11-01"]]
+
+      { start_date: "開始日", end_date: "終了日" }.each do |key, label|
+        invalid_values.each do |value|
+          get url, params: value.nil? ? valid.except(key) : valid.merge(key => value)
+          assert_response_schema_confirm(400)
+          expect(response.parsed_body.dig("error", "message")).to eq("#{label}は YYYY-MM-DD の形式で指定してください")
+        end
+      end
     end
 
     it "取引の期間は365日以内で開始日以前に終了しないこと" do
