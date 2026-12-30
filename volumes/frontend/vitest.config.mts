@@ -17,7 +17,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['features/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}', 'lib/**/*.{ts,tsx}'],
-      exclude: ['**/*.test.{ts,tsx}', '**/index.ts', 'lib/api/models/**', '**/types.ts'],
+      exclude: ['**/*.test.{ts,tsx}', '**/types.ts'],
     },
   },
 })
