@@ -140,23 +140,49 @@ describe('WatchTargetFormModal', () => {
     expect(refresh).toHaveBeenCalledOnce()
   })
 
-  it('保存失敗では入力を保持し、モーダルを閉じずにモーダル内でエラーを示すこと', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    vi.mocked(updateWatchTarget).mockResolvedValue({
-      data: null,
-      status: 422,
-      error: { code: 422, message: 'invalid', details: [] },
+  describe.each([
+    { mode: 'create', save: createWatchTarget, submit: '登録', failed: '収集設定の追加に失敗しました' },
+    { mode: 'edit', save: updateWatchTarget, submit: '更新', failed: '収集設定の更新に失敗しました' },
+  ] as const)('$submit の失敗', ({ mode, save, submit, failed }) => {
+    it.each([
+      {
+        name: '400 なら、BFF が返した理由の文',
+        response: { status: 400, message: '名前は1〜255文字で入力してください' },
+        expected: '名前は1〜255文字で入力してください',
+      },
+      {
+        name: '503 なら、応答の文でなく、失敗したこと',
+        response: { status: 503, message: 'Internal Server Error.' },
+        expected: failed,
+      },
+    ])('$name をモーダル内に示し、入力を保持すること', async ({ response, expected }) => {
+      const user = userEvent.setup()
+      const onClose = vi.fn()
+      vi.mocked(save).mockResolvedValue({
+        data: null,
+        status: response.status,
+        error: { code: response.status, message: response.message, details: [] },
+      })
+      render(<WatchTargetFormModal isOpen mode={mode} target={target} onClose={onClose} />)
+
+      await user.click(screen.getByRole('button', { name: submit }))
+
+      expect((await screen.findByRole('alert')).textContent).toBe(expected)
+      expect(showNotification).not.toHaveBeenCalled()
+      expect(onClose).not.toHaveBeenCalled()
+      expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()
+      expect(refresh).toHaveBeenCalledOnce()
     })
-    render(<WatchTargetFormModal isOpen mode='edit' target={target} onClose={onClose} />)
 
-    await user.click(screen.getByRole('button', { name: '更新' }))
+    it('API に接続できなければ、通信に失敗したことを示すこと', async () => {
+      const user = userEvent.setup()
+      vi.mocked(save).mockRejectedValue(new Error('offline'))
+      render(<WatchTargetFormModal isOpen mode={mode} target={target} onClose={vi.fn()} />)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('収集設定の更新に失敗しました')
-    expect(showNotification).not.toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
-    expect(screen.getByDisplayValue('MacBook')).toBeInTheDocument()
-    expect(refresh).toHaveBeenCalledOnce()
+      await user.click(screen.getByRole('button', { name: submit }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('通信に失敗しました。時間をおいて再試行してください。')
+    })
   })
 
   it('閉じる操作では保存せずにモーダルを閉じること', async () => {

@@ -2,6 +2,8 @@ module Api
   module V1
     module BackmarketMonitoring
       class WatchTargetsController < Api::ApplicationController
+        rescue_from ArgumentError, with: :invalid_watch_target
+
         before_action :set_watch_target, only: %i[update destroy]
 
         def index
@@ -9,12 +11,14 @@ module Api
         end
 
         def create
-          watch_target = ::BackmarketMonitoring::WatchTarget.create!(watch_target_params)
+          watch_target = ::BackmarketMonitoring::WatchTarget::Writer.call(
+            watch_target: ::BackmarketMonitoring::WatchTarget.new, params: watch_target_params
+          )
           render json: watch_target.as_json, status: :ok
         end
 
         def update
-          @watch_target.update!(watch_target_params)
+          ::BackmarketMonitoring::WatchTarget::Writer.call(watch_target: @watch_target, params: watch_target_params)
           render json: @watch_target.as_json, status: :ok
         end
 
@@ -31,6 +35,10 @@ module Api
 
         def set_watch_target
           @watch_target = ::BackmarketMonitoring::WatchTarget.find(params.expect(:id))
+        end
+
+        def invalid_watch_target(error)
+          render json: build_error_json(400, error.message, []), status: :bad_request
         end
       end
     end
