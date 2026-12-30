@@ -5,9 +5,7 @@ import WatchTargetsTable from '@/features/backmarket-monitoring/components/Watch
 import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
-vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
-  getWatchResults: vi.fn(),
-  getWatchTargets: vi.fn(),
+vi.mock('@/features/backmarket-monitoring/api/watchTargets', () => ({
   createWatchTarget: vi.fn(),
   updateWatchTarget: vi.fn(),
   destroyWatchTarget: vi.fn(),
