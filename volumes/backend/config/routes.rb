@@ -42,6 +42,6 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   # OIDC test page
   get "/auth/test", to: "home#index"
 
-  # TODO: ProductionでBasic認証をかける
+  # アプリ側の認証は無い。外からの接続は Cloudflare Access が守り、LAN と Tailscale の中からは認証なしで開ける
   mount Sidekiq::Web, at: "/sidekiq"
 end
