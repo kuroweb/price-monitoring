@@ -80,6 +80,43 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | 404 | 対象が無い | **application/json**: [Common.ErrorResponse](#commonerrorresponse-schema)<br> |
 
 ---
+## Auth
+
+### [GET] /api/v1/current_user
+セッションの Cookie から、ログイン中のユーザーを返す
+
+#### Responses
+
+| Code | Description | Schema |
+| ---- | ----------- | ------ |
+| 200 | The request has succeeded. | **application/json**: [Auth.CurrentUserResponse](#authcurrentuserresponse-schema)<br> |
+
+### [GET] /auth/csrf_token
+セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする
+
+#### Responses
+
+| Code | Description | Schema |
+| ---- | ----------- | ------ |
+| 200 | The request has succeeded. | **application/json**: [Auth.CsrfTokenResponse](#authcsrftokenresponse-schema)<br> |
+
+### [DELETE] /logout
+BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする
+
+#### Parameters
+
+| Name | Located in | Description | Required | Schema |
+| ---- | ---------- | ----------- | -------- | ------ |
+| X-CSRF-Token | header | `/auth/csrf_token` で取った CSRF トークン | Yes | string |
+
+#### Responses
+
+| Code | Description | Schema |
+| ---- | ----------- | ------ |
+| 200 | The request has succeeded. | **application/json**: [Auth.LogoutResponse](#authlogoutresponse-schema)<br> |
+| 422 | CSRF トークンが無いか、セッションに合わない。本文は Rails の既定のエラー応答で、形を決めていない |  |
+
+---
 ## ProductMonitoring
 
 ### [GET] /api/v1/product_monitoring/crawl_results
@@ -457,6 +494,39 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 
 ---
 ### Schemas
+
+#### Auth.CsrfTokenResponse Schema
+
+CSRF トークンのレスポンス
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| csrf_token | string | CSRF トークン。発行したセッションでだけ使える | Yes |
+
+#### Auth.CurrentUser Schema
+
+ログイン中のユーザー
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| name | string | 名前 | Yes |
+| email | string | メールアドレス | Yes |
+
+#### Auth.CurrentUserResponse Schema
+
+ログイン状態
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| current_user | [Auth.CurrentUser](#authcurrentuser-schema) or null | ログイン中のユーザー。ログインしていないときは null | Yes |
+
+#### Auth.LogoutResponse Schema
+
+ログアウトのレスポンス
+
+| Name | Type | Description | Required |
+| ---- | ---- | ----------- | -------- |
+| logout_url | string | ログアウトの後にブラウザを移す先。Provider のセッションも終了する URL で、ID トークンの無いセッションでは `/` | Yes |
 
 #### BackmarketMonitoring.CreateWatchTargetRequest Schema
 

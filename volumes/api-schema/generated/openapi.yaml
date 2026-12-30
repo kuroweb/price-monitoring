@@ -4,6 +4,7 @@ info:
   description: BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列。
   version: 0.0.0
 tags:
+  - name: Auth
   - name: BackmarketMonitoring
   - name: ProductMonitoring
 paths:
@@ -125,6 +126,20 @@ paths:
                 $ref: '#/components/schemas/Common.ErrorResponse'
       tags:
         - BackmarketMonitoring
+  /api/v1/current_user:
+    get:
+      operationId: CurrentUsers_read
+      description: セッションの Cookie から、ログイン中のユーザーを返す
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth.CurrentUserResponse'
+      tags:
+        - Auth
   /api/v1/product_monitoring/crawl_results:
     get:
       operationId: CrawlResults_list
@@ -790,8 +805,91 @@ paths:
                 $ref: '#/components/schemas/Common.ErrorResponse'
       tags:
         - ProductMonitoring
+  /auth/csrf_token:
+    get:
+      operationId: Sessions_csrfToken
+      description: セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth.CsrfTokenResponse'
+      tags:
+        - Auth
+  /logout:
+    delete:
+      operationId: Sessions_delete
+      description: 'BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする'
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          description: '`/auth/csrf_token` で取った CSRF トークン'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Auth.LogoutResponse'
+        '422':
+          description: CSRF トークンが無いか、セッションに合わない。本文は Rails の既定のエラー応答で、形を決めていない
+      tags:
+        - Auth
 components:
   schemas:
+    Auth.CsrfTokenResponse:
+      type: object
+      required:
+        - csrf_token
+      properties:
+        csrf_token:
+          type: string
+          description: CSRF トークン。発行したセッションでだけ使える
+      description: CSRF トークンのレスポンス
+      additionalProperties: false
+    Auth.CurrentUser:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          description: 名前
+        email:
+          type: string
+          description: メールアドレス
+      description: ログイン中のユーザー
+      additionalProperties: false
+    Auth.CurrentUserResponse:
+      type: object
+      required:
+        - current_user
+      properties:
+        current_user:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/Auth.CurrentUser'
+          nullable: true
+          description: ログイン中のユーザー。ログインしていないときは null
+      description: ログイン状態
+      additionalProperties: false
+    Auth.LogoutResponse:
+      type: object
+      required:
+        - logout_url
+      properties:
+        logout_url:
+          type: string
+          description: ログアウトの後にブラウザを移す先。Provider のセッションも終了する URL で、ID トークンの無いセッションでは `/`
+      description: ログアウトのレスポンス
+      additionalProperties: false
     BackmarketMonitoring.CreateWatchTargetRequest:
       type: object
       required:

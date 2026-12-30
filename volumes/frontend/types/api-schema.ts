@@ -57,6 +57,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/current_user': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description セッションの Cookie から、ログイン中のユーザーを返す */
+    get: operations['CurrentUsers_read']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/product_monitoring/crawl_results': {
     parameters: {
       query?: never
@@ -353,10 +370,66 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/auth/csrf_token': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする */
+    get: operations['Sessions_csrfToken']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/logout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする */
+    delete: operations['Sessions_delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** @description CSRF トークンのレスポンス */
+    'Auth.CsrfTokenResponse': {
+      /** @description CSRF トークン。発行したセッションでだけ使える */
+      csrf_token: string
+    }
+    /** @description ログイン中のユーザー */
+    'Auth.CurrentUser': {
+      /** @description 名前 */
+      name: string
+      /** @description メールアドレス */
+      email: string
+    }
+    /** @description ログイン状態 */
+    'Auth.CurrentUserResponse': {
+      /** @description ログイン中のユーザー。ログインしていないときは null */
+      current_user: components['schemas']['Auth.CurrentUser'] | null
+    }
+    /** @description ログアウトのレスポンス */
+    'Auth.LogoutResponse': {
+      /** @description ログアウトの後にブラウザを移す先。Provider のセッションも終了する URL で、ID トークンの無いセッションでは `/` */
+      logout_url: string
+    }
     /** @description 収集設定の登録内容 */
     'BackmarketMonitoring.CreateWatchTargetRequest': {
       /** @description 名前。空白だけは不可 */
@@ -1188,6 +1261,26 @@ export interface operations {
       }
     }
   }
+  CurrentUsers_read: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Auth.CurrentUserResponse']
+        }
+      }
+    }
+  }
   CrawlResults_list: {
     parameters: {
       query?: {
@@ -1981,6 +2074,56 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Common.ErrorResponse']
         }
+      }
+    }
+  }
+  Sessions_csrfToken: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Auth.CsrfTokenResponse']
+        }
+      }
+    }
+  }
+  Sessions_delete: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description `/auth/csrf_token` で取った CSRF トークン */
+        'X-CSRF-Token': string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Auth.LogoutResponse']
+        }
+      }
+      /** @description CSRF トークンが無いか、セッションに合わない。本文は Rails の既定のエラー応答で、形を決めていない */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

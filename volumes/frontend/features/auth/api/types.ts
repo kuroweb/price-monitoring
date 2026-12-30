@@ -1,16 +1,9 @@
-export type CurrentUser = {
-  name: string
-  email: string
-}
+import type { ApiSchema } from '@/lib/api-schema'
 
-export type CurrentUserResponse = {
-  currentUser: CurrentUser | null
-}
+export type CurrentUser = ApiSchema<'Auth.CurrentUser'>
 
-export type CsrfTokenResponse = {
-  csrfToken: string
-}
+export type CurrentUserResponse = ApiSchema<'Auth.CurrentUserResponse'>
 
-export type LogoutResponse = {
-  logoutUrl: string
-}
+export type CsrfTokenResponse = ApiSchema<'Auth.CsrfTokenResponse'>
+
+export type LogoutResponse = ApiSchema<'Auth.LogoutResponse'>
