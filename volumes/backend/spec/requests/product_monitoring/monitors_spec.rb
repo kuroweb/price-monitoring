@@ -26,6 +26,31 @@ RSpec.describe "モニター", type: :request do
     assert_schema_conform(404)
   end
 
+  {
+    "語句は各255文字以内、50件まで指定できます" => [
+      { required_keywords: "phone" }, { required_keywords: { a: "phone" } }, { required_keywords: 1 },
+      { required_keywords: nil }, { required_keywords: ["phone", { a: 1 }] }, { negative_keywords: "case" }
+    ],
+    "価格は0以上の整数で入力してください" => [{ min_price: [100] }, { max_price: { a: 100 } }]
+  }.each do |message, conditions|
+    conditions.each do |condition|
+      it "条件の型が不正な #{condition} の登録と更新は 400 を返し、保存しないこと" do
+        monitor = create(:product_monitoring_monitor, **settings, min_price: 100)
+        invalid = settings.merge(name: "changed", **condition)
+
+        expect { post "/api/v1/product_monitoring/monitors", params: invalid, as: :json }
+          .not_to change(ProductMonitoring::Monitor, :count)
+        assert_response_schema_confirm(400)
+        expect(response.parsed_body.dig("error", "message")).to eq(message)
+
+        expect { put "/api/v1/product_monitoring/monitors/#{monitor.id}", params: invalid, as: :json }
+          .not_to(change { monitor.reload.attributes })
+        assert_response_schema_confirm(400)
+        expect(response.parsed_body.dig("error", "message")).to eq(message)
+      end
+    end
+  end
+
   it "空白だけの id は、どの API でも 404 を返すこと" do
     path = "/api/v1/product_monitoring/monitors/%20"
     [

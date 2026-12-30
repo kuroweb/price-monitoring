@@ -92,6 +92,31 @@ RSpec.describe "商品クロール設定", type: :request do
     expect(crawl_setting.reload.name).to eq("phone")
   end
 
+  {
+    "語句は各255文字以内、50件まで指定できます" => [
+      { required_keywords: "phone" }, { required_keywords: { a: "phone" } }, { required_keywords: 1 },
+      { required_keywords: nil }, { required_keywords: ["phone", { a: 1 }] }, { negative_keywords: "case" }
+    ],
+    "価格は0以上の整数で入力してください" => [{ min_price: [100] }, { max_price: { a: 100 } }]
+  }.each do |message, conditions|
+    conditions.each do |condition|
+      it "条件の型が不正な #{condition} の登録と更新は 400 を返し、保存しないこと" do
+        crawl_setting = create(:product_monitoring_crawl_setting, **params, max_price: 900)
+        invalid = params.merge(name: "changed", **condition)
+
+        expect { post "/api/v1/product_monitoring/crawl_settings", params: invalid, as: :json }
+          .not_to change(ProductMonitoring::CrawlSetting, :count)
+        assert_response_schema_confirm(400)
+        expect(response.parsed_body.dig("error", "message")).to eq(message)
+
+        expect { put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}", params: invalid, as: :json }
+          .not_to(change { crawl_setting.reload.attributes })
+        assert_response_schema_confirm(400)
+        expect(response.parsed_body.dig("error", "message")).to eq(message)
+      end
+    end
+  end
+
   it "設定の登録時に iosys のグループ検索を拒否すること" do
     expect do
       post "/api/v1/product_monitoring/crawl_settings",
