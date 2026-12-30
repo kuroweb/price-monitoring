@@ -12,7 +12,7 @@ module ProductMonitoring
           end
 
           def self.validate(uri)
-            raise ArgumentError, "URL query is required" if uri.query.to_s.empty?
+            raise ArgumentError, "トレファクの検索結果URLには、検索条件（? より後）を含めてください" if uri.query.to_s.empty?
           end
         end
       end

@@ -40,26 +40,39 @@ RSpec.describe ProductMonitoring::Crawling::UrlRouter do
     it "出品中と落札相場の両方のオークション検索を振り分け、クエリのない検索は拒否すること" do
       %w[search/search closedsearch/closedsearch].each do |path|
         expect(route("https://auctions.yahoo.co.jp/#{path}?p=ipad")).to eq(crawling::YahooAuction)
-        expect { route("https://auctions.yahoo.co.jp/#{path}") }.to raise_error(ArgumentError)
+        expect { route("https://auctions.yahoo.co.jp/#{path}") }
+          .to raise_error(ArgumentError, "ヤフオクの検索結果URLには、検索条件（? より後）を含めてください")
       end
     end
 
     it "クエリのない Yahoo!フリマの検索パスを受け入れ、不正なパスを拒否すること" do
       expect(route("https://paypayfleamarket.yahoo.co.jp/search/iPad%20Pro"))
         .to eq(crawling::YahooFleamarket)
-      ["/search/", "/search/a/b", "/search/a%2Fb"].each do |path|
-        expect do
-          route("https://paypayfleamarket.yahoo.co.jp#{path}")
-        end.to raise_error(ArgumentError)
+      {
+        "/search/" => "検索結果URLには、サイトの検索結果ページのURLを指定してください",
+        "/search/a/b" => "検索結果URLには、サイトの検索結果ページのURLを指定してください",
+        "/search/a%2Fb" => "Yahoo!フリマの検索ワードには / と制御文字を使用できません",
+        "/search/%FF" => "Yahoo!フリマの検索ワードは UTF-8 でエンコードしてください"
+      }.each do |path, message|
+        expect { route("https://paypayfleamarket.yahoo.co.jp#{path}") }.to raise_error(ArgumentError, message)
       end
     end
 
     it "検索ワードのない検索を拒否すること" do
-      ["https://jp.mercari.com/search", "https://iosys.co.jp/items", "https://ec.treasure-f.com/search",
-       "https://www.janpara.co.jp/sale/search/result/?KEYWORDS=+",
-       "https://www.janpara.co.jp/sale/search/result/"].each do |url|
-        expect { route(url) }.to raise_error(ArgumentError)
+      {
+        "https://jp.mercari.com/search" => "メルカリの検索結果URLには、検索条件（? より後）を含めてください",
+        "https://iosys.co.jp/items" => "イオシスの検索結果URLには、検索条件（? より後）を含めてください",
+        "https://ec.treasure-f.com/search" => "トレファクの検索結果URLには、検索条件（? より後）を含めてください",
+        "https://www.janpara.co.jp/sale/search/result/?KEYWORDS=+" => "じゃんぱらの検索結果URLには、検索ワード（KEYWORDS）を含めてください",
+        "https://www.janpara.co.jp/sale/search/result/" => "じゃんぱらの検索結果URLには、検索ワード（KEYWORDS）を含めてください"
+      }.each do |url, message|
+        expect { route(url) }.to raise_error(ArgumentError, message)
       end
+    end
+
+    it "検索ワードから作った URL が長すぎるとき、検索ワードを短くするよう求めること" do
+      expect { urls_by_site(search_keyword: "あ" * 255, platforms: ["mercari"]) }
+        .to raise_error(ArgumentError, "検索ワードが長すぎます。短くしてください")
     end
 
     it "エンコード済みや重複パラメータを含む iosys のグループ検索を拒否すること" do
@@ -69,14 +82,26 @@ RSpec.describe ProductMonitoring::Crawling::UrlRouter do
       end
     end
 
-    ["http://jp.mercari.com/search?q=x", "https://jp.mercari.com.evil/search?q=x",
-     "https://user@jp.mercari.com/search?q=x", "https://jp.mercari.com:444/search?q=x",
-     "https://jp.mercari.com/item/abc", "https://127.0.0.1/search?q=x",
-     "https://janpara.co.jp/sale/search/result/?KEYWORDS=x",
-     "https://www.janpara.co.jp/sale/search/detail/?KEYWORDS=x",
-     "https://ec.treasure-f.com/item/1?x=1"].each do |url|
-      it "対応しない URL #{url} を拒否すること" do
-        expect { route(url) }.to raise_error(ArgumentError)
+    {
+      "検索結果URLのサイトには対応していません" => [
+        "https://jp.mercari.com.evil/search?q=x", "https://127.0.0.1/search?q=x",
+        "https://janpara.co.jp/sale/search/result/?KEYWORDS=x"
+      ],
+      "検索結果URLには、サイトの検索結果ページのURLを指定してください" => [
+        "https://jp.mercari.com/item/abc", "https://www.janpara.co.jp/sale/search/detail/?KEYWORDS=x",
+        "https://ec.treasure-f.com/item/1?x=1"
+      ],
+      "検索結果URLは https:// で始め、ユーザー名とポート番号を含めないでください" => [
+        "http://jp.mercari.com/search?q=x", "https://user@jp.mercari.com/search?q=x",
+        "https://jp.mercari.com:444/search?q=x"
+      ],
+      "検索結果URLに空白と制御文字は使用できません" => ["https://jp.mercari.com/search?q=a b"],
+      "検索結果URLの形式が正しくありません" => ["https://jp.mercari.com/search?q=%zz", "https://jp.mercari.com/search?q=日本語"]
+    }.each do |message, urls|
+      urls.each do |url|
+        it "対応しない URL #{url} を、理由の文言を付けて拒否すること" do
+          expect { route(url) }.to raise_error(ArgumentError, message)
+        end
       end
     end
   end

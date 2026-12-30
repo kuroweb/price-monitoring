@@ -13,7 +13,9 @@ module ProductMonitoring
 
           def self.validate(uri)
             keywords = URI.decode_www_form(uri.query.to_s).filter_map { |key, value| value if key == "KEYWORDS" }
-            raise ArgumentError, "KEYWORDS is required" unless keywords.any? { |value| value.strip.present? }
+            return if keywords.any? { |value| value.strip.present? }
+
+            raise ArgumentError, "じゃんぱらの検索結果URLには、検索ワード（KEYWORDS）を含めてください"
           end
         end
       end
