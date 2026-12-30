@@ -29,6 +29,7 @@ AI 駆動開発の実験もしていて、いまは AI-DLC（方法論と aidlc-
 
 - Datadog
 - BugSnag
+- VictoriaLogs
 
 ## インフラ構成
 

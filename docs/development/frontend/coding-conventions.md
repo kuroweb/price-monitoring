@@ -24,7 +24,7 @@ flowchart LR
   api --> common
 ```
 
-page はサーバーから、component と hook はブラウザから、同じ api の関数を呼ぶ。HTTP を呼ぶのは api だけである。server action を使わない形へ移している途中なので、残っている server action は [移行中の server action](#移行中の-server-action) に従う。共通部品からはほかのレイヤーを呼ばない。
+page はサーバーから、component と hook はブラウザから、同じ api の関数を呼ぶ。HTTP を呼ぶのは api だけである。共通部品からはほかのレイヤーを呼ばない。
 
 ## 置き場所と名前
 
@@ -44,21 +44,13 @@ page はサーバーから、component と hook はブラウザから、同じ a
 ## API の呼び出し
 
 - HTTP は、`api/` のリソースごとのファイルで、`lib/http-client.ts` の `http` を使って呼ぶ。`http` は、サーバーでは `NEXT_PRIVATE_API_URL` に、ブラウザではページと同じ origin に送る。
-- component・hook からは、リソースごとのファイルの関数を直接呼ぶ。`lib/http-client.ts` は直接呼ばない。
+- page・component・hook からは、リソースごとのファイルの関数を、server action を挟まずに直接呼ぶ。`lib/http-client.ts` は直接呼ばない。
 - 最初の表示に使うデータは、page がサーバーで取得する。ブラウザから取得するのは、画面を開いた後に条件やログイン状態で変わるものにする。
 - Cookie が要る API の関数は、Cookie を省略できる引数で受ける。ブラウザは Cookie を自動で送るので、サーバーから呼ぶときだけ渡す。例は `features/auth/api/currentUser.ts` である。
 - `http` は、API がエラーを返したときは `error` に入れて返し、API に接続できないとき（nginx / Ingress が BFF に届かず 502〜504 を返したときも含む）は例外を投げる。component・hook では両方を扱う。
 - ブラウザから更新した後は、`router.refresh()` で画面を取り直す。「戻る」で表示する、訪問済みの画面も取り直される。取り直しの途中でアドレスのクエリを書き換えると Next.js がページ全体を読み込み直すので、書き換える画面では、それが終わってから呼ぶ。例は `CrawlResultSearch.tsx` である。
 - request・response の型は、`features/<機能>/api/types.ts` で、OpenAPI から生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
 - クエリパラメータの型は、`ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。
-
-### 移行中の server action
-
-`api/actions.ts` の server action は、ブラウザから API を直接呼ぶ形へ順に移し、最後に消す。それまでは次のとおりにする。
-
-- 新しい呼び出しは、上の決まりのとおり直接呼ぶ。`actions.ts` に関数を足さない。
-- 残っているのは、page の取得だけである。移すまで `actions.ts` の server action を使う。
-- 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action を同じ変更で消す。
 
 ## エラー表示
 

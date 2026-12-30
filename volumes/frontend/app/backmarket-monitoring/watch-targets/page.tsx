@@ -2,7 +2,7 @@ import { Box, Card, Group, Stack, Title } from '@mantine/core'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
-import { getWatchTargets } from '@/features/backmarket-monitoring/api/actions'
+import { getWatchTargets } from '@/features/backmarket-monitoring/api/watchTargets'
 import WatchTargetAddButton from '@/features/backmarket-monitoring/components/WatchTargetAddButton'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
 import { backmarketMonitoringTabs } from '@/features/backmarket-monitoring/lib/tabs'

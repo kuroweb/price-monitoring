@@ -62,6 +62,5 @@ docker compose exec auth-provider bin/rails runner 'puts Doorkeeper::Application
 
 - batch は `docker compose logs --tail=100 backend-batch-1 backend-batch-2 backend-batch-3` で確認する。3プロセスとも起動エラーがなく、Sidekiq が `Starting processing` まで出ていることを確認する。Compose の設定を見ただけでは、この確認を終えたことにしない。
 - 商品一覧が表示されれば、Next.js サーバーから BFF への接続は通っている。ブラウザの開発者ツールの Network で、画面からの `/api` がページと同じ origin（worktree ではポート付き）になっていることを確認する。
-- CORS を変更した場合は、development と production / integration の許可を分けて確認する。
 
 `just prepare` や API の成功だけでは、OIDC・Cookie 分離・HMR を確認したことにはならない。PR 本文に、確認した環境と未確認の項目を書く。

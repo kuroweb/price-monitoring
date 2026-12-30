@@ -26,7 +26,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 | 各アプリの `db/schema.rb` / `Gemfile.lock`、`docs/development/database/schema/` の生成したスキーマ、`containers/tbls/**` | DB ごとに schema.rb を空の DB に流し込み、[スキーマの照合](../documentation/quality-gates.md#スキーマの照合)（`tbls lint` と `tbls diff`）を実行 |
 | `docker-compose.yml` / `.github/workflows/ci-pr.yml` | 上記すべての検証を実行 |
 | `.github/actions/dev-image-cache/**` | backend と Provider の検証と、スキーマの照合を実行 |
-| `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | TypeSpec の出力以外の検証を実行 |
+| `.github/workflows/cicd-integration.yml` / `.github/workflows/cicd-production.yml` | frontend・backend・Provider の検証を実行 |
 
 frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
