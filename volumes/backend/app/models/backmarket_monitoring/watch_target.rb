@@ -14,8 +14,8 @@ module BackmarketMonitoring
     before_validation :normalize_seller_url, :normalize_models
     before_save :reset_merchant_id, if: -> { seller_url_changed? && !merchant_id_changed? }
 
-    validates :name, presence: true
-    validates :seller_url, format: { with: SELLER_URL_FORMAT }
+    validates :name, presence: true, length: { maximum: 255 }
+    validates :seller_url, format: { with: SELLER_URL_FORMAT }, length: { maximum: 255 }
     validates :models, presence: true, length: { maximum: MAX_MODELS }
     validates :crawl_interval_minutes, inclusion: { in: CRAWL_INTERVAL_MINUTES }
     validate :validate_model_names

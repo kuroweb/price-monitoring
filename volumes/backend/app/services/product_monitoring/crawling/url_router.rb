@@ -33,27 +33,28 @@ module ProductMonitoring
         uri = URI.parse(url)
         validate_uri(uri)
         platform = PLATFORMS.find { |candidate| uri.host&.downcase == candidate::ListPage::SearchUrl::HOST }
-        raise ArgumentError, "URL host is unsupported" unless platform
+        raise ArgumentError, "検索結果URLのサイトには対応していません" unless platform
 
         search_url = platform::ListPage::SearchUrl
-        raise ArgumentError, "URL path is unsupported" unless uri.path.match?(search_url::PATH)
+        raise ArgumentError, "検索結果URLには、サイトの検索結果ページのURLを指定してください" unless uri.path.match?(search_url::PATH)
 
         search_url.validate(uri)
         platform
       rescue URI::InvalidURIError
-        raise ArgumentError, "URL is malformed"
+        raise ArgumentError, "検索結果URLの形式が正しくありません"
       end
 
       def validate_url(url)
-        return if url.is_a?(String) && url.bytesize <= 2048 && !url.match?(/[\x00-\x20\x7f]/)
-
-        raise ArgumentError, "URL must be an HTTPS search URL"
+        raise ArgumentError, "検索結果URLの形式が正しくありません" unless url.is_a?(String)
+        # 検索結果URLの長さは Writer が先に確かめるので、ここで超えるのは検索ワードから作ったURL
+        raise ArgumentError, "検索ワードが長すぎます。短くしてください" if url.bytesize > 2048
+        raise ArgumentError, "検索結果URLに空白と制御文字は使用できません" if url.match?(/[\x00-\x20\x7f]/)
       end
 
       def validate_uri(uri)
         return if uri.is_a?(URI::HTTPS) && uri.userinfo.nil? && (uri.port.nil? || uri.port == 443)
 
-        raise ArgumentError, "URL must use HTTPS without credentials or a custom port"
+        raise ArgumentError, "検索結果URLは https:// で始め、ユーザー名とポート番号を含めないでください"
       end
     end
   end

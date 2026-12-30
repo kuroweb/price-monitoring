@@ -465,7 +465,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | name | string | 名前。空白だけは不可 | Yes |
-| seller_url | string | 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない | Yes |
+| seller_url | string | 出品者ページの URL（`https://www.backmarket.co.jp/ja-jp/s/<出品者>/<UUID>`）。`?` と `#` 以降は保存しない。保存する部分は255文字以内 | Yes |
 | models | [ string ] | モデル。各100文字以内、`"` と `\\` は不可。小文字にし、重複を除いて保存する | Yes |
 | enabled | boolean, <br>**Default:** true | 取得を定期実行するか | No |
 | crawl_interval_minutes | integer, <br>**Default:** 60 | 取得間隔（分）。10・20・30・40・50・60・120・180・240・360・480・720・1440 のいずれか | No |
@@ -477,7 +477,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | name | string | 名前。空白だけは不可 | No |
-| seller_url | string | 出品者ページの URL。登録と同じ形式 | No |
+| seller_url | string | 出品者ページの URL。登録と同じ制約 | No |
 | models | [ string ] | モデル。登録と同じ制約 | No |
 | enabled | boolean | 取得を定期実行するか | No |
 | crawl_interval_minutes | integer | 取得間隔（分）。登録と同じ選択肢 | No |

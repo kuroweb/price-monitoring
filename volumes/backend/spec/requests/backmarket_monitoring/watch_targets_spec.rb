@@ -30,6 +30,20 @@ RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
     expect(BackmarketMonitoring::WatchTarget.pluck(:id)).to eq([later.id])
   end
 
+  it "名前か出品者ページの URL が255文字を超える登録と更新は 400 を返すこと" do
+    long_url = seller_url.sub("likewize-japan-k-k", "s" * 200)
+    [{ name: "a" * 256, seller_url: }, { name: "x", seller_url: long_url }].each do |params|
+      post path, params: params.merge(models: ["mac"]), as: :json
+      assert_response_schema_confirm(400)
+    end
+
+    watch_target = create(:backmarket_monitoring_watch_target)
+    [{ name: "a" * 256 }, { seller_url: long_url }].each do |params|
+      put "#{path}/#{watch_target.id}", params:, as: :json
+      assert_response_schema_confirm(400)
+    end
+  end
+
   it "出品者ページ以外の URL・モデルの無い登録・選択肢に無い取得間隔は 400、無い収集設定は 404 を返すこと" do
     post path, params: { name: "x", seller_url: "https://www.backmarket.co.jp/ja-jp/p/mac/1", models: ["mac"] },
                as: :json

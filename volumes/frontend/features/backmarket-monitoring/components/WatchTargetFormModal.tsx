@@ -110,9 +110,11 @@ const WatchTargetFormModal = ({ isOpen, onClose, target, mode }: Props) => {
         <Stack gap='md'>
           <Fieldset variant='unstyled' disabled={isSubmitting} m={0} pt={{ base: 0, sm: 'md' }}>
             <Stack gap='md'>
-              <TextInput label='名前' {...register('name', { required: true })} />
+              <TextInput label='名前' maxLength={255} {...register('name', { required: true })} />
               <TextInput
                 label='出品者ページの URL'
+                // `?` と `#` 以降は保存しないので、モデルで絞った長い URL を貼って末尾が切れても、保存する値は変わらない
+                maxLength={255}
                 {...register('sellerUrl', { required: true })}
                 placeholder='https://www.backmarket.co.jp/ja-jp/s/...'
               />

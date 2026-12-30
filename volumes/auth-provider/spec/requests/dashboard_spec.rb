@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "ダッシュボード", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe "GET /" do
     context "ユーザーが認証されていないとき" do
       it "ログインページにリダイレクトすること" do
@@ -35,6 +37,14 @@ RSpec.describe "ダッシュボード", type: :request do
         get root_path
 
         expect(response.body).to include("test@example.com")
+      end
+
+      it "登録日とログイン日時を日本時間で表示すること" do
+        user.update!(created_at: Time.utc(2026, 1, 1, 15, 30))
+
+        travel_to(Time.utc(2026, 1, 9, 18, 45)) { get root_path }
+
+        expect(response.body).to include("2026-01-02", "2026-01-10 03:45")
       end
 
       it "プロフィール編集リンクを表示すること" do

@@ -72,6 +72,7 @@ RSpec.describe "商品クロール設定", type: :request do
     put "/api/v1/product_monitoring/crawl_settings/#{crawl_setting.id}",
         params: params.merge(name: "changed", search_urls: ["https://evil.example/search?q=x"]), as: :json
     assert_schema_conform(400)
+    expect(response.parsed_body.dig("error", "message")).to eq("検索結果URLのサイトには対応していません")
     expect(crawl_setting.reload.name).to eq("phone")
   end
 
