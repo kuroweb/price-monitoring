@@ -5,7 +5,7 @@ WORKDIR /app
 # node_modules
 COPY volumes/frontend/package.json .
 COPY volumes/frontend/package-lock.json .
-RUN npm i
+RUN npm ci
 
 CMD ["npm", "run", "dev"]
 EXPOSE 3000
