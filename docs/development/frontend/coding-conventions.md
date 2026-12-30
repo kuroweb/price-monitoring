@@ -57,7 +57,7 @@ page はサーバーから、component と hook はブラウザから、同じ a
 `api/actions.ts` の server action は、ブラウザから API を直接呼ぶ形へ順に移し、最後に消す。それまでは次のとおりにする。
 
 - 新しい呼び出しは、上の決まりのとおり直接呼ぶ。`actions.ts` に関数を足さない。
-- 残っているのは、page の取得とログアウトである。移すまで `actions.ts` の server action を使う。
+- 残っているのは、page の取得だけである。移すまで `actions.ts` の server action を使う。
 - 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action を同じ変更で消す。
 
 ## エラー表示
@@ -225,7 +225,6 @@ Mantine の全体のスタイルは、`box-sizing`、`body` の margin と文字
 - nuqs の URL state を操作する component は `NuqsTestingAdapter` で包み、クエリの更新を検証する。例は `tests/features/product-monitoring/components/CrawlResultSearch.test.tsx` である。
 - 実ネットワークや DB へ接続しない。通信が要るテストでは、その境界をモックする。
 - 共通の HTTP クライアントは、`fetch` をモックし、ブラウザ側とサーバー側を分けて検証する。サーバー側のテストはファイル先頭の `// @vitest-environment node` で Node 環境を指定する。
-- 残っている server action は、HTTP の境界をモックして、リクエストを確かめる。
 - フォームは実際の入力・送信を通して、必須項目、送信データ、成功時の終了、失敗時の入力の保持を確かめる。
 
 ### 対象外
