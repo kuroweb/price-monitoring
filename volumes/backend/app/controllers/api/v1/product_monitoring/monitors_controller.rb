@@ -85,7 +85,10 @@ module Api
         end
 
         def parse_date(label, value)
-          Date.iso8601(value.to_s)
+          # Date.iso8601 は 20261101 や 2026-W44-7 も読むので、先に形式を確かめる
+          raise ArgumentError unless value.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+
+          Date.iso8601(value)
         rescue ArgumentError
           raise ArgumentError, "#{label}は YYYY-MM-DD の形式で指定してください"
         end

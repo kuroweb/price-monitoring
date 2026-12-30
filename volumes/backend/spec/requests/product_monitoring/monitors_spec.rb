@@ -268,7 +268,8 @@ RSpec.describe "モニター", type: :request do
     it "期間の日付が無いか不正なとき、直し方の文言を付けて 400 を返すこと" do
       url = "/api/v1/product_monitoring/monitors/#{create(:product_monitoring_monitor).id}/transactions"
       valid = { start_date: "2026-11-01", end_date: "2026-11-01" }
-      invalid_values = [nil, "", "invalid", "mon", "2026-02-30", "2026-11-01" * 20, ["2026-11-01"]]
+      invalid_values = [nil, "", "invalid", "mon", "2026-02-30", "20261101", "2026-W44-7", "2026-11-01" * 20,
+                        ["2026-11-01"]]
 
       { start_date: "開始日", end_date: "終了日" }.each do |key, label|
         invalid_values.each do |value|
