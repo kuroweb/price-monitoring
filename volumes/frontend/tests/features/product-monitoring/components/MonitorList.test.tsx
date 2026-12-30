@@ -1,3 +1,4 @@
+import { notifications } from '@mantine/notifications'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -88,6 +89,9 @@ describe('商品モニタリング', () => {
       }),
     )
     expect(refresh).toHaveBeenCalled()
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({
+      color: 'green', message: 'モニターを追加しました',
+    }))
   })
 
   it('最安値と直近30日の平均取引価格を summary から表示し、確認後に設定を削除する', async () => {

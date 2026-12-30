@@ -4,13 +4,10 @@ module ProductMonitoring
     MAX_PRICE = 2_147_483_647
     SELLER_ID_FORMAT = /\A[A-Za-z0-9_.-]{1,255}\z/
 
-    ## associations ##
     belongs_to :crawl_setting
 
-    ## validations ##
     validates :platform, :external_id, :name, :product_url, presence: true
 
-    ## scopes ##
     # 除外は収集設定に属さないので、同じ出品（platform と external_id の組）の行をすべて外す
     scope :not_excluded_listing, lambda {
       where(<<~SQL.squish)
@@ -33,7 +30,5 @@ module ProductMonitoring
         )
       SQL
     }
-
-    ## methods ##
   end
 end

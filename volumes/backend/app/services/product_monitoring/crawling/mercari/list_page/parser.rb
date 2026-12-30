@@ -48,7 +48,6 @@ module ProductMonitoring
             name = dom.at_css("[data-testid='thumbnail-item-name']")&.text.to_s.strip
             raise "Listing name is missing" if name.empty?
 
-            # 既存のメルカリクローラーと同じく、画像URLは external_id から組み立てる
             { platform: SearchUrl::PLATFORM, external_id: id, name: name,
               price: price(dom.at_css("[data-testid='item-tile-price']")&.text),
               product_url: "https://#{SearchUrl::HOST}/item/#{id}",

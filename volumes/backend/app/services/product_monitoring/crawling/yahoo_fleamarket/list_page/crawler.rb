@@ -2,7 +2,6 @@ module ProductMonitoring
   module Crawling
     module YahooFleamarket
       module ListPage
-        # 一覧の取得・解析・検証を1か所にまとめるため、行数の上限を外す
         class Crawler
           MAX_PAGES = 5
           # 実際の1ページの件数（Yahoo!フリマは100件）より大きくする。超えた分は取得しないので、一覧を最後まで取得できなかったとする

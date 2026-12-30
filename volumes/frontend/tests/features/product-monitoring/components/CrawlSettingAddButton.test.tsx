@@ -1,3 +1,4 @@
+import { notifications } from '@mantine/notifications'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -56,6 +57,9 @@ describe('収集設定', () => {
         searchKeyword: 'iPad Pro', platforms: ['yahoo_auction'], searchUrls: [], crawlIntervalMinutes: 60,
       }),
     ))
+    await waitFor(() => expect(notifications.show).toHaveBeenCalledWith({
+      color: 'green', message: '収集設定を追加しました',
+    }))
   })
 
   it('選んだ取得間隔で収集設定を更新すること', async () => {

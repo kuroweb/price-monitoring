@@ -83,7 +83,7 @@ function MonitorForm({ onClose, monitor, initial }: FormProps) {
       }
       notifications.show({
         color: 'green',
-        message: monitor ? 'モニターを更新しました' : 'モニターを登録しました',
+        message: monitor ? 'モニターを更新しました' : 'モニターを追加しました',
       })
       onClose()
       router.refresh()
