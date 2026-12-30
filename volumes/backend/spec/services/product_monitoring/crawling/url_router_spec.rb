@@ -93,7 +93,7 @@ RSpec.describe ProductMonitoring::Crawling::UrlRouter do
       ],
       "検索結果URLは https:// で始め、ユーザー名とポート番号を含めないでください" => [
         "http://jp.mercari.com/search?q=x", "https://user@jp.mercari.com/search?q=x",
-        "https://jp.mercari.com:444/search?q=x"
+        "https://jp.mercari.com:444/search?q=x", "mailto:x", "mailto:", "MAILTO:x", "gid:x"
       ],
       "検索結果URLに空白と制御文字は使用できません" => ["https://jp.mercari.com/search?q=a b"],
       "検索結果URLの形式が正しくありません" => ["https://jp.mercari.com/search?q=%zz", "https://jp.mercari.com/search?q=日本語"]

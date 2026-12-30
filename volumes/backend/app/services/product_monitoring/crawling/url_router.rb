@@ -2,6 +2,7 @@ module ProductMonitoring
   module Crawling
     class UrlRouter
       PLATFORMS = [Mercari, Iosys, Janpara, YahooFleamarket, YahooAuction, TreasureFactory].freeze
+      ORIGIN_ERROR = "検索結果URLは https:// で始め、ユーザー名とポート番号を含めないでください".freeze
 
       def self.call(...)
         new(...).call
@@ -49,12 +50,14 @@ module ProductMonitoring
         # 検索結果URLの長さは Writer が先に確かめるので、ここで超えるのは検索ワードから作ったURL
         raise ArgumentError, "検索ワードが長すぎます。短くしてください" if url.bytesize > 2048
         raise ArgumentError, "検索結果URLに空白と制御文字は使用できません" if url.match?(/[\x00-\x20\x7f]/)
+        # mailto:x や gid:x は URI.parse が URI::InvalidURIError 以外の例外にするので、解析する前に拒む
+        raise ArgumentError, ORIGIN_ERROR unless url.match?(%r{\Ahttps://}i)
       end
 
       def validate_uri(uri)
-        return if uri.is_a?(URI::HTTPS) && uri.userinfo.nil? && (uri.port.nil? || uri.port == 443)
+        return if uri.userinfo.nil? && (uri.port.nil? || uri.port == 443)
 
-        raise ArgumentError, "検索結果URLは https:// で始め、ユーザー名とポート番号を含めないでください"
+        raise ArgumentError, ORIGIN_ERROR
       end
     end
   end
