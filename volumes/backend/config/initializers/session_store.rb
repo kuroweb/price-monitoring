@@ -8,7 +8,7 @@ Rails.application.config.session_store(
   },
   namespace: "session",
   expire_after: 24.hours.to_i,
-  secure: Rails.env.production?,
+  secure: Rails.env.production? || Rails.env.integration?,
   same_site: :lax,
   httponly: true
 )
