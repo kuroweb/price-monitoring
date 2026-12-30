@@ -33,7 +33,6 @@ Layout/SpaceInsideArrayLiteralBrackets:
     - 'config/environments/integration.rb'
     - 'config/environments/production.rb'
     - 'db/queue_schema.rb'
-    - 'test/application_system_test_case.rb'
 
 # Offense count: 2
 # Configuration parameters: CountComments, Max, CountAsOne, AllowedMethods, AllowedPatterns, inherit_mode.
