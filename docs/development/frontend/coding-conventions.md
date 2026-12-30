@@ -4,11 +4,11 @@
 
 | レイヤー | 書くもの | 書かないもの（置くレイヤー） |
 | --- | --- | --- |
-| page（`app/`） | 画面の入口。search params の受け取り、server action でのデータの取得、取得失敗時の例外、layout と component の組み立て | 画面の部品と状態（component）、HTTP の呼び出し（api） |
+| page（`app/`） | 画面の入口。search params の受け取り、最初の表示に使うデータの取得、取得失敗時の例外、layout と component の組み立て | 画面の部品と状態（component）、HTTP の呼び出し（api） |
 | layout（`components/layouts/`） | 全画面に共通の枠（ヘッダー・サイドバー）。ヘッダーのログイン状態の表示には auth 機能の component を使う | 画面ごとの部品と状態（component） |
-| component（`features/<機能>/components/`・`hooks/`） | 画面の部品、その画面だけの状態、server action の呼び出し | HTTP の呼び出しと再検証（api）、API の path |
-| api（`features/<機能>/api/`） | BFF との通信。request・response の型、HTTP の呼び出し、server action と再検証 | 画面の表示や状態の都合の処理（component） |
-| 共通部品（`components/ui/`・`lib/`） | 機能に依らない部品、HTTP クライアントと再検証の関数 | 機能ごとの条件分岐（component） |
+| component（`features/<機能>/components/`・`hooks/`） | 画面の部品、その画面だけの状態、api の関数の呼び出し、更新の後の画面の取り直し | HTTP の呼び出し（api）、API の path |
+| api（`features/<機能>/api/`） | BFF との通信。request・response の型、HTTP の呼び出し | 画面の表示や状態の都合の処理（component） |
+| 共通部品（`components/ui/`・`lib/`） | 機能に依らない部品、HTTP クライアント | 機能ごとの条件分岐（component） |
 
 ## 呼び出しの向き
 
@@ -24,7 +24,7 @@ flowchart LR
   api --> common
 ```
 
-page と component は、api のうち server action と型だけを使う。HTTP を呼ぶのは api だけである。共通部品からはほかのレイヤーを呼ばない。
+page はサーバーから、component と hook はブラウザから、同じ api の関数を呼ぶ。HTTP を呼ぶのは api だけである。server action を使わない形へ移している途中なので、残っている server action は [移行中の server action](#移行中の-server-action) に従う。共通部品からはほかのレイヤーを呼ばない。
 
 ## 置き場所と名前
 
@@ -33,7 +33,7 @@ page と component は、api のうち server action と型だけを使う。HTT
 
 | ディレクトリ | 置くもの | ファイル名 |
 | --- | --- | --- |
-| `api/` | request・response の型（`types.ts`）、リソースごとの HTTP の呼び出し、server action と再検証（`actions.ts`） | リソースは camelCase（`watchTargets.ts`） |
+| `api/` | request・response の型（`types.ts`）、リソースごとの HTTP の呼び出し | リソースは camelCase（`watchTargets.ts`） |
 | `components/` | 画面の部品 | PascalCase（`MonitorList.tsx`） |
 | `hooks/` | 画面の部品が使う hook | `use` で始める camelCase（`useCrawlResultActions.ts`） |
 | `lib/` | 機能の中だけで使う小さな関数と定数。タブの項目は `tabs.ts` に置く | camelCase |
@@ -43,11 +43,22 @@ page と component は、api のうち server action と型だけを使う。HTT
 
 ## API の呼び出し
 
-- HTTP は `lib/http-client.ts` の `http` で呼ぶ。
+- HTTP は、`api/` のリソースごとのファイルで、`lib/http-client.ts` の `http` を使って呼ぶ。`http` は、サーバーでは `NEXT_PRIVATE_API_URL` に、ブラウザではページと同じ origin に送る。
+- component・hook からは、リソースごとのファイルの関数を直接呼ぶ。`lib/http-client.ts` は直接呼ばない。
+- 最初の表示に使うデータは、page がサーバーで取得する。ブラウザから取得するのは、画面を開いた後に条件やログイン状態で変わるものにする。
+- Cookie が要る API の関数は、Cookie を省略できる引数で受ける。ブラウザは Cookie を自動で送るので、サーバーから呼ぶときだけ渡す。例は `features/auth/api/currentUser.ts` である。
+- `http` は、API がエラーを返したときは `error` に入れて返し、API に接続できないとき（nginx / Ingress が BFF に届かず 502〜504 を返したときも含む）は例外を投げる。component・hook では両方を扱う。
+- ブラウザから更新した後は、`router.refresh()` で画面を取り直す。「戻る」で表示する、訪問済みの画面も取り直される。取り直しの途中でアドレスのクエリを書き換えると Next.js がページ全体を読み込み直すので、書き換える画面では、それが終わってから呼ぶ。例は `CrawlResultSearch.tsx` である。
 - request・response の型は、`features/<機能>/api/types.ts` で、OpenAPI から生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
 - クエリパラメータの型は、`ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。
-- server action は `api/actions.ts` に置き、更新の後に `lib/revalidate-paths.ts` の `revalidatePaths` で画面を再検証する。再検証する path は `actions.ts` に書く。
-- component・hook からは `api/actions.ts` の server action と `api/types.ts` の型だけを使い、リソースごとのファイルや `lib/http-client.ts` を直接呼ばない。
+
+### 移行中の server action
+
+`api/actions.ts` の server action は、ブラウザから API を直接呼ぶ形へ順に移し、最後に消す。それまでは次のとおりにする。
+
+- 新しい呼び出しは、上の決まりのとおり直接呼ぶ。`actions.ts` に関数を足さない。
+- 残っているのは、page の取得だけである。移すまで `actions.ts` の server action を使う。
+- 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action を同じ変更で消す。
 
 ## エラー表示
 
@@ -213,8 +224,7 @@ Mantine の全体のスタイルは、`box-sizing`、`body` の margin と文字
 - Mantine の部品を使う component は、`@testing-library/react` の `render` でなく `tests/render.tsx` の `render` で描画する。Mantine の部品は `MantineProvider` の中でしか描けないため、この `render` がアプリと同じ theme の `MantineProvider` で包む。`env='test'` を渡すので、transition と portal は無効になる。
 - nuqs の URL state を操作する component は `NuqsTestingAdapter` で包み、クエリの更新を検証する。例は `tests/features/product-monitoring/components/CrawlResultSearch.test.tsx` である。
 - 実ネットワークや DB へ接続しない。通信が要るテストでは、その境界をモックする。
-- 共通の HTTP クライアントは、ブラウザ側の `fetch` とサーバー側の `http` / `https` を分けて検証する。サーバー側のテストはファイル先頭の `// @vitest-environment node` で Node 環境を指定する。
-- server action は API の関数も実行し、HTTP の境界と `next/cache` をモックして、リクエストと画面の再検証を確かめる。
+- 共通の HTTP クライアントは、`fetch` をモックし、ブラウザ側とサーバー側を分けて検証する。サーバー側のテストはファイル先頭の `// @vitest-environment node` で Node 環境を指定する。
 - フォームは実際の入力・送信を通して、必須項目、送信データ、成功時の終了、失敗時の入力の保持を確かめる。
 
 ### 対象外
@@ -227,9 +237,8 @@ Mantine の全体のスタイルは、`box-sizing`、`body` の margin と文字
 
 | 何の例か | ファイル |
 | --- | --- |
-| server action で取得し、取得失敗で例外を投げ、layout と component を組み立てる page | [`monitors/page.tsx`](../../../volumes/frontend/app/product-monitoring/monitors/page.tsx) |
-| server action と型だけを使う component | [`MonitorList.tsx`](../../../volumes/frontend/features/product-monitoring/components/MonitorList.tsx) |
+| 最初の表示のデータを取得し、取得失敗で例外を投げ、layout と component を組み立てる page | [`monitors/page.tsx`](../../../volumes/frontend/app/product-monitoring/monitors/page.tsx) |
+| 条件が変わるたびに、ブラウザから api の関数を呼ぶ component | [`CrawlResultSearch.tsx`](../../../volumes/frontend/features/product-monitoring/components/CrawlResultSearch.tsx) |
 | `lib/http-client.ts` で BFF を呼ぶ、リソースごとの api | [`watchTargets.ts`](../../../volumes/frontend/features/backmarket-monitoring/api/watchTargets.ts) |
-| 更新の後に画面を再検証する server action | [`actions.ts`](../../../volumes/frontend/features/backmarket-monitoring/api/actions.ts) |
 | 全機能が使う HTTP クライアント | [`http-client.ts`](../../../volumes/frontend/lib/http-client.ts) |
 | Mantine の部品・style props・`style` で書いた component | [`CrawlResultCard.tsx`](../../../volumes/frontend/features/product-monitoring/components/CrawlResultCard.tsx) |

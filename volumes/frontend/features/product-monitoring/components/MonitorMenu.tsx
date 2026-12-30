@@ -6,7 +6,7 @@ import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
-import { destroyMonitor } from '@/features/product-monitoring/api/actions'
+import { destroyMonitor } from '@/features/product-monitoring/api/monitors'
 import type { Monitor, MonitorInput } from '@/features/product-monitoring/api/types'
 
 import MonitorFormModal from './MonitorFormModal'

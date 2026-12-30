@@ -2,16 +2,14 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import { updateWatchTarget } from '@/features/backmarket-monitoring/api/watchTargets'
 import EditWatchTargetButton from '@/features/backmarket-monitoring/components/EditWatchTargetButton'
 import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
-  getWatchResults: vi.fn(),
-  getWatchTargets: vi.fn(),
+vi.mock('@/features/backmarket-monitoring/api/watchTargets', () => ({
   createWatchTarget: vi.fn(),
   updateWatchTarget: vi.fn(),
   destroyWatchTarget: vi.fn(),

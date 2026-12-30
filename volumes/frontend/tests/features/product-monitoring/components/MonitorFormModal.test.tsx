@@ -4,14 +4,14 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { createMonitor, updateMonitor } from '@/features/product-monitoring/api/actions'
+import { createMonitor, updateMonitor } from '@/features/product-monitoring/api/monitors'
 import type { Monitor } from '@/features/product-monitoring/api/types'
 import MonitorFormModal from '@/features/product-monitoring/components/MonitorFormModal'
 import { render } from '@/tests/render'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/monitors', () => ({
   createMonitor: vi.fn(),
   updateMonitor: vi.fn(),
 }))

@@ -21,7 +21,7 @@ import {
 import Link from 'next/link'
 import { useQueryStates } from 'nuqs'
 
-import { getMonitorCrawlResults } from '@/features/product-monitoring/api/actions'
+import { getMonitorCrawlResults } from '@/features/product-monitoring/api/monitors'
 import type {
   CrawlResult,
   DailyMarketPrice,

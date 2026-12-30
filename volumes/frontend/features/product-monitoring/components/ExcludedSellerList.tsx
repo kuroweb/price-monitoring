@@ -7,7 +7,7 @@ import { Box, Button, Flex, NativeSelect, Stack, Table, Text, TextInput } from '
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import { createExcludedSeller, destroyExcludedSeller } from '@/features/product-monitoring/api/actions'
+import { createExcludedSeller, destroyExcludedSeller } from '@/features/product-monitoring/api/excludedSellers'
 import type { ExcludedSeller } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
 

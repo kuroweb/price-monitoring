@@ -5,16 +5,14 @@ import { useRef, useState } from 'react'
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  createExcludedListing,
-  createExcludedSeller,
-  destroyCrawlResult,
-  syncCrawlSetting,
-} from '@/features/product-monitoring/api/actions'
+import { destroyCrawlResult } from '@/features/product-monitoring/api/crawlResults'
+import { syncCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
+import { createExcludedListing } from '@/features/product-monitoring/api/excludedListings'
+import { createExcludedSeller } from '@/features/product-monitoring/api/excludedSellers'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import { platformName } from '@/features/product-monitoring/lib/platform'
 
-// 検索結果はクライアントの状態なので、呼び出し側は画面の再読み込みではなく検索のやり直しを onChanged に渡す
+// 検索結果はクライアントの状態で router.refresh() では変わらないので、呼び出し側は検索のやり直しを onChanged に渡す
 export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) => {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
@@ -25,8 +23,8 @@ export const useCrawlResultActions = (onChanged?: () => Promise<void> | void) =>
     setBusy(true)
     try {
       if (await action()) {
-        if (onChanged) await onChanged()
-        else router.refresh()
+        await onChanged?.()
+        router.refresh()
       }
     } catch {
       notifications.show({ color: 'red', message: '通信に失敗しました' })

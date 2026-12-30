@@ -4,26 +4,24 @@ import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import {
-  createExcludedListing,
-  createExcludedSeller,
-  createMonitor,
-  destroyCrawlResult,
-  searchCrawlResults,
-} from '@/features/product-monitoring/api/actions'
+import { destroyCrawlResult, searchCrawlResults } from '@/features/product-monitoring/api/crawlResults'
+import { createExcludedListing } from '@/features/product-monitoring/api/excludedListings'
+import { createExcludedSeller } from '@/features/product-monitoring/api/excludedSellers'
+import { createMonitor } from '@/features/product-monitoring/api/monitors'
 import type { CrawlResult } from '@/features/product-monitoring/api/types'
 import CrawlResultSearch from '@/features/product-monitoring/components/CrawlResultSearch'
 import { render } from '@/tests/render'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/crawlResults', () => ({
   searchCrawlResults: vi.fn(),
-  createMonitor: vi.fn(),
-  createExcludedListing: vi.fn(),
   destroyCrawlResult: vi.fn(),
-  createExcludedSeller: vi.fn(),
 }))
+vi.mock('@/features/product-monitoring/api/excludedListings', () => ({ createExcludedListing: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/excludedSellers', () => ({ createExcludedSeller: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/monitors', () => ({ createMonitor: vi.fn() }))
 
 function renderSearch(searchParams = '') {
   const onUrlUpdate = vi.fn()
@@ -323,6 +321,7 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     await waitFor(() => expect(results.queryByText('対象の出品')).not.toBeInTheDocument())
     expect(results.getByText('残る出品')).toBeInTheDocument()
     expect(results.getByRole('button', { name: '2ページ' })).toHaveAttribute('aria-current', 'page')
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
 
     confirm.mockReturnValue(false)
     const searchesAfterExclude = vi.mocked(searchCrawlResults).mock.calls.length
@@ -349,6 +348,7 @@ it('確認後にその収集結果だけを除外・削除し、残りがあれ�
     expect(results.queryByText('残る出品')).not.toBeInTheDocument()
     expect(results.queryByText('該当する収集結果はありません。')).not.toBeInTheDocument()
     expect(results.getByRole('button', { name: '1ページ' })).toHaveAttribute('aria-current', 'page')
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2))
   } finally {
     confirm.mockRestore()
   }
@@ -397,6 +397,32 @@ it('除外と削除に失敗したときは検索をやり直さず、カード�
     await waitFor(() => expect(notifications.show).toHaveBeenLastCalledWith({ color: 'red', message: '通信に失敗しました' }))
     expect(searchCrawlResults).toHaveBeenCalledTimes(1)
     expect(screen.getByText('iPad Pro')).toBeInTheDocument()
+    expect(refresh).not.toHaveBeenCalled()
+  } finally {
+    confirm.mockRestore()
+  }
+})
+
+it('除外済みの出品を除外したときも、成功として検索をやり直し、アドレスの更新の後に画面を取り直すこと', async () => {
+  const user = userEvent.setup()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  vi.mocked(searchCrawlResults)
+    .mockResolvedValueOnce(resultPage([listing], 1, false))
+    .mockResolvedValueOnce(resultPage([], 1, false))
+  vi.mocked(createExcludedListing).mockResolvedValueOnce({
+    data: null, error: { code: 409, message: 'Conflict.', details: [] }, status: 409,
+  })
+  const { onUrlUpdate } = renderSearch()
+
+  try {
+    await user.click(screen.getByRole('button', { name: '検索' }))
+    await user.click(await screen.findByRole('button', { name: 'iPad Proの操作' }))
+    await user.click(screen.getByRole('menuitem', { name: '除外' }))
+    await waitFor(() => expect(screen.queryByText('iPad Pro')).not.toBeInTheDocument())
+    expect(notifications.show).toHaveBeenCalledExactlyOnceWith({ color: 'green', message: 'この出品は除外済みです' })
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+    expect(onUrlUpdate).toHaveBeenCalledTimes(2)
+    expect(refresh.mock.invocationCallOrder[0]).toBeGreaterThan(onUrlUpdate.mock.invocationCallOrder[1])
   } finally {
     confirm.mockRestore()
   }
