@@ -2,7 +2,7 @@ module Api
   module V1
     module ProductMonitoring
       class MonitorsController < Api::ApplicationController
-        PURCHASES_MAX_DAYS = ::ProductMonitoring::Aggregation::AggregateDailyMarketPrices::PERIOD_DAYS
+        TRANSACTIONS_MAX_DAYS = ::ProductMonitoring::Aggregation::AggregateDailyMarketPrices::PERIOD_DAYS
         HIDDEN_COLUMNS = %i[last_lowest_signature newest_notified_until].freeze
 
         rescue_from ArgumentError, with: :invalid_settings
@@ -52,8 +52,8 @@ module Api
           period = params.permit(:start_date, :end_date)
           start_date = parse_date("開始日", period[:start_date])
           end_date = parse_date("終了日", period[:end_date])
-          if end_date < start_date || (end_date - start_date).to_i >= PURCHASES_MAX_DAYS
-            raise ArgumentError, "期間は開始日から#{PURCHASES_MAX_DAYS}日以内で指定してください"
+          if end_date < start_date || (end_date - start_date).to_i >= TRANSACTIONS_MAX_DAYS
+            raise ArgumentError, "期間は開始日から#{TRANSACTIONS_MAX_DAYS}日以内で指定してください"
           end
 
           results = ::ProductMonitoring::Aggregation::Transactions.call(

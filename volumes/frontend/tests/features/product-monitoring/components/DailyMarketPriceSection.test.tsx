@@ -40,7 +40,7 @@ const setting: Monitor = {
   updatedAt: '2026-11-20T09:00:00.000+09:00',
 }
 
-const purchase = (id: number, soldAt: string, attributes: Partial<CrawlResult> = {}): CrawlResult => ({
+const transaction = (id: number, soldAt: string, attributes: Partial<CrawlResult> = {}): CrawlResult => ({
   id,
   crawlSettingId: 1,
   platform: 'mercari',
@@ -154,8 +154,8 @@ describe('日次相場', () => {
           ...unusedFields,
         }))}
         transactions={[
-          purchase(2, '2026-11-08T12:00:00.000+09:00'),
-          purchase(1, '2026-11-01T00:00:00.000+09:00'),
+          transaction(2, '2026-11-08T12:00:00.000+09:00'),
+          transaction(1, '2026-11-01T00:00:00.000+09:00'),
         ]}
       />,
     )
@@ -179,10 +179,10 @@ describe('日次相場', () => {
           medianTransactionPrice: 300, lowestTransactionPrice: 300, highestTransactionPrice: 300,
         }))}
         transactions={[
-          purchase(4, '2026-11-08T12:00:00.000+09:00', { price: 101 }),
-          purchase(3, '2026-11-08T11:00:00.000+09:00', { price: 500 }),
-          purchase(2, '2026-11-07T12:00:00.000+09:00', { price: 200 }),
-          purchase(1, '2026-11-01T12:00:00.000+09:00', { price: 50 }),
+          transaction(4, '2026-11-08T12:00:00.000+09:00', { price: 101 }),
+          transaction(3, '2026-11-08T11:00:00.000+09:00', { price: 500 }),
+          transaction(2, '2026-11-07T12:00:00.000+09:00', { price: 200 }),
+          transaction(1, '2026-11-01T12:00:00.000+09:00', { price: 50 }),
         ]}
       />,
     )
@@ -206,11 +206,11 @@ describe('日次相場', () => {
           id: index + 1, monitorId: 1, date: `2026-11-0${index + 1}`, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
         }))}
         transactions={[
-          purchase(5, '2026-11-08T12:00:00.000+09:00', { price: 400 }),
-          purchase(4, '2026-11-08T11:00:00.000+09:00', { price: 300 }),
-          purchase(3, '2026-11-08T10:00:00.000+09:00', { price: 1_100 }),
-          purchase(2, '2026-11-08T09:00:00.000+09:00', { price: 350, platform: 'yahoo_auction' }),
-          purchase(1, '2026-11-01T12:00:00.000+09:00', { price: 900, platform: 'yahoo_fleamarket' }),
+          transaction(5, '2026-11-08T12:00:00.000+09:00', { price: 400 }),
+          transaction(4, '2026-11-08T11:00:00.000+09:00', { price: 300 }),
+          transaction(3, '2026-11-08T10:00:00.000+09:00', { price: 1_100 }),
+          transaction(2, '2026-11-08T09:00:00.000+09:00', { price: 350, platform: 'yahoo_auction' }),
+          transaction(1, '2026-11-01T12:00:00.000+09:00', { price: 900, platform: 'yahoo_fleamarket' }),
         ]}
       />,
     )
@@ -239,8 +239,8 @@ describe('日次相場', () => {
           id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
         }))}
         transactions={[
-          purchase(2, `${dates[30]}T12:00:00.000+09:00`),
-          purchase(1, `${dates[0]}T12:00:00.000+09:00`),
+          transaction(2, `${dates[30]}T12:00:00.000+09:00`),
+          transaction(1, `${dates[0]}T12:00:00.000+09:00`),
         ]}
       />,
     )
@@ -267,9 +267,9 @@ describe('日次相場', () => {
           id: index + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 1, ...unusedFields,
         }))}
         transactions={[
-          purchase(3, `${dates[182]}T12:00:00.000+09:00`),
-          purchase(2, `${dates[1]}T12:00:00.000+09:00`),
-          purchase(1, `${dates[0]}T12:00:00.000+09:00`),
+          transaction(3, `${dates[182]}T12:00:00.000+09:00`),
+          transaction(2, `${dates[1]}T12:00:00.000+09:00`),
+          transaction(1, `${dates[0]}T12:00:00.000+09:00`),
         ]}
       />,
     )
@@ -297,8 +297,8 @@ describe('日次相場', () => {
           id: i + 1, monitorId: 1, date, averageTransactionPrice: 300, transactionCount: 2, ...unusedFields,
         }))}
         transactions={dates.slice().reverse().flatMap((date, i) => [
-          purchase(56 - i * 2, `${date}T12:00:00.000+09:00`),
-          purchase(55 - i * 2, `${date}T11:00:00.000+09:00`),
+          transaction(56 - i * 2, `${date}T12:00:00.000+09:00`),
+          transaction(55 - i * 2, `${date}T11:00:00.000+09:00`),
         ])}
       />,
     )
