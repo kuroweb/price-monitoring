@@ -4,12 +4,12 @@ import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Page from '@/app/product-monitoring/monitors/page'
+import { getDailyMarketPrices } from '@/features/product-monitoring/api/dailyMarketPrices'
 import {
-  getDailyMarketPrices,
   getMonitorCrawlResults,
   getMonitorSummary,
   getMonitors,
-} from '@/features/product-monitoring/api/actions'
+} from '@/features/product-monitoring/api/monitors'
 import type { Monitor } from '@/features/product-monitoring/api/types'
 import { render } from '@/tests/render'
 
@@ -21,11 +21,11 @@ vi.mock('next/headers', () => ({
 }))
 vi.mock('@/components/layouts/Layout', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }))
 vi.mock('@/components/ui/Tabs', () => ({ default: () => null }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/dailyMarketPrices', () => ({ getDailyMarketPrices: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/monitors', () => ({
   getMonitors: vi.fn(),
   getMonitorCrawlResults: vi.fn(),
   getMonitorSummary: vi.fn(),
-  getDailyMarketPrices: vi.fn(),
 }))
 vi.mock('@/features/product-monitoring/components/MonitorList', () => ({
   default: ({ sections, initialView }: { sections: { crawlResults: unknown; summary: unknown }[]; initialView: string }) => (

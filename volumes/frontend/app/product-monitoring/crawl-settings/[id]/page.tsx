@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 
 import Layout from '@/components/layouts/Layout'
 import Tabs from '@/components/ui/Tabs'
-import { getCrawlResults, getCrawlSetting } from '@/features/product-monitoring/api/actions'
+import { getCrawlResults } from '@/features/product-monitoring/api/crawlResults'
+import { getCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
 import CrawlSettingDetail from '@/features/product-monitoring/components/CrawlSettingDetail'
 import { productMonitoringTabs } from '@/features/product-monitoring/lib/tabs'
 
