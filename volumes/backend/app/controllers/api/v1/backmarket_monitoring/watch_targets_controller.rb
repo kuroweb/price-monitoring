@@ -34,7 +34,7 @@ module Api
         end
 
         def set_watch_target
-          @watch_target = ::BackmarketMonitoring::WatchTarget.find(params.expect(:id))
+          @watch_target = ::BackmarketMonitoring::WatchTarget.find(params.permit(:id)[:id])
         end
 
         def invalid_watch_target(error)

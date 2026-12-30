@@ -78,4 +78,11 @@ RSpec.describe "Backmarket モニタリングの収集設定", type: :request do
     delete "#{path}/0"
     assert_schema_conform(404)
   end
+
+  it "空白だけの id の更新と削除は 404 を返すこと" do
+    put "#{path}/%20", params: { name: "x" }, as: :json
+    assert_response_schema_confirm(404)
+    delete "#{path}/%20"
+    assert_response_schema_confirm(404)
+  end
 end

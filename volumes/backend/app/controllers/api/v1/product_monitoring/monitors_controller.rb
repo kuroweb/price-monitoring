@@ -95,12 +95,14 @@ module Api
         end
 
         def upsert_params
-          params.permit(:name, :enabled, :newest_notification_enabled, :min_price, :max_price,
-                        required_keywords: [], negative_keywords: [])
+          # permit は不正な型の値を黙って落とし、条件なしで保存してしまうため、抽出条件は params から直接読む
+          fields = ::ProductMonitoring::Monitor::ExtractionCriteria::FIELDS
+          conditions = fields.select { |key| params.key?(key) }.index_with { |key| params[key] }
+          params.permit(:name, :enabled, :newest_notification_enabled).to_h.merge(conditions)
         end
 
         def set_monitor
-          @monitor = ::ProductMonitoring::Monitor.find(params.expect(:id))
+          @monitor = ::ProductMonitoring::Monitor.find(params.permit(:id)[:id])
         end
 
         def invalid_settings(error)

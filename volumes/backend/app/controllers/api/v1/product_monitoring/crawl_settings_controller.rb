@@ -48,8 +48,11 @@ module Api
         private
 
         def upsert_params
-          params.permit(:name, :enabled, :crawl_interval_minutes, :search_keyword, :min_price, :max_price,
-                        platforms: [], search_urls: [], required_keywords: [], negative_keywords: [])
+          # permit は不正な型の値を黙って落とし、条件なしで保存してしまうため、保存条件は params から直接読む
+          columns = ::ProductMonitoring::CrawlSetting::Writer::CONDITION_COLUMNS
+          conditions = columns.select { |key| params.key?(key) }.index_with { |key| params[key] }
+          params.permit(:name, :enabled, :crawl_interval_minutes, :search_keyword, platforms: [], search_urls: [])
+                .to_h.merge(conditions)
         end
 
         def crawl_setting_json(crawl_setting)
