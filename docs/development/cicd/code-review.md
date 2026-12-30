@@ -1,7 +1,7 @@
 ---
 sources:
   .github/workflows/claude-code-review.yml: 6258a5476b01926b
-  .github/workflows/claude.yml: 3bace0d10f88f98c
+  .github/workflows/claude.yml: bd29c783b94c26cc
 ---
 # PR の自動レビュー
 
@@ -14,7 +14,8 @@ sources:
 
 - 人の PR は自動ではレビューしない。CI が通って修正が固まったら、手動で起動する。
 - 修正を push した後の確認も、手動で行う。
-- `@claude review` で始まるコメントは [claude.yml](../../../.github/workflows/claude.yml) の汎用応答から除外し、レビューだけが動く。それ以外の `@claude` メンションは、PR のコメント・レビュー・レビューコメントで実行者が `kuroweb` のときに claude.yml が応答する。
+- `@claude review` で始まる PR のコメントは [claude.yml](../../../.github/workflows/claude.yml) の汎用応答から除外し、レビューだけが動く。除外が効くのは PR のコメントだけで、レビューの本文やレビューコメント（差分へのコメント）に `@claude review` と書くと、レビューは動かず claude.yml が応答する。
+- それ以外の `@claude` メンションは、PR のコメント・レビュー・レビューコメントで実行者が `kuroweb` のときに claude.yml が応答する。
 - Claude Action の `allowed_bots` でも `dependabot[bot]` を明示的に許可する。
 - `kuroweb/ai-manifest` の `gh-pr-review-ci` と `code-reviewing` スキルを runner にインストールし、Opus が PR の説明と差分をレビューする。claude.yml の応答も Opus で動く。
 - レビュー結果は `claude[bot]` が PR のコメントと、差分へのインラインコメントに投稿する。同じ PR で次のレビューが始まった場合、実行中のレビューをキャンセルする。

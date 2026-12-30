@@ -51,7 +51,8 @@ controller・job が service を呼び、service が model を読み書きする
 ## job
 
 - queue は job ごとに分け、名前はクラス名を snake_case にして `Crawling`・`Notification`・`Aggregation` の段を除いて作る（`ProductMonitoring::Crawling::Mercari::ListPage::SyncJob` なら `product_monitoring_mercari_list_page_sync_job`、`BackmarketMonitoring::Crawling::SyncJob` なら `backmarket_monitoring_sync_job`）。Sidekiq のダッシュボードや Datadog で job を見分けるためである。queue を足したら、処理するプロセスの `config/sidekiq/*.yml` にも足す。
-- queue・再試行の回数・重ねて実行しない設定（`lock`）は `sidekiq_options` に、実行時間の上限は `perform` の中の `Timeout.timeout` に書く。
+- queue・再試行の回数・重ねて実行しない設定（`lock`）は `sidekiq_options` に書く。
+- 外部サイトへ取りに行く job には実行時間の上限を付け、`perform` の中の `Timeout.timeout` に書く。集計・通知の job と、job を積むだけの job には付けない。
 - 引数には id など JSON にできる値だけを渡し、`perform` で対象を読み直す。対象が消えていたら何もせずに終える。
 
 ## エラー処理
