@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
-import { destroyCrawlSetting } from '@/features/product-monitoring/api/actions'
+import { destroyCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
 import type {
   CrawlResult,
   CrawlSetting,

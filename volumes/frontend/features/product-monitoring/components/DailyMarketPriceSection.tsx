@@ -6,9 +6,7 @@ import { Button, Group, Paper, SegmentedControl, SimpleGrid, Stack, Table, Table
 import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
-import {
-  aggregateDailyMarketPrices,
-} from '@/features/product-monitoring/api/actions'
+import { aggregateDailyMarketPrices } from '@/features/product-monitoring/api/monitors'
 import type {
   DailyMarketPrice,
   Monitor,

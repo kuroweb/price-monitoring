@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createExcludedListing } from '@/features/product-monitoring/api/actions'
+import { createExcludedListing } from '@/features/product-monitoring/api/excludedListings'
 import { getMonitorCrawlResults } from '@/features/product-monitoring/api/monitors'
 import type { CrawlResult, GetMonitorCrawlResults, GetMonitorSummary, Monitor } from '@/features/product-monitoring/api/types'
 import MonitorDetail from '@/features/product-monitoring/components/MonitorDetail'
@@ -15,7 +15,7 @@ import { render } from '@/tests/render'
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: showNotification } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({ createExcludedListing: vi.fn() }))
+vi.mock('@/features/product-monitoring/api/excludedListings', () => ({ createExcludedListing: vi.fn() }))
 vi.mock('@/features/product-monitoring/api/monitors', () => ({ getMonitorCrawlResults: vi.fn() }))
 vi.mock('@/features/product-monitoring/components/MonitorFormModal', () => ({
   default: ({ onClose }: { onClose: () => void }) => <button onClick={onClose}>編集を閉じる</button>,

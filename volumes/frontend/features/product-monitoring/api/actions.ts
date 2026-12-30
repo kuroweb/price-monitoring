@@ -1,7 +1,5 @@
 'use server'
 
-import { revalidatePaths } from '@/lib/revalidate-paths'
-
 import * as CrawlResultApi from './crawlResults'
 import * as CrawlApi from './crawlSettings'
 import * as DailyMarketPriceApi from './dailyMarketPrices'
@@ -13,47 +11,10 @@ import type {
   GetMonitorTransactionsParams,
   GetMonitorCrawlResultsParams,
   GetCrawlResultsParams,
-  CrawlSettingInput,
-  ExcludedListingInput,
-  ExcludedSellerInput,
-  MonitorInput,
 } from './types'
-
-const revalidateCrawl = () => revalidatePaths([['/product-monitoring/crawl-settings', 'layout']])
 
 export async function getCrawlSettings() {
   return CrawlApi.getCrawlSettings()
-}
-
-export async function createCrawlSetting(input: CrawlSettingInput) {
-  const result = await CrawlApi.createCrawlSetting(input)
-  if (result.data) revalidateCrawl()
-  return result
-}
-
-export async function updateCrawlSetting(id: number, input: CrawlSettingInput) {
-  const result = await CrawlApi.updateCrawlSetting(id, input)
-  if (result.data) revalidateCrawl()
-  return result
-}
-
-export async function destroyCrawlSetting(id: number) {
-  const result = await CrawlApi.destroyCrawlSetting(id)
-  if (result.status === 200) revalidateCrawl()
-  return result
-}
-
-export async function syncCrawlSetting(id: number) {
-  return CrawlApi.syncCrawlSetting(id)
-}
-
-export async function destroyCrawlResult(id: number) {
-  const result = await CrawlResultApi.destroyCrawlResult(id)
-  if (result.status === 200) {
-    revalidateCrawl()
-    revalidatePaths([['/product-monitoring', 'layout']])
-  }
-  return result
 }
 
 export async function getCrawlSetting(id: number) {
@@ -62,14 +23,6 @@ export async function getCrawlSetting(id: number) {
 
 export async function getCrawlResults(params?: GetCrawlResultsParams) {
   return CrawlResultApi.getCrawlResults(params)
-}
-
-const revalidateAggregation = () => revalidatePaths([['/product-monitoring', 'layout']])
-
-export async function aggregateDailyMarketPrices(id: number) {
-  const result = await MonitorApi.aggregateDailyMarketPrices(id)
-  if (result.status === 200) revalidateAggregation()
-  return result
 }
 
 export async function getDailyMarketPrices() {
@@ -95,54 +48,10 @@ export async function getMonitorSummary(id: number) {
   return MonitorApi.getMonitorSummary(id)
 }
 
-export async function createMonitor(input: MonitorInput) {
-  const result = await MonitorApi.createMonitor(input)
-  if (result.data) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
-export async function updateMonitor(id: number, input: MonitorInput) {
-  const result = await MonitorApi.updateMonitor(id, input)
-  if (result.data) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
-export async function destroyMonitor(id: number) {
-  const result = await MonitorApi.destroyMonitor(id)
-  if (result.status === 200) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
 export async function getExcludedSellers() {
   return ExcludedSellerApi.getExcludedSellers()
 }
 
-// 除外する出品者は計測全体の表示・通知・集計に効くので、商品モニタリングの画面をすべて読み直す
-export async function createExcludedSeller(input: ExcludedSellerInput) {
-  const result = await ExcludedSellerApi.createExcludedSeller(input)
-  if (result.data) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
-export async function destroyExcludedSeller(id: number) {
-  const result = await ExcludedSellerApi.destroyExcludedSeller(id)
-  if (result.status === 200) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
 export async function getExcludedListings() {
   return ExcludedListingApi.getExcludedListings()
-}
-
-// 除外した出品は収集設定に属さず計測全体に効くので、商品モニタリングの画面をすべて読み直す
-export async function createExcludedListing(input: ExcludedListingInput) {
-  const result = await ExcludedListingApi.createExcludedListing(input)
-  if (result.data) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
-}
-
-export async function destroyExcludedListing(id: number) {
-  const result = await ExcludedListingApi.destroyExcludedListing(id)
-  if (result.status === 200) revalidatePaths([['/product-monitoring', 'layout']])
-  return result
 }

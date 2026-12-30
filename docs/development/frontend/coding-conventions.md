@@ -48,7 +48,7 @@ page はサーバーから、component と hook はブラウザから、同じ a
 - 最初の表示に使うデータは、page がサーバーで取得する。ブラウザから取得するのは、画面を開いた後に条件やログイン状態で変わるものにする。
 - Cookie が要る API の関数は、Cookie を省略できる引数で受ける。ブラウザは Cookie を自動で送るので、サーバーから呼ぶときだけ渡す。例は `features/auth/api/currentUser.ts` である。
 - `http` は、API がエラーを返したときは `error` に入れて返し、API に接続できないとき（nginx / Ingress が BFF に届かず 502〜504 を返したときも含む）は例外を投げる。component・hook では両方を扱う。
-- ブラウザから更新した後は、`router.refresh()` で画面を取り直す。「戻る」で表示する、訪問済みの画面も取り直される。
+- ブラウザから更新した後は、`router.refresh()` で画面を取り直す。「戻る」で表示する、訪問済みの画面も取り直される。取り直しの途中でアドレスのクエリを書き換えると Next.js がページ全体を読み込み直すので、書き換える画面では、それが終わってから呼ぶ。例は `CrawlResultSearch.tsx` である。
 - request・response の型は、`features/<機能>/api/types.ts` で、OpenAPI から生成した型に `lib/api-schema.ts` の `ApiSchema<'<namespace>.<モデル>'>` で名前を付ける。`lib/http-client` がキーを snake_case と camelCase の間で変換するので、`ApiSchema` は OpenAPI の型のキーを camelCase にする。
 - クエリパラメータの型は、`ApiQuery<'<operationId>'>`（`<interface>_<操作>`。`Monitors_crawlResults` など）で付ける。
 
@@ -57,9 +57,8 @@ page はサーバーから、component と hook はブラウザから、同じ a
 `api/actions.ts` の server action は、ブラウザから API を直接呼ぶ形へ順に移し、最後に消す。それまでは次のとおりにする。
 
 - 新しい呼び出しは、上の決まりのとおり直接呼ぶ。`actions.ts` に関数を足さない。
-- 残っているのは、page の取得、商品モニタリングの更新、ログアウトである。移すまで `actions.ts` の server action を使う。
-- 商品モニタリングの更新は、`actions.ts` で `lib/revalidate-paths.ts` の `revalidatePaths` を呼んで画面を再検証する。
-- 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action と再検証する path を同じ変更で消す。
+- 残っているのは、page の取得とログアウトである。移すまで `actions.ts` の server action を使う。
+- 移すときは、呼び出す側を直接の呼び出しに替え、使われなくなった server action を同じ変更で消す。
 
 ## エラー表示
 
@@ -226,7 +225,7 @@ Mantine の全体のスタイルは、`box-sizing`、`body` の margin と文字
 - nuqs の URL state を操作する component は `NuqsTestingAdapter` で包み、クエリの更新を検証する。例は `tests/features/product-monitoring/components/CrawlResultSearch.test.tsx` である。
 - 実ネットワークや DB へ接続しない。通信が要るテストでは、その境界をモックする。
 - 共通の HTTP クライアントは、`fetch` をモックし、ブラウザ側とサーバー側を分けて検証する。サーバー側のテストはファイル先頭の `// @vitest-environment node` で Node 環境を指定する。
-- 残っている server action は API の関数も実行し、HTTP の境界と `next/cache` をモックして、リクエストと画面の再検証を確かめる。
+- 残っている server action は、HTTP の境界をモックして、リクエストを確かめる。
 - フォームは実際の入力・送信を通して、必須項目、送信データ、成功時の終了、失敗時の入力の保持を確かめる。
 
 ### 対象外

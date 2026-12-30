@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/actions'
+import { createCrawlSetting, updateCrawlSetting } from '@/features/product-monitoring/api/crawlSettings'
 import type { CrawlSetting } from '@/features/product-monitoring/api/types'
 import CrawlSettingAddButton from '@/features/product-monitoring/components/CrawlSettingAddButton'
 import CrawlSettingSection from '@/features/product-monitoring/components/CrawlSettingSection'
@@ -11,7 +11,7 @@ import { render } from '@/tests/render'
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }))
-vi.mock('@/features/product-monitoring/api/actions', () => ({
+vi.mock('@/features/product-monitoring/api/crawlSettings', () => ({
   createCrawlSetting: vi.fn(),
   updateCrawlSetting: vi.fn(),
   destroyCrawlSetting: vi.fn(),
@@ -197,7 +197,7 @@ describe('収集設定', () => {
 })
 
 it('結果一覧から設定を削除すること', async () => {
-  const { destroyCrawlSetting } = await import('@/features/product-monitoring/api/actions')
+  const { destroyCrawlSetting } = await import('@/features/product-monitoring/api/crawlSettings')
   vi.mocked(destroyCrawlSetting).mockResolvedValue({ data: {}, error: null, status: 200 })
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   const user = userEvent.setup()

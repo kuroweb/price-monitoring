@@ -134,6 +134,7 @@ export default function CrawlResultSearch() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const inFlightRef = useRef(false)
+  const urlUpdateRef = useRef<Promise<unknown>>(null)
   const filterToggleRef = useRef<HTMLButtonElement>(null)
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const draftFilters = filterCriteria(extractionCriteria(input))
@@ -171,7 +172,7 @@ export default function CrawlResultSearch() {
       if (response.data) {
         setDisplayed({ input: submitted, saleStatus, sort, results: response.data })
         // 待つと検索中の無効化がフォーカスを外し、失敗すると成功した検索まで失敗になるので待たない
-        void setQuery({
+        urlUpdateRef.current = setQuery({
           required: submitted.required,
           excluded: submitted.excluded,
           min_price: submitted.minPrice,
@@ -228,6 +229,8 @@ export default function CrawlResultSearch() {
     if (results && results.crawlResults.length === 0 && results.page > 1) {
       await search(input, saleStatus, sort, results.page - 1)
     }
+    // 画面の取り直し中にアドレスが変わると Next.js がページ全体を読み込み直すので、先にアドレスの更新を終える
+    await urlUpdateRef.current
   })
   const pending = loading || busy
 
