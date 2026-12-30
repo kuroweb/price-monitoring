@@ -127,7 +127,7 @@ function CrawlSettingForm({ onClose, setting, initial }: FormProps) {
       }
       notifications.show({
         color: 'green',
-        message: setting ? '収集設定を更新しました' : '収集設定を登録しました',
+        message: setting ? '収集設定を更新しました' : '収集設定を追加しました',
       })
       onClose()
       router.refresh()
