@@ -39,26 +39,6 @@ Metrics/BlockLength:
     - 'config/environments/integration.rb'
     - 'config/environments/production.rb'
 
-# Offense count: 6
-# Configuration parameters: AllowedMethods, AllowedPatterns, Max.
-Metrics/CyclomaticComplexity:
-  Exclude:
-    - 'app/services/crawl/request_blocklist.rb'
-
-# Offense count: 1
-# Configuration parameters: CountComments, Max, CountAsOne.
-Metrics/ModuleLength:
-  Exclude:
-    - 'app/services/crawl/request_blocklist.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, BlockForwardingName.
-# SupportedStyles: anonymous, explicit
-Naming/BlockForwarding:
-  Exclude:
-    - 'app/sidekiq/utils/timeout_handler.rb'
-
 # Offense count: 3
 RSpec/MultipleDescribes:
   Exclude:
@@ -69,16 +49,7 @@ RSpec/MultipleDescribes:
 # Offense count: 4
 Rails/I18nLocaleTexts:
   Exclude:
-    - 'app/controllers/application_controller.rb'
     - 'app/controllers/concerns/oidc_token_control.rb'
-    - 'app/controllers/sessions_controller.rb'
-
-# Offense count: 2
-# This cop supports unsafe autocorrection (--autocorrect-all).
-Rails/RootPathnameMethods:
-  Exclude:
-    - 'db/seeds.rb'
-    - 'lib/tasks/seed.rake'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -88,7 +59,6 @@ Rails/RootPathnameMethods:
 # RedundantBlockArgumentNames: blk, block, proc
 Style/ArgumentsForwarding:
   Exclude:
-    - 'app/sidekiq/utils/timeout_handler.rb'
     - 'spec/support/request_spec_helpers.rb'
 
 # Offense count: 1
@@ -131,12 +101,6 @@ Style/RedundantConstantBase:
 Style/RedundantFetchBlock:
   Exclude:
     - 'config/puma.rb'
-
-# Offense count: 7
-# This cop supports safe autocorrection (--autocorrect).
-Style/RedundantLineContinuation:
-  Exclude:
-    - 'app/services/crawl/request_blocklist.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).

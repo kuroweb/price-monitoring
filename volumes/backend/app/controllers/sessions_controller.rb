@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
-  include OidcTokenControl
-
   skip_before_action :verify_authenticity_token, only: [:create]
 
   def create # rubocop:disable Metrics/AbcSize

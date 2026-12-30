@@ -91,15 +91,6 @@ GEM
     builder (3.3.0)
     byebug (13.0.0)
       reline (>= 0.6.0)
-    capybara (3.40.0)
-      addressable
-      matrix
-      mini_mime (>= 0.1.3)
-      nokogiri (~> 1.11)
-      rack (>= 1.6.0)
-      rack-test (>= 0.6.3)
-      regexp_parser (>= 1.5, < 3.0)
-      xpath (~> 3.2)
     cgi (0.5.2)
     coderay (1.1.3)
     committee (5.7.0)
@@ -158,8 +149,6 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    graphiql-rails (1.10.5)
-      railties
     hashdiff (2.0.1)
     hashie (6.0.0)
       logger
@@ -175,9 +164,6 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    jbuilder (2.15.1)
-      actionview (>= 7.0.0)
-      activesupport (>= 7.0.0)
     json (3.2.0)
     json-jwt (1.17.2)
       activesupport (>= 4.2)
@@ -206,7 +192,6 @@ GEM
       net-pop
       net-smtp
     marcel (1.2.1)
-    matrix (0.4.2)
     method_source (1.1.0)
     mime-types (3.7.0)
       logger
@@ -353,14 +338,10 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    readline (0.0.4)
-      reline
     redis (5.4.0)
       redis-client (>= 0.22.0)
     redis-client (0.31.0)
       connection_pool
-    redis-namespace (1.11.0)
-      redis (>= 4)
     redis-session-store (0.11.6)
       actionpack (>= 5.2.4.1, < 9)
       redis (>= 3, < 6)
@@ -381,8 +362,6 @@ GEM
     rspec-mocks (3.13.9)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-queue (0.3.0)
-      rspec-core (>= 3.2)
     rspec-rails (8.1.0)
       actionpack (>= 7.2)
       activesupport (>= 7.2)
@@ -422,13 +401,7 @@ GEM
       lint_roller (~> 1.1)
       rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
-    rubyzip (3.7.1)
     securerandom (0.4.1)
-    selenium-webdriver (4.55.0)
-      base64 (~> 0.2)
-      logger (~> 1.4)
-      rubyzip (>= 1.2.2, < 4.0)
-      websocket (~> 1.0)
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
     sidekiq (8.1.8)
@@ -499,13 +472,10 @@ GEM
       crack (>= 0.4.6)
       diff-lcs (>= 1.3, < 3)
       hashdiff (>= 0.4.0, < 3)
-    websocket (1.2.11)
     websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
-    xpath (3.2.0)
-      nokogiri (~> 1.8)
     yard (0.9.45)
     zeitwerk (2.8.3)
 
@@ -516,14 +486,12 @@ PLATFORMS
 DEPENDENCIES
   bootsnap
   bugsnag (~> 6.30)
-  capybara
   committee-rails
   datadog (~> 2.50)
   debug
   factory_bot_rails
-  graphiql-rails
+  faraday
   importmap-rails
-  jbuilder
   mysql2 (~> 0.5)
   omniauth-rails_csrf_protection
   omniauth_openid_connect
@@ -533,18 +501,14 @@ DEPENDENCIES
   pry-rails
   puma (>= 5.0)
   rails (~> 8.1.4)
-  readline
-  redis-namespace
   redis-session-store
   retryable
   rspec
-  rspec-queue
   rspec-rails
   rubocop
   rubocop-performance
   rubocop-rails
   rubocop-rspec
-  selenium-webdriver
   shoulda-matchers
   sidekiq (~> 8.1)
   sidekiq-cron

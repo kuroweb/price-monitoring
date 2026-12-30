@@ -14,10 +14,4 @@ class ApplicationController < ActionController::Base
   def logged_in?
     current_user.present?
   end
-
-  def require_login
-    return if logged_in?
-
-    redirect_to "/auth/auth_provider", alert: "Please log in to continue"
-  end
 end
