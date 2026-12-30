@@ -53,12 +53,12 @@ interface CurrentUsers {
 
 @tag("Auth")
 interface Sessions {
-  @doc("セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする")
+  @doc("セッションの CSRF トークンを返す")
   @get
   @route("/auth/csrf_token")
   csrfToken(): CsrfTokenResponse;
 
-  @doc("BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする")
+  @doc("BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする")
   @delete
   @route("/logout")
   delete(

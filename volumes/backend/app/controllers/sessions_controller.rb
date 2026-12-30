@@ -2,6 +2,8 @@
 
 class SessionsController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:create]
+  # 更新に失敗するとセッションごと ID トークンが消え、Provider のセッションを終了できなくなる
+  skip_before_action :auto_refresh_oidc_token, only: %i[csrf_token destroy]
 
   def create # rubocop:disable Metrics/AbcSize
     auth = request.env["omniauth.auth"]
