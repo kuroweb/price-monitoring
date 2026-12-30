@@ -92,7 +92,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | 200 | The request has succeeded. | **application/json**: [Auth.CurrentUserResponse](#authcurrentuserresponse-schema)<br> |
 
 ### [GET] /auth/csrf_token
-セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする
+セッションの CSRF トークンを返す
 
 #### Responses
 
@@ -101,7 +101,7 @@ BFF（Rails）が frontend に提供する API。日時は ISO 8601 の文字列
 | 200 | The request has succeeded. | **application/json**: [Auth.CsrfTokenResponse](#authcsrftokenresponse-schema)<br> |
 
 ### [DELETE] /logout
-BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする
+BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする
 
 #### Parameters
 

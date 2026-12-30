@@ -377,7 +377,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** @description セッションの CSRF トークンを返す。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする */
+    /** @description セッションの CSRF トークンを返す */
     get: operations['Sessions_csrfToken']
     put?: never
     post?: never
@@ -397,7 +397,7 @@ export interface paths {
     get?: never
     put?: never
     post?: never
-    /** @description BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする。アクセストークンの更新に失敗したときは、セッションを破棄してログインの開始へ 302 でリダイレクトする */
+    /** @description BFF のセッションを終了し、ブラウザを移す先を返す。`Accept: application/json` を付けないと、移す先へ 303 でリダイレクトする */
     delete: operations['Sessions_delete']
     options?: never
     head?: never

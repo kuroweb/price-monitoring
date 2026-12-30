@@ -108,6 +108,33 @@ RSpec.describe SessionsController, type: :request do
       end
     end
 
+    context "アクセストークンの期限が切れ、更新にも失敗する場合" do
+      login_with_expired_token(id_token: "id-token")
+
+      let!(:stub_refresh) do
+        stub_request(:post, "#{ENV.fetch('OIDC_ISSUER', nil)}/oauth/token")
+          .to_return(status: 400, body: { error: "invalid_grant" }.to_json)
+      end
+      let!(:stub_revoke) do
+        stub_request(:post, "#{ENV.fetch('OIDC_ISSUER', nil)}/oauth/revoke").to_return(status: 200)
+      end
+
+      it "トークンを更新せずに CSRF トークンを返し、Provider のログアウトへ移すこと" do
+        get "/auth/csrf_token"
+        assert_schema_conform(200)
+        csrf_token = response.parsed_body.fetch("csrf_token")
+        delete "/logout", headers: { "Accept" => "application/json", "X-CSRF-Token" => csrf_token }
+
+        assert_schema_conform(200)
+        expect(response.parsed_body["logout_url"]).to start_with(
+          "https://test-oidc.example.com/oauth/logout?id_token_hint=id-token&"
+        )
+        expect(session[:user_id]).to be_nil
+        expect(stub_refresh).not_to have_been_requested
+        expect(stub_revoke).to have_been_requested.twice
+      end
+    end
+
     context "トークン失効が失敗した場合" do
       login_with_session
 
