@@ -5,8 +5,8 @@ ruby "4.0.4"
 gem "bootsnap", require: false
 gem "bugsnag", "~> 6.30"
 gem "datadog", "~> 2.50", require: false
+gem "faraday"
 gem "importmap-rails"
-gem "jbuilder"
 gem "mysql2", "~> 0.5"
 gem "omniauth_openid_connect"
 gem "omniauth-rails_csrf_protection"
@@ -14,7 +14,6 @@ gem "playwright-ruby-client", "~> 1.62.0", require: "playwright"
 gem "puma", ">= 5.0"
 gem "rack-cors"
 gem "rails", "~> 8.1.4"
-gem "redis-namespace"
 gem "redis-session-store"
 gem "retryable"
 gem "sidekiq", "~> 8.1"
@@ -28,13 +27,10 @@ gem "tzinfo-data", platforms: %i[windows jruby]
 
 group :development, :test do
   gem "debug", platforms: %i[mri windows]
-  gem "graphiql-rails"
   gem "pry-byebug"
   gem "pry-doc"
   gem "pry-rails"
-  gem "readline"
   gem "rspec"
-  gem "rspec-queue"
   gem "rspec-rails"
   gem "rubocop"
   gem "rubocop-performance"
@@ -47,10 +43,8 @@ group :development do
 end
 
 group :test do
-  gem "capybara"
   gem "committee-rails"
   gem "factory_bot_rails"
-  gem "selenium-webdriver"
   gem "shoulda-matchers"
   gem "webmock"
 end
