@@ -1,5 +1,5 @@
 {
     "rubyLsp.bundleGemfile": "/path/to/dotfiles/ruby/ruby-lsp/Gemfile",
     "eslint.workingDirectories": [{"mode": "auto"}],
-    "files.associations": {"*.css": "tailwindcss"}
+    "files.associations": {"**/volumes/auth-provider/**/*.css": "tailwindcss"}
 }
