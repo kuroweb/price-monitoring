@@ -7,8 +7,8 @@ import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 
-import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, CreateWatchTargetData } from '@/features/backmarket-monitoring/api/types'
+import { createWatchTarget, updateWatchTarget } from '@/features/backmarket-monitoring/api/watchTargets'
 import {
   CRAWL_INTERVALS,
   DEFAULT_CRAWL_INTERVAL_MINUTES,

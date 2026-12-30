@@ -7,8 +7,8 @@ import { notifications } from '@mantine/notifications'
 import { useRouter } from 'next/navigation'
 
 import SettingRowMenu from '@/components/ui/SettingRowMenu'
-import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget, WatchTargetList } from '@/features/backmarket-monitoring/api/types'
+import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/watchTargets'
 import { crawlIntervalLabel } from '@/features/backmarket-monitoring/lib/crawlIntervals'
 import { formatModels } from '@/features/backmarket-monitoring/lib/models'
 
@@ -35,7 +35,6 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
     if (!window.confirm(`収集設定「${target.name}」を削除しますか？`)) return
     deletingRef.current = true
     setDeletingTargetId(target.id)
-    let succeeded = false
     try {
       const res = await destroyWatchTarget(target.id)
 
@@ -44,15 +43,14 @@ const WatchTargetsTable = ({ watchTargets }: Props) => {
       } else {
         notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
       }
-      succeeded = res.status === 200
+      // 別の場所で削除済みの行も一覧から消えるよう、失敗しても取り直す
+      router.refresh()
     } catch {
       notifications.show({ color: 'red', message: '収集設定の削除に失敗しました' })
     } finally {
       deletingRef.current = false
       setDeletingTargetId(undefined)
     }
-    if (!succeeded) return
-    router.refresh()
   }
 
   return (

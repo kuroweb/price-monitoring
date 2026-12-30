@@ -2,17 +2,15 @@ import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/actions'
 import type { WatchTarget } from '@/features/backmarket-monitoring/api/types'
+import { destroyWatchTarget } from '@/features/backmarket-monitoring/api/watchTargets'
 import WatchTargetsTable from '@/features/backmarket-monitoring/components/WatchTargetsTable'
 import { render } from '@/tests/render'
 
 const { refresh, showNotification } = vi.hoisted(() => ({ refresh: vi.fn(), showNotification: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('@mantine/notifications', () => ({ notifications: { show: showNotification } }))
-vi.mock('@/features/backmarket-monitoring/api/actions', () => ({
-  getWatchResults: vi.fn(),
-  getWatchTargets: vi.fn(),
+vi.mock('@/features/backmarket-monitoring/api/watchTargets', () => ({
   createWatchTarget: vi.fn(),
   updateWatchTarget: vi.fn(),
   destroyWatchTarget: vi.fn(),
@@ -89,5 +87,18 @@ describe.each(cases)('$name: 削除', ({ remove, mount, target }) => {
     await act(async () => reject(new Error('offline')))
     await waitFor(() => expect(button).toBeEnabled())
     expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ color: 'red' }))
+    expect(refresh).not.toHaveBeenCalled()
+  })
+  it.each([
+    { result: '成功', status: 200, color: 'green' },
+    { result: '別の場所で削除済みで失敗', status: 404, color: 'red' },
+  ])('$resultしたら、結果を通知して画面を取り直すこと', async ({ status, color }) => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.mocked(remove).mockResolvedValueOnce({ data: null, error: null, status })
+    mount()
+    await userEvent.click(screen.getByRole('button', { name: `${target}の操作` }))
+    await userEvent.click(screen.getByRole('menuitem', { name: '削除' }))
+    await waitFor(() => expect(refresh).toHaveBeenCalledOnce())
+    expect(showNotification).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ color }))
   })
 })
