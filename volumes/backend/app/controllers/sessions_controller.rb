@@ -45,7 +45,7 @@ class SessionsController < ApplicationController
     end
     reset_session
 
-    # frontend は server action から呼ぶため、ブラウザを移す先を JSON で受け取る
+    # ブラウザの fetch ではリダイレクトしても画面が移らないため、移す先を JSON で返す
     respond_to do |format|
       format.json { render json: { logout_url: } }
       format.any { redirect_to logout_url, allow_other_host: true, status: :see_other }

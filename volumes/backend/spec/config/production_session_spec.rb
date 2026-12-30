@@ -30,7 +30,7 @@ RSpec.describe "production のセッション" do # rubocop:disable RSpec/Descri
     }
   end
 
-  it "frontend のサーバーが HTTP で取得した CSRF トークンで、ログアウトできること" do
+  it "Ingress から HTTP で届く要求でも、取得した CSRF トークンでログアウトできること" do
     output, = Open3.capture2e(production_env, "bundle", "exec", "rails", "runner", script, chdir: Rails.root.to_s)
 
     expect(output).to include("logout_status=200")
