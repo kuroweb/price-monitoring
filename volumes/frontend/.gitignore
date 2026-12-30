@@ -11,6 +11,8 @@
 # next.js
 /.next/
 /out/
+# next dev が作り直す。エージェント向けの指示の正本はルートの AGENTS.md に置く
+/AGENTS.md
 
 # production
 /build

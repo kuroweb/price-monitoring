@@ -6,7 +6,6 @@ FROM ruby:4.0.4
 RUN apt-get update && apt-get install -y \
   python3-venv \
   default-mysql-client \
-  libreadline-dev \
   less \
   vim \
   curl \
