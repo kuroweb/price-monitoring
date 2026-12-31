@@ -120,7 +120,7 @@ jobs:
 
   backend_ci:
     needs: check_changes
-    if: needs.check_changes.outputs.backend_ci == 'true' || needs.check_changes.outputs.backend_db_table_docs == 'true'
+    if: needs.check_changes.outputs.backend_ci == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository
@@ -133,26 +133,14 @@ jobs:
           touch .env
           docker compose build backend
       - name: Execute RuboCop
-        if: needs.check_changes.outputs.backend_ci == 'true'
         run: docker compose run --rm --no-deps backend bundle exec rubocop
-      # RSpec の db:prepare は未適用の migration で schema.rb を書き換えるので、先に照合する
-      - name: Load Schema into Empty DB
-        id: load_schema
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && needs.check_changes.outputs.backend_db_table_docs == 'true' }}
-        run: docker compose run --rm backend bin/rails db:test:prepare
-      - name: Lint Table Comments
-        if: ${{ !cancelled() && steps.load_schema.outcome == 'success' }}
-        run: docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml
-      - name: Check Table Docs Output
-        if: ${{ !cancelled() && steps.load_schema.outcome == 'success' }}
-        run: docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml
       - name: Execute RSpec
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && needs.check_changes.outputs.backend_ci == 'true' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: docker compose run --rm -e RAILS_ENV=test backend sh -c 'bundle exec rails db:prepare && bundle exec rspec'
 
   auth_provider_ci:
     needs: check_changes
-    if: needs.check_changes.outputs.auth_provider_ci == 'true' || needs.check_changes.outputs.auth_provider_db_table_docs == 'true'
+    if: needs.check_changes.outputs.auth_provider_ci == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository
@@ -165,21 +153,49 @@ jobs:
           touch .env
           docker compose build auth-provider
       - name: Execute RuboCop
-        if: needs.check_changes.outputs.auth_provider_ci == 'true'
         run: docker compose run --rm --no-deps auth-provider bundle exec rubocop
-      # RSpec の db:prepare は未適用の migration で schema.rb を書き換えるので、先に照合する
-      - name: Load Schema into Empty DB
-        id: load_schema
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && needs.check_changes.outputs.auth_provider_db_table_docs == 'true' }}
-        run: docker compose run --rm auth-provider bin/rails db:test:prepare
-      - name: Lint Table Comments
-        if: ${{ !cancelled() && steps.load_schema.outcome == 'success' }}
-        run: docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml
-      - name: Check Table Docs Output
-        if: ${{ !cancelled() && steps.load_schema.outcome == 'success' }}
-        run: docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml
       - name: Execute RSpec
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && needs.check_changes.outputs.auth_provider_ci == 'true' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
           docker compose run --rm -e RAILS_ENV=test auth-provider sh -c 'bundle exec rails db:prepare && bundle exec rails tailwindcss:build && bundle exec rspec'
+
+  backend_db_table_docs:
+    needs: check_changes
+    if: needs.check_changes.outputs.backend_db_table_docs == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+      - name: Load Schema into Empty DB
+        run: |
+          touch .env
+          docker compose build backend tbls-backend-db
+          docker compose run --rm backend bin/rails db:test:prepare
+      - name: Lint Table Comments
+        run: docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml
+      - name: Check Table Docs Output
+        if: ${{ !cancelled() }}
+        run: docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml
+
+  auth_provider_db_table_docs:
+    needs: check_changes
+    if: needs.check_changes.outputs.auth_provider_db_table_docs == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+      - name: Load Schema into Empty DB
+        run: |
+          touch .env
+          docker compose build auth-provider tbls-auth-provider-db
+          docker compose run --rm auth-provider bin/rails db:test:prepare
+      - name: Lint Table Comments
+        run: docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml
+      - name: Check Table Docs Output
+        if: ${{ !cancelled() }}
+        run: docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml

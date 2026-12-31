@@ -30,7 +30,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
-ジョブは1分単位で切り上げて課金されるので、同じイメージを使う RuboCop・スキーマの照合・RSpec は、アプリごとに1つのジョブ（`backend_ci` / `auth_provider_ci`）で順に実行する。変更対象に当たる検査だけを実行し、1つが落ちても残りの検査は動く。落ちた検査はジョブのステップで分かる。
+backend と Provider の RuboCop と RSpec は、アプリごとに1つのジョブ（`backend_ci` / `auth_provider_ci`）で順に実行する。起動の条件もイメージも同じで、ジョブは1分単位で切り上げて課金されるので、イメージの準備を1回で済ませる。RuboCop が落ちても RSpec は動き、どちらが落ちたかはジョブのステップで分かる。スキーマの照合は、起動の条件も役割も違うので、別のジョブで動かす。
 
 Docker を使わず短く終わる `check_changes` と `docs_sources` は、1分あたりの料金が標準の3分の1の [`ubuntu-slim`](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) で動かす。CI/CD の `check_changes` と [PR の自動レビュー](code-review.md) も同じにする。`ubuntu-slim` は 1 CPU で、15分を超えるジョブは打ち切られ、Docker は使えない。
 
