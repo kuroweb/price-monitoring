@@ -50,6 +50,7 @@
 - [CI/CD のパイプライン](development/cicd/pipeline.md)
 - [Dependabot による依存関係の更新](development/cicd/dependabot.md)
 - [PR の自動レビュー](development/cicd/code-review.md)
+- [Issue の GitHub Projects への自動追加](development/cicd/add-to-project.md)
 
 ## 運用手順
 
