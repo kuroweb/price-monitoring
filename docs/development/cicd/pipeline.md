@@ -30,7 +30,9 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 frontend CI は `--no-deps` で実行し、backend・DB・Provider の起動を必要としない。Playwright の独立したテストジョブは定義していない。同じ Pull Request に更新が入った場合は、実行中のテストをキャンセルして最新の変更を検証する。
 
-backend と Provider の RuboCop と RSpec はそれぞれ別のジョブで並列実行する。RuboCop のジョブは依存サービスを起動しない。
+ジョブは1分単位で切り上げて課金されるので、同じイメージを使う RuboCop・スキーマの照合・RSpec は、アプリごとに1つのジョブ（`backend_ci` / `auth_provider_ci`）で順に実行する。変更対象に当たる検査だけを実行し、1つが落ちても残りの検査は動く。落ちた検査はジョブのステップで分かる。
+
+Docker を使わず短く終わる `check_changes` と `docs_sources` は、1分あたりの料金が標準の3分の1の [`ubuntu-slim`](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) で動かす。CI/CD の `check_changes` と [PR の自動レビュー](code-review.md) も同じにする。`ubuntu-slim` は 1 CPU で、15分を超えるジョブは打ち切られ、Docker は使えない。
 
 この workflow はリポジトリのシークレットを必要とせず、デプロイ処理を含まない。マージ後は「環境と実行契機」の push による CI/CD が実行される。
 
@@ -40,10 +42,10 @@ backend と Provider の CI ジョブは、開発用イメージのビルドで 
 
 | workflow | キャッシュ |
 | --- | --- |
-| [cicd-production.yml](../../../.github/workflows/cicd-production.yml) | RuboCop のジョブだけが書き込み、全ジョブが読む |
+| [cicd-production.yml](../../../.github/workflows/cicd-production.yml) | 読み書きする |
 | [ci-pr.yml](../../../.github/workflows/ci-pr.yml) / [cicd-integration.yml](../../../.github/workflows/cicd-integration.yml) | 読むだけ |
 
-Pull Request と `develop` のジョブが読めるのは、自分のブランチとデフォルトブランチのキャッシュだけなので、`master` で書いたキャッシュを使う。書き込みを `master` の1ジョブに絞り、リポジトリのキャッシュ容量を分け合う CD のキャッシュを追い出さないようにしている。
+Pull Request と `develop` のジョブが読めるのは、自分のブランチとデフォルトブランチのキャッシュだけなので、`master` で書いたキャッシュを使う。書き込みを `master` の CI に絞り、リポジトリのキャッシュ容量を分け合う CD のキャッシュを追い出さないようにしている。
 Dockerfile や `Gemfile.lock` が変わると、変わった層から後をビルドし直す。キャッシュが無いときや取得に失敗したときは、すべての層をビルドする。
 
 ## 変更検出と CI/CD
@@ -55,7 +57,7 @@ Dockerfile や `Gemfile.lock` が変わると、変わった層から後をビ�
 | frontend | `volumes/frontend/**` / `containers/frontend/**` | `frontend` コンテナで `npm ci`・lint・型検査・Vitest | CI 成功後、変更検出時 |
 | Playwright | `containers/backend_playwright/**` | 独立した CI ジョブなし | 変更検出時 |
 
-CI/CD の手動実行では変更の有無にかかわらず各ジョブを実行する。backend と Provider の CD はそれぞれ RuboCop と RSpec の両ジョブの成功が前提。frontend の CD は frontend CI の成功が前提。
+CI/CD の手動実行では変更の有無にかかわらず各ジョブを実行する。backend・Provider・frontend の CD は、それぞれの CI ジョブの成功が前提。
 frontend CI は `docker-compose.yml` と各環境自身の CI/CD workflow の変更時にも実行する。これらだけの変更では frontend CD は実行しない。
 spec 以外の判定など正確な glob は workflow の `check_changes` を参照する。
 
