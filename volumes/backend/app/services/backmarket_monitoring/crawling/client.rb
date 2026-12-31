@@ -4,8 +4,9 @@ module BackmarketMonitoring
     class Client
       class RequestFailed < StandardError; end
       class Blocked < StandardError; end
+      class Challenged < StandardError; end
 
-      Response = Data.define(:status, :url, :body)
+      Response = Data.define(:status, :url, :body, :cf_mitigated)
 
       HOSTS = %w[www.backmarket.co.jp search.backmarket.co.jp].freeze
       CHALLENGE_PATH = "/testchallengepage".freeze
@@ -22,7 +23,8 @@ module BackmarketMonitoring
                                    timeout=int(os.environ["TIMEOUT_SECONDS"]))
         response = session.request(os.environ["METHOD"], os.environ["TARGET_URL"],
                                    headers=json.loads(os.environ["HEADERS"]), data=os.environ.get("BODY") or None)
-        json.dump({"status": response.status_code, "url": response.url, "body": response.text}, sys.stdout)
+        json.dump({"status": response.status_code, "url": response.url, "body": response.text,
+                   "cf_mitigated": response.headers.get("cf-mitigated")}, sys.stdout)
       PYTHON
 
       def self.fetch(url:, method: "GET", headers: {}, body: nil)
@@ -30,10 +32,16 @@ module BackmarketMonitoring
 
         Retryable.retryable(tries: FETCH_TRIES, on: [Blocked, RequestFailed]) do
           response = new.request(url:, method:, headers:, body:, proxy: Proxy.call)
+          # チャレンジはプロキシを替えても返るため、取り直しの対象にしない例外で終える
+          raise Challenged, "Cloudflare challenge from #{url} (#{response.status})" if challenged?(response)
           raise Blocked, "Backmarket returned #{response.status}" unless fetched?(response)
 
           response
         end
+      end
+
+      def self.challenged?(response)
+        response.cf_mitigated == "challenge"
       end
 
       def self.fetched?(response)
@@ -47,7 +55,7 @@ module BackmarketMonitoring
       rescue URI::InvalidURIError
         false
       end
-      private_class_method :fetched?, :backmarket_url?
+      private_class_method :challenged?, :fetched?, :backmarket_url?
 
       # プロキシの認証情報がプロセス一覧に出ないよう、引数でなく環境変数で渡す
       def request(url:, method:, headers:, body:, proxy:)
@@ -63,7 +71,8 @@ module BackmarketMonitoring
         raise RequestFailed, stderr.lines.last.to_s.strip unless status.success?
 
         payload = JSON.parse(stdout)
-        Response.new(status: payload.fetch("status"), url: payload.fetch("url"), body: payload.fetch("body"))
+        Response.new(status: payload.fetch("status"), url: payload.fetch("url"), body: payload.fetch("body"),
+                     cf_mitigated: payload.fetch("cf_mitigated"))
       end
 
       def proxy_url(proxy)

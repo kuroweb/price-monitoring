@@ -10,8 +10,8 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
     allow(Kernel).to receive(:sleep)
   end
 
-  def process(status: 200, url: self.url, body: "{}", success: true, stderr: "")
-    stdout = success ? { status:, url:, body: }.to_json : ""
+  def process(success: true, stderr: "", **payload)
+    stdout = success ? { status: 200, url:, body: "{}", cf_mitigated: nil, **payload }.to_json : ""
     [stdout, stderr, instance_double(Process::Status, success?: success)]
   end
 
@@ -28,7 +28,7 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
     )
   end
 
-  it "403・チャレンジ・別ホストへの転送・子プロセスの失敗では、プロキシを替えて取り直すこと" do
+  it "403・チャレンジのページ・別ホストへの転送・子プロセスの失敗では、プロキシを替えて取り直すこと" do
     allow(Open3).to receive(:capture3).and_return(
       process(status: 403), process(url: "https://www.backmarket.co.jp/testchallengepage?next=x"),
       process(url: "https://example.com/"), process(success: false, stderr: "Traceback\nTimeout\n"), process(body: "ok")
@@ -36,6 +36,25 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
 
     expect(described_class.fetch(url:).body).to eq("ok")
     expect(BackmarketMonitoring::Crawling::Proxy).to have_received(:call).exactly(5).times
+  end
+
+  it "Cloudflare のチャレンジが返ったら、プロキシを替えて取り直さずに失敗すること" do
+    allow(Open3).to receive(:capture3).and_return(process(status: 403, cf_mitigated: "challenge"))
+
+    expect { described_class.fetch(url:) }.to raise_error(
+      described_class::Challenged, "Cloudflare challenge from #{url} (403)"
+    )
+    expect(Open3).to have_received(:capture3).once
+  end
+
+  it "ほかの失敗で取り直している途中でチャレンジが返ったら、そこで取り直しをやめること" do
+    allow(Open3).to receive(:capture3).and_return(
+      process(status: 403), process(success: false, stderr: "Timeout\n"),
+      process(status: 403, cf_mitigated: "challenge"), process(body: "ok")
+    )
+
+    expect { described_class.fetch(url:) }.to raise_error(described_class::Challenged)
+    expect(Open3).to have_received(:capture3).exactly(3).times
   end
 
   it "取り直しても止められたら失敗し、Backmarket 以外の URL は取得しないこと" do

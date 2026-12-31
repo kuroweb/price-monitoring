@@ -5,8 +5,8 @@ RSpec.describe BackmarketMonitoring::Crawling::MerchantIdFetcher do
   let(:seller_url) { "https://www.backmarket.co.jp/ja-jp/s/likewize-japan-k-k/552993de-16e0-4dc0-b8b9-948d2527e8bc" }
 
   def respond_with(body)
-    allow(client).to receive(:fetch).with(url: seller_url).and_return(client::Response.new(status: 200,
-                                                                                           url: seller_url, body:))
+    response = client::Response.new(status: 200, url: seller_url, body:, cf_mitigated: nil)
+    allow(client).to receive(:fetch).with(url: seller_url).and_return(response)
   end
 
   it "出品者ページの埋め込みデータから merchant_id を読むこと" do

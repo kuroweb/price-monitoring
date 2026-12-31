@@ -20,4 +20,18 @@ RSpec.describe BackmarketMonitoring::Crawling::SyncJob do
 
     expect(syncer).not_to have_received(:call)
   end
+
+  it "Cloudflare のチャレンジで失敗したら、再試行しないこと" do
+    error = BackmarketMonitoring::Crawling::Client::Challenged.new
+
+    expect(described_class.sidekiq_retry_in_block.call(0, error)).to eq(:kill)
+  end
+
+  it "ほかの失敗では、既定の間隔で3回まで再試行すること" do
+    client = BackmarketMonitoring::Crawling::Client
+    errors = [client::Blocked.new, client::RequestFailed.new, Timeout::Error.new]
+
+    expect(errors.map { described_class.sidekiq_retry_in_block.call(0, it) }).to all(be_nil)
+    expect(described_class.get_sidekiq_options["retry"]).to eq(3)
+  end
 end
