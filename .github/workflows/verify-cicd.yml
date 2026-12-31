@@ -1,0 +1,146 @@
+name: Verify CICD
+
+concurrency: verify-473
+
+on:
+  push:
+    branches: [ci/473-verify-2]
+
+jobs:
+  check_changes:
+    runs-on: ubuntu-slim
+    outputs:
+      backend_ci: ${{ steps.filter.outputs.backend_ci }}
+      backend_cd: ${{ steps.filter.outputs.backend_cd }}
+      backend_playwright_cd: ${{ steps.filter.outputs.backend_playwright_cd }}
+      frontend_ci: ${{ steps.filter.outputs.frontend_ci }}
+      frontend_cd: ${{ steps.filter.outputs.frontend_cd }}
+      auth_provider_ci: ${{ steps.filter.outputs.auth_provider_ci }}
+      auth_provider_cd: ${{ steps.filter.outputs.auth_provider_cd }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          base: ci/473-verify-2
+          filters: |
+            backend_ci:
+              - './volumes/backend/**'
+              - './containers/backend/**'
+              - './.github/actions/dev-image-cache/**'
+            backend_cd:
+              - './volumes/backend/!(spec)/**'
+              - './containers/backend/**'
+            backend_playwright_cd:
+              - './containers/backend_playwright/**'
+            auth_provider_ci:
+              - './volumes/auth-provider/**'
+              - './containers/auth-provider/**'
+              - './.github/actions/dev-image-cache/**'
+            auth_provider_cd:
+              - './volumes/auth-provider/!(spec)/**'
+              - './containers/auth-provider/**'
+            frontend_ci:
+              - './volumes/frontend/**'
+              - './containers/frontend/**'
+              - './docker-compose.yml'
+              - './.github/workflows/cicd-production.yml'
+            frontend_cd:
+              - './volumes/frontend/**'
+              - './containers/frontend/**'
+
+  backend_ci:
+    needs: check_changes
+    if: ${{ needs.check_changes.outputs.backend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      cd: ${{ needs.check_changes.outputs.backend_cd }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "false"
+      - name: Build Image
+        id: build
+        run: |
+          touch .env
+          docker compose build backend
+      - name: Execute RuboCop
+        run: docker compose run --rm --no-deps backend bundle exec rubocop
+      - name: Execute RSpec
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          docker compose run backend rails db:create
+          docker compose run backend rails db:migrate
+          docker compose run backend rspec
+
+  backend_cd:
+    needs: backend_ci
+    if: ${{ needs.backend_ci.outputs.cd == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-slim
+    steps:
+      - run: echo cd
+
+  backend_playwright_cd:
+    needs: check_changes
+    if: ${{ needs.check_changes.outputs.backend_playwright_cd == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-slim
+    steps:
+      - run: echo cd
+
+  frontend_ci:
+    needs: check_changes
+    if: ${{ needs.check_changes.outputs.frontend_ci == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      cd: ${{ needs.check_changes.outputs.frontend_cd }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Execute Frontend CI
+        run: |
+          touch .env
+          docker compose build frontend
+          docker compose run --rm --no-deps frontend sh -c 'npm ci && npm run lint && npm run typecheck && npm test'
+
+  frontend_cd:
+    needs: frontend_ci
+    if: ${{ needs.frontend_ci.outputs.cd == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-slim
+    steps:
+      - run: echo cd
+
+  auth_provider_ci:
+    needs: check_changes
+    if: ${{ needs.check_changes.outputs.auth_provider_ci == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      cd: ${{ needs.check_changes.outputs.auth_provider_cd }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Setup Dev Image Cache
+        uses: ./.github/actions/dev-image-cache
+        with:
+          write: "false"
+      - name: Build Image
+        id: build
+        run: |
+          touch .env
+          docker compose build auth-provider
+      - name: Execute RuboCop
+        run: docker compose run --rm --no-deps auth-provider bundle exec rubocop
+      - name: Execute RSpec
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
+          docker compose run --rm -e RAILS_ENV=test auth-provider sh -c 'bundle exec rails db:prepare && bundle exec rails tailwindcss:build && bundle exec rspec'
+
+  auth_provider_cd:
+    needs: auth_provider_ci
+    if: ${{ needs.auth_provider_ci.outputs.cd == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-slim
+    steps:
+      - run: echo cd
