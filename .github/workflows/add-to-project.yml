@@ -1,0 +1,18 @@
+name: Add to Project
+
+on:
+  issues:
+    types: [opened, reopened, transferred]
+
+# GITHUB_TOKEN はユーザーの Projects に書き込めないので、権限を外し、ADD_TO_PROJECT_PAT を使う。
+permissions: {}
+
+jobs:
+  add_to_project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add Issue to Project
+        uses: actions/add-to-project@v2.0.1
+        with:
+          project-url: https://github.com/users/kuroweb/projects/4
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
