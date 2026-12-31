@@ -2,7 +2,7 @@ name: Add to Project
 
 on:
   issues:
-    types: [opened, reopened, transferred]
+    types: [opened, reopened]
 
 # GITHUB_TOKEN はユーザーの Projects に書き込めないので、権限を外し、ADD_TO_PROJECT_PAT を使う。
 permissions: {}
