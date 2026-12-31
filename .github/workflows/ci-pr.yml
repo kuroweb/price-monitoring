@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   docs_sources:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -20,7 +20,7 @@ jobs:
         run: scripts/docs-sources.sh check
 
   check_changes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: read
       pull-requests: read
@@ -29,8 +29,7 @@ jobs:
       auth_provider_ci: ${{ steps.filter.outputs.auth_provider_ci }}
       frontend_ci: ${{ steps.filter.outputs.frontend_ci }}
       api_schema_ci: ${{ steps.filter.outputs.api_schema_ci }}
-      backend_db_table_docs: ${{ steps.filter.outputs.backend_db_table_docs }}
-      auth_provider_db_table_docs: ${{ steps.filter.outputs.auth_provider_db_table_docs }}
+      db_table_docs: ${{ steps.filter.outputs.db_table_docs }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -70,18 +69,12 @@ jobs:
               - '.github/workflows/ci-pr.yml'
               - '.github/workflows/cicd-integration.yml'
               - '.github/workflows/cicd-production.yml'
-            backend_db_table_docs:
+            db_table_docs:
               - 'volumes/backend/db/schema.rb'
               - 'volumes/backend/Gemfile.lock'
-              - 'docs/development/database/schema/backend-db/**'
-              - 'containers/mysql/**'
-              - 'containers/tbls/**'
-              - 'docker-compose.yml'
-              - '.github/actions/dev-image-cache/**'
-              - '.github/workflows/ci-pr.yml'
-            auth_provider_db_table_docs:
               - 'volumes/auth-provider/db/schema.rb'
               - 'volumes/auth-provider/Gemfile.lock'
+              - 'docs/development/database/schema/backend-db/**'
               - 'docs/development/database/schema/auth-provider-db/**'
               - 'containers/mysql/**'
               - 'containers/tbls/**'
@@ -118,7 +111,7 @@ jobs:
           git add -N volumes/api-schema/generated docs/development/api/schema
           git diff --exit-code -- volumes/api-schema/generated docs/development/api/schema
 
-  backend_rubocop:
+  backend_ci:
     needs: check_changes
     if: needs.check_changes.outputs.backend_ci == 'true'
     runs-on: ubuntu-24.04
@@ -127,28 +120,18 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Dev Image Cache
         uses: ./.github/actions/dev-image-cache
+      - name: Build Image
+        id: build
+        run: |
+          touch .env
+          docker compose build backend
       - name: Execute RuboCop
-        run: |
-          touch .env
-          docker compose build backend
-          docker compose run --rm --no-deps backend bundle exec rubocop
-
-  backend_rspec:
-    needs: check_changes
-    if: needs.check_changes.outputs.backend_ci == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-      - name: Setup Dev Image Cache
-        uses: ./.github/actions/dev-image-cache
+        run: docker compose run --rm --no-deps backend bundle exec rubocop
       - name: Execute RSpec
-        run: |
-          touch .env
-          docker compose build backend
-          docker compose run --rm -e RAILS_ENV=test backend sh -c 'bundle exec rails db:prepare && bundle exec rspec'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: docker compose run --rm -e RAILS_ENV=test backend sh -c 'bundle exec rails db:prepare && bundle exec rspec'
 
-  auth_provider_rubocop:
+  auth_provider_ci:
     needs: check_changes
     if: needs.check_changes.outputs.auth_provider_ci == 'true'
     runs-on: ubuntu-24.04
@@ -157,64 +140,49 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Dev Image Cache
         uses: ./.github/actions/dev-image-cache
-      - name: Execute RuboCop
+      - name: Build Image
+        id: build
         run: |
           touch .env
           docker compose build auth-provider
-          docker compose run --rm --no-deps auth-provider bundle exec rubocop
-
-  auth_provider_rspec:
-    needs: check_changes
-    if: needs.check_changes.outputs.auth_provider_ci == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-      - name: Setup Dev Image Cache
-        uses: ./.github/actions/dev-image-cache
+      - name: Execute RuboCop
+        run: docker compose run --rm --no-deps auth-provider bundle exec rubocop
       - name: Execute RSpec
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          touch .env
           openssl genrsa -out volumes/auth-provider/certs/private.pem 2048
-          docker compose build auth-provider
           docker compose run --rm -e RAILS_ENV=test auth-provider sh -c 'bundle exec rails db:prepare && bundle exec rails tailwindcss:build && bundle exec rspec'
 
-  backend_db_table_docs:
+  db_table_docs:
     needs: check_changes
-    if: needs.check_changes.outputs.backend_db_table_docs == 'true'
+    if: needs.check_changes.outputs.db_table_docs == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
       - name: Setup Dev Image Cache
         uses: ./.github/actions/dev-image-cache
-      - name: Load Schema into Empty DB
+      - name: Load Backend Schema into Empty DB
+        id: backend_schema
         run: |
           touch .env
           docker compose build backend tbls-backend-db
           docker compose run --rm backend bin/rails db:test:prepare
-      - name: Lint Table Comments
+      - name: Lint Backend Table Comments
+        if: ${{ !cancelled() && steps.backend_schema.outcome == 'success' }}
         run: docker compose run --rm tbls-backend-db lint -c containers/tbls/backend-db.yml
-      - name: Check Table Docs Output
-        if: ${{ !cancelled() }}
+      - name: Check Backend Table Docs Output
+        if: ${{ !cancelled() && steps.backend_schema.outcome == 'success' }}
         run: docker compose run --rm tbls-backend-db diff -c containers/tbls/backend-db.yml
-
-  auth_provider_db_table_docs:
-    needs: check_changes
-    if: needs.check_changes.outputs.auth_provider_db_table_docs == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-      - name: Setup Dev Image Cache
-        uses: ./.github/actions/dev-image-cache
-      - name: Load Schema into Empty DB
+      - name: Load Provider Schema into Empty DB
+        id: auth_provider_schema
+        if: ${{ !cancelled() }}
         run: |
-          touch .env
           docker compose build auth-provider tbls-auth-provider-db
           docker compose run --rm auth-provider bin/rails db:test:prepare
-      - name: Lint Table Comments
+      - name: Lint Provider Table Comments
+        if: ${{ !cancelled() && steps.auth_provider_schema.outcome == 'success' }}
         run: docker compose run --rm tbls-auth-provider-db lint -c containers/tbls/auth-provider-db.yml
-      - name: Check Table Docs Output
-        if: ${{ !cancelled() }}
+      - name: Check Provider Table Docs Output
+        if: ${{ !cancelled() && steps.auth_provider_schema.outcome == 'success' }}
         run: docker compose run --rm tbls-auth-provider-db diff -c containers/tbls/auth-provider-db.yml

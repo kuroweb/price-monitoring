@@ -99,14 +99,14 @@ docs-sources: .github/workflows/claude-code-review.yml が変わった（記録 
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `backend_db_table_docs` と `auth_provider_db_table_docs` ジョブが、DB ごとに、その DB に入る schema.rb と Gemfile.lock・生成した文書、DB の初期化（`containers/mysql/**`）、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、開発用イメージのキャッシュの設定（`.github/actions/dev-image-cache/**`）、この workflow のどれかが変わった Pull Request で動く。schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `db_table_docs` ジョブが、backend か Provider の schema.rb と Gemfile.lock・生成した文書、DB の初期化（`containers/mysql/**`）、tbls のイメージと設定（`containers/tbls/**`）、`docker-compose.yml`、開発用イメージのキャッシュの設定（`.github/actions/dev-image-cache/**`）、この workflow のどれかが変わった Pull Request で動く。変わったのが片方だけでも、両方の DB について、schema.rb を空の test 用 DB に流し込み、次の2つを検査する。ローカルでは `just check-table-docs` で同じ検査をする。
 
 | 検査 | コマンド | 落ちるとき |
 | --- | --- | --- |
 | 説明の書き漏れ | `tbls lint` | 説明のないテーブル・カラムがある（`id`・`created_at`・`updated_at` と Provider の Doorkeeper のテーブルを除く） |
 | 生成し忘れ・手での直し | `tbls diff` | 生成し直した結果とコミットした文書が違う。ファイルの過不足も含む |
 
-`tbls diff` は `tbls lint` が落ちても動くので、一度の実行で両方の結果が出る。`just check-table-docs` も、どれかが落ちても4つの検査を最後まで動かし、最後に非 0 で終わる。
+`tbls diff` は `tbls lint` が落ちても動き、片方の DB の検査が落ちてももう片方の検査は動くので、一度の実行ですべての結果が出る。どちらの DB のどの検査が落ちたかは、ジョブのステップで分かる。`just check-table-docs` も、どれかが落ちても4つの検査を最後まで動かし、最後に非 0 で終わる。
 
 ### 落ちたときの手順
 
