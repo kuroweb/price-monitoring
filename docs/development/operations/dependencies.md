@@ -29,4 +29,10 @@ docker compose run --rm auth-provider bundle install
 docker compose exec auth-provider bundle show doorkeeper
 ```
 
+Backmarket の取得に使う Python の curl_cffi は、`containers/backend/` の各 Dockerfile で版を固定している。真似るブラウザの版は curl_cffi の版で決まる。Dependabot の対象ではないので、更新するときは、すべての Dockerfile の版をそろえて変え、イメージをビルドし直して、Backmarket の検索 API から取得できることを確かめる。
+
+```bash
+docker compose build backend backend-batch-1 backend-batch-2 backend-batch-3
+```
+
 Rails 自体の更新は [Rails バージョンアップ](rails-upgrade.md) を参照する。
