@@ -8,7 +8,7 @@ RSpec.describe BackmarketMonitoring::Crawling::Crawler do
   before do
     allow(client).to receive(:fetch) do |**request|
       requests << request
-      client::Response.new(status: 200, url: described_class::SEARCH_URL, body: json)
+      client::Response.new(status: 200, url: described_class::SEARCH_URL, body: json, cf_mitigated: nil)
     end
   end
 

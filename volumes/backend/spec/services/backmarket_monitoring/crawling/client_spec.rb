@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe BackmarketMonitoring::Crawling::Client do
   let(:proxy) { { server: "host1:8080", username: "user", password: "p@ss:w/rd%" } }
+  let(:browsers) { [] }
   let(:url) { "https://search.backmarket.co.jp/1/indexes/*/queries" }
 
   before do
@@ -10,8 +11,8 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
     allow(Kernel).to receive(:sleep)
   end
 
-  def process(status: 200, url: self.url, body: "{}", success: true, stderr: "")
-    stdout = success ? { status:, url:, body: }.to_json : ""
+  def process(success: true, stderr: "", **payload)
+    stdout = success ? { status: 200, url:, body: "{}", cf_mitigated: nil, **payload }.to_json : ""
     [stdout, stderr, instance_double(Process::Status, success?: success)]
   end
 
@@ -23,12 +24,13 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
     expect(response).to have_attributes(status: 200, body: "ok")
     expect(Open3).to have_received(:capture3).with(
       hash_including("PROXY_URL" => "http://user:p%40ss%3Aw%2Frd%25@host1:8080", "TARGET_URL" => url,
-                     "METHOD" => "POST", "HEADERS" => '{"a":"b"}', "BODY" => "{}", "TIMEOUT_SECONDS" => "5"),
+                     "METHOD" => "POST", "HEADERS" => '{"a":"b"}', "BODY" => "{}", "TIMEOUT_SECONDS" => "5",
+                     "IMPERSONATE" => satisfy { %w[safari firefox].include?(it) }),
       "/opt/python", "-c", described_class::SCRIPT
     )
   end
 
-  it "403・チャレンジ・別ホストへの転送・子プロセスの失敗では、プロキシを替えて取り直すこと" do
+  it "403・チャレンジのページ・別ホストへの転送・子プロセスの失敗では、プロキシを替えて取り直すこと" do
     allow(Open3).to receive(:capture3).and_return(
       process(status: 403), process(url: "https://www.backmarket.co.jp/testchallengepage?next=x"),
       process(url: "https://example.com/"), process(success: false, stderr: "Traceback\nTimeout\n"), process(body: "ok")
@@ -36,6 +38,32 @@ RSpec.describe BackmarketMonitoring::Crawling::Client do
 
     expect(described_class.fetch(url:).body).to eq("ok")
     expect(BackmarketMonitoring::Crawling::Proxy).to have_received(:call).exactly(5).times
+  end
+
+  it "片方のブラウザにチャレンジが返ったら、もう片方だけで取り直すこと" do
+    allow(Open3).to receive(:capture3) do |env, *|
+      browsers << env["IMPERSONATE"]
+      case browsers.size
+      when 1 then process(status: 403, cf_mitigated: "challenge")
+      when 2..5 then process(status: 403)
+      else process(body: "ok")
+      end
+    end
+
+    expect(described_class.fetch(url:).body).to eq("ok")
+    expect(browsers.drop(1)).to eq(%w[safari firefox].without(browsers.first) * 5)
+  end
+
+  it "両方のブラウザにチャレンジが返ったら、それ以上取り直さずに失敗すること" do
+    allow(Open3).to receive(:capture3) do |env, *|
+      browsers << env["IMPERSONATE"]
+      process(status: 403, cf_mitigated: "challenge")
+    end
+
+    expect { described_class.fetch(url:) }.to raise_error(
+      described_class::Challenged, /\ACloudflare challenge from #{Regexp.escape(url)} \(403, (safari|firefox)\)\z/
+    )
+    expect(browsers).to contain_exactly("safari", "firefox")
   end
 
   it "取り直しても止められたら失敗し、Backmarket 以外の URL は取得しないこと" do

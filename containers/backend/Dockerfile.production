@@ -18,8 +18,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ENV LD_PRELOAD=/usr/local/lib/libjemalloc.so
 
+# 真似るブラウザの版が curl_cffi の版で決まり、ビルドのたびに変わり得るため固定する
 RUN python3 -m venv /opt/curlcffi-venv \
-  && /opt/curlcffi-venv/bin/pip install --no-cache-dir curl_cffi
+  && /opt/curlcffi-venv/bin/pip install --no-cache-dir curl_cffi==0.18.0
 
 ENV CURL_CFFI_PYTHON_COMMAND=/opt/curlcffi-venv/bin/python
 
