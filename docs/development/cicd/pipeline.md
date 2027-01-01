@@ -19,7 +19,7 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 1. 下書きで開く（`gh pr create --draft`）。作業中の検証は、ローカルで [テスト手順](../testing.md) に従って行う。
 2. 変更が固まったら、レビュー可にする（`gh pr ready <番号>`）。ここで CI が動き、その後は push のたびに動く。
-3. 大きく直すときは、下書きに戻す（`gh pr ready <番号> --undo`）。
+3. 大きく直すときは、下書きに戻す（`gh pr ready <番号> --undo`）。動いている CI は止まらず、次の push で打ち切られる。
 
 下書きの判定は `check_changes` と `docs_sources` の `if` にだけ書く。ほかのジョブは `check_changes` を `needs` に持つので、一緒に飛ばされる。
 
