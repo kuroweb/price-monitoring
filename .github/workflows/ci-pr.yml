@@ -2,6 +2,7 @@ name: CI (Pull Request)
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -11,7 +12,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 下書きの判定は入口の docs_sources と check_changes にだけ書く。ほかのジョブは check_changes と一緒に飛ばされる。
   docs_sources:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-slim
     steps:
       - name: Checkout Repository
@@ -20,6 +23,7 @@ jobs:
         run: scripts/docs-sources.sh check
 
   check_changes:
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-slim
     permissions:
       contents: read

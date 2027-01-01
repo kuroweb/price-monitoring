@@ -16,7 +16,7 @@
 
 ### いつ動き、何を検査するか
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `docs_sources` ジョブが、すべての Pull Request で動く。数秒で終わるので、変更したパスで絞らない。ローカルでは次で同じ検査をする。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) の `docs_sources` ジョブが、[下書きを除く](../cicd/pipeline.md#pull-request-の自動テスト)すべての Pull Request で動く。数秒で終わるので、変更したパスで絞らない。ローカルでは次で同じ検査をする。
 
 ```bash
 just check-docs-sources
