@@ -13,7 +13,15 @@ CI/CD は `workflow_dispatch` による手動実行にも対応する。全イ�
 
 ## Pull Request の自動テスト
 
-[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、Pull Request の作成・更新・再オープン時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。変更対象にかかわらず、すべての Pull Request で [一次情報の照合](../documentation/quality-gates.md#一次情報の照合) も実行する。
+[ci-pr.yml](../../../.github/workflows/ci-pr.yml) は、レビュー可の Pull Request の作成・更新・再オープン時と、下書きをレビュー可にした時に、変更されたアプリのテストを実行する。送信先ブランチや作成者による制限はなく、Dependabot が作成した Pull Request も対象となる。変更対象にかかわらず、[一次情報の照合](../documentation/quality-gates.md#一次情報の照合) も実行する。
+
+下書きの間は、作業の途中の push で課金対象の分数を使わないように、すべてのジョブを飛ばす。Pull Request は次の順で出す。
+
+1. 下書きで開く（`gh pr create --draft`）。作業中の検証は、ローカルで [テスト手順](../testing.md) に従って行う。
+2. 変更が固まったら、レビュー可にする（`gh pr ready <番号>`）。ここで CI が動き、その後は push のたびに動く。
+3. 大きく直すときは、下書きに戻す（`gh pr ready <番号> --undo`）。
+
+下書きの判定は `check_changes` と `docs_sources` の `if` にだけ書く。ほかのジョブは `check_changes` を `needs` に持つので、一緒に飛ばされる。
 
 | 変更対象 | 実行するテスト |
 | --- | --- |
