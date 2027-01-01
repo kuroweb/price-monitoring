@@ -55,6 +55,7 @@
 - テーブル・カラムを足す・変えるときは、migration で comment に説明を書き、`just table-docs` でスキーマを生成して同じ PR に含める。手順は [スキーマの生成](docs/development/database/schema-generation.md) に従う。
 - 監視・運用に影響する変更では Datadog / BugSnag への影響を確認する。
 - デプロイ用の make タスクは、ローカル開発修正だけなら原則触らない。
+- PR は下書きで開き、変更が固まったらレビュー可にする。下書きの間は CI が動かない。手順は [Pull Request の自動テスト](docs/development/cicd/pipeline.md#pull-request-の自動テスト) に従う。
 
 ## 文書の更新
 
